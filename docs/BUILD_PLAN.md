@@ -339,3 +339,8 @@ Course/product editing now has clearer editor headers, tabs and form hierarchy. 
 ## Principal admin design pass — applied
 
 Administration now uses a warm neutral system with ink typography, hairline dividers and the existing navy/orange identity used sparingly. Dashboard and index/editor workspaces were refined for hierarchy, tabular figures, keyboard focus, responsive behavior and restrained interaction states. No business logic or route contracts changed. Runtime/browser verification is still required.
+
+
+## Student learning workspace — applied
+
+Dashboard hierarchy now prioritizes resume-learning, progress, active enrolments and scheduled sessions on a neutral surface. Accent usage is restrained; decorative filler was removed. Existing user-specific values, routes, actions and progress behavior remain intact. Browser validation remains pending.
