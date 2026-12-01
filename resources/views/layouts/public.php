@@ -9,10 +9,6 @@ $path = app('request')->path;
 <html lang="en" data-theme="light">
 <head>
 <?php component('head'); ?>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(asset('css/brand.css')) ?>">
 </head>
 <body class="ssp-public-site">
 <a class="skip-link" href="#main">Skip to main content</a>
