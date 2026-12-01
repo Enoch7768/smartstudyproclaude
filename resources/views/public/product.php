@@ -1,5 +1,5 @@
 <?php $digital = $p['product_type'] === 'digital'; $stock = (int) ($p['stock'] ?? 0); $soldOut = !$digital && $stock < 1; ?>
-<section class="section tight" style="background:var(--surface-2);border-bottom:1.5px solid var(--line)"><div class="container">
+<section class="section tight ssp-page-title"><div class="container">
   <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/products">Products</a></li><li aria-current="page"><?= e($p['name']) ?></li></ol></nav>
   <div class="row" style="margin-bottom:.75rem"><span class="tag"><?= $digital ? 'Digital' : 'Physical' ?></span><?php if ($p['category']): ?><span class="tag"><?= e($p['category']) ?></span><?php endif; ?><?php if ($p['status'] !== 'published'): ?><?= status_badge($p['status']) ?><?php endif; ?></div>
   <h1><?= e($p['name']) ?></h1>
