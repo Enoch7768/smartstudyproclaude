@@ -54,3 +54,19 @@
 @media(prefers-reduced-motion:reduce){
  .ssp-public-site .ssp-cms-page *,.ssp-interface-toasts *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* Consistent touch targets and keyboard-visible controls */
+.ssp-public-site :focus-visible,.ssp-student-shell :focus-visible,.ssp-learn-shell :focus-visible,.ssp-admin-shell :focus-visible,.ssp-auth-shell :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ssp-public-site button:focus-visible,.ssp-student-shell button:focus-visible,.ssp-learn-shell button:focus-visible,.ssp-admin-shell button:focus-visible{position:relative;z-index:2}
+.ssp-public-site .nav-toggle,.ssp-student-shell .sidebar-toggle,.ssp-learn-shell .sidebar-toggle,.ssp-admin-shell .sidebar-toggle{min-width:44px;min-height:44px}
+.ssp-public-site .nav-links a,.ssp-student-shell .side-nav a,.ssp-admin-shell .side-nav a,.ssp-learn-shell .learn-side nav li a{min-height:44px}
+.ssp-interface-toast [data-dismiss]{min-height:36px;min-width:52px}
+.ssp-public-site .nav-links a:focus-visible,.ssp-student-shell .side-nav a:focus-visible,.ssp-admin-shell .side-nav a:focus-visible,.ssp-learn-shell .learn-side nav li a:focus-visible{outline-offset:-3px}
+@media(max-width:960px){
+ .ssp-public-site .nav-toggle,.ssp-student-shell .sidebar-toggle,.ssp-learn-shell .sidebar-toggle,.ssp-admin-shell .sidebar-toggle{display:inline-flex;align-items:center;justify-content:center}
+ .ssp-student-shell .sidebar.open,.ssp-admin-shell .sidebar.open,.ssp-learn-shell .learn-side.open{box-shadow:12px 0 36px rgba(0,0,0,.18)}
+}
+@media(hover:none){
+ .ssp-public-site .nav-links a:after{display:none}
+ .ssp-public-site .nav-links a,.ssp-student-shell .side-nav a,.ssp-admin-shell .side-nav a,.ssp-learn-shell .learn-side nav li a{padding-block:.75rem}
+}
