@@ -66,3 +66,12 @@
 - Preserved all existing course fields, price logic, enrollment conditions, CSRF protection, cart actions, curriculum, sessions, URLs and controller behavior.
 - Added responsive layouts for filter fields, course cards and enrolment panel; CSS source brace check: 390 opening and 390 closing braces.
 - Browser review and runtime tests remain outstanding.
+
+
+## 2026-12-01 — Study resource catalogue and product detail redesign
+
+- Reworked the product catalogue into a resource-finder experience with search, digital/physical type, category and sort controls, clear-filter behavior, result context and refined product cards.
+- Refined product detail presentation with branded metadata, image treatment and a clear purchase panel for digital read/download options and physical stock, quantity and delivery information.
+- Preserved product type logic, read/download pricing, ownership checks, inventory limits, delivery fees, cart form fields, CSRF protection, routes, pagination and existing controller behavior.
+- Added responsive and dark-theme styles; stylesheet source brace check: 427 opening and 427 closing braces.
+- Browser validation and checkout tests remain outstanding.
