@@ -1,5 +1,5 @@
 <div class="page-head ssp-admin-page-head"><div><span class="ssp-admin-kicker">ASSETS</span><h1>Media library</h1></div><span class="small muted">Public images and private learning files</span></div>
-<form class="card row" method="post" action="/admin/media" enctype="multipart/form-data" style="align-items:flex-end;margin-bottom:1.5rem"><?= csrf_field() ?>
+<form class="ssp-admin-media-upload" method="post" action="/admin/media" enctype="multipart/form-data"><?= csrf_field() ?>
   <div class="field grow" style="margin:0"><label for="file">Upload a file</label><input id="file" type="file" name="file" required></div>
   <div class="field" style="margin:0"><label for="vis">Visibility</label><select id="vis" name="visibility"><option value="public">Public (images for pages)</option><option value="private">Private (served only to buyers or students)</option></select></div>
   <div class="field" style="margin:0"><label for="alt">Description</label><input id="alt" name="alt_text" maxlength="160"></div>
