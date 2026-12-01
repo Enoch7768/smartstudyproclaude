@@ -505,3 +505,11 @@ a:hover { color: var(--accent); }
 @media(prefers-reduced-motion:reduce) {
   .btn,.card-hover,.nav-links a,.sidebar,.learn-side { transition-duration: .01ms !important; }
 }
+
+.learn-brand { display: flex; padding: 1rem 1rem .5rem; border-bottom: 1px solid var(--line); }
+.learn-brand img { height: 44px; max-width: 176px; }
+.admin-shell .sidebar .brand img { height: 42px; max-width: 136px; background: #fff; padding: 3px 6px; border-radius: 7px; }
+.sidebar .brand img,.auth-brand .brand img { background: #fff; padding: 3px 6px; border-radius: 7px; }
+.auth-brand .brand img { max-width: 184px; }
+.bare-top { display: flex; align-items: center; min-height: 76px; padding: .75rem max(1rem,calc((100% - 1180px)/2)); background: var(--surface); border-bottom: 1px solid var(--line); }
+.bare-top img { display: block; width: auto; height: 46px; max-width: 180px; object-fit: contain; }
