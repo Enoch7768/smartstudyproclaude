@@ -289,3 +289,13 @@
 - Loaded shared state styling through the common head component and kept error styling compatible with both the public layout and the bare 500-response layout.
 - Preserved flash message types, dismissal hooks, validation summary conditions, CSRF and form behavior. No controllers, routes, services or database logic changed.
 - Source-level review only; PHP lint, keyboard/screen-reader review, browser screenshots and live CMS/error-state workflows remain outstanding.
+
+ 
+## 2026-12-01 — Responsive navigation and accessibility pass
+
+- Improved mobile navigation disclosure state across public, student, admin and lesson layouts: synchronized expanded/hidden state, native inert behavior and responsive breakpoint changes.
+- Added keyboard focus entry, Escape-to-close with focus restoration, outside-click dismissal and Tab focus containment for open mobile navigation panels.
+- Added explicit navigation landmark names to public, student and administration navigation.
+- Standardized minimum touch targets and visible keyboard focus treatments; refined mobile drawer depth and touch-device link spacing.
+- Preserved navigation destinations, active-route logic, sidebar controls, theme behavior and existing application actions.
+- Source-level review only. Runtime JavaScript validation, real-device testing, screen-reader checks and visual breakpoint QA remain outstanding.
