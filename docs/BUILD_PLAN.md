@@ -263,3 +263,35 @@ Page-level presentation refinements now cover My Courses, Bookmarks, Assessments
 ## Administrator management page pass — applied
 
 The admin consistency pass now covers course/product management and editors, order lists/detail, payments, reimbursements, student lists/profiles, live-session management and settings. It standardizes page headings, filters, tables, editor panels, tabs and responsive forms. Existing filters, CRUD actions, uploads, publishing, reconciliation, shipments, online-only reimbursement eligibility, student status, session operations, settings and CSRF remain intact. No backend changes were made. Browser and admin workflow verification remain outstanding.
+
+
+## Art-direction reset — started 2026-12-01
+
+The user rejected the template-like, card-heavy direction and approved a more distinctive product experience. This direction supersedes the earlier Mentor-inspired treatment and generic rounded-card conventions.
+
+### New visual standard
+
+- Quality benchmarks: Apple (typographic discipline), Spotify (personality and discovery), Samsung (presentation craft), Vercel (precision and restraint). Do not copy their interfaces.
+- Preserve SmartStudyPro's navy/orange identity, Outfit + Plus Jakarta Sans typography and existing brand assets.
+- Use editorial composition, strong type, asymmetric image placement, negative space, fine rules and controlled orange accents.
+- Stop cardifying every content group. Use cards only when the content itself is a distinct object or requires grouping.
+- No fake social proof, fake statistics, generic feature-card grids, gratuitous gradients, glassmorphism or decorative motion.
+- Give public discovery, student learning, lesson study, commerce and administration their own art direction while sharing a coherent brand foundation.
+
+### First implementation slice — applied
+
+- Recomposed the homepage hero around a large typographic statement and a real image panel with a sharp, asymmetric frame.
+- Replaced the learning-format card grid with a numbered editorial index and horizontal rules.
+- Replaced the feature-card grid with a two-column editorial introduction and a structured feature list.
+- Reworked the public navigation into a restrained, precise header with a minimal active indicator and square primary action.
+- Removed the previous homepage/header selector blocks from the brand stylesheet before adding the new composition, rather than layering a second generic theme over them.
+- No PHP backend, CMS fields, routes, controllers, data or commerce behavior changed.
+- Browser screenshot review and responsive/accessibility validation are still outstanding.
+
+### Next slices
+
+1. Re-art-direct the student dashboard as a personal learning home, not a grid of generic stat cards.
+2. Recompose the course and product discovery experiences around editorial content hierarchy.
+3. Rework the learning player for focused, immersive study.
+4. Give admin a precise, dense professional interface with task-oriented navigation and fewer decorative panels.
+5. Consolidate remaining legacy style rules as each page family is redesigned; validate real browser behavior before acceptance.
