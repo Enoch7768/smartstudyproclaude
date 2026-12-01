@@ -324,3 +324,8 @@ The learning player now prioritizes the lesson itself: course/section context, l
 ## Administrator command desk — applied
 
 The admin dashboard now presents operational priorities, database-backed figures, direct task destinations, recent orders, upcoming sessions, stock warnings and audit activity without generic metric cards. Existing metrics and links are preserved, including developer-only diagnostics. Browser and admin workflow validation remain pending.
+
+
+## Admin catalogues and CMS index — applied
+
+Course and product management now use distinct editorial indexes rather than generic data tables; the CMS page list foregrounds route, block count, status and last update with page creation separated from the index. Existing query parameters, data fields, routes, form names, CSRF and draft-first publishing behavior remain unchanged. Browser validation is pending.
