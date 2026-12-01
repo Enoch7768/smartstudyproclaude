@@ -22,8 +22,8 @@ $links = [
 </head>
 <body class="admin-shell">
 <a class="skip-link" href="#main">Skip to main content</a>
-<div class="app-shell admin-shell">
-  <aside class="sidebar" id="app-sidebar" aria-label="Administration navigation">
+<div class="app-shell admin-shell ssp-admin-shell">
+  <aside class="sidebar ssp-admin-sidebar" id="app-sidebar" aria-label="Administration navigation">
     <div class="row between"><a class="brand" href="/admin"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="176" height="52"></a><span class="admin-tag">ADMIN</span></div>
     <nav>
       <ul class="side-nav">
@@ -41,12 +41,12 @@ $links = [
     <form method="post" action="/logout" style="margin-top:auto"><?= csrf_field() ?><button class="btn btn-block" type="submit" data-no-loading><?= icon('logout') ?> Sign out</button></form>
   </aside>
   <div class="app-main">
-    <header class="app-top">
+    <header class="app-top ssp-admin-top">
       <button type="button" class="icon-btn sidebar-toggle" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Open menu"><?= icon('menu') ?></button>
       <span class="grow small muted"><?= e($user['name']) ?> · Administrator</span>
       <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch colour theme"><span class="theme-moon"><?= icon('moon') ?></span><span class="theme-sun"><?= icon('sun') ?></span></button>
     </header>
-    <main id="main" class="app-content"><?= $content ?></main>
+    <main id="main" class="app-content ssp-admin-content"><?= $content ?></main>
   </div>
 </div>
 <?php component('flash'); component('confirm'); ?>

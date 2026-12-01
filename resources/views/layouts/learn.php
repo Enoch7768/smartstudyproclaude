@@ -5,8 +5,8 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
-<div class="learn-shell">
-  <aside class="learn-side" id="learn-side" aria-label="Course contents">
+<div class="learn-shell ssp-learn-shell">
+  <aside class="learn-side ssp-learn-side" id="learn-side" aria-label="Course contents">
     <header>
       <a class="brand learn-brand" href="/" aria-label="SmartStudyPro home"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="176" height="52"></a>
       <a class="small" href="/dashboard/courses"><?= icon('back') ?> My courses</a>
@@ -31,13 +31,13 @@
     </nav>
   </aside>
   <div class="learn-main">
-    <div class="learn-bar">
+    <div class="learn-bar ssp-learn-bar">
       <button type="button" class="icon-btn sidebar-toggle" data-sidebar-toggle aria-controls="learn-side" aria-expanded="false" aria-label="Course contents"><?= icon('menu') ?></button>
       <span class="grow small muted"><?= e($course['title']) ?></span>
       <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch colour theme"><span class="theme-moon"><?= icon('moon') ?></span><span class="theme-sun"><?= icon('sun') ?></span></button>
       <a class="btn btn-sm" href="/dashboard/ai?course=<?= (int) $course['id'] ?>"><?= icon('message') ?> Ask AI</a>
     </div>
-    <main id="main" class="learn-content"><?= $content ?></main>
+    <main id="main" class="learn-content ssp-learn-content"><?= $content ?></main>
   </div>
 </div>
 <?php component('flash'); component('confirm'); ?>

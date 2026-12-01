@@ -237,3 +237,8 @@ The product catalogue now has a resource-finder layout and the product detail pa
 ## Authentication page pass — applied
 
 Login, registration, forgot-password and reset-password now share a polished Mentor-inspired branded shell with responsive split-screen/compact behavior and consistent field/action styling. Form names, action URLs, autocomplete, validation, CSRF, terms/privacy links and authentication behavior are unchanged. Browser testing of validation, password reset and mobile layouts remains outstanding.
+
+
+## Student workspace and dashboard pass — applied
+
+The student shell and dashboard now use a clearer branded workspace: white navigation rail, visible active states, refined welcome panel, progress/goal/streak metrics and improved course/session/activity/achievement surfaces. Existing data, calculations, routes, links, notifications, orders and learning actions are preserved. Responsive and dark-theme styles are included. Browser verification across student routes remains outstanding.

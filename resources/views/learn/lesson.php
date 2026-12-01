@@ -1,3 +1,4 @@
+<div class="ssp-lesson-page">
 <?php $base = '/learn/' . e($course['slug']) . '/' . e($lesson['slug']); ?>
 <span class="eyebrow"><?= e($lesson['section_title']) ?></span>
 <h1 style="font-size:clamp(1.6rem,3vw,2.3rem)"><?= e($lesson['title']) ?></h1>
@@ -33,4 +34,6 @@ endswitch; ?>
     <?php endif; ?>
     <?php if ($next): ?><a class="btn" href="/learn/<?= e($course['slug']) ?>/<?= e($next['slug']) ?>">Next <?= icon('arrow') ?></a><?php endif; ?>
   </div>
+</div>
+
 </div>
