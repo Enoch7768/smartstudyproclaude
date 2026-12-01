@@ -1,5 +1,5 @@
 <?php page_title(''); ?>
-<section class="ssp-home-hero ssp-home-fallback">
+<section class="ssp-home-hero ssp-home-fallback" style="--ssp-hero-image:url('<?= e(asset('images/smartbase-home-hero.jpg')) ?>')">
   <div class="container ssp-home-hero-inner">
     <div class="ssp-home-hero-copy">
       <span class="ssp-home-eyebrow">Learning that fits your week</span>
