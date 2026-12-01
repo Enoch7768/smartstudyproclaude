@@ -1,4 +1,4 @@
-<section class="section tight" style="background:var(--surface-2);border-bottom:1.5px solid var(--line)"><div class="container"><span class="eyebrow">Catalogue</span><h1 style="margin:0">Courses</h1><p class="muted" style="margin:.5rem 0 0;max-width:60ch">Self-paced in the app, live online, in person, or a mix. Pick what fits your week.</p></div></section>
+<section class="section tight ssp-page-title"><div class="container"><span class="eyebrow">Catalogue</span><h1 style="margin:0">Courses</h1><p class="muted" style="margin:.5rem 0 0;max-width:60ch">Self-paced in the app, live online, in person, or a mix. Pick what fits your week.</p></div></section>
 <section class="section tight"><div class="container">
   <form class="filters" method="get" action="/courses" role="search">
     <div class="field"><label for="q">Search</label><input id="q" type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Title, topic or category"></div>
