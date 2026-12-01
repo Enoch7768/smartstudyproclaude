@@ -1,7 +1,7 @@
-<div class="page-head"><h1>My courses</h1><a class="btn" href="/courses">Find more courses</a></div>
+<div class="page-head ssp-student-page-head"><h1>My courses</h1><a class="btn" href="/courses">Find more courses</a></div>
 <?php if (!$enrollments): ?><?php component('empty', ['title' => 'You have not enrolled in any courses', 'text' => 'Browse the catalogue to find your first one.', 'icon' => 'book', 'action_url' => '/courses', 'action_label' => 'Browse courses']); ?>
-<?php else: ?><div class="grid cols-3"><?php foreach ($enrollments as $e): ?>
-  <article class="card flat card-hover course-card">
+<?php else: ?><div class="grid cols-3 ssp-student-course-grid"><?php foreach ($enrollments as $e): ?>
+  <article class="card flat card-hover course-card ssp-student-course-card">
     <?= cover_html($e['cover_public_id'], $e['course_id'], $e['title']) ?>
     <div class="card-body">
       <div class="card-meta"><span class="tag"><?= e(delivery_label($e['delivery_type'])) ?></span><?= status_badge($e['status']) ?></div>
