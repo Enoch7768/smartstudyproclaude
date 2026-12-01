@@ -22,8 +22,8 @@ $links = [
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
-<div class="app-shell">
-  <aside class="sidebar" id="app-sidebar" aria-label="Student navigation">
+<div class="app-shell ssp-student-shell">
+  <aside class="sidebar ssp-student-sidebar" id="app-sidebar" aria-label="Student navigation">
     <a class="brand" href="/"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="176" height="52"></a>
     <nav>
       <ul class="side-nav">
@@ -41,7 +41,7 @@ $links = [
     <form method="post" action="/logout" style="margin-top:auto"><?= csrf_field() ?><button class="btn btn-block" type="submit" data-no-loading><?= icon('logout') ?> Sign out</button></form>
   </aside>
   <div class="app-main">
-    <header class="app-top">
+    <header class="app-top ssp-student-top">
       <button type="button" class="icon-btn sidebar-toggle" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Open menu"><?= icon('menu') ?></button>
       <span class="grow small muted hide-sm">Signed in as <strong><?= e($user['name']) ?></strong></span>
       <span class="grow hide-lg"></span>
@@ -49,7 +49,7 @@ $links = [
       <a class="icon-btn" href="/dashboard/notifications" aria-label="Notifications, <?= (int) $unread ?> unread"><?= icon('bell') ?><?php if ($unread): ?><span class="count"><?= (int) $unread ?></span><?php endif; ?></a>
       <a class="icon-btn" href="/cart" aria-label="Cart"><?= icon('cart') ?></a>
     </header>
-    <main id="main" class="app-content"><?= $content ?></main>
+    <main id="main" class="app-content ssp-student-content"><?= $content ?></main>
   </div>
 </div>
 <?php component('flash'); component('confirm'); ?>
