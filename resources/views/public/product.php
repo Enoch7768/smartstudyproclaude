@@ -1,16 +1,16 @@
 <?php $digital = $p['product_type'] === 'digital'; $stock = (int) ($p['stock'] ?? 0); $soldOut = !$digital && $stock < 1; ?>
-<section class="section tight ssp-page-title"><div class="container">
+<section class="section tight ssp-page-title ssp-course-heading ssp-product-heading"><div class="container">
   <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/products">Products</a></li><li aria-current="page"><?= e($p['name']) ?></li></ol></nav>
   <div class="row" style="margin-bottom:.75rem"><span class="tag"><?= $digital ? 'Digital' : 'Physical' ?></span><?php if ($p['category']): ?><span class="tag"><?= e($p['category']) ?></span><?php endif; ?><?php if ($p['status'] !== 'published'): ?><?= status_badge($p['status']) ?><?php endif; ?></div>
   <h1><?= e($p['name']) ?></h1>
   <p class="lead muted read"><?= e((string) $p['short_description']) ?></p>
 </div></section>
-<section class="section tight"><div class="container detail-grid">
+<section class="section tight ssp-course-detail ssp-product-detail"><div class="container detail-grid">
   <div>
-    <div style="border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;margin-bottom:1.5rem"><?= cover_html($p['cover_public_id'], $p['id'] + 1000, $p['name']) ?></div>
+    <div class="ssp-product-cover" style="border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;margin-bottom:1.5rem"><?= cover_html($p['cover_public_id'], $p['id'] + 1000, $p['name']) ?></div>
     <div class="prose"><h2>About this product</h2><?= markup($p['description']) ?></div>
   </div>
-  <aside class="card sticky-card">
+  <aside class="card sticky-card ssp-enrol-card ssp-purchase-card">
     <?php if ($p['status'] !== 'published'): ?>
       <p class="muted">This product is not published, so it cannot be bought.</p>
     <?php elseif ($digital): ?>
