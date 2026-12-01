@@ -98,7 +98,7 @@
 @media(max-width:780px){
  .ssp-nav{min-height:70px}.ssp-brand img{max-width:148px;height:46px}
  .ssp-nav .nav-links{display:none;position:absolute;top:calc(100% + 8px);left:1rem;right:1rem;z-index:80;flex-direction:column;align-items:stretch;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-2)}
- .ssp-nav .nav-links.is-open{display:flex}
+ .ssp-nav .nav-links.open{display:flex}
  .ssp-nav .nav-links a{display:block;padding:12px 14px}
  .ssp-nav .nav-toggle{display:inline-flex}
  .ssp-home-hero{min-height:560px}.ssp-home-hero-inner{grid-template-columns:1fr;padding-block:76px 88px}
