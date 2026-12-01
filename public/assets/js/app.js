@@ -1,6 +1,49 @@
 (function () {
   'use strict';
   var root = document.documentElement;
+  var mobileLayout = window.matchMedia('(max-width: 960px)');
+
+  function setDisclosure(button, panel, open) {
+    if (!button || !panel) return;
+    var visible = mobileLayout.matches && open;
+    panel.classList.toggle('open', visible);
+    button.setAttribute('aria-expanded', visible ? 'true' : 'false');
+    button.setAttribute('aria-label', visible ? 'Close menu' : 'Open menu');
+    panel.setAttribute('aria-hidden', mobileLayout.matches && !visible ? 'true' : 'false');
+    panel.inert = mobileLayout.matches && !visible;
+  }
+
+  function closeDisclosure(button, panel, restoreFocus) {
+    if (!button || !panel) return;
+    setDisclosure(button, panel, false);
+    if (restoreFocus) button.focus();
+  }
+
+  function focusFirst(panel) {
+    var first = panel && panel.querySelector('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    if (first) first.focus();
+  }
+
+  var navButton = document.querySelector('[data-nav-toggle]');
+  var navPanel = navButton && document.getElementById(navButton.getAttribute('aria-controls'));
+  var sideButtons = Array.prototype.slice.call(document.querySelectorAll('[data-sidebar-toggle]'));
+  var sidePanels = sideButtons.map(function (button) {
+    return document.getElementById(button.getAttribute('aria-controls'));
+  });
+
+  function syncDisclosureState() {
+    if (navButton && navPanel) {
+      setDisclosure(navButton, navPanel, mobileLayout.matches && navPanel.classList.contains('open'));
+    }
+    sideButtons.forEach(function (button, index) {
+      var panel = sidePanels[index];
+      setDisclosure(button, panel, mobileLayout.matches && panel && panel.classList.contains('open'));
+    });
+  }
+
+  syncDisclosureState();
+  if (mobileLayout.addEventListener) mobileLayout.addEventListener('change', syncDisclosureState);
+  else if (mobileLayout.addListener) mobileLayout.addListener(syncDisclosureState);
 
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-theme-toggle]');
@@ -13,19 +56,20 @@
     var nav = e.target.closest('[data-nav-toggle]');
     if (nav) {
       var target = document.getElementById(nav.getAttribute('aria-controls'));
-      if (target) {
-        var open = target.classList.toggle('open');
-        nav.setAttribute('aria-expanded', open ? 'true' : 'false');
-      }
+      var open = target && !target.classList.contains('open');
+      setDisclosure(nav, target, open);
+      if (open) focusFirst(target);
       return;
     }
     var side = e.target.closest('[data-sidebar-toggle]');
     if (side) {
       var panel = document.getElementById(side.getAttribute('aria-controls'));
-      if (panel) {
-        var isOpen = panel.classList.toggle('open');
-        side.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      }
+      var isOpen = panel && !panel.classList.contains('open');
+      sideButtons.forEach(function (button, index) {
+        if (sidePanels[index] && sidePanels[index] !== panel) closeDisclosure(button, sidePanels[index], false);
+      });
+      setDisclosure(side, panel, isOpen);
+      if (isOpen) focusFirst(panel);
       return;
     }
     var pw = e.target.closest('[data-toggle-password]');
@@ -38,6 +82,18 @@
         pw.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
       }
       return;
+    }
+    if (mobileLayout.matches) {
+      if (navPanel && navPanel.classList.contains('open') && !e.target.closest('#primary-nav') && !e.target.closest('[data-nav-toggle]')) {
+        closeDisclosure(navButton, navPanel, false);
+      }
+      sideButtons.forEach(function (button, index) {
+        var panel = sidePanels[index];
+        if (panel && panel.classList.contains('open') && !panel.contains(e.target) && !button.contains(e.target)) {
+          closeDisclosure(button, panel, false);
+        }
+      });
+      if (navPanel && navPanel.contains(e.target) && e.target.closest('a')) closeDisclosure(navButton, navPanel, false);
     }
     var dismiss = e.target.closest('[data-dismiss]');
     if (dismiss) {
@@ -102,7 +158,11 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      document.querySelectorAll('.sidebar.open, .learn-side.open, .nav-links.open').forEach(function (el) { el.classList.remove('open'); });
+      if (navPanel && navPanel.classList.contains('open')) closeDisclosure(navButton, navPanel, true);
+      sideButtons.forEach(function (button, index) {
+        var panel = sidePanels[index];
+        if (panel && panel.classList.contains('open')) closeDisclosure(button, panel, true);
+      });
     }
   });
 
