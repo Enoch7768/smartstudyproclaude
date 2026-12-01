@@ -254,3 +254,13 @@
 
 - Corrected dark-mode-only border scoping in course detail sections and added explicit dark surfaces/text for course and resource indexes, filter controls, pricing rails and purchase details.
 - Kept light-mode hairlines and warm neutral fields independent from dark-mode tokens.
+
+
+## 2026-12-01 — CMS and admin editor workspace refinement
+
+- Added a dedicated admin-only stylesheet so editor presentation can evolve without expanding the shared public/student design layer.
+- Refined course and product editor headers, tabs, forms, labels, controls, focus states and dark-mode surfaces with warm neutrals, precise hairlines and square geometry.
+- Reworked the CMS page builder into a clearer content-block workspace with explicit composition context, collapsible block controls, a responsive settings/revision rail and a more usable add-block row.
+- Removed the fixed inline two-column grid constraint so the CMS editor can collapse cleanly on tablet and mobile widths.
+- Preserved all editor field names, schema-driven fields, form actions, CSRF tokens, media selection, page/block save and reorder actions, publishing, revision restore and deletion behavior.
+- Source changes were committed directly to main. PHP lint, browser rendering, responsive screenshots, keyboard interaction and live CMS publish/restore checks remain outstanding.
