@@ -329,3 +329,8 @@ The admin dashboard now presents operational priorities, database-backed figures
 ## Admin catalogues and CMS index — applied
 
 Course and product management now use distinct editorial indexes rather than generic data tables; the CMS page list foregrounds route, block count, status and last update with page creation separated from the index. Existing query parameters, data fields, routes, form names, CSRF and draft-first publishing behavior remain unchanged. Browser validation is pending.
+
+
+## Admin editors — visual refinement applied
+
+Course/product editing now has clearer editor headers, tabs and form hierarchy. The CMS page builder has a more structured block editing surface and a separate page settings/revision rail. Existing fields, schema-driven block rendering, actions, upload flows, publication, revisions, CSRF and reorder behavior are preserved. Browser interaction validation remains pending.
