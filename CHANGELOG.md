@@ -27,3 +27,5 @@
 - Applied a consistent SmartStudyPro logo treatment to authentication, student and admin shells.
 - Unified shared controls, cards, tables, focus treatment, sidebar states and dark-surface foundations while preserving page-specific shells and workflows.
 - No backend, routes, data, permissions or business logic changed.
+
+- Follow-up consistency pass: corrected the duplicated auth wordmark, branded the focused lesson shell and added a branded minimal header for bare/error surfaces; constrained the full logo to fit the admin rail.
