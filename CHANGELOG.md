@@ -160,3 +160,12 @@
 - Re-composed course detail as a long-form learning story with an asymmetric cover, numbered content chapters, outcomes, requirements, curriculum and session index; separated the enrolment decision into a quiet sticky purchase rail.
 - Preserved all GET filter names, sorting, pagination, course prices, delivery labels, course/lesson/session values, enrollment conditions, cart form action, hidden fields and CSRF protection. No controller, service, route or data changes.
 - Added responsive layouts and reduced-motion handling. Browser screenshots, actual PHP lint and live enrolment flow verification remain outstanding.
+
+
+
+## 2026-12-01 — Study resource shop art direction
+
+- Replaced the product catalogue card grid with a numbered resource index that distinguishes digital editions from physical items and surfaces category, access type, stock state and starting price.
+- Re-composed product detail around a clear resource story and a separate purchase rail. Digital read/download choices remain visibly distinct; physical stock, quantity and delivery information remain grouped at the point of purchase.
+- Preserved product search/type/category/sort query names, pagination, read/download prices, ownership checks, inventory rules, quantity limits, delivery fees, cart fields and CSRF protection. No backend behavior changed.
+- Added responsive and reduced-motion styles. Browser and checkout validation remain outstanding.
