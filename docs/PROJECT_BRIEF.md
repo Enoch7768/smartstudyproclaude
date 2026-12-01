@@ -98,3 +98,30 @@ The current redesign direction uses BootstrapMade's Mentor education template as
 This supersedes any interpretation that the current product-wide work should be limited to public-only styling. The shared visual layer is intentionally used by public, authentication, student, learning and admin shells, while each retains its purpose-specific layout. No Bootstrap dependency, template source, route, backend behavior or business workflow is added or replaced.
 
 The current CSS-only pass is a foundation, not proof of complete visual acceptance. Every page family still requires real browser review at desktop, tablet and mobile sizes, including light/dark themes and interactive states.
+
+
+## Visual direction reset — 2026-12-01
+
+This section supersedes earlier generic card-first styling guidance in this brief.
+
+SmartStudyPro must feel art-directed by a strong human product/design team. References such as Apple, Spotify, Samsung and Vercel are quality benchmarks for craft, not templates to imitate:
+
+- **Apple:** disciplined typography, spacing, composition and detail.
+- **Spotify:** distinct personality, discovery and editorial content presentation.
+- **Samsung:** confident visual presentation and precise interaction feedback.
+- **Vercel:** clarity, technical precision, hierarchy and restraint.
+
+### SmartStudyPro's own signature
+
+- Keep the original navy `#0C086B` and orange `#E66A00`, Outfit display typography, Plus Jakarta Sans body typography and original brand assets.
+- Use navy as a confident structural canvas, orange as a deliberate signal, and warm paper/white surfaces to create contrast and rhythm.
+- Prefer strong editorial typography, asymmetry, image-led compositions, precise rules, open layouts and meaningful negative space.
+- Do not turn every section into a card. Cards are reserved for content that is genuinely an object or needs grouping; lists, indexes, comparisons and narratives should use typography and dividers.
+- Avoid default SaaS dashboard patterns, repeated rounded rectangles, decorative gradients, glassmorphism, random icon grids, fake metrics, invented testimonials and ornamental copy.
+- Each workspace must have its own composition: discovery should feel editorial, the student area personal and focused, the lesson player immersive, commerce reassuring and admin precise and information-dense.
+- Motion must clarify state or add a considered sense of responsiveness. No animation for decoration alone.
+- Design decisions must be evaluated in real browser layouts at phone, tablet, laptop and wide desktop sizes.
+
+### Acceptance standard
+
+A screen is not accepted because it is tidy or consistent. It must have a clear hierarchy, a memorable composition, purposeful use of brand color, excellent typography, credible content density, responsive behavior and polished interaction/focus states. It should feel like a coherent SmartStudyPro product rather than a purchased theme or generated template.
