@@ -29,7 +29,7 @@
         <div class="ssp-resource-copy">
           <div class="ssp-resource-meta"><span><?= $p['product_type'] === 'digital' ? 'DIGITAL EDITION' : 'PHYSICAL ITEM' ?></span><?php if (!empty($p['category'])): ?><span><?= e($p['category']) ?></span><?php endif; ?><?php if ($out): ?><span>OUT OF STOCK</span><?php endif; ?></div>
           <h2><a href="/products/<?= e($p['slug']) ?>"><?= e($p['name']) ?></a></h2>
-          <p><?= e(\App\\Support\\Str::excerpt((string) $p['short_description'], 145)) ?></p>
+          <p><?= e(\App\Support\Str::excerpt((string) $p['short_description'], 145)) ?></p>
           <div class="ssp-resource-foot"><span><?= $p['product_type'] === 'digital' ? 'Read online or download' : 'Delivered to your address' ?></span><strong><?= $from === null ? '' : (count($prices) > 1 ? 'From ' : '') . e(money((int) $from, $p['currency'])) ?></strong></div>
         </div>
         <a class="ssp-resource-open" href="/products/<?= e($p['slug']) ?>" aria-label="View <?= e($p['name']) ?>"><?= icon('arrow') ?></a>
