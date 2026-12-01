@@ -371,3 +371,14 @@ Authentication and learning-player surfaces have been aligned to the no-gradient
 ## Dark-mode contrast correction — applied
 
 Public catalogue, course detail and product purchase surfaces now have explicit dark-mode text, control and divider values. Light-mode colors remain scoped to the light presentation. Visual testing in browser is pending.
+
+
+## Public content and shared state pass — 2026-12-01
+
+- [x] Add a dedicated stylesheet for shared interface states and public CMS content.
+- [x] Refine generic CMS page structure and editorial title hierarchy without changing block schemas or rendering.
+- [x] Redesign application error presentation while preserving status-specific destinations, support references, noindex behavior and developer diagnostics.
+- [x] Standardize empty states, flash notifications and form-validation summaries.
+- [ ] Run PHP lint across changed templates and verify all layouts load the new stylesheet.
+- [ ] Validate keyboard focus, screen-reader announcements, reduced motion, dark mode and narrow-screen layouts.
+- [ ] Exercise CMS pages, 401/403/404/500 responses, flash dismissal and form validation in the local PHP runtime.
