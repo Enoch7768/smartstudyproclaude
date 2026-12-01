@@ -278,3 +278,13 @@
 
 
 - Follow-up within this pass: aligned student detail, session scheduling, lesson editing and assessment management screens with the same admin editor system. Upload controls, assessment question forms, attendance actions, student status changes and certificate revocation remain wired to their original endpoints.
+
+
+## 2026-12-01 — Public CMS content and shared interface states
+
+- Added a dedicated shared interface-state stylesheet for public CMS pages, error states, empty states, notifications and form-validation summaries.
+- Improved generic CMS page structure and title hierarchy without changing CMS block rendering, content fields or page routing.
+- Re-composed application errors with clearer status, explanation, support reference and next-step actions; retained 401/403/404 destinations, noindex behavior and developer-only diagnostic detail.
+- Refined reusable empty states, flash notifications and form-error summaries with clearer hierarchy and accessible live/alert semantics.
+- Preserved flash message types, dismissal hooks, validation summary conditions, CSRF and form behavior. No controllers, routes, services or database logic changed.
+- Source-level review only; PHP lint, keyboard/screen-reader review, browser screenshots and live CMS/error-state workflows remain outstanding.
