@@ -1,5 +1,5 @@
-<div class="page-head"><h1>New course</h1></div>
-<form class="card" method="post" action="/admin/courses" novalidate style="max-width:820px"><?= csrf_field() ?>
+<div class="page-head ssp-admin-page-head"><h1>New course</h1></div>
+<form class="card ssp-admin-form" method="post" action="/admin/courses" novalidate style="max-width:820px"><?= csrf_field() ?>
   <?php component('form-errors'); ?>
   <?= form_field('title', 'Title', ['required' => true, 'maxlength' => 160]) ?>
   <?= form_field('short_description', 'Short description', ['type' => 'textarea', 'required' => true, 'rows' => 2, 'maxlength' => 300, 'help' => 'Shown on cards and in search results.']) ?>
