@@ -64,6 +64,8 @@ This milestone changes presentation and responsive behavior only. No backend, sc
 
 ## Remaining work
 
+- Admin operational tables, order detail, payment/reimbursement screens, media library, reports and settings have received a dedicated responsive/light-dark presentation pass. Static source checks are complete for the touched files; local PHP/browser verification remains pending.
+
 1. Review all 79 view templates for page-specific overrides, inline styling and component consistency.
 2. Validate all public and commerce flows, authentication states, student routes, lesson states, admin CRUD/editor screens and developer diagnostics.
 3. Verify light/dark themes, compact/tablet/desktop widths, keyboard navigation, focus visibility, labels, contrast and reduced-motion behavior.
