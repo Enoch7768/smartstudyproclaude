@@ -6,3 +6,4 @@ storage/uploads/*
 storage/backups/*
 storage/mail/*
 !storage/**/.gitkeep
+storage/demo-payments/*
