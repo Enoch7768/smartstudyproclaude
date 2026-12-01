@@ -359,3 +359,8 @@ Public design tokens now use the committed warm neutral palette. Shared componen
 ## Shared interface restraint — applied
 
 Remaining shared components have been aligned with the no-gradient, low-shadow, hairline-first direction. Authentication, commerce and student subpages now use quieter geometry and clear focus/hover feedback. Media stages retain dark contrast for content visibility. Cross-route visual QA remains pending.
+
+
+## Authentication and lesson player — applied
+
+Authentication and learning-player surfaces have been aligned to the no-gradient, neutral-first system. Sign-in/register contracts and all lesson media/progress actions remain unchanged. Browser playback, responsive and keyboard verification remain pending.
