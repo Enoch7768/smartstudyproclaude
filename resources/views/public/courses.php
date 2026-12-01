@@ -35,6 +35,6 @@
     <?php endforeach; ?></div>
     <?= pagination_html($res['page'], $res['pages'], $filters, '/courses') ?>
   <?php else: ?>
-    <?php component('empty', ['title' => 'Nothing in this part of the catalogue yet', 'text' => 'Try a broader subject or remove one of your filters.', 'icon' => 'search', 'action_url' => '/courses', 'action_label' => 'Reset search']); ?>
+    <?php component('empty', ['title' => 'No courses match your search', 'text' => 'Try a broader subject or remove one of your filters.', 'icon' => 'search', 'action_url' => '/courses', 'action_label' => 'Reset search']); ?>
   <?php endif; ?>
 </div></section>
