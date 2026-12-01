@@ -200,3 +200,20 @@ The repository inventory contains 79 PHP view templates. Every listed template i
 - `resources/views/student/result.php`
 - `resources/views/student/sessions.php`
 
+
+
+## 2026-12-01 — Mentor-inspired redesign pass
+
+The visual direction is now explicitly Mentor-inspired: clean education-template composition, image-led hero, clear navigation, confident page headers, structured catalogue/detail pages and deliberate calls to action. SmartStudyPro retains its own navy/orange brand, logo, Outfit / Plus Jakarta Sans typography and existing PHP implementation. No Bootstrap dependency or copied template source was introduced.
+
+A product-wide CSS refinement layer is now applied through the shared head to public, auth, student, learning and admin layouts. It refines public course/product cards and details, filters, app navigation, student welcome/stat surfaces, admin navigation, auth surfaces and lesson workspace. Existing view markup and server-side contracts were left unchanged in this pass.
+
+**Current validation status:** CSS brace counts are balanced (254/254). Browser rendering at desktop/tablet/mobile, interactive state review, PHP lint and local tests have not yet been performed in this environment. Do not treat the redesign as visually accepted until those checks are completed.
+
+### Next implementation/QA steps
+- Inspect real homepage output with populated CMS blocks and compare section composition against the intended Mentor-inspired direction.
+- Review all public pages, including cart and checkout, at mobile/tablet/desktop widths.
+- Review student dashboard, AI companion, lesson player and all student subpages.
+- Review admin dashboard, CMS/page builder and CRUD screens without reducing operational density.
+- Correct any selector conflicts or inaccessible contrast discovered in browser inspection.
+- Run PHP lint across PHP files and the local test harness; record exact results.
