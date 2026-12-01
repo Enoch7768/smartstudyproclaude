@@ -1,11 +1,11 @@
-<section class="section tight"><div class="container">
-  <h1>Checkout</h1>
+<section class="section tight ssp-commerce-page ssp-checkout-page"><div class="container ssp-commerce-container">
+  <header class="ssp-commerce-heading"><span class="ssp-commerce-kicker">Almost there</span><h1>Secure checkout</h1><p>Confirm your details and review your order before payment.</p></header>
   <?php if ($totals['has_errors']): ?><div class="alert alert-warning"><?= icon('alert') ?><div>Some items are unavailable. <a href="/cart">Review your cart</a>.</div></div><?php endif; ?>
-  <form method="post" action="/checkout" class="detail-grid" novalidate>
+  <form method="post" action="/checkout" class="detail-grid ssp-checkout-grid" novalidate>
     <?= csrf_field() ?>
     <div class="stack">
       <?php component('form-errors'); ?>
-      <div class="card">
+      <div class="card ssp-checkout-panel">
         <h3>Billing contact</h3>
         <div class="form-grid">
           <?= form_field('billing_name', 'Full name', ['required' => true, 'value' => $user['name'], 'autocomplete' => 'name']) ?>
@@ -45,7 +45,7 @@
       </div>
       <?php endif; ?>
     </div>
-    <aside class="card sticky-card">
+    <aside class="card sticky-card ssp-commerce-summary ssp-checkout-summary">
       <h3>Order summary</h3>
       <ul style="list-style:none;padding:0;margin:0 0 1rem" class="stack">
         <?php foreach ($lines as $l): ?><li class="row between" style="gap:.5rem"><span><?= e($l['name']) ?><?= $l['quantity'] > 1 ? ' × ' . (int) $l['quantity'] : '' ?></span><span class="num"><?= e(money((int) $l['total_minor'], $l['currency'])) ?></span></li><?php endforeach; ?>
