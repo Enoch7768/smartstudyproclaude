@@ -1,6 +1,6 @@
 <div class="page-head ssp-admin-page-head"><h1>Settings</h1></div>
 <?php component('form-errors'); ?>
-<div class="grid cols-2" style="align-items:start">
+<div class="grid cols-2 ssp-admin-settings-grid" style="align-items:start">
 <form class="card ssp-admin-form" method="post" action="/admin/settings" novalidate><?= csrf_field() ?>
   <h3>Site and contact</h3>
   <?= form_field('site_tagline', 'Tagline', ['required' => true, 'value' => $tagline]) ?>
