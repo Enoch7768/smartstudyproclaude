@@ -62,16 +62,13 @@ This milestone changes presentation and responsive behavior only. No backend, sc
 3. **Public page headers — applied:** catalogue, course/product details and CMS page-title bands use the original Smartbase navy treatment.
 4. **Remaining validation:** inspect each view family and all interactive/dark/responsive states, then fix any page-specific drift.
 
-## Original implementation phases (remaining work)
+## Remaining work
 
-1. **Foundations:** inspect the full shared CSS and all layout shells; establish a global Smartbase token layer; unify typography, theme, focus, buttons, fields, badges, cards, tables, alerts and navigation primitives. Remove conflicting teal/beige/serif defaults only after mapping their consumers.
-2. **Shared shells:** apply the real logo, brand identity, navigation, page title, spacing and responsive behavior to public, auth, student, learn and admin layouts. Preserve the admin's information architecture and the study player's focused layout.
-3. **Public and commerce:** verify all public templates, catalogue/detail, cart, checkout, payment and verification states inherit the same foundation; preserve CMS blocks and original homepage composition.
-4. **Authentication:** refine login/register/forgot/reset form composition and states.
-5. **Student workspace:** unify dashboard and all student subpages, including library/reader, assessments/results, certificates, orders, notifications, account and AI.
-6. **Learning player:** unify course outline, lesson reading/media, progress, completion and bookmark states.
-7. **Admin and CMS:** apply the Smartbase visual system to all admin CRUD/list/detail/editor screens, media, reports, settings and diagnostics without reducing information density or changing functionality.
-8. **Regression and review:** re-fetch changed files, run PHP lint and the repository's local test harness if a local runtime is available, inspect route/template coverage, review dark mode and responsive CSS, and use a browser for actual visual checks if available. Record unverified checks honestly.
+1. Review all 79 view templates for page-specific overrides, inline styling and component consistency.
+2. Validate all public and commerce flows, authentication states, student routes, lesson states, admin CRUD/editor screens and developer diagnostics.
+3. Verify light/dark themes, compact/tablet/desktop widths, keyboard navigation, focus visibility, labels, contrast and reduced-motion behavior.
+4. Run PHP lint and the local test harness if a local checkout/runtime is available; do not use GitHub Actions as a substitute.
+5. Perform an independent source review, update the changelog and record any browser/runtime checks that could not be performed.
 
 ## Change control
 
