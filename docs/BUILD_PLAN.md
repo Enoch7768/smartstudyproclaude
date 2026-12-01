@@ -295,3 +295,8 @@ The user rejected the template-like, card-heavy direction and approved a more di
 3. Rework the learning player for focused, immersive study.
 4. Give admin a precise, dense professional interface with task-oriented navigation and fewer decorative panels.
 5. Consolidate remaining legacy style rules as each page family is redesigned; validate real browser behavior before acceptance.
+
+
+### Student dashboard art direction — applied
+
+The student overview now reads as a personal learning home: focused next step, progress-led metric strip, editorial course list, upcoming sessions, activity timeline and milestone list. The repeated stat/card grid has been removed from this page. Existing progress values, routes, course/session links, pending orders, history, achievements and empty states remain intact. Browser validation remains outstanding.
