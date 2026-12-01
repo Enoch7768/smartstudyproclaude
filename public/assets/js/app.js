@@ -163,6 +163,22 @@
         var panel = sidePanels[index];
         if (panel && panel.classList.contains('open')) closeDisclosure(button, panel, true);
       });
+      return;
+    }
+    if (e.key !== 'Tab' || !mobileLayout.matches) return;
+    var activePanel = (navPanel && navPanel.classList.contains('open') && navPanel) ||
+      sidePanels.find(function (panel) { return panel && panel.classList.contains('open'); });
+    if (!activePanel) return;
+    var focusable = activePanel.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    if (!focusable.length) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !activePanel.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
     }
   });
 
