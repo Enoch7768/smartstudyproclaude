@@ -312,3 +312,9 @@ The generic course-card grid has been replaced with a numbered editorial catalog
 ## Study resource shop art direction — applied
 
 The product catalogue now uses an editorial resource index instead of repeated product cards. Product details distinguish digital read/download access from physical stock and delivery, with a dedicated purchase rail. Search, sorting, pagination, ownership, pricing, inventory, cart and CSRF contracts remain unchanged. Browser and checkout validation remain pending.
+
+
+
+## Focused lesson player art direction — applied
+
+The learning player now prioritizes the lesson itself: course/section context, lesson title, a dedicated media stage, a readable content column and distinct bookmark/completion/navigation controls. Video, audio, image, PDF, downloadable resource and assessment branches remain intact, as do preview, CSRF, progress and next/previous behavior. Browser and media playback validation remain pending.
