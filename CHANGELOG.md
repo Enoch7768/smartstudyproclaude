@@ -211,3 +211,11 @@
 - Tightened operational typography, numeric alignment, status/action contrast, responsive spacing and keyboard focus states. Dark mode uses the same restrained palette logic.
 - Reworked dashboard ledger, attention queue, workbench and operations lists with tabular figures, quieter dividers and purposeful hover states.
 - Replaced generic management copy with concrete descriptions of the actual course, product and CMS work. No application data, routes, permissions or workflow logic changed.
+
+
+## 2026-12-01 — Student learning workspace design pass
+
+- Replaced the large navy dashboard slab with a neutral progress-led focus area; reserved navy for the primary continuation action and orange for progress/action signals.
+- Rebalanced the student shell, course list, session dates, activity and achievement rows around warm paper, ink and hairline dividers.
+- Removed decorative monogram treatment and replaced motivational filler with clear, task-specific learning language. Preserved all live user values, progress calculations, destinations, order notices and empty states.
+- Added responsive and dark-theme treatment with reduced-motion support. Runtime validation remains outstanding.
