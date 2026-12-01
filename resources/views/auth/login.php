@@ -1,7 +1,7 @@
 <span class="eyebrow">Welcome back</span>
 <h1 style="font-size:2rem">Sign in</h1>
 <?php if (!empty($expired)): ?><div class="alert alert-info"><?= icon('info') ?><div>Your session expired. Please sign in again.</div></div><?php endif; ?>
-<form method="post" action="/login" novalidate>
+<form class="ssp-auth-form" method="post" action="/login" novalidate>
   <?= csrf_field() ?>
   <?php component('form-errors'); ?>
   <?= form_field('email', 'Email address', ['type' => 'email', 'required' => true, 'autocomplete' => 'username', 'autofocus' => true]) ?>
