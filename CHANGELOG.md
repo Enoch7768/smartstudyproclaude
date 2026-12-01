@@ -306,3 +306,10 @@
 - Corrected an over-escaped fully qualified `App\\Support\\Str` namespace in the public product catalogue view that caused PHP 8.2 lint to fail.
 - No routes, data, pricing, filtering, pagination or product behavior changed.
 - GitHub Actions is being rerun against the updated main branch; migration and test results must be checked separately after lint passes.
+
+
+## 2026-12-01 — Follow-up PHP syntax repair
+
+- Corrected over-escaped `App\\Services\\CourseService` and `App\\Support\\Str` namespaces in the public course catalogue view after the next CI lint run exposed the same escaping defect.
+- Course filters, delivery/level labels, descriptions, prices, pagination and routes are unchanged.
+- Rechecking the full PHP lint, fresh database migration and test suite on GitHub Actions.
