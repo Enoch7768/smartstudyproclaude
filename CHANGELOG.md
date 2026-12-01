@@ -113,3 +113,12 @@
 - Preserved cart update/remove forms, item identifiers, physical-product quantity controls, shipping address fields, billing fields, payment provider values, free-enrolment behavior, CSRF fields and server-confirmed totals.
 - No controller, service, route, database or payment logic was changed.
 - Source structure checks only; browser checkout, payment-provider and physical-delivery regression testing remain outstanding.
+
+
+## 2026-12-01 — Student workspace subpage redesign
+
+- Extended the student visual system across My Courses, Bookmarks, Assessments, assessment attempts, Certificates, Orders, Order Details, Account, Notifications and the AI companion.
+- Improved course cards, saved-lesson rows, data tables, certificate panels, account forms, order summaries, assessment question choices, notification rows and the chat/conversation workspace.
+- Added responsive layouts and dark-theme treatments while preserving the existing page data, routes, actions, CSRF fields, assessment timing/submission, order/payment controls, profile and preference forms, notification behavior and AI usage limits.
+- No student controllers, services, routes, database structures or business rules were changed.
+- Browser and interactive regression checks remain outstanding.
