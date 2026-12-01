@@ -234,3 +234,10 @@
 - Normalized the public design tokens to the warm-paper/ink palette and removed decorative shadow tokens.
 - Removed gradient treatments from shared title bands, calls to action, hero overlays, footer accents and authentication surfaces; replaced them with deliberate solid brand or neutral fields.
 - Removed soft floating-card treatment from shared public card components in favor of square geometry, hairline borders and direct interaction states.
+
+
+## 2026-12-01 — Shared interface restraint pass
+
+- Removed remaining ornamental ring motifs and heavy card hover elevation from shared public/authentication/student components.
+- Reduced corner radii and eliminated decorative shadows in catalogue, commerce, account, notification, AI chat and authentication surfaces; action and focus feedback remains visible through color, border and outline changes.
+- Kept the lesson/media stage dark where contrast serves playback, while the surrounding application remains neutral.
