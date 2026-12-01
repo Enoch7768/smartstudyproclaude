@@ -203,3 +203,11 @@
 - Re-composed the CMS page builder with clearer block accordions, field spacing and a distinct page-settings/revision rail. Responsive layouts keep page controls accessible on smaller screens.
 - Preserved every existing editor field, option source, form action, multipart upload, CSRF token, section/lesson reorder/delete action, publication action, revision restore, block schema and page preview route. No editor business logic changed.
 - Browser interaction, media upload and publish/restore checks remain outstanding.
+
+
+## 2026-12-01 — Principal design pass: administration system
+
+- Rebuilt the admin shell around warm paper, ink and hairline structure; removed the heavy purple sidebar treatment and rounded navigation surfaces.
+- Tightened operational typography, numeric alignment, status/action contrast, responsive spacing and keyboard focus states. Dark mode uses the same restrained palette logic.
+- Reworked dashboard ledger, attention queue, workbench and operations lists with tabular figures, quieter dividers and purposeful hover states.
+- Replaced generic management copy with concrete descriptions of the actual course, product and CMS work. No application data, routes, permissions or workflow logic changed.
