@@ -344,3 +344,8 @@ Administration now uses a warm neutral system with ink typography, hairline divi
 ## Student learning workspace — applied
 
 Dashboard hierarchy now prioritizes resume-learning, progress, active enrolments and scheduled sessions on a neutral surface. Accent usage is restrained; decorative filler was removed. Existing user-specific values, routes, actions and progress behavior remain intact. Browser validation remains pending.
+
+
+## Public discovery pages — applied
+
+Course and resource catalogues now share a neutral editorial visual system while keeping their distinct metadata and access/delivery distinctions. Existing filters, sorting, pagination, prices and destinations are preserved. Responsive and dark styles are included; browser validation remains pending.
