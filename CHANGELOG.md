@@ -150,3 +150,13 @@
 - Preserved all server-rendered values and actions: current course and progress, course/session destinations, streak activity, weekly goal, course count, certificates, pending order links, recent lesson history, achievements and empty states.
 - Replaced the old dashboard-specific CSS rules instead of layering the previous card grid beneath the new composition.
 - No student controller, service, route, data or persistence logic changed. Browser interaction and responsive checks remain pending.
+
+
+
+## 2026-12-01 — Course discovery and detail art direction
+
+- Replaced the course catalogue's repeated three-column card grid with a numbered editorial course index, image-led entries, clear delivery/category/level metadata and direct course exploration links.
+- Reworked the course finder as a restrained, two-part search and filter area with compact controls and clearer result context.
+- Re-composed course detail as a long-form learning story with an asymmetric cover, numbered content chapters, outcomes, requirements, curriculum and session index; separated the enrolment decision into a quiet sticky purchase rail.
+- Preserved all GET filter names, sorting, pagination, course prices, delivery labels, course/lesson/session values, enrollment conditions, cart form action, hidden fields and CSRF protection. No controller, service, route or data changes.
+- Added responsive layouts and reduced-motion handling. Browser screenshots, actual PHP lint and live enrolment flow verification remain outstanding.
