@@ -1,5 +1,5 @@
-<div class="page-head"><h1>New product</h1></div>
-<form class="card" method="post" action="/admin/products" novalidate style="max-width:760px"><?= csrf_field() ?>
+<div class="page-head ssp-admin-page-head"><h1>New product</h1></div>
+<form class="card ssp-admin-form" method="post" action="/admin/products" novalidate style="max-width:760px"><?= csrf_field() ?>
   <?php component('form-errors'); ?>
   <?= form_field('name', 'Name', ['required' => true]) ?>
   <?= form_field('product_type', 'Kind', ['type' => 'select', 'required' => true, 'options' => ['digital' => 'Digital (read online or download)', 'physical' => 'Physical (delivered)'], 'help' => 'This cannot be changed later.']) ?>
