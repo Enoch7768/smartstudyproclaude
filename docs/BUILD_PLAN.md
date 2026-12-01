@@ -258,3 +258,8 @@ The cart now has a clearer item-review layout and order summary. Checkout uses s
 ## Student workspace subpage pass — applied
 
 Page-level presentation refinements now cover My Courses, Bookmarks, Assessments and attempts, Certificates, Orders and order detail, Account, Notifications and AI companion. The pass improves cards, tables, forms, question choices, order summaries and conversation surfaces with responsive and dark-theme styles. Existing routes, actions, data, CSRF, assessment submission/timing, order/payment controls, account preferences and AI usage handling remain unchanged. Browser and workflow validation remain outstanding.
+
+
+## Administrator management page pass — applied
+
+The admin consistency pass now covers course/product management and editors, order lists/detail, payments, reimbursements, student lists/profiles, live-session management and settings. It standardizes page headings, filters, tables, editor panels, tabs and responsive forms. Existing filters, CRUD actions, uploads, publishing, reconciliation, shipments, online-only reimbursement eligibility, student status, session operations, settings and CSRF remain intact. No backend changes were made. Browser and admin workflow verification remain outstanding.
