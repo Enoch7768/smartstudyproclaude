@@ -131,3 +131,13 @@
 - Preserved operational data, filters, editor fields, upload forms, publish/unpublish actions, payment reconciliation, shipment and reimbursement controls, student status actions, session scheduling/cancellation, settings forms and CSRF protection.
 - Kept the existing single-administrator permission model and all backend/controller behavior unchanged.
 - Browser review and admin workflow regression checks remain outstanding.
+
+
+## 2026-12-01 — SmartStudyPro art-direction reset
+
+- Rejected the generic, card-heavy Mentor-style treatment as the final visual direction and established a distinctive product-art-direction standard informed by (but not copying) Apple, Spotify, Samsung and Vercel.
+- Rebuilt the homepage hero as a typographic, asymmetric image composition; changed learning formats to an editorial index and features to a structured list.
+- Reworked public navigation with restrained type, fine active-state indicators and a precise square action.
+- Removed the prior homepage/header selector rules from the stylesheet before defining the new composition; retained the remaining page-family styling while those areas await redesign.
+- Kept the existing CMS content fields, image lookup, routes, CTAs, theme behavior and backend contracts intact.
+- Browser review and real responsive validation remain pending; no visual acceptance is claimed yet.
