@@ -141,3 +141,12 @@
 - Removed the prior homepage/header selector rules from the stylesheet before defining the new composition; retained the remaining page-family styling while those areas await redesign.
 - Kept the existing CMS content fields, image lookup, routes, CTAs, theme behavior and backend contracts intact.
 - Browser review and real responsive validation remain pending; no visual acceptance is claimed yet.
+
+
+## 2026-12-01 — Personal learning home redesign
+
+- Rebuilt the student overview around a personal greeting, focused next-step area, progress-led metrics strip, editorial course rows, session schedule, recent activity and milestone list.
+- Removed the previous four-card statistic grid and repeated course/session cards from the dashboard composition.
+- Preserved all server-rendered values and actions: current course and progress, course/session destinations, streak activity, weekly goal, course count, certificates, pending order links, recent lesson history, achievements and empty states.
+- Replaced the old dashboard-specific CSS rules instead of layering the previous card grid beneath the new composition.
+- No student controller, service, route, data or persistence logic changed. Browser interaction and responsive checks remain pending.
