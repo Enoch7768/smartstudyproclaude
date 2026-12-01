@@ -349,3 +349,8 @@ Dashboard hierarchy now prioritizes resume-learning, progress, active enrolments
 ## Public discovery pages — applied
 
 Course and resource catalogues now share a neutral editorial visual system while keeping their distinct metadata and access/delivery distinctions. Existing filters, sorting, pagination, prices and destinations are preserved. Responsive and dark styles are included; browser validation remains pending.
+
+
+## Shared brand-system cleanup — applied
+
+Public design tokens now use the committed warm neutral palette. Shared components no longer rely on decorative gradient fills, glow-like shadows or large rounded card surfaces. Brand navy and orange remain semantic anchors. Visual QA across all routes is still required.
