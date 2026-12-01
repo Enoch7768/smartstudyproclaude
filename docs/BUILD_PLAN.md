@@ -354,3 +354,8 @@ Course and resource catalogues now share a neutral editorial visual system while
 ## Shared brand-system cleanup — applied
 
 Public design tokens now use the committed warm neutral palette. Shared components no longer rely on decorative gradient fills, glow-like shadows or large rounded card surfaces. Brand navy and orange remain semantic anchors. Visual QA across all routes is still required.
+
+
+## Shared interface restraint — applied
+
+Remaining shared components have been aligned with the no-gradient, low-shadow, hairline-first direction. Authentication, commerce and student subpages now use quieter geometry and clear focus/hover feedback. Media stages retain dark contrast for content visibility. Cross-route visual QA remains pending.
