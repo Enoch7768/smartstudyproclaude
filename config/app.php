@@ -1,0 +1,21 @@
+<?php
+
+return [
+    'name' => env('APP_NAME', 'SmartStudyPro'),
+    'env' => env('APP_ENV', 'production'),
+    'debug' => env('APP_DEBUG', false) === true,
+    'url' => rtrim((string) env('APP_URL', 'http://localhost:3000'), '/'),
+    'timezone' => env('APP_TIMEZONE', 'Africa/Kampala'),
+    'currency' => strtoupper((string) env('APP_CURRENCY', 'UGX')),
+    'admin_email' => env('ADMIN_EMAIL'),
+    'developer_emails' => array_values(array_filter(array_map(fn ($e) => strtolower(trim($e)), explode(',', (string) env('DEVELOPER_EMAILS', ''))))),
+    'trusted_proxy' => env('TRUSTED_PROXY', false) === true,
+    'session' => [
+        'idle_minutes' => (int) env('SESSION_IDLE_MINUTES', 120),
+        'absolute_hours' => (int) env('SESSION_ABSOLUTE_HOURS', 12),
+    ],
+    'mail' => [
+        'driver' => env('MAIL_DRIVER', 'log'),
+        'from' => env('MAIL_FROM', 'no-reply@smartstudypro.local'),
+    ],
+];

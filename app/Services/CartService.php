@@ -1,0 +1,224 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Support\Clock;
+use App\Support\Str;
+use RuntimeException;
+
+final class CartService
+{
+    public function __construct(private CourseService $courses = new CourseService(), private ProductService $products = new ProductService())
+    {
+    }
+
+    private function sessionKey(): string
+    {
+        $key = session()->get('cart_key');
+        if (!is_string($key) || $key === '') {
+            $key = Str::token(16);
+            session()->put('cart_key', $key);
+        }
+        return $key;
+    }
+
+    public function cart(bool $create = true): ?array
+    {
+        $userId = auth()->id();
+        if ($userId) {
+            $cart = db()->one("SELECT * FROM carts WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1", [$userId]);
+        } else {
+            $hash = hash('sha256', $this->sessionKey());
+            $cart = db()->one("SELECT * FROM carts WHERE user_id IS NULL AND session_key_hash = ? AND status = 'active' ORDER BY id DESC LIMIT 1", [$hash]);
+        }
+        if ($cart || !$create) {
+            return $cart;
+        }
+        $now = Clock::nowUtc();
+        $id = db()->insert('carts', [
+            'user_id' => $userId,
+            'session_key_hash' => $userId ? null : hash('sha256', $this->sessionKey()),
+            'status' => 'active', 'created_at' => $now, 'updated_at' => $now,
+        ]);
+        return db()->one('SELECT * FROM carts WHERE id = ?', [$id]);
+    }
+
+    public function mergeGuestCart(?string $guestKey, int $userId): void
+    {
+        if (!$guestKey) {
+            return;
+        }
+        $guest = db()->one("SELECT * FROM carts WHERE user_id IS NULL AND session_key_hash = ? AND status = 'active' ORDER BY id DESC LIMIT 1", [hash('sha256', $guestKey)]);
+        if (!$guest) {
+            return;
+        }
+        $userCart = db()->one("SELECT * FROM carts WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1", [$userId]);
+        if (!$userCart) {
+            db()->update('carts', ['user_id' => $userId, 'session_key_hash' => null, 'updated_at' => Clock::nowUtc()], 'id = ?', [$guest['id']]);
+            return;
+        }
+        foreach (db()->all('SELECT * FROM cart_items WHERE cart_id = ?', [$guest['id']]) as $item) {
+            db()->run(
+                'INSERT OR IGNORE INTO cart_items (cart_id, item_type, item_id, access_type, quantity, created_at, updated_at) VALUES (?,?,?,?,?,?,?)',
+                [$userCart['id'], $item['item_type'], $item['item_id'], $item['access_type'], $item['quantity'], Clock::nowUtc(), Clock::nowUtc()]
+            );
+        }
+        db()->update('carts', ['status' => 'abandoned', 'updated_at' => Clock::nowUtc()], 'id = ?', [$guest['id']]);
+    }
+
+    public function add(string $type, int $id, ?string $access, int $quantity): void
+    {
+        $quantity = max(1, min(20, $quantity));
+        $line = $this->resolve(['item_type' => $type, 'item_id' => $id, 'access_type' => $access, 'quantity' => $quantity, 'id' => 0]);
+        if (!empty($line['error'])) {
+            throw new RuntimeException($line['error']);
+        }
+        $cart = $this->cart();
+        $existingCurrencies = array_unique(array_map(fn ($l) => $l['currency'], array_filter($this->lines(), fn ($l) => empty($l['error']))));
+        if ($existingCurrencies && !in_array($line['currency'], $existingCurrencies, true)) {
+            throw new RuntimeException('Your cart can only contain items priced in one currency. Check out first or remove the other items.');
+        }
+        if ($type === 'course' || $line['kind'] === 'product:digital') {
+            $quantity = 1;
+        }
+        if ($line['kind'] === 'product:physical' && $line['stock'] !== null && $quantity > $line['stock']) {
+            throw new RuntimeException('Only ' . $line['stock'] . ' left in stock.');
+        }
+        $now = Clock::nowUtc();
+        $existing = db()->one(
+            'SELECT * FROM cart_items WHERE cart_id = ? AND item_type = ? AND item_id = ? AND COALESCE(access_type, "") = COALESCE(?, "")',
+            [$cart['id'], $type, $id, $access]
+        );
+        if ($existing) {
+            if ($line['kind'] === 'product:physical') {
+                $newQty = min(20, $existing['quantity'] + $quantity);
+                if ($line['stock'] !== null && $newQty > $line['stock']) {
+                    throw new RuntimeException('Only ' . $line['stock'] . ' left in stock.');
+                }
+                db()->update('cart_items', ['quantity' => $newQty, 'updated_at' => $now], 'id = ?', [$existing['id']]);
+            }
+        } else {
+            db()->insert('cart_items', ['cart_id' => $cart['id'], 'item_type' => $type, 'item_id' => $id, 'access_type' => $access, 'quantity' => $quantity, 'created_at' => $now, 'updated_at' => $now]);
+        }
+        db()->update('carts', ['updated_at' => $now], 'id = ?', [$cart['id']]);
+    }
+
+    public function update(int $itemId, int $quantity): void
+    {
+        $cart = $this->cart(false);
+        if (!$cart) {
+            return;
+        }
+        $item = db()->one('SELECT * FROM cart_items WHERE id = ? AND cart_id = ?', [$itemId, $cart['id']]);
+        if (!$item) {
+            return;
+        }
+        $line = $this->resolve($item);
+        if (($line['kind'] ?? '') !== 'product:physical') {
+            return;
+        }
+        $quantity = max(1, min(20, $quantity));
+        if ($line['stock'] !== null && $quantity > $line['stock']) {
+            throw new RuntimeException('Only ' . $line['stock'] . ' left in stock.');
+        }
+        db()->update('cart_items', ['quantity' => $quantity, 'updated_at' => Clock::nowUtc()], 'id = ?', [$itemId]);
+    }
+
+    public function remove(int $itemId): void
+    {
+        $cart = $this->cart(false);
+        if ($cart) {
+            db()->run('DELETE FROM cart_items WHERE id = ? AND cart_id = ?', [$itemId, $cart['id']]);
+        }
+    }
+
+    public function count(): int
+    {
+        $cart = $this->cart(false);
+        return $cart ? (int) db()->value('SELECT COALESCE(SUM(quantity), 0) FROM cart_items WHERE cart_id = ?', [$cart['id']]) : 0;
+    }
+
+    public function lines(?array $cart = null): array
+    {
+        $cart ??= $this->cart(false);
+        if (!$cart) {
+            return [];
+        }
+        return array_map([$this, 'resolve'], db()->all('SELECT * FROM cart_items WHERE cart_id = ? ORDER BY id', [$cart['id']]));
+    }
+
+    public function resolve(array $item): array
+    {
+        $base = ['id' => (int) $item['id'], 'item_type' => $item['item_type'], 'item_id' => (int) $item['item_id'], 'access_type' => $item['access_type'], 'quantity' => (int) $item['quantity']];
+        if ($item['item_type'] === 'course') {
+            $course = $this->courses->find((int) $item['item_id']);
+            if (!$course || $course['status'] !== 'published') {
+                return $base + ['error' => 'This course is no longer available.', 'name' => $course['title'] ?? 'Course', 'currency' => config('app.currency'), 'unit_minor' => 0, 'total_minor' => 0, 'delivery_minor' => 0, 'kind' => 'course:app', 'stock' => null, 'slug' => $course['slug'] ?? ''];
+            }
+            $error = null;
+            $userId = auth()->id();
+            if ($userId && $this->courses->activeEnrollment($userId, (int) $course['id'])) {
+                $error = 'You are already enrolled in this course.';
+            }
+            return $base + [
+                'name' => $course['title'], 'slug' => $course['slug'], 'kind' => 'course:' . $course['delivery_type'], 'currency' => $course['currency'],
+                'unit_minor' => (int) $course['effective_minor'], 'quantity' => 1, 'total_minor' => (int) $course['effective_minor'], 'delivery_minor' => 0,
+                'stock' => null, 'detail' => CourseService::DELIVERY[$course['delivery_type']], 'error' => $error,
+                'cover' => $course['cover_public_id'], 'seed' => $course['id'],
+            ];
+        }
+        $product = $this->products->find((int) $item['item_id']);
+        $unavailable = $base + ['error' => 'This product is no longer available.', 'name' => $product['name'] ?? 'Product', 'currency' => config('app.currency'), 'unit_minor' => 0, 'total_minor' => 0, 'delivery_minor' => 0, 'kind' => 'product:digital', 'stock' => null, 'slug' => $product['slug'] ?? ''];
+        if (!$product || $product['status'] !== 'published') {
+            return $unavailable;
+        }
+        $access = $product['product_type'] === 'physical' ? 'standard' : (string) $item['access_type'];
+        $price = $this->products->priceFor($product, $access);
+        if ($price === null || ($product['product_type'] === 'digital' && !in_array($access, ['read', 'download'], true))) {
+            return $unavailable;
+        }
+        $error = null;
+        $kind = 'product:' . $product['product_type'];
+        $stock = null;
+        $qty = (int) $item['quantity'];
+        if ($product['product_type'] === 'physical') {
+            $stock = max(0, (int) ($product['stock'] ?? 0));
+            if ($stock < 1) {
+                $error = 'This product is out of stock.';
+            } elseif ($qty > $stock) {
+                $error = 'Only ' . $stock . ' left in stock.';
+            }
+        } else {
+            $qty = 1;
+            $userId = auth()->id();
+            if ($userId && $this->products->entitlement($userId, (int) $product['id'], $access)) {
+                $error = 'You already have this access.';
+            }
+        }
+        return $base + [
+            'name' => $product['name'], 'slug' => $product['slug'], 'kind' => $kind, 'currency' => $product['currency'], 'access_type' => $product['product_type'] === 'physical' ? null : $access,
+            'unit_minor' => $price, 'quantity' => $qty, 'total_minor' => $price * $qty, 'delivery_minor' => $product['product_type'] === 'physical' ? (int) $product['delivery_fee_minor'] : 0,
+            'stock' => $stock, 'detail' => $product['product_type'] === 'physical' ? 'Physical item' : ($access === 'read' ? 'Online reading access' : 'Download access'),
+            'error' => $error, 'cover' => $product['cover_public_id'], 'seed' => $product['id'] + 1000,
+        ];
+    }
+
+    public function totals(array $lines): array
+    {
+        $valid = array_filter($lines, fn ($l) => empty($l['error']));
+        $subtotal = array_sum(array_column($valid, 'total_minor'));
+        $delivery = array_sum(array_column($valid, 'delivery_minor'));
+        $currency = $valid ? reset($valid)['currency'] : (string) config('app.currency');
+        return [
+            'subtotal_minor' => $subtotal,
+            'delivery_minor' => $delivery,
+            'total_minor' => $subtotal + $delivery,
+            'currency' => $currency,
+            'has_physical' => (bool) array_filter($valid, fn ($l) => $l['kind'] === 'product:physical'),
+            'has_errors' => count($valid) !== count($lines),
+            'count' => count($valid),
+        ];
+    }
+}

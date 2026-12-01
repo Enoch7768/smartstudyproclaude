@@ -1,0 +1,45 @@
+# Deployment
+
+## Shared hosting (cPanel) or any LAMP host
+
+1. Create a domain or subdomain and, if the host allows it, set its document root to the `public/` folder. If it does not, upload the whole project to the web root: the root `.htaccess` blocks `app/`, `config/`, `database/`, `storage/` and friends and forwards everything else to `public/`.
+2. Upload the project. Do not upload your local `.env` or `storage/database`.
+3. Copy `.env.example` to `.env` and set at least:
+   - `APP_ENV=production`, `APP_DEBUG=false`
+   - `APP_URL=https://your-domain` (https is required for secure cookies and HSTS)
+   - `MAIL_DRIVER=mail` (or keep `log` until mail is set up) and `MAIL_FROM`
+   - `DEVELOPER_EMAILS=you@example.com`
+   - payment provider credentials
+   - leave `DEMO_PAYMENTS_ALLOWED` unset or `false`
+4. Make `storage/` writable by the web user (`chmod -R 750 storage`, owner = web user).
+5. From SSH or the cPanel terminal, run:
+   ```
+   php tools/provision.php
+   php tools/create-admin.php --email=you@example.com --name="Your Name"
+   ```
+   If you have no terminal, run the same files once through a temporary cron job, then remove it.
+6. Open `/admin/diagnostics` (as a developer account) and confirm every health check is green.
+7. Add a daily cron job for backups: `php /path/to/tools/backup.php --keep=14`. Also copy `storage/uploads` off the server regularly; the backup tool covers the database only.
+
+## Production checklist
+
+- [ ] HTTPS works and `APP_URL` starts with `https://`
+- [ ] `APP_ENV=production`, debug off (diagnostics shows both)
+- [ ] The admin password is not the temporary one
+- [ ] `.env` is not reachable in a browser (`/.env` must return 404)
+- [ ] Privacy policy and terms reviewed by a qualified person and edited in Pages
+- [ ] Payment provider is in live mode, return URL and webhook URL set in the provider dashboard
+  - PayPal webhook: `https://your-domain/payments/webhook/paypal`, set `PAYPAL_WEBHOOK_ID`
+- [ ] A test purchase completed end to end with a small real amount, then reimbursed
+- [ ] Backup cron running and a restore tried once (copy a backup over `storage/database/smartstudypro.sqlite`)
+- [ ] Contact email in Settings is monitored
+
+## Updating
+
+1. Take a backup (`php tools/backup.php`). The migration tool also makes one automatically.
+2. Upload the new files (keep `.env` and `storage/`).
+3. `php tools/provision.php`
+
+## SQLite notes
+
+SQLite handles a school-sized site comfortably. The app uses short transactions and a 5 second busy timeout. Set `DB_WAL=true` if your host's filesystem supports WAL (not network drives). If traffic outgrows SQLite, the data layer is isolated in `app/Core/Database.php`, but moving to MySQL would need the SQL reviewed (partial unique indexes and a few SQLite functions are used).

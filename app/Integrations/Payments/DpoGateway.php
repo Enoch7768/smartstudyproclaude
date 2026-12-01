@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Integrations\Payments;
+
+use App\Integrations\HttpClient;
+use App\Support\Money;
+use RuntimeException;
+
+final class DpoGateway implements PaymentGatewayInterface
+{
+    public function name(): string
+    {
+        return 'dpo';
+    }
+
+    public function label(): string
+    {
+        return 'Card or mobile money (DPO)';
+    }
+
+    public function configured(): bool
+    {
+        return (string) config('payments.dpo.company_token') !== '' && (string) config('payments.dpo.service_type') !== '';
+    }
+
+    public function supportsCurrency(string $currency): bool
+    {
+        return in_array(strtoupper($currency), (array) config('payments.dpo.currencies', []), true);
+    }
+
+    private function call(string $xml): \SimpleXMLElement
+    {
+        $res = HttpClient::request('POST', 'https://secure.3gdirectpay.com/API/v6/', ['Content-Type' => 'application/xml'], $xml);
+        if ($res['status'] !== 200) {
+            throw new RuntimeException('DPO request failed (HTTP ' . $res['status'] . ').');
+        }
+        $prev = libxml_use_internal_errors(true);
+        $parsed = simplexml_load_string($res['body'], 'SimpleXMLElement', LIBXML_NONET);
+        libxml_use_internal_errors($prev);
+        if ($parsed === false) {
+            throw new RuntimeException('DPO returned an unreadable response.');
+        }
+        return $parsed;
+    }
+
+    public function initialize(array $payment): array
+    {
+        $x = fn (string $v) => htmlspecialchars($v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        $xml = '<?xml version="1.0" encoding="utf-8"?><API3G>'
+            . '<CompanyToken>' . $x((string) config('payments.dpo.company_token')) . '</CompanyToken><Request>createToken</Request><Transaction>'
+            . '<PaymentAmount>' . Money::toDecimal((int) $payment['amount_minor'], $payment['currency']) . '</PaymentAmount>'
+            . '<PaymentCurrency>' . $x($payment['currency']) . '</PaymentCurrency>'
+            . '<CompanyRef>' . $x($payment['public_id']) . '</CompanyRef>'
+            . '<RedirectURL>' . $x(abs_url('/payments/return/' . $payment['public_id'])) . '</RedirectURL>'
+            . '<BackURL>' . $x(abs_url('/payments/cancel/' . $payment['public_id'])) . '</BackURL>'
+            . '<CompanyRefUnique>1</CompanyRefUnique><PTL>30</PTL></Transaction><Services><Service>'
+            . '<ServiceType>' . $x((string) config('payments.dpo.service_type')) . '</ServiceType>'
+            . '<ServiceDescription>' . $x('Order ' . $payment['order_number']) . '</ServiceDescription>'
+            . '<ServiceDate>' . gmdate('Y/m/d H:i') . '</ServiceDate></Service></Services></API3G>';
+        $r = $this->call($xml);
+        if ((string) $r->Result !== '000' || (string) $r->TransToken === '') {
+            throw new RuntimeException('DPO could not create the payment: ' . (string) $r->ResultExplanation);
+        }
+        return ['redirect_url' => 'https://secure.3gdirectpay.com/payv2.php?ID=' . rawurlencode((string) $r->TransToken), 'provider_reference' => (string) $r->TransToken];
+    }
+
+    public function verify(string $reference): array
+    {
+        $xml = '<?xml version="1.0" encoding="utf-8"?><API3G><CompanyToken>' . htmlspecialchars((string) config('payments.dpo.company_token'), ENT_XML1) . '</CompanyToken><Request>verifyToken</Request><TransactionToken>' . htmlspecialchars($reference, ENT_XML1) . '</TransactionToken></API3G>';
+        $r = $this->call($xml);
+        $code = (string) $r->Result;
+        if ($code === '000') {
+            $currency = strtoupper((string) $r->TransactionCurrency);
+            return [
+                'status' => 'successful',
+                'amount_minor' => Money::toMinor((string) $r->TransactionAmount, $currency),
+                'currency' => $currency,
+                'transaction_reference' => (string) ($r->TransactionApproval ?: $r->TransactionRef),
+            ];
+        }
+        if ($code === '900') {
+            return ['status' => 'pending'];
+        }
+        if ($code === '904') {
+            return ['status' => 'cancelled'];
+        }
+        return ['status' => 'failed', 'reason' => 'DPO result ' . $code . ': ' . (string) $r->ResultExplanation];
+    }
+
+    public function processWebhook(array $headers, string $body): array
+    {
+        return ['valid' => false];
+    }
+}

@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Core\Database;
+use App\Core\Logger;
+use App\Integrations\Payments\DemoGateway;
+use App\Integrations\Payments\DpoGateway;
+use App\Integrations\Payments\PaymentGatewayInterface;
+use App\Integrations\Payments\PayPalGateway;
+use App\Support\Clock;
+use App\Support\Str;
+use RuntimeException;
+use Throwable;
+
+final class PaymentService
+{
+    public function __construct(private FulfilmentService $fulfilment = new FulfilmentService(), private OrderService $orders = new OrderService())
+    {
+    }
+
+    public function gateway(string $name): PaymentGatewayInterface
+    {
+        return match ($name) {
+            'demo' => new DemoGateway(),
+            'paypal' => new PayPalGateway(),
+            'dpo' => new DpoGateway(),
+            default => throw new RuntimeException('Unknown payment provider.'),
+        };
+    }
+
+    public function available(string $currency): array
+    {
+        $out = [];
+        foreach (['dpo', 'paypal', 'demo'] as $name) {
+            $g = $this->gateway($name);
+            if ($g->configured() && $g->supportsCurrency($currency)) {
+                $out[$name] = $g;
+            }
+        }
+        return $out;
+    }
+
+    public function initiate(array $order, string $provider): array
+    {
+        if (!in_array($order['status'], ['awaiting_payment', 'pending'], true)) {
+            throw new RuntimeException('This order can no longer be paid.');
+        }
+        $gateway = $this->gateway($provider);
+        if (!$gateway->configured() || !$gateway->supportsCurrency($order['currency'])) {
+            throw new RuntimeException('That payment method is not available for this order.');
+        }
+        $now = Clock::nowUtc();
+        $publicId = Str::publicId();
+        $paymentId = db()->insert('payments', [
+            'public_id' => $publicId, 'order_id' => $order['id'], 'provider' => $provider, 'amount_minor' => $order['total_minor'], 'currency' => $order['currency'],
+            'status' => 'initiated', 'idempotency_key' => Str::token(16), 'created_at' => $now, 'updated_at' => $now,
+        ]);
+        $payment = db()->one('SELECT * FROM payments WHERE id = ?', [$paymentId]);
+        try {
+            $result = $gateway->initialize($payment + ['order_number' => $order['order_number']]);
+        } catch (Throwable $e) {
+            db()->update('payments', ['status' => 'failed', 'failure_reason' => mb_substr($e->getMessage(), 0, 250), 'updated_at' => Clock::nowUtc()], 'id = ?', [$paymentId]);
+            Logger::error('payment.initiate', $e->getMessage(), ['provider' => $provider, 'payment' => $publicId], support_reference());
+            throw new RuntimeException('We could not start the payment. Please try again or choose another method.');
+        }
+        db()->update('payments', ['status' => 'pending', 'provider_reference' => $result['provider_reference'], 'updated_at' => Clock::nowUtc()], 'id = ?', [$paymentId]);
+        return ['payment' => db()->one('SELECT * FROM payments WHERE id = ?', [$paymentId]), 'redirect_url' => $result['redirect_url']];
+    }
+
+    public function completeFree(array $order): void
+    {
+        if ((int) $order['total_minor'] !== 0) {
+            throw new RuntimeException('Order is not free.');
+        }
+        db()->transaction(function (Database $db) use ($order) {
+            $fresh = $db->one('SELECT * FROM orders WHERE id = ?', [$order['id']]);
+            if (!$fresh || !in_array($fresh['status'], ['awaiting_payment', 'pending'], true)) {
+                return;
+            }
+            $now = Clock::nowUtc();
+            $db->insert('payments', [
+                'public_id' => Str::publicId(), 'order_id' => $order['id'], 'provider' => 'free', 'amount_minor' => 0, 'currency' => $order['currency'],
+                'status' => 'successful', 'idempotency_key' => Str::token(16), 'verified_at' => $now, 'created_at' => $now, 'updated_at' => $now,
+            ]);
+            $this->fulfilment->fulfilPaidOrder($db, $fresh);
+        });
+    }
+
+    public function verifyAndApply(array $payment, ?string $eventId = null, ?string $eventType = null): array
+    {
+        if (in_array($payment['status'], ['successful', 'refunded', 'partially_refunded'], true)) {
+            return ['status' => 'successful', 'duplicate' => true];
+        }
+        $gateway = $this->gateway($payment['provider']);
+        try {
+            $result = $gateway->verify((string) $payment['provider_reference']);
+        } catch (Throwable $e) {
+            Logger::error('payment.verify', $e->getMessage(), ['provider' => $payment['provider'], 'payment' => $payment['public_id']], support_reference());
+            return ['status' => 'pending', 'error' => true];
+        }
+        return $this->apply((int) $payment['id'], $result, $eventId, $eventType);
+    }
+
+    public function apply(int $paymentId, array $result, ?string $eventId = null, ?string $eventType = null): array
+    {
+        return db()->transaction(function (Database $db) use ($paymentId, $result, $eventId, $eventType) {
+            $payment = $db->one('SELECT * FROM payments WHERE id = ?', [$paymentId]);
+            if (!$payment) {
+                throw new RuntimeException('Payment not found.');
+            }
+            if ($eventId !== null && $eventId !== '') {
+                $inserted = $db->execute(
+                    'INSERT OR IGNORE INTO payment_events (payment_id, provider, provider_event_id, event_type, processing_status, received_at) VALUES (?,?,?,?,?,?)',
+                    [$paymentId, $payment['provider'], $eventId, $eventType ?? 'unknown', 'received', Clock::nowUtc()]
+                );
+                if ($inserted === 0 && $db->value("SELECT processing_status FROM payment_events WHERE provider = ? AND provider_event_id = ?", [$payment['provider'], $eventId]) === 'processed') {
+                    return ['status' => $payment['status'], 'duplicate' => true];
+                }
+            }
+            if (in_array($payment['status'], ['successful', 'refunded', 'partially_refunded'], true)) {
+                $this->markEvent($db, $payment, $eventId);
+                return ['status' => 'successful', 'duplicate' => true];
+            }
+            $now = Clock::nowUtc();
+            $status = $result['status'] ?? 'failed';
+            if ($status === 'pending') {
+                $db->update('payments', ['updated_at' => $now], 'id = ?', [$paymentId]);
+                return ['status' => 'pending'];
+            }
+            if ($status !== 'successful') {
+                $new = $status === 'cancelled' ? 'cancelled' : 'failed';
+                $db->update('payments', ['status' => $new, 'failure_reason' => mb_substr((string) ($result['reason'] ?? $new), 0, 250), 'updated_at' => $now], 'id = ?', [$paymentId]);
+                $this->markEvent($db, $payment, $eventId);
+                return ['status' => $new];
+            }
+            $order = $db->one('SELECT * FROM orders WHERE id = ?', [$payment['order_id']]);
+            $amountOk = (int) ($result['amount_minor'] ?? -1) === (int) $payment['amount_minor']
+                && strtoupper((string) ($result['currency'] ?? '')) === strtoupper($payment['currency'])
+                && (int) $payment['amount_minor'] === (int) $order['total_minor']
+                && strtoupper($payment['currency']) === strtoupper($order['currency']);
+            if (!$amountOk) {
+                $db->update('payments', ['status' => 'failed', 'failure_reason' => 'amount_or_currency_mismatch', 'updated_at' => $now], 'id = ?', [$paymentId]);
+                Logger::warning('payment.mismatch', 'Verified payment did not match the order', [
+                    'payment' => $payment['public_id'], 'expected' => $payment['amount_minor'] . ' ' . $payment['currency'],
+                    'received' => ($result['amount_minor'] ?? '?') . ' ' . ($result['currency'] ?? '?'),
+                ], support_reference());
+                $this->markEvent($db, $payment, $eventId);
+                return ['status' => 'failed', 'reason' => 'mismatch'];
+            }
+            $db->update('payments', [
+                'status' => 'successful', 'verified_at' => $now, 'transaction_reference' => $result['transaction_reference'] ?? null, 'failure_reason' => null, 'updated_at' => $now,
+            ], 'id = ?', [$paymentId]);
+            if (in_array($order['status'], ['awaiting_payment', 'pending'], true)) {
+                $this->fulfilment->fulfilPaidOrder($db, $order);
+            } else {
+                Logger::warning('payment.orphan', 'Verified payment received for an order that is not payable', ['payment' => $payment['public_id'], 'order' => $order['order_number'], 'order_status' => $order['status']], support_reference());
+            }
+            $this->markEvent($db, $payment, $eventId);
+            return ['status' => 'successful', 'order_id' => (int) $order['id']];
+        });
+    }
+
+    private function markEvent(Database $db, array $payment, ?string $eventId): void
+    {
+        if ($eventId) {
+            $db->run("UPDATE payment_events SET processing_status = 'processed', processed_at = ? WHERE provider = ? AND provider_event_id = ?", [Clock::nowUtc(), $payment['provider'], $eventId]);
+        }
+    }
+
+    public function findByPublicId(string $publicId): ?array
+    {
+        return db()->one('SELECT * FROM payments WHERE public_id = ?', [$publicId]);
+    }
+
+    public function findByReference(string $provider, string $reference): ?array
+    {
+        return db()->one('SELECT * FROM payments WHERE provider = ? AND provider_reference = ?', [$provider, $reference]);
+    }
+
+    public function reconcilePending(): array
+    {
+        $summary = ['checked' => 0, 'successful' => 0, 'failed' => 0, 'pending' => 0];
+        foreach (db()->all("SELECT * FROM payments WHERE status = 'pending' AND provider != 'free' ORDER BY id LIMIT 50") as $payment) {
+            $summary['checked']++;
+            $r = $this->verifyAndApply($payment);
+            $key = in_array($r['status'], ['successful'], true) ? 'successful' : (in_array($r['status'], ['failed', 'cancelled'], true) ? 'failed' : 'pending');
+            $summary[$key]++;
+        }
+        return $summary;
+    }
+}

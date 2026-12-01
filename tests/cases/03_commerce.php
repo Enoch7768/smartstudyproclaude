@@ -1,0 +1,109 @@
+<?php
+
+use App\Integrations\Payments\DemoGateway;
+use App\Services\CartService;
+use App\Services\PaymentService;
+use App\Services\ReimbursementService;
+
+function shop(): array
+{
+    T::fresh();
+    make_user('boss@example.com', 'Boss', 'admin');
+    $uid = make_user('buyer@example.com', 'Buyer One');
+    $c = new Client();
+    $c->login('buyer@example.com');
+    return [$c, $uid];
+}
+
+function pay_demo(Client $c, string $outcome = 'successful'): void
+{
+    $loc = $c->loc();
+    $ref = basename($loc);
+    $c->get($loc);
+    $c->post('/payments/demo/' . $ref, ['outcome' => $outcome]);
+    $c->follow();
+}
+
+T::group('Commerce: free course');
+[$c, $uid] = shop();
+$free = make_course('Free Course', 'app', 0);
+$slug = db()->value('SELECT slug FROM courses WHERE id = ?', [$free]);
+$c->post('/cart/add', ['item_type' => 'course', 'item_id' => $free]);
+T::eq($c->loc(), '/cart', 'adding a course goes to the cart');
+$c->post('/checkout', ['billing_name' => 'Buyer One', 'billing_email' => 'buyer@example.com']);
+T::contains($c->loc(), '/dashboard/orders/', 'free checkout completes without a payment provider');
+T::eq((int) db()->value("SELECT COUNT(*) FROM enrollments WHERE user_id = ? AND course_id = ? AND status = 'active'", [$uid, $free]), 1, 'free enrolment created');
+T::eq(db()->value('SELECT status FROM orders ORDER BY id DESC LIMIT 1'), 'paid', 'free order marked paid');
+T::eq((int) db()->value("SELECT COUNT(*) FROM payments WHERE provider = 'free' AND amount_minor = 0 AND status = 'successful'"), 1, 'zero-amount payment record kept for audit');
+$c->post('/cart/add', ['item_type' => 'course', 'item_id' => $free]);
+$c->follow();
+T::contains($c->body(), 'already enrolled', 'cannot buy a course you already own');
+
+T::group('Commerce: paid course through the demo gateway');
+[$c, $uid] = shop();
+$course = make_course('Paid Course', 'app', 50000);
+$c->post('/cart/add', ['item_type' => 'course', 'item_id' => $course, 'price' => '1', 'unit_minor' => '1']);
+$c->get('/cart');
+T::contains($c->body(), 'UGX 50,000', 'cart shows the server-side price (client price fields ignored)');
+$c->post('/checkout', ['billing_name' => 'Buyer', 'billing_email' => 'buyer@example.com', 'provider' => 'demo']);
+T::contains($c->loc(), '/payments/demo/', 'checkout redirects to the provider page');
+$order = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+T::eq($order['status'], 'awaiting_payment', 'order awaits payment');
+T::eq((int) $order['total_minor'], 50000, 'order total equals server price');
+T::eq((int) $order['total_minor'], (int) $order['subtotal_minor'] + (int) $order['delivery_minor'] + (int) $order['tax_minor'] - (int) $order['discount_minor'], 'order totals reconcile');
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', [$uid]), 0, 'no access before payment is verified');
+$loc = $c->loc();
+$ref = basename($loc);
+$c->get($loc);
+$c->post('/payments/demo/' . $ref, ['outcome' => 'successful']);
+T::contains($c->loc(), '/payments/return/', 'provider returns the student to us');
+$c->follow();
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', [$uid]), 1, 'enrolment is created after server-side verification');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$order['id']]), 'paid', 'order becomes paid');
+$payment = db()->one('SELECT * FROM payments ORDER BY id DESC LIMIT 1');
+T::eq($payment['status'], 'successful', 'payment successful');
+T::ok(!empty($payment['verified_at']) && !empty($payment['transaction_reference']), 'verification time and provider reference recorded');
+$c->get('/payments/return/' . $payment['public_id']);
+$c->get('/payments/return/' . $payment['public_id']);
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', [$uid]), 1, 'replaying the return URL does not duplicate enrolments');
+T::eq((int) db()->value("SELECT COUNT(*) FROM notifications WHERE type = 'payment'"), 1, 'only one payment notification');
+
+$other = new Client();
+make_user('other@example.com');
+$other->login('other@example.com');
+T::eq($other->get('/payments/return/' . $payment['public_id'])->status, 404, "another user cannot touch someone else's payment");
+T::eq($other->get('/dashboard/orders/' . $order['public_id'])->status, 404, "another user cannot open someone else's order");
+
+T::group('Commerce: declined, cancelled and tampered payments');
+[$c, $uid] = shop();
+$course = make_course('Decline Course', 'app', 20000);
+$c->post('/cart/add', ['item_type' => 'course', 'item_id' => $course]);
+$c->post('/checkout', ['billing_name' => 'B', 'billing_email' => 'buyer@example.com', 'provider' => 'demo']);
+pay_demo($c, 'failed');
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments'), 0, 'declined payment grants nothing');
+T::eq(db()->value('SELECT status FROM payments ORDER BY id DESC LIMIT 1'), 'failed', 'payment marked failed');
+T::eq(db()->value('SELECT status FROM orders ORDER BY id DESC LIMIT 1'), 'awaiting_payment', 'order stays payable for a retry');
+
+$order = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+$svc = new PaymentService();
+$init = $svc->initiate($order, 'demo');
+$p = $init['payment'];
+$res = $svc->apply((int) $p['id'], ['status' => 'successful', 'amount_minor' => 1, 'currency' => 'UGX', 'transaction_reference' => 'X']);
+T::eq($res['status'], 'failed', 'a payment for the wrong amount is rejected');
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments'), 0, 'amount mismatch grants nothing');
+$init = $svc->initiate($order, 'demo');
+$res = $svc->apply((int) $init['payment']['id'], ['status' => 'successful', 'amount_minor' => 20000, 'currency' => 'USD', 'transaction_reference' => 'X']);
+T::eq($res['status'], 'failed', 'a payment in the wrong currency is rejected');
+$init = $svc->initiate($order, 'demo');
+$ok = $svc->apply((int) $init['payment']['id'], ['status' => 'successful', 'amount_minor' => 20000, 'currency' => 'UGX', 'transaction_reference' => 'OK1'], 'evt-1', 'PAYMENT.OK');
+T::eq($ok['status'], 'successful', 'a matching verified payment succeeds');
+$again = $svc->apply((int) $init['payment']['id'], ['status' => 'successful', 'amount_minor' => 20000, 'currency' => 'UGX', 'transaction_reference' => 'OK1'], 'evt-1', 'PAYMENT.OK');
+T::ok(!empty($again['duplicate']), 'the same provider event is processed only once');
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments'), 1, 'still exactly one enrolment after duplicate events');
+$refused = false;
+try {
+    $svc->initiate(db()->one('SELECT * FROM orders WHERE id = ?', [$order['id']]), 'demo');
+} catch (Throwable $e) {
+    $refused = true;
+}
+T::ok($refused, 'a paid order cannot be paid again');
