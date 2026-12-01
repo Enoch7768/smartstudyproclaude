@@ -247,3 +247,9 @@ The student shell and dashboard now use a clearer branded workspace: white navig
 ## Administrator and learning workspace pass — applied
 
 Admin navigation and dashboard operational panels now share the refined SmartStudyPro workspace system. The learning player has a calmer lesson-reading surface, clearer curriculum navigation, stronger current/completed states and responsive media/lesson controls. Existing data, roles, diagnostics access, forms, routes, CSRF and lesson tracking remain unchanged. Responsive and dark-theme styles are included. Browser validation remains outstanding.
+
+
+
+## Cart and checkout page pass — applied
+
+The cart now has a clearer item-review layout and order summary. Checkout uses separated billing, conditional shipping and payment panels with a responsive order summary. Existing cart operations, physical quantity and delivery behavior, billing/shipping field names, payment provider selection, free enrolment, CSRF and server-side pricing remain unchanged. No backend changes were made. Browser and payment regression checks remain outstanding.
