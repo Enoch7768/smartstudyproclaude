@@ -60,6 +60,9 @@ final class T
 
     public static function cleanup(): void
     {
+        Application::reset();
+        gc_collect_cycles();
+
         if (self::$tmp === '' || !file_exists(self::$tmp)) {
             return;
         }
