@@ -227,3 +227,8 @@ The homepage hero, learning-format section, feature grid and no-CMS fallback now
 ## Course discovery and detail pass — applied
 
 The course catalogue now has a dedicated discovery/filter panel, clearer result context and refined cards. Course details now use a stronger branded heading, clearer metadata, a structured curriculum/content column and an enrolment summary panel. Search/filter query keys, pagination, course pricing, enrollment logic, cart forms, CSRF fields, curriculum and session data remain unchanged. Responsive styling is included. Browser verification and real purchase/enrolment flow checks remain outstanding.
+
+
+## Product discovery and detail pass — applied
+
+The product catalogue now has a resource-finder layout and the product detail page has a purchase panel that distinguishes digital read/download access from physical stock, quantity and delivery. Existing pricing and ownership rules, inventory behavior, form contracts, cart actions, CSRF and pagination are preserved. Responsive styling is included. Browser and checkout QA remain outstanding.
