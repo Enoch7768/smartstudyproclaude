@@ -25,7 +25,7 @@ $links = [
 <div class="app-shell ssp-student-shell">
   <aside class="sidebar ssp-student-sidebar" id="app-sidebar" aria-label="Student navigation">
     <a class="brand" href="/"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="176" height="52"></a>
-    <nav>
+    <nav aria-label="Student navigation">
       <ul class="side-nav">
         <?php foreach ($links as [$href, $label, $ic, $exact]): ?>
           <li><a href="<?= e($href) ?>"<?= is_active($href, $exact) ?>><?= icon($ic) ?> <?= e($label) ?><?php if ($href === '/dashboard/notifications' && $unread): ?><span class="count"><?= (int) $unread ?></span><?php endif; ?></a></li>
