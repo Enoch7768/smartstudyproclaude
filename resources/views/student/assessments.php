@@ -1,6 +1,6 @@
-<div class="page-head"><h1>Assessments</h1></div>
+<div class="page-head ssp-student-page-head"><h1>Assessments</h1></div>
 <?php if (!$assessments): ?><?php component('empty', ['title' => 'No assessments yet', 'text' => 'Assessments in the courses you are enrolled in will be listed here.', 'icon' => 'edit']); ?>
-<?php else: ?><div class="table-wrap"><table class="table"><thead><tr><th>Assessment</th><th>Course</th><th>Pass mark</th><th>Attempts</th><th>Best score</th><th><span class="sr-only">Action</span></th></tr></thead><tbody>
+<?php else: ?><div class="table-wrap ssp-student-table"><table class="table"><thead><tr><th>Assessment</th><th>Course</th><th>Pass mark</th><th>Attempts</th><th>Best score</th><th><span class="sr-only">Action</span></th></tr></thead><tbody>
 <?php foreach ($assessments as $a): $exhausted = $a['max_attempts'] && $a['used'] >= $a['max_attempts']; ?>
 <tr><td><strong><?= e($a['title']) ?></strong><?php if ($a['time_limit_minutes']): ?><br><span class="small muted"><?= (int) $a['time_limit_minutes'] ?> min limit</span><?php endif; ?></td><td><?= e($a['course_title']) ?></td><td class="num"><?= (int) $a['passing_score'] ?>%</td><td class="num"><?= (int) $a['used'] ?><?= $a['max_attempts'] ? ' / ' . (int) $a['max_attempts'] : '' ?></td>
 <td><?php if ($a['best']): ?><?= (int) $a['best']['score'] ?>% <?= $a['best']['passed'] ? status_badge('successful') : status_badge('failed') ?><?php else: ?><span class="muted">Not taken</span><?php endif; ?></td>
