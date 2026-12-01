@@ -44,3 +44,14 @@
 - Added responsive refinements, visible focus treatment and reduced-motion behavior.
 - Source-level CSS brace check: 254 opening and 254 closing braces. This is not a substitute for browser rendering or PHP/application tests.
 - Browser screenshots, interactive flow checks and local PHP test execution remain outstanding.
+
+
+## 2026-12-01 — Homepage redesign, first page-level pass
+
+- Reworked the CMS hero block with a stronger Mentor-inspired composition, more deliberate visual hierarchy, a branded Discover / Learn / Become signature and a working in-page discovery link.
+- Refined the homepage learning-format section into four responsive editorial cards and the feature section into a consistent two-row benefit grid.
+- Added a homepage-only wrapper so homepage art direction can evolve without unintentionally changing CMS pages.
+- Improved the no-CMS homepage fallback so first-run installations still receive a branded, useful landing page with course and resource entry points.
+- Preserved the existing CMS block fields, editor workflows, published page content, course/product queries, URLs and all backend behavior.
+- Added responsive and dark-theme styles plus reduced-motion-compatible behavior; CSS source brace check: 319 opening and 319 closing braces.
+- Browser visual review and PHP test execution remain pending; no screenshot-based acceptance is claimed.
