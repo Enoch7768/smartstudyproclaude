@@ -8,7 +8,7 @@
 <div class="auth-shell ssp-auth-shell">
   <aside class="auth-brand ssp-auth-brand">
     <a class="brand" href="/"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="176" height="52"></a>
-    <blockquote class="ssp-auth-quote">Learn a little every day. It adds up.</blockquote>
+    <blockquote class="ssp-auth-quote">Learn on your schedule. Meet live. Practise in person.</blockquote>
     <p class="small" style="position:relative;z-index:1;opacity:.85"><?= e((string) \App\Services\SettingsService::get('site_tagline')) ?></p>
   </aside>
   <main class="auth-main ssp-auth-main" id="main">
