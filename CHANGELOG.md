@@ -241,3 +241,10 @@
 - Removed remaining ornamental ring motifs and heavy card hover elevation from shared public/authentication/student components.
 - Reduced corner radii and eliminated decorative shadows in catalogue, commerce, account, notification, AI chat and authentication surfaces; action and focus feedback remains visible through color, border and outline changes.
 - Kept the lesson/media stage dark where contrast serves playback, while the surrounding application remains neutral.
+
+
+## 2026-12-01 — Authentication and lesson-player finish
+
+- Replaced the sign-in/register split-panel slogan with a clear statement of the actual learning formats. Authentication now uses solid ink, neutral paper and square controls instead of decorative rings and soft elevation.
+- Refined lesson typography and converted the audio lesson stage from a large navy panel to a neutral listening surface. Media playback remains on a dark stage for contrast; assessment and download materials use the shared neutral system.
+- Preserved authentication routes, field names, validation, CSRF, session-expiry messaging, lesson media URLs, assessment start, bookmark, completion, undo and lesson navigation actions.
