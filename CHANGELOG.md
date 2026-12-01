@@ -264,3 +264,14 @@
 - Removed the fixed inline two-column grid constraint so the CMS editor can collapse cleanly on tablet and mobile widths.
 - Preserved all editor field names, schema-driven fields, form actions, CSRF tokens, media selection, page/block save and reorder actions, publishing, revision restore and deletion behavior.
 - Source changes were committed directly to main. PHP lint, browser rendering, responsive screenshots, keyboard interaction and live CMS publish/restore checks remain outstanding.
+
+
+## 2026-12-01 — Admin operations and reporting surfaces
+
+- Added a dedicated admin operations layer for management tables, filters, detail panels, status/action rows, key-value summaries and responsive order detail layouts.
+- Refined payments and reimbursement tables, order item and shipment panels, student management lists, session indexes and media library surfaces through shared admin-scoped styles.
+- Reworked the media upload area into a structured responsive form and clarified the library's public-image/private-learning-file distinction.
+- Reworked report section headings and export actions into a consistent reporting hierarchy; clarified the purpose of the report date/course filters.
+- Refined the settings workspace while keeping integration secrets server-side and preserving the existing settings fields.
+- Added explicit dark-mode surfaces and mobile/tablet adaptations. Existing routes, query parameters, exports, form names, CSRF tokens, upload handling, reimbursement eligibility and order/shipment/payment actions are unchanged.
+- Static source review only; PHP lint, browser screenshots, upload, export, payment reconciliation, shipment and reimbursement workflows remain to be run locally.
