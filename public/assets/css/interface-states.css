@@ -70,3 +70,6 @@
  .ssp-public-site .nav-links a:after{display:none}
  .ssp-public-site .nav-links a,.ssp-student-shell .side-nav a,.ssp-admin-shell .side-nav a,.ssp-learn-shell .learn-side nav li a{padding-block:.75rem}
 }
+
+.ssp-public-site .ssp-nav>nav{display:flex;flex:1;min-width:0}
+@media(max-width:960px){.ssp-public-site .ssp-nav>nav{display:contents}}
