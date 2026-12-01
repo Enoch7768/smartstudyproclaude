@@ -1,10 +1,10 @@
 <?php $id = (int) $course['id']; $tabs = ['details' => 'Details', 'pricing' => 'Pricing', 'curriculum' => 'Curriculum', 'assessments' => 'Assessments', 'sessions' => 'Sessions', 'students' => 'Students']; ?>
-<div class="page-head ssp-admin-page-head"><div><a class="small" href="/admin/courses"><?= icon('back') ?> Courses</a><h1><?= e($course['title']) ?></h1></div>
+<div class="page-head ssp-admin-page-head ssp-admin-editor-head"><div><a class="small" href="/admin/courses"><?= icon('back') ?> Courses</a><h1><?= e($course['title']) ?></h1></div>
   <div class="actions"><?= status_badge($course['status']) ?><a class="btn btn-sm" href="/courses/<?= e($course['slug']) ?>" target="_blank">View public page</a>
   <?php if ($course['status'] !== 'published'): ?><form method="post" action="/admin/courses/<?= $id ?>/status"><?= csrf_field() ?><input type="hidden" name="status" value="published"><button class="btn btn-primary btn-sm" type="submit">Publish</button></form>
   <?php else: ?><form method="post" action="/admin/courses/<?= $id ?>/status" data-confirm="Unpublish this course? It will disappear from the catalogue. Enrolled students keep access."><?= csrf_field() ?><input type="hidden" name="status" value="draft"><button class="btn btn-sm" type="submit" data-no-loading>Unpublish</button></form><?php endif; ?></div></div>
 <?php if ($course['status'] !== 'published' && $problems): ?><div class="alert alert-warning"><?= icon('alert') ?><div><strong>Before you can publish</strong><ul style="margin:.25rem 0 0;padding-left:1.1rem"><?php foreach ($problems as $p): ?><li><?= e($p) ?></li><?php endforeach; ?></ul></div></div><?php endif; ?>
-<nav class="tabs ssp-admin-tabs" aria-label="Course sections"><?php foreach ($tabs as $k => $l): ?><a href="/admin/courses/<?= $id ?>?tab=<?= $k ?>"<?= $tab === $k ? ' class="is-active" aria-current="page"' : '' ?>><?= e($l) ?></a><?php endforeach; ?></nav>
+<nav class="tabs ssp-admin-tabs ssp-admin-editor-tabs" aria-label="Course sections"><?php foreach ($tabs as $k => $l): ?><a href="/admin/courses/<?= $id ?>?tab=<?= $k ?>"<?= $tab === $k ? ' class="is-active" aria-current="page"' : '' ?>><?= e($l) ?></a><?php endforeach; ?></nav>
 <?php component('form-errors'); ?>
 
 <?php if ($tab === 'details'): ?>
