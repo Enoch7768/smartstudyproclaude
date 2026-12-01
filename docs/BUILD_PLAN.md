@@ -1,6 +1,6 @@
 # SmartStudyPro — Whole-Product Smartbase Design Plan
 
-**Status:** Baseline inspected; implementation pending  
+**Status:** In progress — shared design foundations and core shells applied; full visual verification pending  
 **Visual reference:** Smartbase first commit `cdc76885d515c392b3a91d91cef6d312296a4a41`
 
 ## Goal
@@ -56,6 +56,13 @@ Make every SmartStudyPro page and app surface share the original Smartbase desig
 This milestone changes presentation and responsive behavior only. No backend, schema, controller, service, route, payment, auth, permissions or persistence changes are intended.
 
 ## Implementation phases
+
+1. **Foundations — applied:** global Smartbase tokens, typography, shared controls, focus styling, navigation/sidebar states, logo and shared head loading are in place. Browser validation is still pending.
+2. **Shared shells — applied:** public, auth, student, learning, admin and bare/error shells now use the shared visual foundation and SmartStudyPro identity. Page-specific layout and workflows remain intact.
+3. **Public page headers — applied:** catalogue, course/product details and CMS page-title bands use the original Smartbase navy treatment.
+4. **Remaining validation:** inspect each view family and all interactive/dark/responsive states, then fix any page-specific drift.
+
+## Original implementation phases (remaining work)
 
 1. **Foundations:** inspect the full shared CSS and all layout shells; establish a global Smartbase token layer; unify typography, theme, focus, buttons, fields, badges, cards, tables, alerts and navigation primitives. Remove conflicting teal/beige/serif defaults only after mapping their consumers.
 2. **Shared shells:** apply the real logo, brand identity, navigation, page title, spacing and responsive behavior to public, auth, student, learn and admin layouts. Preserve the admin's information architecture and the study player's focused layout.
