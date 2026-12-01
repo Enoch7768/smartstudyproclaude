@@ -299,3 +299,10 @@
 - Standardized minimum touch targets and visible keyboard focus treatments; refined mobile drawer depth and touch-device link spacing.
 - Preserved navigation destinations, active-route logic, sidebar controls, theme behavior and existing application actions.
 - Source-level review only. Runtime JavaScript validation, real-device testing, screen-reader checks and visual breakpoint QA remain outstanding.
+
+
+## 2026-12-01 — CI PHP syntax repair
+
+- Corrected an over-escaped fully qualified `App\\Support\\Str` namespace in the public product catalogue view that caused PHP 8.2 lint to fail.
+- No routes, data, pricing, filtering, pagination or product behavior changed.
+- GitHub Actions is being rerun against the updated main branch; migration and test results must be checked separately after lint passes.
