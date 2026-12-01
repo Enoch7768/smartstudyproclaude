@@ -524,3 +524,71 @@ button,a { -webkit-tap-highlight-color:transparent; }
  .ssp-auth-card { padding:1.35rem 1.1rem;border-radius:12px; }
  .ssp-auth-card>.brand { margin-bottom:1.4rem!important; }
 }
+
+
+/* Student workspace: clear learning priorities and calm application chrome */
+.ssp-student-shell { background:#f5f7fb; }
+.ssp-student-sidebar { background:#fff;border-right:1px solid #e5e9f1; }
+.ssp-student-sidebar>.brand { display:flex;align-items:center;min-height:82px;padding:1rem 1.15rem;border-bottom:1px solid #edf0f5; }
+.ssp-student-sidebar>.brand img { max-width:172px;height:auto;background:transparent;padding:0; }
+.ssp-student-sidebar .side-nav { padding:.85rem .75rem; }
+.ssp-student-sidebar .side-nav a { min-height:44px;color:#596579;border-radius:8px;font-size:.9rem; }
+.ssp-student-sidebar .side-nav a.is-active { background:#efefff;color:#0c086b;box-shadow:inset 3px 0 #e66a00; }
+.ssp-student-sidebar .side-label { margin:1.1rem 1rem .35rem;color:#929bad; }
+.ssp-student-sidebar form .btn { border-color:#e5e9f1;background:#fff;color:#566176; }
+.ssp-student-sidebar form .btn:hover { background:#fff0e2;border-color:#ffd3ad;color:#a94900; }
+.ssp-student-top { position:sticky;top:0;z-index:50; }
+.ssp-student-content { max-width:1480px; }
+.ssp-student-dashboard { display:grid;gap:1.5rem; }
+.ssp-dashboard-welcome { min-height:220px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center; }
+.ssp-dashboard-welcome h1 { max-width:760px;margin-bottom:.65rem; }
+.ssp-dashboard-welcome p { max-width:650px;color:rgba(255,255,255,.82);line-height:1.7; }
+.ssp-dashboard-welcome .btn { min-height:48px;padding-inline:1.3rem;border-radius:8px;font-weight:800; }
+.ssp-dashboard-welcome .progress { background:rgba(255,255,255,.2); }
+.ssp-dashboard-welcome .progress>span { background:#ff9a3d; }
+.ssp-dashboard-stats { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem; }
+.ssp-dashboard-stats .stat { min-width:0;min-height:132px;border-radius:12px;background:#fff; }
+.ssp-dashboard-stats .stat .label { letter-spacing:.09em; }
+.ssp-dashboard-stats .stat .value { color:#0c086b; }
+.ssp-dashboard-stats .stat .value .icon { color:#e66a00; }
+.ssp-dashboard-stats .stat .sub a { color:#a94900;text-decoration:none;font-weight:800; }
+.ssp-dashboard-stats .stat .sub a:hover { text-decoration:underline; }
+.ssp-dashboard-stats .week-dots { display:flex;gap:5px; }
+.ssp-dashboard-stats .week-dots i { width:9px;height:9px;border-radius:3px;background:#e7eaf1; }
+.ssp-dashboard-stats .week-dots i.on { background:#e66a00; }
+.ssp-dashboard-columns { align-items:start;gap:1.5rem; }
+.ssp-dashboard-columns section { min-width:0; }
+.ssp-dashboard-columns section>h2,.ssp-student-dashboard>h2 { display:flex;align-items:center;gap:.65rem;margin:0 0 1rem;color:#172033;font-size:1.25rem!important;letter-spacing:-.035em; }
+.ssp-dashboard-columns .card { padding:1.1rem 1.2rem;border-radius:10px;background:#fff; }
+.ssp-dashboard-columns .card h3 a { color:#172033;text-decoration:none; }
+.ssp-dashboard-columns .card h3 a:hover { color:#bd5600; }
+.ssp-dashboard-columns .card .progress { height:7px;border-radius:99px;background:#edf0f6; }
+.ssp-dashboard-columns .card .progress>span { border-radius:99px;background:#e66a00; }
+.ssp-dashboard-columns .timeline { margin-top:.3rem; }
+.ssp-dashboard-columns .timeline li a { color:#0c086b;font-weight:700;text-decoration:none; }
+.ssp-dashboard-columns .timeline li a:hover { color:#bd5600;text-decoration:underline; }
+.ssp-dashboard-achievements { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem; }
+.ssp-dashboard-achievements .achievement { display:flex;min-height:88px;flex-direction:column;align-items:flex-start;gap:.35rem;padding:1rem;border:1px solid #e5e9f1;border-radius:10px;background:#fff; }
+.ssp-dashboard-achievements .achievement>.icon { color:#e66a00; }
+.ssp-dashboard-achievements .achievement.earned { border-color:#f1c49f;background:#fffaf5; }
+.ssp-dashboard-achievements .achievement.locked { opacity:.72; }
+:root[data-theme="dark"] .ssp-student-shell { background:var(--bg); }
+:root[data-theme="dark"] .ssp-student-sidebar { background:var(--surface);border-color:var(--line); }
+:root[data-theme="dark"] .ssp-student-sidebar>.brand { border-color:var(--line); }
+:root[data-theme="dark"] .ssp-student-sidebar .side-nav a { color:var(--muted); }
+:root[data-theme="dark"] .ssp-student-sidebar .side-nav a.is-active { background:#20264a;color:#fff; }
+:root[data-theme="dark"] .ssp-student-sidebar form .btn,:root[data-theme="dark"] .ssp-dashboard-stats .stat,:root[data-theme="dark"] .ssp-dashboard-columns .card,:root[data-theme="dark"] .ssp-dashboard-achievements .achievement { background:var(--surface);border-color:var(--line);color:var(--ink); }
+:root[data-theme="dark"] .ssp-dashboard-stats .stat .value,:root[data-theme="dark"] .ssp-dashboard-columns section>h2,:root[data-theme="dark"] .ssp-student-dashboard>h2,:root[data-theme="dark"] .ssp-dashboard-columns .card h3 a { color:var(--ink); }
+:root[data-theme="dark"] .ssp-dashboard-achievements .achievement.earned { background:#241d17;border-color:#694323; }
+@media(max-width:1050px) {
+ .ssp-dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .ssp-dashboard-achievements { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:640px) {
+ .ssp-student-content { padding:1rem; }
+ .ssp-dashboard-welcome { min-height:0;padding:1.4rem; }
+ .ssp-dashboard-stats { gap:.7rem; }
+ .ssp-dashboard-stats .stat { min-height:116px;padding:.9rem; }
+ .ssp-dashboard-columns { grid-template-columns:1fr; }
+ .ssp-dashboard-achievements { grid-template-columns:1fr 1fr; }
+}
