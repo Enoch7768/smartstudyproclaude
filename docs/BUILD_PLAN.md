@@ -382,3 +382,14 @@ Public catalogue, course detail and product purchase surfaces now have explicit 
 - [ ] Run PHP lint across changed templates and verify all layouts load the new stylesheet.
 - [ ] Validate keyboard focus, screen-reader announcements, reduced motion, dark mode and narrow-screen layouts.
 - [ ] Exercise CMS pages, 401/403/404/500 responses, flash dismissal and form validation in the local PHP runtime.
+
+ 
+## Responsive navigation and accessibility pass — 2026-12-01
+
+- [x] Synchronize responsive navigation disclosure state and assistive-technology visibility.
+- [x] Add keyboard entry, Escape handling, focus restoration, outside-click dismissal and focus containment.
+- [x] Name public, student and administration navigation landmarks.
+- [x] Standardize key navigation touch targets and visible focus indicators.
+- [ ] Validate JavaScript syntax and interactions in the local browser at desktop, tablet and mobile breakpoints.
+- [ ] Test keyboard-only navigation and screen-reader announcements with real assistive technology.
+- [ ] Verify behavior on touch devices and at 200% zoom.
