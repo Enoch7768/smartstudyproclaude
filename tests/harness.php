@@ -58,13 +58,45 @@ final class T
         self::ok(!str_contains($haystack, $needle), $label);
     }
 
+    public static function cleanup(): void
+    {
+        if (self::$tmp === '' || !file_exists(self::$tmp)) {
+            return;
+        }
+
+        if (is_link(self::$tmp) || is_file(self::$tmp)) {
+            unlink(self::$tmp);
+            return;
+        }
+
+        $items = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator(self::$tmp, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+
+        foreach ($items as $item) {
+            if ($item->isLink() || $item->isFile()) {
+                unlink($item->getPathname());
+            } else {
+                rmdir($item->getPathname());
+            }
+        }
+
+        rmdir(self::$tmp);
+    }
+
     public static function fresh(array $env = []): void
     {
         if (self::$tmp === '') {
-            self::$tmp = sys_get_temp_dir() . '/ssp-test-' . getmypid();
+            self::$tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ssp-test-' . getmypid();
         }
-        exec('rm -rf ' . escapeshellarg(self::$tmp));
-        mkdir(self::$tmp . '/storage/sessions', 0777, true);
+
+        self::cleanup();
+
+        $sessions = self::$tmp . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'sessions';
+        if (!is_dir($sessions) && !mkdir($sessions, 0777, true) && !is_dir($sessions)) {
+            throw new RuntimeException('Unable to create the test storage directory.');
+        }
         Env::reset();
         $defaults = [
             'APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_URL' => 'http://localhost:3000', 'DB_PATH' => self::$tmp . '/test.sqlite', 'STORAGE_PATH' => self::$tmp . '/storage',
@@ -82,6 +114,8 @@ final class T
         \Database\Seeds\BaseSeeder::run();
     }
 }
+
+register_shutdown_function([T::class, 'cleanup']);
 
 final class Client
 {
