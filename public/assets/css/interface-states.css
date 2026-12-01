@@ -72,4 +72,3 @@
 }
 
 .ssp-public-site .ssp-nav>nav{display:flex;flex:1;min-width:0}
-@media(max-width:960px){.ssp-public-site .ssp-nav>nav{display:contents}}
