@@ -334,3 +334,8 @@ Course and product management now use distinct editorial indexes rather than gen
 ## Admin editors — visual refinement applied
 
 Course/product editing now has clearer editor headers, tabs and form hierarchy. The CMS page builder has a more structured block editing surface and a separate page settings/revision rail. Existing fields, schema-driven block rendering, actions, upload flows, publication, revisions, CSRF and reorder behavior are preserved. Browser interaction validation remains pending.
+
+
+## Principal admin design pass — applied
+
+Administration now uses a warm neutral system with ink typography, hairline dividers and the existing navy/orange identity used sparingly. Dashboard and index/editor workspaces were refined for hierarchy, tabular figures, keyboard focus, responsive behavior and restrained interaction states. No business logic or route contracts changed. Runtime/browser verification is still required.
