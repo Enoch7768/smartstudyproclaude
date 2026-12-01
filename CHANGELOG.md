@@ -195,3 +195,11 @@
 - Reworked the CMS page index to foreground public address, block count, publication state and last update, and separated page creation into a focused draft-creation area.
 - Preserved search/status query parameters, all edit destinations, product/course values, status badges, page type labels, CSRF protection, form field names and the existing draft-first CMS publishing workflow.
 - Added responsive layouts, focus-friendly link affordances and dark-theme styles. Actual browser and editor workflow checks remain outstanding.
+
+
+## 2026-12-01 — Admin editor workspaces
+
+- Refined course and product editor headers and section tabs to make context, publication state and editor destinations easier to scan.
+- Re-composed the CMS page builder with clearer block accordions, field spacing and a distinct page-settings/revision rail. Responsive layouts keep page controls accessible on smaller screens.
+- Preserved every existing editor field, option source, form action, multipart upload, CSRF token, section/lesson reorder/delete action, publication action, revision restore, block schema and page preview route. No editor business logic changed.
+- Browser interaction, media upload and publish/restore checks remain outstanding.
