@@ -1,13 +1,13 @@
 <?php $hasFilters = !empty($filters['q']) || !empty($filters['type']) || !empty($filters['category']) || (($filters['sort'] ?? 'newest') !== 'newest'); ?>
 <section class="section tight ssp-page-title ssp-product-index-heading"><div class="container">
-  <span class="eyebrow">THE STUDY SHOP / FIELD NOTES</span>
-  <h1 style="margin:0">Tools for the work ahead.</h1>
-  <p style="margin:.8rem 0 0;max-width:62ch">Books, guides and study materials. Choose a digital resource to read or download, or have a physical item delivered.</p>
+  <span class="eyebrow">STUDY RESOURCES / CATALOGUE</span>
+  <h1 style="margin:0">Books and materials for your next lesson.</h1>
+  <p style="margin:.8rem 0 0;max-width:62ch">Digital guides, books and course materials. Read online, download a file or order a physical copy for delivery.</p>
   <div class="ssp-catalogue-path"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Study resources</span></div>
 </div></section>
 <section class="section tight ssp-course-catalogue ssp-product-catalogue"><div class="container">
   <form class="filters ssp-catalogue-filters" method="get" action="/products" role="search">
-    <div class="ssp-filter-intro"><span class="eyebrow">THE RESOURCE INDEX</span><h2>Find something useful.</h2><p>Search the collection or narrow it by format and subject.</p></div>
+    <div class="ssp-filter-intro"><span class="eyebrow">RESOURCE CATALOGUE</span><h2>Choose a resource.</h2><p>Filter by format or subject.</p></div>
     <div class="ssp-filter-fields">
       <div class="field"><label for="q">Search</label><input id="q" type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Title, topic or keyword"></div>
       <div class="field"><label for="type">Format</label><select id="type" name="type"><option value="">Every format</option><option value="digital"<?= $filters['type'] === 'digital' ? ' selected' : '' ?>>Digital — read or download</option><option value="physical"<?= $filters['type'] === 'physical' ? ' selected' : '' ?>>Physical — delivered</option></select></div>
