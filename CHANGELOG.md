@@ -93,3 +93,12 @@
 - Added page-scoped dashboard structure and light/dark responsive styling without changing dashboard data or introducing fabricated metrics.
 - Preserved user greeting, course continuation links, progress calculations, order notices, session data, history, achievements and all existing navigation/actions.
 - Stylesheet source brace check: 525 opening and 525 closing braces. Browser and student workflow tests remain outstanding.
+
+
+## 2026-12-01 — Administrator and learning workspace redesign
+
+- Refined the admin shell, navigation rail, active states, top bar, dashboard metrics and operational panels while retaining the existing information architecture and data density.
+- Refined the focused lesson workspace with clearer course navigation, active/completed lesson states, readable content width, media presentation and lesson navigation controls.
+- Preserved all dashboard figures, alerts, diagnostics links, order/session/audit data, permissions, lesson media routes, assessment actions, bookmarks, completion forms, CSRF fields and learning progress behavior.
+- Added responsive and dark-theme styling; stylesheet source brace check: 603 opening and 603 closing braces.
+- Browser rendering and admin/student learning flow tests remain outstanding.
