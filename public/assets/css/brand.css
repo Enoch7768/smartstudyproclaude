@@ -294,3 +294,74 @@ button,a { -webkit-tap-highlight-color:transparent; }
 @media(prefers-reduced-motion:reduce) {
  .ssp-public-site *,body * { scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; }
 }
+
+
+/* Homepage composition: Mentor-inspired structure with a distinct SmartStudyPro signature */
+.ssp-home-page { overflow:clip; }
+.ssp-home-page > .section { position:relative; }
+.ssp-home-page > .section:nth-of-type(even):not(.alt) { background:var(--surface); }
+.ssp-home-hero { min-height:clamp(570px,72vh,760px); }
+.ssp-home-hero-inner { grid-template-columns:minmax(0,1fr) 245px;gap:clamp(2rem,5vw,5rem); }
+.ssp-home-hero-copy { max-width:760px; }
+.ssp-home-hero h1 { max-width:760px;text-wrap:balance; }
+.ssp-hero-signature { justify-self:end;display:flex;flex-direction:column;align-items:center;gap:15px;transform:rotate(4deg); }
+.ssp-hero-signature-mark { display:grid;place-items:center;width:158px;height:158px;border:1px solid rgba(255,255,255,.78);border-radius:50%;background:rgba(8,6,78,.28);box-shadow:0 0 0 12px rgba(255,255,255,.07),0 22px 55px rgba(0,0,0,.2);color:#fff;font:800 6rem/1 var(--font-display); }
+.ssp-hero-signature-rule { width:2px;height:34px;background:linear-gradient(#ff9a3d,rgba(255,255,255,.45)); }
+.ssp-hero-signature-words { display:grid;gap:1px;text-align:center;color:#fff;font:700 1.08rem/1.25 var(--font-display);letter-spacing:.04em; }
+.ssp-hero-signature-words b:nth-child(2) { color:#ffb36b; }
+.ssp-hero-signature-caption { max-width:170px;color:rgba(255,255,255,.7);font-size:.66rem;font-weight:800;letter-spacing:.14em;text-align:center;text-transform:uppercase; }
+.ssp-home-scroll { text-decoration:none;transition:color .2s ease; }
+.ssp-home-scroll:hover { color:#fff; }
+.ssp-home-scroll span { width:32px;height:2px;transition:width .2s ease; }
+.ssp-home-scroll:hover span { width:48px; }
+.ssp-home-about { scroll-margin-top:90px; }
+.ssp-home-formats { background:#f5f6fb;border-block:1px solid #e7e9f2; }
+:root[data-theme="dark"] .ssp-home-formats { background:#11182a;border-color:var(--line); }
+.ssp-home-formats .section-head { max-width:660px; }
+.ssp-home-formats .section-head h2,.ssp-home-features .section-head h2 { font-size:clamp(2rem,3.6vw,2.8rem); }
+.ssp-format-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem; }
+.ssp-format-card { position:relative;display:flex;min-height:245px;flex-direction:column;align-items:flex-start;padding:1.5rem 1.35rem 1.25rem;overflow:hidden;border:1px solid #e3e6ef;border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(12,8,107,.045);transition:transform .25s var(--ssp-ease),box-shadow .25s ease,border-color .25s ease; }
+.ssp-format-card:hover { transform:translateY(-5px);border-color:rgba(230,106,0,.55);box-shadow:0 18px 34px rgba(12,8,107,.1); }
+.ssp-format-number { display:grid;place-items:center;width:38px;height:38px;margin-bottom:1.45rem;border-radius:8px;background:#fff0e2;color:#a94900;font:800 .78rem/1 var(--font-body);letter-spacing:.05em; }
+.ssp-format-card h3 { margin:0 0 .65rem;color:#0c086b;font-size:1.25rem;letter-spacing:-.035em; }
+.ssp-format-card p { margin:0;color:#68758a;font-size:.9rem;line-height:1.7; }
+.ssp-format-rule { width:38px;height:3px;margin-top:auto;padding-top:1.2rem;background:linear-gradient(90deg,#e66a00 0 38px,transparent 38px);background-repeat:no-repeat;background-position:left bottom; }
+:root[data-theme="dark"] .ssp-format-card { background:var(--surface);border-color:var(--line); }
+:root[data-theme="dark"] .ssp-format-card h3 { color:var(--ink); }
+:root[data-theme="dark"] .ssp-format-card p { color:var(--muted); }
+:root[data-theme="dark"] .ssp-format-number { background:#3b2816;color:#ffb36b; }
+.ssp-home-features { background:var(--surface); }
+.ssp-home-features .section-head { max-width:700px; }
+.ssp-feature-grid { align-items:stretch; }
+.ssp-feature-card { position:relative;min-height:205px;padding:1.5rem 1.45rem;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 7px 24px rgba(12,8,107,.045);transition:transform .22s var(--ssp-ease),box-shadow .22s ease,border-color .22s ease; }
+.ssp-feature-card:before { content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--ssp-orange);transform:scaleY(0);transform-origin:bottom;transition:transform .22s var(--ssp-ease); }
+.ssp-feature-card:hover { transform:translateY(-4px);border-color:rgba(230,106,0,.42);box-shadow:0 16px 34px rgba(12,8,107,.09); }
+.ssp-feature-card:hover:before { transform:scaleY(1); }
+.ssp-feature-index { display:block;margin-bottom:1.2rem;color:#bd5600;font:800 .75rem/1 var(--font-body);letter-spacing:.12em; }
+.ssp-feature-card h3 { margin-bottom:.6rem;color:var(--primary);font-size:1.16rem; }
+.ssp-feature-card p { margin:0;color:var(--muted);font-size:.9rem;line-height:1.7; }
+:root[data-theme="dark"] .ssp-feature-card h3 { color:var(--ink); }
+.ssp-home-page .cta-band { margin:0 auto 4rem;width:min(100% - 2rem,1180px);border-radius:14px; }
+.ssp-home-fallback .ssp-home-hero-inner { min-height:570px; }
+.ssp-fallback-panel { display:grid;grid-template-columns:46px 1fr;align-items:center;gap:.7rem 1rem;padding:1.6rem;border:1px solid rgba(255,255,255,.3);border-radius:14px;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);box-shadow:0 18px 44px rgba(0,0,0,.16); }
+.ssp-fallback-panel span { color:#ffb36b;font:800 .75rem/1 var(--font-body);letter-spacing:.1em; }
+.ssp-fallback-panel strong { color:#fff;font:700 1.45rem/1.2 var(--font-display); }
+@media(max-width:980px) {
+ .ssp-home-hero-inner { grid-template-columns:minmax(0,1fr) 185px;gap:2rem; }
+ .ssp-hero-signature-mark { width:128px;height:128px;font-size:4.8rem; }
+ .ssp-format-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:780px) {
+ .ssp-home-hero-inner { grid-template-columns:1fr; }
+ .ssp-hero-signature { display:none; }
+ .ssp-format-card { min-height:220px; }
+}
+@media(max-width:520px) {
+ .ssp-format-grid { grid-template-columns:1fr;gap:.8rem; }
+ .ssp-format-card { min-height:0;padding:1.25rem; }
+ .ssp-format-number { margin-bottom:1rem; }
+ .ssp-feature-card { min-height:0;padding:1.25rem; }
+ .ssp-home-page .cta-band { width:calc(100% - 1.5rem);margin-bottom:2rem; }
+ .ssp-home-fallback .ssp-home-hero-inner { min-height:0; }
+ .ssp-fallback-panel { grid-template-columns:36px 1fr;padding:1.2rem; }
+}
