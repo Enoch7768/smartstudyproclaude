@@ -513,3 +513,12 @@ a:hover { color: var(--accent); }
 .auth-brand .brand img { max-width: 184px; }
 .bare-top { display: flex; align-items: center; min-height: 76px; padding: .75rem max(1rem,calc((100% - 1180px)/2)); background: var(--surface); border-bottom: 1px solid var(--line); }
 .bare-top img { display: block; width: auto; height: 46px; max-width: 180px; object-fit: contain; }
+
+/* High-contrast action treatments while retaining the Smartbase orange accent */
+.btn-primary { background: #c65b00; border-color: #c65b00; color: #fff; }
+.btn-primary:hover { background: #a94d00; border-color: #a94d00; color: #fff; }
+.btn-accent { color: var(--on-primary); }
+.btn-accent:hover { color: var(--on-primary); }
+:root[data-theme="dark"] .btn-primary { background: #ff9a3d; border-color: #ff9a3d; color: #201004; }
+:root[data-theme="dark"] .btn-primary:hover { background: #ffb46f; border-color: #ffb46f; color: #201004; }
+.learn-brand img { background: #fff; padding: 3px 6px; border-radius: 7px; }
