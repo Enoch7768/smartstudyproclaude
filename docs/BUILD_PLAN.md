@@ -306,3 +306,9 @@ The student overview now reads as a personal learning home: focused next step, p
 ## Course discovery and detail art direction — applied
 
 The generic course-card grid has been replaced with a numbered editorial catalogue, compact finder controls and image-led course entries. Course detail now reads as a structured learning story, with a separate enrolment rail and clear curriculum/session chapters. Existing query parameters, pagination, prices, enrolment and CSRF contracts are unchanged. Responsive source styling is in place; browser and runtime validation remain pending.
+
+
+
+## Study resource shop art direction — applied
+
+The product catalogue now uses an editorial resource index instead of repeated product cards. Product details distinguish digital read/download access from physical stock and delivery, with a dedicated purchase rail. Search, sorting, pagination, ownership, pricing, inventory, cart and CSRF contracts remain unchanged. Browser and checkout validation remain pending.
