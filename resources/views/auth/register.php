@@ -1,6 +1,6 @@
 <span class="eyebrow">Start learning</span>
 <h1 style="font-size:2rem">Create your account</h1>
-<form method="post" action="/register" novalidate>
+<form class="ssp-auth-form" method="post" action="/register" novalidate>
   <?= csrf_field() ?>
   <?php component('form-errors'); ?>
   <?= form_field('name', 'Full name', ['required' => true, 'autocomplete' => 'name', 'autofocus' => true]) ?>
