@@ -84,3 +84,12 @@
 - Added light/dark theme treatments and responsive behavior.
 - Preserved form actions, input names, autocomplete values, required fields, terms/privacy links, CSRF fields, validation components and authentication behavior.
 - Stylesheet source brace check: 462 opening and 462 closing braces. Browser review and auth-flow tests remain outstanding.
+
+
+## 2026-12-01 — Student dashboard redesign
+
+- Refined the student workspace navigation, top bar, active states and responsive shell.
+- Improved the dashboard welcome area, learning progress presentation, weekly goal, streak, course/certificate metrics, course list, upcoming sessions, recent activity and achievement cards.
+- Added page-scoped dashboard structure and light/dark responsive styling without changing dashboard data or introducing fabricated metrics.
+- Preserved user greeting, course continuation links, progress calculations, order notices, session data, history, achievements and all existing navigation/actions.
+- Stylesheet source brace check: 525 opening and 525 closing braces. Browser and student workflow tests remain outstanding.
