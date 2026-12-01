@@ -1,6 +1,6 @@
 <?php $l = $lesson ?? []; $isNew = !$l; ?>
-<div class="page-head"><div><a class="small" href="/admin/courses/<?= (int) $section['course_id'] ?>?tab=curriculum"><?= icon('back') ?> Curriculum</a><h1><?= $isNew ? 'New lesson' : 'Edit lesson' ?></h1><p class="muted" style="margin:0"><?= e($section['title']) ?></p></div></div>
-<form class="card" method="post" enctype="multipart/form-data" novalidate style="max-width:860px" action="<?= $isNew ? '/admin/sections/' . (int) $section['id'] . '/lessons' : '/admin/lessons/' . (int) $l['id'] ?>"><?= csrf_field() ?>
+<div class="page-head ssp-admin-page-head"><div><a class="small" href="/admin/courses/<?= (int) $section['course_id'] ?>?tab=curriculum"><?= icon('back') ?> Curriculum</a><h1><?= $isNew ? 'New lesson' : 'Edit lesson' ?></h1><p class="muted" style="margin:0"><?= e($section['title']) ?></p></div></div>
+<form class="card ssp-admin-form" method="post" enctype="multipart/form-data" novalidate style="max-width:860px" action="<?= $isNew ? '/admin/sections/' . (int) $section['id'] . '/lessons' : '/admin/lessons/' . (int) $l['id'] ?>"><?= csrf_field() ?>
   <?php component('form-errors'); ?>
   <?= form_field('title', 'Lesson title', ['required' => true, 'value' => $l['title'] ?? '']) ?>
   <div class="form-grid">
