@@ -16,11 +16,11 @@ $path = app('request')->path;
 <header class="site-header ssp-site-header">
   <div class="container nav ssp-nav">
     <a class="brand ssp-brand" href="/" aria-label="<?= e(config('app.name')) ?> home"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="190" height="58"></a>
-    <ul class="nav-links" id="primary-nav" aria-label="Main">
+    <nav aria-label="Main navigation"><ul class="nav-links" id="primary-nav">
       <?php foreach ($nav as $item): $active = $item['url'] === '/' ? $path === '/' : str_starts_with($path, $item['url']); ?>
         <li><a href="<?= e($item['url']) ?>"<?= $active ? ' class="is-active" aria-current="page"' : '' ?>><?= e($item['label']) ?></a></li>
       <?php endforeach; ?>
-    </ul>
+    </ul></nav>
     <div class="nav-end ssp-nav-end">
       <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch colour theme"><span class="theme-moon"><?= icon('moon') ?></span><span class="theme-sun"><?= icon('sun') ?></span></button>
       <a class="icon-btn" href="/cart" aria-label="Cart, <?= (int) $cartCount ?> items"><?= icon('cart') ?><?php if ($cartCount): ?><span class="count"><?= (int) $cartCount ?></span><?php endif; ?></a>
@@ -30,7 +30,7 @@ $path = app('request')->path;
         <a class="btn btn-ghost btn-sm hide-sm ssp-signin" href="/login">Sign in</a>
         <a class="btn btn-primary btn-sm ssp-header-cta hide-sm" href="/register">Get started</a>
       <?php endif; ?>
-      <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Menu"><?= icon('menu') ?></button>
+      <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open menu"><?= icon('menu') ?></button>
     </div>
   </div>
 </header>
