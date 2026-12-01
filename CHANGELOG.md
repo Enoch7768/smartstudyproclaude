@@ -219,3 +219,11 @@
 - Rebalanced the student shell, course list, session dates, activity and achievement rows around warm paper, ink and hairline dividers.
 - Removed decorative monogram treatment and replaced motivational filler with clear, task-specific learning language. Preserved all live user values, progress calculations, destinations, order notices and empty states.
 - Added responsive and dark-theme treatment with reduced-motion support. Runtime validation remains outstanding.
+
+
+## 2026-12-01 — Public course and resource discovery pass
+
+- Removed oversized dark catalogue headers in favor of warm editorial paper surfaces, ink display type and restrained brand signals.
+- Unified course and resource indexes around image-led entries, precise metadata, readable descriptions, visible pricing and compact filters; preserved each catalogue's distinct purchase/learning model.
+- Replaced broad motivational copy with explicit course delivery and product access language. Search names, filter options, sort values, pagination and route destinations are unchanged.
+- Refined course/product detail hierarchy and responsive/dark treatments. Browser verification remains outstanding.
