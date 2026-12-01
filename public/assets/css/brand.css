@@ -365,3 +365,80 @@ button,a { -webkit-tap-highlight-color:transparent; }
  .ssp-home-fallback .ssp-home-hero-inner { min-height:0; }
  .ssp-fallback-panel { grid-template-columns:36px 1fr;padding:1.2rem; }
 }
+
+
+/* Course discovery and course detail page system */
+.ssp-catalogue-heading { background:linear-gradient(115deg,#08064e 0%,#111078 68%,#211b88 100%); }
+.ssp-catalogue-heading .eyebrow,.ssp-course-heading .eyebrow { color:#ffb36b; }
+.ssp-catalogue-heading h1,.ssp-course-heading h1 { max-width:850px;font-size:clamp(2.5rem,5vw,4.25rem);letter-spacing:-.055em; }
+.ssp-catalogue-heading p,.ssp-course-heading .lead { color:rgba(255,255,255,.82)!important;line-height:1.75; }
+.ssp-catalogue-path { display:flex;align-items:center;gap:.65rem;margin-top:1.6rem;color:rgba(255,255,255,.65);font-size:.78rem;font-weight:700; }
+.ssp-catalogue-path a { color:#fff;text-decoration:none; }
+.ssp-catalogue-path a:hover { color:#ffb36b; }
+.ssp-course-catalogue { background:var(--bg); }
+.ssp-catalogue-filters { display:block;padding:clamp(1.2rem,3vw,2rem);border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 12px 32px rgba(12,8,107,.055); }
+.ssp-filter-intro { margin-bottom:1.2rem; }
+.ssp-filter-intro .eyebrow { margin-bottom:.6rem;font-size:.7rem; }
+.ssp-filter-intro h2 { margin:0 0 .35rem;color:var(--primary);font-size:1.45rem;letter-spacing:-.04em; }
+.ssp-filter-intro p { margin:0;color:var(--muted);font-size:.9rem; }
+.ssp-filter-fields { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem; }
+.ssp-filter-fields .field { min-width:0;margin:0; }
+.ssp-filter-fields .field label { color:var(--ink);font-size:.78rem;font-weight:800; }
+.ssp-filter-fields .field input,.ssp-filter-fields .field select { min-height:48px;border-radius:7px;background:var(--surface); }
+.ssp-filter-actions { display:flex;align-items:center;gap:1rem;margin-top:1.2rem; }
+.ssp-filter-actions .btn { min-height:48px;padding-inline:1.35rem; }
+.ssp-clear-filters { color:var(--muted);font-size:.87rem;font-weight:700;text-decoration:none; }
+.ssp-clear-filters:hover { color:var(--accent);text-decoration:underline; }
+.ssp-results-bar { display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:2rem 0 1.1rem; }
+.ssp-results-bar p { margin:0;color:var(--muted); }
+.ssp-results-bar strong { color:var(--primary);font-size:1rem; }
+.ssp-results-note { color:var(--muted);font-size:.8rem; }
+.ssp-course-grid { align-items:stretch; }
+.ssp-course-grid .course-card { display:flex;min-width:0;flex-direction:column;background:var(--surface); }
+.ssp-course-grid .course-card .cover { width:100%;aspect-ratio:16/10;overflow:hidden;background:var(--surface-2); }
+.ssp-course-grid .course-card .cover img { width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ssp-ease); }
+.ssp-course-grid .course-card:hover .cover img { transform:scale(1.045); }
+.ssp-course-grid .course-card .card-body { display:flex;flex:1;flex-direction:column;gap:.75rem;padding:1.25rem; }
+.ssp-course-grid .course-card .card-title { margin:0;font-size:1.2rem;line-height:1.35; }
+.ssp-course-grid .course-card .card-title a { color:var(--ink);text-decoration:none; }
+.ssp-course-grid .course-card .card-title a:hover { color:var(--accent); }
+.ssp-course-grid .course-card .card-body>p { margin:0;line-height:1.65; }
+.ssp-course-grid .course-card .card-foot { display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:auto;padding-top:1rem;border-top:1px solid var(--line); }
+.ssp-course-grid .course-card .tag { background:#fff0e2;color:#a94900;border:0;font-size:.68rem;font-weight:800; }
+:root[data-theme="dark"] .ssp-filter-intro h2,:root[data-theme="dark"] .ssp-results-bar strong { color:var(--ink); }
+:root[data-theme="dark"] .ssp-course-grid .course-card .card-title a { color:var(--ink); }
+:root[data-theme="dark"] .ssp-course-grid .course-card .tag { background:#3b2816;color:#ffb36b; }
+.ssp-course-heading .breadcrumbs { margin-bottom:1.2rem;color:rgba(255,255,255,.7); }
+.ssp-course-heading .breadcrumbs a { color:#fff; }
+.ssp-course-heading .breadcrumbs a:hover { color:#ffb36b; }
+.ssp-course-heading .tag { background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff; }
+.ssp-course-detail .detail-grid { grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:clamp(2rem,5vw,4.5rem); }
+.ssp-course-cover { overflow:hidden;background:var(--surface-2);border:0!important;border-radius:14px!important; }
+.ssp-course-cover img { width:100%;max-height:480px;object-fit:cover; }
+.ssp-course-detail .prose h2,.ssp-course-detail h3 { color:var(--primary); }
+.ssp-course-detail .checklist { display:grid;gap:.7rem;padding:0;list-style:none; }
+.ssp-course-detail .checklist li { display:flex;align-items:flex-start;gap:.65rem;color:var(--ink); }
+.ssp-course-detail .checklist li svg { flex:0 0 18px;color:var(--accent); }
+.ssp-enrol-card { position:sticky;top:110px;align-self:start;padding:clamp(1.2rem,2.5vw,1.7rem);border:1px solid var(--line);background:var(--surface);box-shadow:0 16px 42px rgba(12,8,107,.09); }
+.ssp-enrol-card .price-big { color:var(--primary);font:800 2rem/1.1 var(--font-display);letter-spacing:-.04em; }
+.ssp-enrol-card .btn-block { min-height:52px; }
+.ssp-enrol-card .kv { gap:.6rem 1rem; }
+.ssp-course-detail .curriculum { border-radius:12px; }
+.ssp-course-detail .curriculum summary { font-weight:800; }
+@media(max-width:900px) {
+ .ssp-filter-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .ssp-course-detail .detail-grid { grid-template-columns:minmax(0,1fr) 290px; }
+}
+@media(max-width:720px) {
+ .ssp-course-detail .detail-grid { grid-template-columns:1fr; }
+ .ssp-enrol-card { position:static;order:-1; }
+ .ssp-course-heading h1,.ssp-catalogue-heading h1 { font-size:clamp(2.25rem,9vw,3.5rem); }
+}
+@media(max-width:520px) {
+ .ssp-filter-fields { grid-template-columns:1fr; }
+ .ssp-filter-actions { align-items:stretch;flex-direction:column; }
+ .ssp-filter-actions .btn { width:100%; }
+ .ssp-results-bar { align-items:flex-start;flex-direction:column;gap:.35rem;margin-top:1.5rem; }
+ .ssp-course-grid { grid-template-columns:1fr; }
+ .ssp-enrol-card { padding:1.15rem; }
+}
