@@ -6,7 +6,7 @@
 <meta property="og:title" content="<?= e(page_title() ?: config('app.name')) ?>">
 <meta property="og:site_name" content="<?= e(config('app.name')) ?>">
 <link rel="canonical" href="<?= e(abs_url(app('request')->path)) ?>">
-<link rel="icon" href="<?= e(asset('images/favicon.svg')) ?>" type="image/svg+xml">
+<link rel="icon" href="<?= e(asset('images/smartstudypro-logo.png')) ?>" type="image/png"><link rel="apple-touch-icon" href="<?= e(asset('images/smartstudypro-logo.png')) ?>">
 <meta name="color-scheme" content="light dark">
 <script src="<?= e(asset('js/theme.js')) ?>"></script>
 <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
