@@ -67,9 +67,9 @@
       <div class="ssp-learning-section-head"><div><span class="ssp-section-index">01 / IN PROGRESS</span><h2>My courses</h2></div><a href="/dashboard/courses">All courses <span aria-hidden="true">↗</span></a></div>
       <?php if ($enrollments): ?>
         <div class="ssp-enrollment-list">
-          <?php foreach ($enrollments as $e): ?>
+          <?php foreach ($enrollments as $i => $e): ?>
             <article class="ssp-enrollment-row">
-              <span class="ssp-enrollment-mark" aria-hidden="true"><?= str_pad((string) (array_search($e, $enrollments, true) + 1), 2, '0', STR_PAD_LEFT) ?></span>
+              <span class="ssp-enrollment-mark" aria-hidden="true"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
               <div class="ssp-enrollment-main">
                 <div class="ssp-enrollment-title"><h3><a href="<?= in_array($e['delivery_type'], ['app', 'hybrid'], true) ? '/learn/' . e($e['slug']) : '/dashboard/sessions' ?>"><?= e($e['title']) ?></a></h3><?= status_badge($e['status']) ?></div>
                 <span class="ssp-enrollment-type"><?= e(delivery_label($e['delivery_type'])) ?></span>
