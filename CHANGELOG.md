@@ -32,3 +32,4 @@
 
 - Restored the original Smartbase navy page-title band across the course/product catalogues, course/product detail pages and CMS public pages; content and commerce forms remain unchanged.
 - Accessibility polish: darkened orange primary-action surfaces for stronger white-text contrast, corrected dark-theme button text, and aligned certificate, chat and lesson surfaces with the shared brand system.
+- Scope documentation now enumerates all 79 PHP view templates across public, auth, student, learning, admin, components, layouts and error surfaces; shared-shell coverage is intended to cascade across the full inventory.
