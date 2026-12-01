@@ -89,3 +89,12 @@ The first commit is a **visual reference only**, not a code rollback. Do not rei
 7. Keyboard focus, labels, contrast and reduced-motion behavior remain usable.
 8. Changes are recorded in `CHANGELOG.md`.
 9. Visual parity is not claimed until real browser inspection is completed.
+
+
+## 2026-12-01 — Updated visual reference: Mentor-inspired SmartStudyPro
+
+The current redesign direction uses BootstrapMade's Mentor education template as a visual/layout reference, not as a codebase to copy. The target experience combines Mentor's clean education-site composition, image-led hero, strong page hierarchy, course discovery patterns, responsive navigation and restrained motion with SmartStudyPro's own navy/orange identity, original logo, Outfit headings and Plus Jakarta Sans body typography.
+
+This supersedes any interpretation that the current product-wide work should be limited to public-only styling. The shared visual layer is intentionally used by public, authentication, student, learning and admin shells, while each retains its purpose-specific layout. No Bootstrap dependency, template source, route, backend behavior or business workflow is added or replaced.
+
+The current CSS-only pass is a foundation, not proof of complete visual acceptance. Every page family still requires real browser review at desktop, tablet and mobile sizes, including light/dark themes and interactive states.
