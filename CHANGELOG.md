@@ -75,3 +75,12 @@
 - Preserved product type logic, read/download pricing, ownership checks, inventory limits, delivery fees, cart form fields, CSRF protection, routes, pagination and existing controller behavior.
 - Added responsive and dark-theme styles; stylesheet source brace check: 427 opening and 427 closing braces.
 - Browser validation and checkout tests remain outstanding.
+
+
+## 2026-12-01 — Authentication experience redesign
+
+- Refined the shared authentication shell into a branded split-screen experience on larger screens, with a compact focused form surface on smaller devices.
+- Applied consistent typography, form-field sizing, validation spacing, action buttons, logo treatment and focus styling across login, registration, forgotten-password and reset-password screens.
+- Added light/dark theme treatments and responsive behavior.
+- Preserved form actions, input names, autocomplete values, required fields, terms/privacy links, CSRF fields, validation components and authentication behavior.
+- Stylesheet source brace check: 462 opening and 462 closing braces. Browser review and auth-flow tests remain outstanding.
