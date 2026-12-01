@@ -8,6 +8,7 @@
 <div class="learn-shell">
   <aside class="learn-side" id="learn-side" aria-label="Course contents">
     <header>
+      <a class="brand learn-brand" href="/" aria-label="SmartStudyPro home"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="176" height="52"></a>
       <a class="small" href="/dashboard/courses"><?= icon('back') ?> My courses</a>
       <h2 style="font-size:1.15rem;margin:.5rem 0"><?= e($course['title']) ?></h2>
       <?php if (!empty($enrollment)): ?>
