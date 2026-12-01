@@ -8,3 +8,12 @@
 - CMS with page builder, media library, settings, reports, diagnostics.
 - AI companion with usage limits.
 - 434 automated checks.
+
+## 2026-12-01 — Restore the original SmartStudyPro public brand
+
+- Used the first-commit Smartbase visual baseline as the reference: navy/orange identity, Outfit headings, Plus Jakarta Sans body text, photographic navy-overlay hero, split About section, original logo and dark footer.
+- Copied the original SmartStudyPro logo and homepage hero photograph into the current app's public assets; no runtime dependency on the Smartbase repository.
+- Updated only the public layout and homepage hero block, with a public-only stylesheet so the working admin workspace and its styling remain untouched.
+- Preserved existing CMS blocks, routes, authentication, catalogue, commerce, and all server-side functionality.
+- Added responsive navigation and layout styling plus reduced-motion support.
+- Browser rendering and local PHP/test verification are still required before visual acceptance.
