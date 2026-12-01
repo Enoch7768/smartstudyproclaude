@@ -1,10 +1,10 @@
 <?php $id = (int) $p['id']; $digital = $p['product_type'] === 'digital'; $cur = $p['currency']; $tabs = ['details' => 'Details', 'pricing' => 'Pricing'] + ($digital ? ['files' => 'Files'] : ['inventory' => 'Stock']); ?>
-<div class="page-head ssp-admin-page-head"><div><a class="small" href="/admin/products"><?= icon('back') ?> Products</a><h1><?= e($p['name']) ?></h1></div>
+<div class="page-head ssp-admin-page-head ssp-admin-editor-head"><div><a class="small" href="/admin/products"><?= icon('back') ?> Products</a><h1><?= e($p['name']) ?></h1></div>
   <div class="actions"><?= status_badge($p['status']) ?><span class="tag"><?= e($p['product_type']) ?></span><a class="btn btn-sm" href="/products/<?= e($p['slug']) ?>" target="_blank">View public page</a>
   <?php if ($p['status'] !== 'published'): ?><form method="post" action="/admin/products/<?= $id ?>/status"><?= csrf_field() ?><input type="hidden" name="status" value="published"><button class="btn btn-primary btn-sm" type="submit">Publish</button></form>
   <?php else: ?><form method="post" action="/admin/products/<?= $id ?>/status" data-confirm="Unpublish this product?"><?= csrf_field() ?><input type="hidden" name="status" value="draft"><button class="btn btn-sm" type="submit" data-no-loading>Unpublish</button></form><?php endif; ?></div></div>
 <?php if ($p['status'] !== 'published' && $problems): ?><div class="alert alert-warning"><?= icon('alert') ?><div><strong>Before you can publish</strong><ul style="margin:.25rem 0 0;padding-left:1.1rem"><?php foreach ($problems as $x): ?><li><?= e($x) ?></li><?php endforeach; ?></ul></div></div><?php endif; ?>
-<nav class="tabs ssp-admin-tabs"><?php foreach ($tabs as $k => $l): ?><a href="/admin/products/<?= $id ?>?tab=<?= $k ?>"<?= $tab === $k ? ' class="is-active" aria-current="page"' : '' ?>><?= e($l) ?></a><?php endforeach; ?></nav>
+<nav class="tabs ssp-admin-tabs ssp-admin-editor-tabs"><?php foreach ($tabs as $k => $l): ?><a href="/admin/products/<?= $id ?>?tab=<?= $k ?>"<?= $tab === $k ? ' class="is-active" aria-current="page"' : '' ?>><?= e($l) ?></a><?php endforeach; ?></nav>
 <?php component('form-errors'); ?>
 <?php if ($tab === 'details'): ?>
 <form class="card ssp-admin-form" method="post" action="/admin/products/<?= $id ?>" enctype="multipart/form-data" novalidate style="max-width:760px"><?= csrf_field() ?>
