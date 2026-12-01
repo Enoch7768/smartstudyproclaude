@@ -4,9 +4,8 @@
     <div>
       <span class="ssp-workspace-kicker">YOUR LEARNING DESK <span> / </span> OVERVIEW</span>
       <h1><?= e($greet) ?>, <?= e($first) ?>.</h1>
-      <p><?= $continue ? 'Your next step is already waiting.' : 'A new skill starts with one good decision.' ?></p>
+      <p><?= $continue ? 'Continue the lesson you last opened.' : 'Choose a course to start building your learning history.' ?></p>
     </div>
-    <span class="ssp-learning-glyph" aria-hidden="true">S<span>.</span></span>
   </header>
 
   <?php if ($pendingOrders): ?>
@@ -21,8 +20,8 @@
         <p><?= e(delivery_label($continue['delivery_type'])) ?> <span aria-hidden="true">·</span> <?= (int) $continue['completed_lessons'] ?> of <?= (int) $continue['total_lessons'] ?> lessons completed</p>
         <a class="ssp-focus-link" href="<?= in_array($continue['delivery_type'], ['app', 'hybrid'], true) ? '/learn/' . e($continue['slug']) : '/dashboard/sessions' ?>">Continue learning <span aria-hidden="true">↗</span></a>
       <?php else: ?>
-        <h2>Find something worth learning.</h2>
-        <p>Explore courses built for the way you want to grow.</p>
+        <h2>Choose your first course.</h2>
+        <p>Compare self-paced, live and in-person courses.</p>
         <a class="ssp-focus-link" href="/courses">Explore courses <span aria-hidden="true">↗</span></a>
       <?php endif; ?>
     </div>
@@ -34,7 +33,7 @@
         <span class="ssp-focus-caption">Keep the momentum going.</span>
       </div>
     <?php else: ?>
-      <div class="ssp-focus-progress ssp-focus-empty"><span class="ssp-focus-label">START HERE</span><strong>01<span>.</span></strong><span class="ssp-focus-caption">One course can change your direction.</span></div>
+      <div class="ssp-focus-progress ssp-focus-empty"><span class="ssp-focus-label">START HERE</span><strong>01<span>.</span></strong><span class="ssp-focus-caption">Your learning starts with one course.</span></div>
     <?php endif; ?>
   </section>
 
