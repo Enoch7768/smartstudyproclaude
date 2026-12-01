@@ -762,6 +762,46 @@ button, a{ -webkit-tap-highlight-color:transparent; }
 @media(prefers-reduced-motion:reduce){.ssp-admin-content .ssp-admin-course-row,.ssp-admin-content .ssp-admin-product-row,.ssp-admin-content .ssp-admin-page-row{transition:none}}
 
 
+/* Admin editors: structured workspaces for course, product and page editing */
+.ssp-admin-content .ssp-admin-editor-head{align-items:flex-start;margin-bottom:18px;padding-bottom:20px}
+.ssp-admin-content .ssp-admin-editor-head>div:first-child>a{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;color:var(--muted);font-size:.72rem;text-decoration:none}
+.ssp-admin-content .ssp-admin-editor-head .actions{justify-content:flex-end;max-width:58%;gap:8px}
+.ssp-admin-content .ssp-admin-editor-head .actions form{display:inline-flex}
+.ssp-admin-content .ssp-admin-editor-tabs{display:flex;gap:4px;overflow-x:auto;margin:0 0 24px;padding:0 0 1px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.ssp-admin-content .ssp-admin-editor-tabs a{flex:none;padding:12px 15px;color:var(--muted);font-size:.77rem;font-weight:700;text-decoration:none;border-bottom:2px solid transparent}
+.ssp-admin-content .ssp-admin-editor-tabs a:hover{color:var(--ink)}
+.ssp-admin-content .ssp-admin-editor-tabs a.is-active{color:var(--primary);border-color:#e66a00}
+.ssp-admin-content .ssp-admin-form{max-width:860px!important;gap:18px;padding:clamp(20px,3vw,34px);border:1px solid var(--line);border-radius:4px;background:var(--surface);box-shadow:none}
+.ssp-admin-content .ssp-admin-form h3{margin:0 0 3px;color:var(--ink);font:620 1.25rem var(--font-display);letter-spacing:-.035em}
+.ssp-admin-content .ssp-admin-form .field{margin:0}
+.ssp-admin-content .ssp-admin-form .form-grid{gap:14px}
+.ssp-admin-content .ssp-admin-form input,.ssp-admin-content .ssp-admin-form select,.ssp-admin-content .ssp-admin-form textarea{border-radius:3px}
+.ssp-admin-content .ssp-admin-form>button{align-self:flex-start;min-height:43px;border-radius:3px}
+.ssp-admin-content .ssp-admin-page-builder-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.ssp-admin-content .ssp-admin-page-builder-layout>div:first-child{min-width:0}
+.ssp-admin-content .ssp-admin-page-builder-layout>aside{position:sticky;top:84px;gap:18px}
+.ssp-admin-content .ssp-admin-builder-block{margin:0 0 12px;border:1px solid var(--line);border-radius:3px;background:var(--surface);box-shadow:none}
+.ssp-admin-content .ssp-admin-builder-block>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;color:var(--ink);font-size:.82rem;font-weight:750;cursor:pointer;list-style:none}
+.ssp-admin-content .ssp-admin-builder-block>summary::-webkit-details-marker{display:none}
+.ssp-admin-content .ssp-admin-builder-block>summary:after{content:"+";color:#a94d00;font-size:1.1rem}
+.ssp-admin-content .ssp-admin-builder-block[open]>summary:after{content:"−"}
+.ssp-admin-content .ssp-admin-builder-body{padding:18px;border-top:1px solid var(--line)}
+.ssp-admin-content .ssp-admin-builder-body form{display:grid;gap:14px}
+.ssp-admin-content .ssp-admin-builder-body .field{margin:0}
+.ssp-admin-content .ssp-admin-builder-body input,.ssp-admin-content .ssp-admin-builder-body select,.ssp-admin-content .ssp-admin-builder-body textarea{border-radius:3px}
+.ssp-admin-content .ssp-admin-builder-body .item-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ssp-admin-content .ssp-admin-page-builder-layout aside>.card{padding:20px;border:1px solid var(--line);border-radius:3px;background:var(--surface);box-shadow:none}
+.ssp-admin-content .ssp-admin-page-builder-layout aside>.card h3{margin:0 0 15px;color:var(--ink);font:620 1.05rem var(--font-display)}
+.ssp-admin-content .ssp-admin-page-builder-layout aside>.card .field{margin-bottom:12px}
+.ssp-admin-content .ssp-admin-page-builder-layout aside>.card input,.ssp-admin-content .ssp-admin-page-builder-layout aside>.card textarea{border-radius:3px}
+.ssp-admin-content .ssp-admin-page-builder-layout aside>.card .btn{border-radius:3px}
+.ssp-admin-content .ssp-admin-page-builder-layout aside>.card ul{display:grid;gap:12px}
+.ssp-admin-content .ssp-admin-page-builder-layout aside>.card ul li{align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
+:root[data-theme="dark"] .ssp-admin-content .ssp-admin-builder-block>summary,:root[data-theme="dark"] .ssp-admin-content .ssp-admin-page-builder-layout aside>.card h3,:root[data-theme="dark"] .ssp-admin-content .ssp-admin-form h3{color:var(--ink)}
+@media(max-width:900px){.ssp-admin-content .ssp-admin-page-builder-layout{grid-template-columns:1fr}.ssp-admin-content .ssp-admin-page-builder-layout>aside{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.ssp-admin-content .ssp-admin-editor-head{align-items:flex-start}.ssp-admin-content .ssp-admin-editor-head .actions{max-width:none;justify-content:flex-start}.ssp-admin-content .ssp-admin-page-builder-layout>aside{grid-template-columns:1fr}.ssp-admin-content .ssp-admin-builder-body .item-row{grid-template-columns:1fr}.ssp-admin-content .ssp-admin-form{padding:18px}}
+
+
 /* SmartStudyPro art direction — public homepage and navigation */
 .ssp-public-site{--ssp-ink:#101322;--ssp-paper:#f4f3ee;--ssp-line:rgba(16,19,34,.18);--ssp-blue:#0c086b;--ssp-orange:#e66a00}
 .ssp-public-site .ssp-site-header{position:relative;z-index:30;background:#fff;border:0;border-bottom:1px solid #e8e7e2;box-shadow:none}
