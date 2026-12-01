@@ -248,3 +248,9 @@
 - Replaced the sign-in/register split-panel slogan with a clear statement of the actual learning formats. Authentication now uses solid ink, neutral paper and square controls instead of decorative rings and soft elevation.
 - Refined lesson typography and converted the audio lesson stage from a large navy panel to a neutral listening surface. Media playback remains on a dark stage for contrast; assessment and download materials use the shared neutral system.
 - Preserved authentication routes, field names, validation, CSRF, session-expiry messaging, lesson media URLs, assessment start, bookmark, completion, undo and lesson navigation actions.
+
+
+## 2026-12-01 — Dark-mode contrast correction
+
+- Corrected dark-mode-only border scoping in course detail sections and added explicit dark surfaces/text for course and resource indexes, filter controls, pricing rails and purchase details.
+- Kept light-mode hairlines and warm neutral fields independent from dark-mode tokens.
