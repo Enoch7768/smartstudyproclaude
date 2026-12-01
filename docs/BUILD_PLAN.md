@@ -364,3 +364,8 @@ Remaining shared components have been aligned with the no-gradient, low-shadow, 
 ## Authentication and lesson player — applied
 
 Authentication and learning-player surfaces have been aligned to the no-gradient, neutral-first system. Sign-in/register contracts and all lesson media/progress actions remain unchanged. Browser playback, responsive and keyboard verification remain pending.
+
+
+## Dark-mode contrast correction — applied
+
+Public catalogue, course detail and product purchase surfaces now have explicit dark-mode text, control and divider values. Light-mode colors remain scoped to the light presentation. Visual testing in browser is pending.
