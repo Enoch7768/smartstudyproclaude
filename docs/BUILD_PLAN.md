@@ -87,3 +87,112 @@ This milestone changes presentation and responsive behavior only. No backend, sc
 - [ ] Keyboard focus, labels, contrast and reduced motion reviewed.
 - [ ] PHP lint and local tests run where available.
 - [ ] Final diff independently reviewed and changelog updated.
+
+
+## Exact view-template coverage
+
+The repository inventory contains 79 PHP view templates. Every listed template is in scope for the shared visual system; page-specific layout and functionality remain intact.
+
+### admin
+
+- `resources/views/admin/assessment.php`
+- `resources/views/admin/course-edit.php`
+- `resources/views/admin/course-new.php`
+- `resources/views/admin/courses.php`
+- `resources/views/admin/dashboard.php`
+- `resources/views/admin/diagnostics.php`
+- `resources/views/admin/lesson-form.php`
+- `resources/views/admin/media.php`
+- `resources/views/admin/order.php`
+- `resources/views/admin/orders.php`
+- `resources/views/admin/page-edit.php`
+- `resources/views/admin/pages.php`
+- `resources/views/admin/payments.php`
+- `resources/views/admin/product-edit.php`
+- `resources/views/admin/product-new.php`
+- `resources/views/admin/products.php`
+- `resources/views/admin/reimbursements.php`
+- `resources/views/admin/reports.php`
+- `resources/views/admin/session-form.php`
+- `resources/views/admin/sessions.php`
+- `resources/views/admin/settings.php`
+- `resources/views/admin/user.php`
+- `resources/views/admin/users.php`
+
+### auth
+
+- `resources/views/auth/forgot.php`
+- `resources/views/auth/login.php`
+- `resources/views/auth/register.php`
+- `resources/views/auth/reset.php`
+
+### components
+
+- `resources/views/components/blocks/contact.php`
+- `resources/views/components/blocks/courses.php`
+- `resources/views/components/blocks/cta.php`
+- `resources/views/components/blocks/faq.php`
+- `resources/views/components/blocks/features.php`
+- `resources/views/components/blocks/formats.php`
+- `resources/views/components/blocks/hero.php`
+- `resources/views/components/blocks/image.php`
+- `resources/views/components/blocks/products.php`
+- `resources/views/components/blocks/testimonials.php`
+- `resources/views/components/blocks/text.php`
+- `resources/views/components/confirm.php`
+- `resources/views/components/course-card.php`
+- `resources/views/components/empty.php`
+- `resources/views/components/flash.php`
+- `resources/views/components/form-errors.php`
+- `resources/views/components/head.php`
+- `resources/views/components/product-card.php`
+
+### errors
+
+- `resources/views/errors/error.php`
+
+### layouts
+
+- `resources/views/layouts/admin.php`
+- `resources/views/layouts/auth.php`
+- `resources/views/layouts/bare.php`
+- `resources/views/layouts/learn.php`
+- `resources/views/layouts/public.php`
+- `resources/views/layouts/student.php`
+
+### learn
+
+- `resources/views/learn/lesson.php`
+
+### public
+
+- `resources/views/public/cart.php`
+- `resources/views/public/checkout.php`
+- `resources/views/public/course.php`
+- `resources/views/public/courses.php`
+- `resources/views/public/demo-payment.php`
+- `resources/views/public/home-fallback.php`
+- `resources/views/public/page.php`
+- `resources/views/public/product.php`
+- `resources/views/public/products.php`
+- `resources/views/public/verify.php`
+
+### student
+
+- `resources/views/student/account.php`
+- `resources/views/student/ai.php`
+- `resources/views/student/assessments.php`
+- `resources/views/student/attempt.php`
+- `resources/views/student/bookmarks.php`
+- `resources/views/student/certificate.php`
+- `resources/views/student/certificates.php`
+- `resources/views/student/courses.php`
+- `resources/views/student/dashboard.php`
+- `resources/views/student/library.php`
+- `resources/views/student/notifications.php`
+- `resources/views/student/order.php`
+- `resources/views/student/orders.php`
+- `resources/views/student/reader.php`
+- `resources/views/student/result.php`
+- `resources/views/student/sessions.php`
+
