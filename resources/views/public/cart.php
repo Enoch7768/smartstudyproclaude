@@ -1,12 +1,12 @@
-<section class="section tight"><div class="container">
-  <h1>Your cart</h1>
+<section class="section tight ssp-commerce-page ssp-cart-page"><div class="container ssp-commerce-container">
+  <header class="ssp-commerce-heading"><span class="ssp-commerce-kicker">Your selections</span><h1>Your cart</h1><p>Review your learning and study resources before you continue.</p></header>
   <?php if (!$lines): ?>
     <?php component('empty', ['title' => 'Your cart is empty', 'text' => 'Find a course or a study resource and add it here.', 'icon' => 'cart', 'action_url' => '/courses', 'action_label' => 'Browse courses']); ?>
   <?php else: ?>
-  <div class="detail-grid">
+  <div class="detail-grid ssp-cart-grid">
     <div class="stack">
       <?php foreach ($lines as $l): ?>
-        <div class="card">
+        <div class="card ssp-cart-item">
           <div class="row between" style="align-items:flex-start">
             <div class="grow">
               <h3 style="margin:0"><a href="/<?= $l['item_type'] === 'course' ? 'courses' : 'products' ?>/<?= e($l['slug']) ?>"><?= e($l['name']) ?></a></h3>
@@ -24,7 +24,7 @@
         </div>
       <?php endforeach; ?>
     </div>
-    <aside class="card sticky-card">
+    <aside class="card sticky-card ssp-commerce-summary">
       <h3>Summary</h3>
       <dl class="kv" style="grid-template-columns:1fr auto">
         <dt>Subtotal</dt><dd class="num"><?= e(money($totals['subtotal_minor'], $totals['currency'])) ?></dd>
