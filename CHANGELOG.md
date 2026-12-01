@@ -187,3 +187,11 @@
 - Removed the repeated four-stat-card and two-column generic panel composition from the dashboard.
 - Preserved all database-backed metrics, recent-order/session/stock/audit records, status links, developer-only diagnostics visibility and existing admin destinations. No permissions, routes, controller data or business rules changed.
 - Added responsive and dark-theme styles. Operational browser and admin workflow validation remain outstanding.
+
+
+## 2026-12-01 — Admin catalogue and CMS index redesign
+
+- Replaced course and product management tables with compact operational indexes that distinguish course delivery, student/lesson counts, digital access, physical stock, publication state and price.
+- Reworked the CMS page index to foreground public address, block count, publication state and last update, and separated page creation into a focused draft-creation area.
+- Preserved search/status query parameters, all edit destinations, product/course values, status badges, page type labels, CSRF protection, form field names and the existing draft-first CMS publishing workflow.
+- Added responsive layouts, focus-friendly link affordances and dark-theme styles. Actual browser and editor workflow checks remain outstanding.
