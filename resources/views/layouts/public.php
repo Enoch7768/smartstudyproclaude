@@ -1,8 +1,8 @@
 <?php
-$nav = \\App\\Services\\SettingsService::nav('nav_main');
-$footer = \\App\\Services\\SettingsService::nav('nav_footer');
+$nav = \App\Services\SettingsService::nav('nav_main');
+$footer = \App\Services\SettingsService::nav('nav_footer');
 $user = current_user();
-$cartCount = (new \\App\\Services\\CartService())->count();
+$cartCount = (new \App\Services\CartService())->count();
 $path = app('request')->path;
 ?>
 <!doctype html>
@@ -44,7 +44,7 @@ $path = app('request')->path;
     <div class="footer-grid">
       <div>
         <a class="brand ssp-footer-brand" href="/" style="color:inherit"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="190" height="58"></a>
-        <p style="margin-top:1rem;max-width:36ch;opacity:.85"><?= e((string) \\App\\Services\\SettingsService::get('site_tagline')) ?></p>
+        <p style="margin-top:1rem;max-width:36ch;opacity:.85"><?= e((string) \App\Services\SettingsService::get('site_tagline')) ?></p>
       </div>
       <div>
         <h4>Explore</h4>
@@ -58,7 +58,7 @@ $path = app('request')->path;
         <ul>
           <?php foreach ($footer as $item): ?><li><a href="<?= e($item['url']) ?>"><?= e($item['label']) ?></a></li><?php endforeach; ?>
         </ul>
-        <?php if ($email = \\App\\Services\\SettingsService::get('contact_email')): ?><p class="small" style="margin-top:1rem"><?= e($email) ?><?= ($ph = \\App\\Services\\SettingsService::get('contact_phone')) ? ' · ' . e($ph) : '' ?></p><?php endif; ?>
+        <?php if ($email = \App\Services\SettingsService::get('contact_email')): ?><p class="small" style="margin-top:1rem"><?= e($email) ?><?= ($ph = \App\Services\SettingsService::get('contact_phone')) ? ' · ' . e($ph) : '' ?></p><?php endif; ?>
       </div>
     </div>
     <div class="footer-bottom">© <?= date('Y') ?> <?= e(config('app.name')) ?>. All rights reserved.</div>
