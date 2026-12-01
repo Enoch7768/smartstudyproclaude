@@ -253,3 +253,8 @@ Admin navigation and dashboard operational panels now share the refined SmartStu
 ## Cart and checkout page pass — applied
 
 The cart now has a clearer item-review layout and order summary. Checkout uses separated billing, conditional shipping and payment panels with a responsive order summary. Existing cart operations, physical quantity and delivery behavior, billing/shipping field names, payment provider selection, free enrolment, CSRF and server-side pricing remain unchanged. No backend changes were made. Browser and payment regression checks remain outstanding.
+
+
+## Student workspace subpage pass — applied
+
+Page-level presentation refinements now cover My Courses, Bookmarks, Assessments and attempts, Certificates, Orders and order detail, Account, Notifications and AI companion. The pass improves cards, tables, forms, question choices, order summaries and conversation surfaces with responsive and dark-theme styles. Existing routes, actions, data, CSRF, assessment submission/timing, order/payment controls, account preferences and AI usage handling remain unchanged. Browser and workflow validation remain outstanding.
