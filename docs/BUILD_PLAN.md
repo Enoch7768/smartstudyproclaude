@@ -217,3 +217,8 @@ A product-wide CSS refinement layer is now applied through the shared head to pu
 - Review admin dashboard, CMS/page builder and CRUD screens without reducing operational density.
 - Correct any selector conflicts or inaccessible contrast discovered in browser inspection.
 - Run PHP lint across PHP files and the local test harness; record exact results.
+
+
+## Homepage page-level pass — applied
+
+The homepage hero, learning-format section, feature grid and no-CMS fallback now have a dedicated Mentor-inspired composition while retaining SmartStudyPro branding. The page wrapper scopes homepage-specific art direction; CMS block data shape and editor workflows remain unchanged. The hero's discovery link targets the About introduction section. Responsive and dark-theme styling is included. Browser verification and full interaction QA remain outstanding.
