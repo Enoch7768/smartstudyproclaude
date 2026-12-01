@@ -102,3 +102,14 @@
 - Preserved all dashboard figures, alerts, diagnostics links, order/session/audit data, permissions, lesson media routes, assessment actions, bookmarks, completion forms, CSRF fields and learning progress behavior.
 - Added responsive and dark-theme styling; stylesheet source brace check: 603 opening and 603 closing braces.
 - Browser rendering and admin/student learning flow tests remain outstanding.
+
+
+
+## 2026-12-01 — Cart and checkout experience redesign
+
+- Added a clearer cart heading and review context, improved item-card hierarchy and a more prominent order summary.
+- Refined checkout into distinct billing, delivery and payment panels with a persistent order summary on wider screens and a stacked layout on smaller screens.
+- Added light/dark theme treatments, responsive spacing, payment-method selection states and reduced-motion behavior.
+- Preserved cart update/remove forms, item identifiers, physical-product quantity controls, shipping address fields, billing fields, payment provider values, free-enrolment behavior, CSRF fields and server-confirmed totals.
+- No controller, service, route, database or payment logic was changed.
+- Source structure checks only; browser checkout, payment-provider and physical-delivery regression testing remain outstanding.
