@@ -123,3 +123,21 @@
 @media(prefers-reduced-motion:reduce){
  .ssp-public-site *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Smartbase page-title band shared by public content and commerce pages */
+.ssp-public-site .ssp-page-title {
+  padding-block: clamp(3.25rem, 6vw, 5rem);
+  color: #fff;
+  background: linear-gradient(135deg, #070443 0%, #03021d 100%);
+  border: 0;
+}
+.ssp-public-site .ssp-page-title h1,
+.ssp-public-site .ssp-page-title h2 { color: #fff; }
+.ssp-public-site .ssp-page-title p,
+.ssp-public-site .ssp-page-title .muted { color: rgba(255,255,255,.86) !important; }
+.ssp-public-site .ssp-page-title .eyebrow { color: #ff9a3d; }
+.ssp-public-site .ssp-page-title .breadcrumbs,
+.ssp-public-site .ssp-page-title .breadcrumbs a { color: #e2e8f0; }
+.ssp-public-site .ssp-page-title .breadcrumbs a:hover { color: #ff9a3d; }
+.ssp-public-site .ssp-page-title .tag { color: #fff; background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.32); }
