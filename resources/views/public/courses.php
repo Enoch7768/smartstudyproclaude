@@ -1,13 +1,13 @@
 <?php $hasFilters = !empty($filters['q']) || !empty($filters['delivery']) || !empty($filters['category']) || !empty($filters['level']) || !empty($filters['price']); ?>
 <section class="section tight ssp-page-title ssp-catalogue-heading"><div class="container">
-  <span class="eyebrow">A place to begin</span>
-  <h1 style="margin:0">Find what moves you forward.</h1>
-  <p style="margin:.8rem 0 0;max-width:62ch">Explore practical learning, taught in the way that works for your life — on your own time, live with others, or in person.</p>
+  <span class="eyebrow">COURSE CATALOGUE / ALL FORMATS</span>
+  <h1 style="margin:0">Choose how you want to learn.</h1>
+  <p style="margin:.8rem 0 0;max-width:62ch">Self-paced app courses, scheduled online classes and in-person training. Compare the format, outline and price before you enrol.</p>
   <div class="ssp-catalogue-path"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Courses</span></div>
 </div></section>
 <section class="section tight ssp-course-catalogue"><div class="container">
   <form class="filters ssp-catalogue-filters" method="get" action="/courses" role="search">
-    <div class="ssp-filter-intro"><span class="eyebrow">THE COURSE INDEX</span><h2>What are you here to learn?</h2><p>Search by subject, then narrow the field until it feels right.</p></div>
+    <div class="ssp-filter-intro"><span class="eyebrow">THE COURSE INDEX</span><h2>Find the right course.</h2><p>Search by subject, level or delivery format.</p></div>
     <div class="ssp-filter-fields">
       <div class="field"><label for="q">Search</label><input id="q" type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="A skill, subject or idea"></div>
       <div class="field"><label for="delivery">How you learn</label><select id="delivery" name="delivery"><option value="">Every format</option><?php foreach (\App\\Services\\CourseService::DELIVERY as $k => $l): ?><option value="<?= e($k) ?>"<?= $filters['delivery'] === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
