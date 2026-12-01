@@ -178,3 +178,12 @@
 - Gave audio, downloadable resources and assessments purpose-specific presentation while retaining the existing video, audio, image, PDF, download and assessment delivery paths.
 - Preserved preview messaging, media URLs, assessment start action, bookmark and completion/undo forms, CSRF fields, previous/next lesson links and automatic next-lesson behavior.
 - Refined the course contents rail and top bar to keep navigation distinct from the study surface. Responsive and dark-theme source styles are included; browser/media playback and lesson-tracking validation remain outstanding.
+
+
+
+## 2026-12-01 — Administrator command desk redesign
+
+- Re-composed the admin overview as an operational command desk: live business figures in a compact ledger, a conditional attention queue, direct task links, recent orders, upcoming sessions, low-stock items and audit activity.
+- Removed the repeated four-stat-card and two-column generic panel composition from the dashboard.
+- Preserved all database-backed metrics, recent-order/session/stock/audit records, status links, developer-only diagnostics visibility and existing admin destinations. No permissions, routes, controller data or business rules changed.
+- Added responsive and dark-theme styles. Operational browser and admin workflow validation remain outstanding.
