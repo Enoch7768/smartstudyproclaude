@@ -522,3 +522,12 @@ a:hover { color: var(--accent); }
 :root[data-theme="dark"] .btn-primary { background: #ff9a3d; border-color: #ff9a3d; color: #201004; }
 :root[data-theme="dark"] .btn-primary:hover { background: #ffb46f; border-color: #ffb46f; color: #201004; }
 .learn-brand img { background: #fff; padding: 3px 6px; border-radius: 7px; }
+
+.cert { border-color: #0c086b; background: #fff; color: #0f172a; box-shadow: 0 12px 36px rgba(12,8,107,.12); }
+.cert .name { border-bottom-color: #e66a00; }
+.cert .meta { color: #475569; font-family: var(--font-body); }
+.chat { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-1); }
+.msg { border-width: 1px; }
+.question { border-width: 1px; border-radius: 16px; }
+.choice { border-width: 1px; }
+.lesson-media,.lesson-frame { border: 1px solid var(--line); border-radius: 12px; }
