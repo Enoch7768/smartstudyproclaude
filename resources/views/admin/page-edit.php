@@ -39,8 +39,9 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
 <form method="post" action="/admin/pages/<?= $pid ?>/publish"><?= csrf_field() ?><button class="btn btn-primary btn-sm" type="submit">Publish</button></form>
 <?php if ($page['status'] === 'published' && $page['page_type'] !== 'home'): ?><form method="post" action="/admin/pages/<?= $pid ?>/unpublish" data-confirm="Unpublish this page?"><?= csrf_field() ?><button class="btn btn-sm" type="submit" data-no-loading>Unpublish</button></form><?php endif; ?></div></div>
 <?php component('form-errors'); ?>
-<div class="detail-grid ssp-admin-page-builder-layout" style="grid-template-columns:minmax(0,1fr) 340px">
-<div>
+<div class="detail-grid ssp-admin-page-builder-layout">
+<div class="ssp-admin-page-builder-main">
+  <div class="ssp-admin-builder-intro"><div><span class="ssp-admin-kicker">PAGE COMPOSITION</span><h2>Content blocks</h2><p>Arrange the sections that make up this page. Save each block before publishing.</p></div><span class="ssp-admin-kicker"><?= count($blocks) ?> <?= count($blocks) === 1 ? 'BLOCK' : 'BLOCKS' ?></span></div>
   <?php if (!$blocks): ?><?php component('empty', ['title' => 'This page has no blocks yet', 'text' => 'Add a block below to start building.', 'icon' => 'file']); ?><?php endif; ?>
   <?php foreach ($blocks as $i => $b): $schema = $types[$b['block_type']] ?? null; if (!$schema) continue; ?>
     <details class="builder-block ssp-admin-builder-block" id="block-<?= (int) $b['id'] ?>"<?= $openBlock === (int) $b['id'] ? ' open' : '' ?>>
@@ -63,11 +64,11 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
       </div>
     </details>
   <?php endforeach; ?>
-  <form class="card row" method="post" action="/admin/pages/<?= $pid ?>/blocks" style="align-items:flex-end"><?= csrf_field() ?>
+  <form class="card row ssp-admin-add-block" method="post" action="/admin/pages/<?= $pid ?>/blocks"><?= csrf_field() ?>
     <div class="field grow" style="margin:0"><label for="new-block">Add a block</label><select id="new-block" name="type"><?php foreach ($types as $k => $t): ?><option value="<?= e($k) ?>"><?= e($t['label']) ?></option><?php endforeach; ?></select></div>
     <button class="btn btn-primary" type="submit">Add block</button></form>
 </div>
-<aside class="stack">
+<aside class="stack ssp-admin-page-builder-aside">
   <form class="card" method="post" action="/admin/pages/<?= $pid ?>" novalidate><?= csrf_field() ?><h3>Page details</h3>
     <?= form_field('title', 'Title', ['required' => true, 'value' => $page['title']]) ?>
     <?php if ($page['page_type'] !== 'home'): ?><?= form_field('slug', 'Address', ['required' => true, 'value' => $page['slug']]) ?><?php else: ?><input type="hidden" name="slug" value="<?= e($page['slug']) ?>"><?php endif; ?>
@@ -75,7 +76,7 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
     <?= form_field('seo_description', 'Search description', ['type' => 'textarea', 'rows' => 3, 'maxlength' => 170, 'value' => $page['seo_description'] ?? '']) ?>
     <button class="btn btn-sm btn-primary" type="submit">Save details</button></form>
   <div class="card"><h3>Published versions</h3>
-    <?php if ($revisions): ?><ul style="list-style:none;padding:0;margin:0" class="stack"><?php foreach ($revisions as $rv): ?><li class="row between small"><span>#<?= (int) $rv['revision_number'] ?> · <?= e(local_time($rv['created_at'], 'j M, H:i')) ?><?= (int) $page['published_revision_id'] === (int) $rv['id'] ? ' <span class="badge badge-success">Live</span>' : '' ?></span>
+    <?php if ($revisions): ?><ul class="stack ssp-admin-revision-list"><?php foreach ($revisions as $rv): ?><li><span class="small">#<?= (int) $rv['revision_number'] ?> · <?= e(local_time($rv['created_at'], 'j M, H:i')) ?><?= (int) $page['published_revision_id'] === (int) $rv['id'] ? ' <span class="badge badge-success">Live</span>' : '' ?></span>
       <form method="post" action="/admin/pages/<?= $pid ?>/restore/<?= (int) $rv['id'] ?>" data-confirm="Replace the current draft with this version?"><?= csrf_field() ?><button class="btn btn-sm" type="submit" data-no-loading>Load into draft</button></form></li><?php endforeach; ?></ul>
     <?php else: ?><p class="muted small">Nothing published yet.</p><?php endif; ?></div>
   <?php if ($page['page_type'] !== 'home'): ?><form method="post" action="/admin/pages/<?= $pid ?>/delete" data-confirm="Delete this page permanently?"><?= csrf_field() ?><button class="btn btn-sm btn-danger" type="submit" data-no-loading>Delete page</button></form><?php endif; ?>
