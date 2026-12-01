@@ -55,3 +55,14 @@
 - Preserved the existing CMS block fields, editor workflows, published page content, course/product queries, URLs and all backend behavior.
 - Added responsive and dark-theme styles plus reduced-motion-compatible behavior; CSS source brace check: 319 opening and 319 closing braces.
 - Browser visual review and PHP test execution remain pending; no screenshot-based acceptance is claimed.
+
+
+## 2026-12-01 — Course catalogue and course detail redesign
+
+- Reworked the course catalogue heading and breadcrumb treatment with a clearer learning-oriented introduction.
+- Reorganised search, delivery format, category, level, price and sorting controls into a dedicated course finder panel; added a conditional clear-filters link without changing query names or GET behavior.
+- Improved result-count context and course-card presentation, retaining existing catalogue results, pagination and empty-state behavior.
+- Refined course detail page structure with branded metadata header, improved content hierarchy, course-cover treatment and a more prominent enrolment summary panel.
+- Preserved all existing course fields, price logic, enrollment conditions, CSRF protection, cart actions, curriculum, sessions, URLs and controller behavior.
+- Added responsive layouts for filter fields, course cards and enrolment panel; CSS source brace check: 390 opening and 390 closing braces.
+- Browser review and runtime tests remain outstanding.
