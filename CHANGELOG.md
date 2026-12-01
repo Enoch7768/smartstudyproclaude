@@ -169,3 +169,12 @@
 - Re-composed product detail around a clear resource story and a separate purchase rail. Digital read/download choices remain visibly distinct; physical stock, quantity and delivery information remain grouped at the point of purchase.
 - Preserved product search/type/category/sort query names, pagination, read/download prices, ownership checks, inventory rules, quantity limits, delivery fees, cart fields and CSRF protection. No backend behavior changed.
 - Added responsive and reduced-motion styles. Browser and checkout validation remain outstanding.
+
+
+
+## 2026-12-01 — Focused lesson player art direction
+
+- Reworked the lesson page into a focused study sequence: compact course/section context, strong lesson title, dedicated media stage, readable lesson body and clearly separated lesson actions.
+- Gave audio, downloadable resources and assessments purpose-specific presentation while retaining the existing video, audio, image, PDF, download and assessment delivery paths.
+- Preserved preview messaging, media URLs, assessment start action, bookmark and completion/undo forms, CSRF fields, previous/next lesson links and automatic next-lesson behavior.
+- Refined the course contents rail and top bar to keep navigation distinct from the study surface. Responsive and dark-theme source styles are included; browser/media playback and lesson-tracking validation remain outstanding.
