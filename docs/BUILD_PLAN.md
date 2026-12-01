@@ -242,3 +242,8 @@ Login, registration, forgot-password and reset-password now share a polished Men
 ## Student workspace and dashboard pass — applied
 
 The student shell and dashboard now use a clearer branded workspace: white navigation rail, visible active states, refined welcome panel, progress/goal/streak metrics and improved course/session/activity/achievement surfaces. Existing data, calculations, routes, links, notifications, orders and learning actions are preserved. Responsive and dark-theme styles are included. Browser verification across student routes remains outstanding.
+
+
+## Administrator and learning workspace pass — applied
+
+Admin navigation and dashboard operational panels now share the refined SmartStudyPro workspace system. The learning player has a calmer lesson-reading surface, clearer curriculum navigation, stronger current/completed states and responsive media/lesson controls. Existing data, roles, diagnostics access, forms, routes, CSRF and lesson tracking remain unchanged. Responsive and dark-theme styles are included. Browser validation remains outstanding.
