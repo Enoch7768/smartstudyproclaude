@@ -1,7 +1,7 @@
 <?php $free = (int) $course['effective_minor'] === 0; $isAdmin = auth()->isAdmin(); ?>
 <section class="section tight ssp-page-title ssp-course-heading"><div class="container">
   <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/courses">Courses</a></li><li aria-current="page"><?= e($course['title']) ?></li></ol></nav>
-  <div class="ssp-course-detail-kicker"><span><?= e(delivery_label($course['delivery_type'])) ?></span><?php if ($course['category']): ?><span><?= e($course['category']) ?></span><?php endif; ?><?php if ($course['course_level']): ?><span><?= e(\\App\\Services\\CourseService::LEVELS[$course['course_level']]) ?></span><?php endif; ?><?php if ($course['status'] !== 'published'): ?><?= status_badge($course['status']) ?><?php endif; ?></div>
+  <div class="ssp-course-detail-kicker"><span><?= e(delivery_label($course['delivery_type'])) ?></span><?php if ($course['category']): ?><span><?= e($course['category']) ?></span><?php endif; ?><?php if ($course['course_level']): ?><span><?= e(\App\\Services\\CourseService::LEVELS[$course['course_level']]) ?></span><?php endif; ?><?php if ($course['status'] !== 'published'): ?><?= status_badge($course['status']) ?><?php endif; ?></div>
   <h1><?= e($course['title']) ?></h1>
   <p class="lead muted read"><?= e((string) $course['short_description']) ?></p>
   <div class="ssp-course-heading-facts"><?php if ($course['duration_minutes']): ?><span><?= (int) floor($course['duration_minutes'] / 60) ?>h <?= (int) ($course['duration_minutes'] % 60) ?>m of learning</span><?php endif; ?><?php if ((int) $course['lesson_count']): ?><span><?= (int) $course['lesson_count'] ?> lessons</span><?php endif; ?><span>Certificate on completion</span></div>
@@ -28,7 +28,7 @@
     <?php endif; ?>
     <?php if ($sessions): ?>
       <section class="ssp-course-sessions"><span class="ssp-section-index">05 / MEET & LEARN</span><h2>Upcoming sessions</h2><div class="ssp-session-index">
-        <?php foreach ($sessions as $s): ?><article class="ssp-session-entry"><div><strong><?= e($s['title']) ?></strong><span><?= e(local_time($s['starts_at'], 'D j M Y, H:i')) ?> – <?= e(local_time($s['ends_at'], 'H:i')) ?> (<?= e($s['timezone']) ?>)</span></div><p><?php if ($s['platform'] === 'physical'): ?><?= icon('pin') ?> <?= e($s['venue_name']) ?><?= $s['venue_address'] ? ', ' . e($s['venue_address']) : '' ?><?php else: ?><?= e(\\App\\Services\\LiveSessionService::PLATFORMS[$s['platform']]) ?> · joining details shared after enrolment<?php endif; ?></p></article><?php endforeach; ?>
+        <?php foreach ($sessions as $s): ?><article class="ssp-session-entry"><div><strong><?= e($s['title']) ?></strong><span><?= e(local_time($s['starts_at'], 'D j M Y, H:i')) ?> – <?= e(local_time($s['ends_at'], 'H:i')) ?> (<?= e($s['timezone']) ?>)</span></div><p><?php if ($s['platform'] === 'physical'): ?><?= icon('pin') ?> <?= e($s['venue_name']) ?><?= $s['venue_address'] ? ', ' . e($s['venue_address']) : '' ?><?php else: ?><?= e(\App\\Services\\LiveSessionService::PLATFORMS[$s['platform']]) ?> · joining details shared after enrolment<?php endif; ?></p></article><?php endforeach; ?>
       </div></section>
     <?php endif; ?>
   </div>
@@ -52,7 +52,7 @@
       <dt>Format</dt><dd><?= e(delivery_label($course['delivery_type'])) ?></dd>
       <?php if ($course['duration_minutes']): ?><dt>Time</dt><dd><?= (int) floor($course['duration_minutes'] / 60) ?>h <?= (int) ($course['duration_minutes'] % 60) ?>m</dd><?php endif; ?>
       <?php if ((int) $course['lesson_count']): ?><dt>Lessons</dt><dd><?= (int) $course['lesson_count'] ?></dd><?php endif; ?>
-      <?php if ($course['course_level']): ?><dt>Level</dt><dd><?= e(\\App\\Services\\CourseService::LEVELS[$course['course_level']]) ?></dd><?php endif; ?>
+      <?php if ($course['course_level']): ?><dt>Level</dt><dd><?= e(\App\\Services\\CourseService::LEVELS[$course['course_level']]) ?></dd><?php endif; ?>
       <dt>Certificate</dt><dd>On completion</dd>
     </dl>
   </aside>
