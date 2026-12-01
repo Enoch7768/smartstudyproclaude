@@ -17,3 +17,13 @@
 - Preserved existing CMS blocks, routes, authentication, catalogue, commerce, and all server-side functionality.
 - Added responsive navigation and layout styling plus reduced-motion support.
 - Browser rendering and local PHP/test verification are still required before visual acceptance.
+
+
+## 2026-12-01 — Product-wide Smartbase design foundations
+
+- Added a product-wide project brief, skill-fit review and implementation plan.
+- Restored the Smartbase navy/orange semantic tokens and Outfit / Plus Jakarta Sans typography in the shared stylesheet so non-public application areas no longer inherit the unrelated teal/beige/serif theme.
+- Loaded the shared brand typography and public brand layer from the common document head, not only the public layout.
+- Applied a consistent SmartStudyPro logo treatment to authentication, student and admin shells.
+- Unified shared controls, cards, tables, focus treatment, sidebar states and dark-surface foundations while preserving page-specific shells and workflows.
+- No backend, routes, data, permissions or business logic changed.
