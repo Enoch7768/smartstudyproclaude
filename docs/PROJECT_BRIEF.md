@@ -1,0 +1,91 @@
+# SmartStudyPro — Whole-Product Design Brief
+
+**Status:** Approved direction for implementation  
+**Product repository:** `Enoch7768/smartstudyproclaude` (`main`)  
+**Visual source of truth:** `Enoch7768/smartbase`, first commit `cdc76885d515c392b3a91d91cef6d312296a4a41`  
+**Product:** SmartStudyPro
+
+## Product and audience
+
+SmartStudyPro is a PHP 8.2+ learning and commerce platform. Visitors discover courses and learning resources; students learn in-app or through live/in-person formats, complete assessments, track progress, receive certificates, use a learning library and AI companion, and manage orders. A single administrator operates course content, products, commerce, sessions, students, CMS pages, media, reports and settings. Developer diagnostics are separately restricted.
+
+The design must support prospective learners, signed-in students, administrators and the developer without making the product feel like unrelated applications.
+
+## Evidence inspected
+
+- Current repository default branch: `main`; latest inspected commit: `2d4f851c09c3233c82010660d8d2512b1dc44e0c`.
+- Repository inventory: 294 paths; plain PHP 8.2+ with SQLite, no Composer packages or framework.
+- Current routes are grouped in `routes/web.php`, `routes/auth.php`, `routes/student.php` and `routes/admin.php`.
+- Current view families: public, auth, student, learn, admin, shared components, layouts and errors.
+- Current shared stylesheet: `public/assets/css/app.css`; public-only brand overrides: `public/assets/css/brand.css`.
+- Current public layout uses `brand.css`, but auth/student/learn/admin layouts do not. The base CSS currently declares a teal primary palette, warm beige surfaces and serif display typography. This conflicts with the Smartbase identity and causes visual divergence between product areas.
+- Existing app behavior and architecture are valuable and must be retained: routing, sessions, CSRF, authentication, admin/developer authorization, commerce, payments, learning progress, assessments, certificates, live sessions, media, CMS/page builder, reports and integrations.
+- Smartbase's `docs/DESIGN_DIRECTION.md` explicitly identifies its first commit as the authoritative visual baseline and says to improve execution incrementally, not replace the original design.
+
+## Authoritative Smartbase visual direction
+
+Preserve and consistently apply the first-commit SmartStudyPro identity:
+
+- Brand colors: deep navy `#0C086B` and orange `#E66A00`, with their established structural/action roles.
+- Typography: Outfit for headings and Plus Jakarta Sans for body copy.
+- White/light surfaces, quiet neutral section backgrounds, navy page-title/hero bands and a coherent high-contrast dark theme.
+- Recognizable SmartStudyPro logo and original imagery wherever appropriate.
+- Familiar button, badge, form, card and navigation language; original rounded-card character (approximately 16px for content cards) where the content calls for a card.
+- Welcoming, energetic, clear educational tone. Use orange for meaningful action and emphasis, not as decoration on every element.
+- Retain the original public header/footer and page compositions as the visual reference.
+
+The first commit is a **visual reference only**, not a code rollback. Do not reintroduce its legacy CMS, old database/authentication, insecure secrets, obsolete payment paths, external dependency stack or unrelated behavior.
+
+## Product-wide design principle
+
+**One design system; purpose-specific workspaces.** Public marketing, commerce, authentication, student learning, lesson study, administration, page editing and diagnostics must look and feel like SmartStudyPro. They must not all use the same page template:
+
+- Public pages: original Smartbase marketing composition, shared header/footer, branded page-title bands and image-led catalogue/detail layouts.
+- Authentication: compact, trustworthy branded forms using the same typography, surfaces, colors, logo and controls.
+- Student area: consistent branded navigation and shell, clear course/progress hierarchy, recognizable cards, tables, forms and states.
+- Learning player: quiet focused study workspace with branded course navigation and progress; minimize distractions.
+- Admin: retain the existing admin information architecture and operational density; apply Smartbase tokens, logo, controls, active states, tables and responsive shell without turning it into a marketing page.
+- CMS/page builder: preserve editor workflows and controls; use the same brand foundations while respecting the editor's specialized canvas/inspector composition.
+- Diagnostics: keep developer-only access and technical density; apply the shared visual foundation without exposing it to ordinary admins/students.
+
+## Preserve / improve / replace
+
+### Preserve
+- All routes, controllers, services, persistence, migrations, authorization, CSRF, validation, payment processing, course progression, CMS editing/publishing/revisions and integrations.
+- Existing page-specific information architecture and user journeys.
+- Current admin capabilities and developer-only diagnostics.
+- Smartbase original brand assets and the first-commit visual direction.
+
+### Improve
+- Global design tokens and theme consistency across every layout.
+- Typography, visual hierarchy, navigation, buttons, fields, cards, tables, page headers, spacing, focus and interaction states.
+- Responsive behavior across phone, tablet, laptop, desktop and wide layouts.
+- Empty, loading, validation, success, error, disabled and permission states.
+- Contrast, keyboard access, semantic structure, reduced motion and image performance.
+- Shared component styling so individual templates stop drifting.
+
+### Replace
+- The conflicting teal/beige/serif global theme.
+- Inconsistent old logo/wordmark treatments in auth, student, admin and lesson shells.
+- Per-layout visual inconsistencies that cause the same control to look unrelated.
+
+### Unknown / must verify
+- Actual rendered output at real browser widths; no live browser session has yet been used in this inspection.
+- Any template-specific styles or dynamically rendered CMS blocks that may override shared tokens.
+- Theme persistence and dark-mode behavior across all layouts.
+
+## Backend verdict
+
+**Backend: NO for this design-unification milestone.** The requested work is visual and interaction consistency. Existing backend behavior remains untouched unless a concrete UI defect proves a safe, necessary correction. No new data model, service, API, dependency, analytics or external integration is required.
+
+## Acceptance criteria
+
+1. Every route/template family uses the same SmartStudyPro brand palette, Outfit/Plus Jakarta Sans typography, logo treatment and component semantics.
+2. All current pages and app surfaces are included: public, catalogue/detail, cart/checkout, auth, student dashboard and subpages, learning player, admin and its subpages, page builder/CMS, diagnostics and error states.
+3. Page-specific compositions remain appropriate; no forced one-template redesign.
+4. Existing routes, actions, permissions, data and workflows remain unchanged.
+5. Light/dark themes remain readable and consistent.
+6. Responsive layouts have no horizontal overflow or clipped controls at supported widths.
+7. Keyboard focus, labels, contrast and reduced-motion behavior remain usable.
+8. Changes are recorded in `CHANGELOG.md`.
+9. Visual parity is not claimed until real browser inspection is completed.
