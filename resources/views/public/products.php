@@ -1,4 +1,4 @@
-<section class="section tight" style="background:var(--surface-2);border-bottom:1.5px solid var(--line)"><div class="container"><span class="eyebrow">Study resources</span><h1 style="margin:0">Products</h1><p class="muted" style="margin:.5rem 0 0;max-width:60ch">Read online, download, or get a physical copy delivered.</p></div></section>
+<section class="section tight ssp-page-title"><div class="container"><span class="eyebrow">Study resources</span><h1 style="margin:0">Products</h1><p class="muted" style="margin:.5rem 0 0;max-width:60ch">Read online, download, or get a physical copy delivered.</p></div></section>
 <section class="section tight"><div class="container">
   <form class="filters" method="get" action="/products" role="search">
     <div class="field"><label for="q">Search</label><input id="q" type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Name, topic or category"></div>
