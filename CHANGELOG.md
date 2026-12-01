@@ -275,3 +275,6 @@
 - Refined the settings workspace while keeping integration secrets server-side and preserving the existing settings fields.
 - Added explicit dark-mode surfaces and mobile/tablet adaptations. Existing routes, query parameters, exports, form names, CSRF tokens, upload handling, reimbursement eligibility and order/shipment/payment actions are unchanged.
 - Static source review only; PHP lint, browser screenshots, upload, export, payment reconciliation, shipment and reimbursement workflows remain to be run locally.
+
+
+- Follow-up within this pass: aligned student detail, session scheduling, lesson editing and assessment management screens with the same admin editor system. Upload controls, assessment question forms, attendance actions, student status changes and certificate revocation remain wired to their original endpoints.
