@@ -232,3 +232,8 @@ The course catalogue now has a dedicated discovery/filter panel, clearer result 
 ## Product discovery and detail pass — applied
 
 The product catalogue now has a resource-finder layout and the product detail page has a purchase panel that distinguishes digital read/download access from physical stock, quantity and delivery. Existing pricing and ownership rules, inventory behavior, form contracts, cart actions, CSRF and pagination are preserved. Responsive styling is included. Browser and checkout QA remain outstanding.
+
+
+## Authentication page pass — applied
+
+Login, registration, forgot-password and reset-password now share a polished Mentor-inspired branded shell with responsive split-screen/compact behavior and consistent field/action styling. Form names, action URLs, autocomplete, validation, CSRF, terms/privacy links and authentication behavior are unchanged. Browser testing of validation, password reset and mobile layouts remains outstanding.
