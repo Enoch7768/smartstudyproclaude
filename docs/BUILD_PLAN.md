@@ -222,3 +222,8 @@ A product-wide CSS refinement layer is now applied through the shared head to pu
 ## Homepage page-level pass — applied
 
 The homepage hero, learning-format section, feature grid and no-CMS fallback now have a dedicated Mentor-inspired composition while retaining SmartStudyPro branding. The page wrapper scopes homepage-specific art direction; CMS block data shape and editor workflows remain unchanged. The hero's discovery link targets the About introduction section. Responsive and dark-theme styling is included. Browser verification and full interaction QA remain outstanding.
+
+
+## Course discovery and detail pass — applied
+
+The course catalogue now has a dedicated discovery/filter panel, clearer result context and refined cards. Course details now use a stronger branded heading, clearer metadata, a structured curriculum/content column and an enrolment summary panel. Search/filter query keys, pagination, course pricing, enrollment logic, cart forms, CSRF fields, curriculum and session data remain unchanged. Responsive styling is included. Browser verification and real purchase/enrolment flow checks remain outstanding.
