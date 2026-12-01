@@ -27,7 +27,7 @@ $links = [
 <div class="app-shell admin-shell ssp-admin-shell">
   <aside class="sidebar ssp-admin-sidebar" id="app-sidebar" aria-label="Administration navigation">
     <div class="row between"><a class="brand" href="/admin"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="176" height="52"></a><span class="admin-tag">ADMIN</span></div>
-    <nav>
+    <nav aria-label="Administration navigation">
       <ul class="side-nav">
         <?php foreach ($links as [$href, $label, $ic, $exact]): ?>
           <li><a href="<?= e($href) ?>"<?= is_active($href, $exact) ?>><?= icon($ic) ?> <?= e($label) ?></a></li>
