@@ -18,5 +18,5 @@
     </figure>
   </div>
   <a class="ssp-home-scroll" href="#ssp-home-intro"><span></span> Scroll to explore</a>
-  <span class="ssp-home-coordinate" aria-hidden="true">0° 18′ 00″ N&nbsp; / &nbsp;32° 34′ 00″ E</span>
+  <span class="ssp-home-coordinate" aria-hidden="true">LEARN&nbsp; / &nbsp;BUILD&nbsp; / &nbsp;BECOME</span>
 </section>
