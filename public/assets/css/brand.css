@@ -700,3 +700,79 @@ button, a{ -webkit-tap-highlight-color:transparent; }
 @media(max-width:760px){.ssp-public-site .ssp-nav{width:min(100% - 36px,1440px);min-height:68px}.ssp-public-site .ssp-nav .nav-links{gap:0}.ssp-public-site .ssp-nav .nav-links a{padding:14px 0}.ssp-public-site .ssp-nav .nav-links a:after{bottom:7px}.ssp-public-site .ssp-home-hero{min-height:0}.ssp-public-site .ssp-home-hero:after{top:auto;left:0;width:100%;height:36%;clip-path:polygon(0 20%,100% 0,100% 100%,0 100%)}.ssp-public-site .ssp-home-hero-inner{width:min(100% - 40px,1440px);grid-template-columns:1fr;gap:44px;padding-block:66px 88px}.ssp-public-site .ssp-home-hero-copy{padding:0}.ssp-public-site .ssp-home-hero h1{font-size:clamp(3.3rem,12vw,5.1rem)}.ssp-public-site .ssp-home-signoff{margin-top:40px}.ssp-public-site .ssp-home-art{width:calc(100% - 22px);height:min(78vw,410px);margin:0 12px 0 0;padding:0 0 26px 24px}.ssp-public-site .ssp-home-art:before{transform:translate(10px,-10px)}.ssp-public-site .ssp-home-art-index{left:38px}.ssp-public-site .ssp-home-art figcaption{right:-12px;width:78%;padding:15px}.ssp-public-site .ssp-home-scroll{left:20px;bottom:24px}.ssp-public-site .ssp-home-coordinate{right:20px;bottom:24px;font-size:.48rem}.ssp-public-site .ssp-formats-heading{grid-template-columns:1fr;gap:18px;margin-bottom:38px}.ssp-public-site .ssp-formats-heading p{grid-column:auto}.ssp-public-site .ssp-format-row{grid-template-columns:38px minmax(0,1fr) 26px;gap:14px;min-height:0;padding:22px 0}.ssp-public-site .ssp-format-row h3{grid-column:2}.ssp-public-site .ssp-format-row p{grid-column:2;grid-row:2}.ssp-public-site .ssp-format-arrow{grid-column:3;grid-row:1}.ssp-public-site .ssp-features-layout{grid-template-columns:1fr;gap:38px}.ssp-public-site .ssp-features-intro{position:static}.ssp-public-site .ssp-features-intro .ssp-section-index{margin-bottom:20px}.ssp-public-site .ssp-features-signature{display:none}.ssp-public-site .ssp-feature-row{grid-template-columns:34px minmax(0,1fr) 22px;gap:13px;padding:22px 0}}
 @media(max-width:480px){.ssp-public-site .ssp-brand img{height:42px;max-width:158px}.ssp-public-site .ssp-nav-end{gap:5px}.ssp-public-site .ssp-nav-end .icon-btn{width:34px;height:34px}.ssp-public-site .ssp-home-hero h1{font-size:clamp(3rem,13vw,4rem)}.ssp-public-site .ssp-home-actions{align-items:flex-start;flex-direction:column;gap:19px}.ssp-public-site .ssp-home-signoff{margin-top:32px}.ssp-public-site .ssp-home-art{height:300px}}
 @media(prefers-reduced-motion:reduce){.ssp-public-site .ssp-nav .nav-links a:after, .ssp-public-site .ssp-home-primary, .ssp-public-site .ssp-home-secondary span, .ssp-public-site .ssp-format-row, .ssp-public-site .ssp-format-arrow, .ssp-public-site .ssp-feature-arrow{transition:none!important}.ssp-public-site .ssp-format-row:hover{padding-inline:0}}
+
+
+/* Personal learning home */
+.ssp-student-content .ssp-learning-home{display:grid;gap:34px;max-width:1320px}
+.ssp-student-content .ssp-learning-greeting{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:10px 0 4px}
+.ssp-student-content .ssp-workspace-kicker,.ssp-student-content .ssp-section-index{color:#a94d00;font:700 .67rem/1.4 var(--font-mono);letter-spacing:.14em;text-transform:uppercase}
+.ssp-student-content .ssp-workspace-kicker span{padding-inline:7px;color:var(--muted)}
+.ssp-student-content .ssp-learning-greeting h1{margin:14px 0 8px;color:var(--ink);font:620 clamp(2.25rem,4.4vw,3.9rem)/1.02 var(--font-display);letter-spacing:-.07em}
+.ssp-student-content .ssp-learning-greeting p{margin:0;color:var(--muted)}
+.ssp-student-content .ssp-learning-glyph{color:#0c086b;font:700 clamp(4rem,8vw,7.5rem)/.75 var(--font-display);letter-spacing:-.12em}.ssp-student-content .ssp-learning-glyph span{color:#e66a00}
+.ssp-student-content .ssp-learning-focus{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:36px;align-items:stretch;min-height:245px;padding:clamp(26px,4vw,48px);background:#0c086b;color:#fff}
+.ssp-student-content .ssp-focus-label{display:block;margin-bottom:18px;color:#ffb36e;font:700 .66rem/1.4 var(--font-mono);letter-spacing:.16em}
+.ssp-student-content .ssp-learning-focus-copy h2{max-width:740px;margin:0 0 12px;color:#fff;font:620 clamp(1.8rem,3.5vw,3.1rem)/1.06 var(--font-display);letter-spacing:-.06em}
+.ssp-student-content .ssp-learning-focus-copy p{margin:0 0 24px;color:rgba(255,255,255,.7);font-size:.9rem}
+.ssp-student-content .ssp-focus-link{display:inline-flex;align-items:center;gap:14px;color:#fff;font-size:.88rem;font-weight:750;text-decoration:none}
+.ssp-student-content .ssp-focus-link span{color:#ff9a3d;font-size:1.2rem;transition:transform .2s ease}
+.ssp-student-content .ssp-focus-link:hover span{transform:translate(3px,-3px)}
+.ssp-student-content .ssp-focus-progress{display:flex;flex-direction:column;justify-content:center;padding-left:28px;border-left:1px solid rgba(255,255,255,.2)}
+.ssp-student-content .ssp-focus-progress strong{margin:0 0 12px;color:#fff;font:650 clamp(3.2rem,5vw,5rem)/.9 var(--font-display);letter-spacing:-.08em}
+.ssp-student-content .ssp-focus-progress strong small{color:#ff9a3d;font-size:.48em}
+.ssp-student-content .ssp-focus-progress .progress{height:5px;background:rgba(255,255,255,.18)}.ssp-student-content .ssp-focus-progress .progress>span{background:#ff9a3d}
+.ssp-student-content .ssp-focus-caption{display:block;margin-top:13px;color:rgba(255,255,255,.56);font-size:.74rem}
+.ssp-student-content .ssp-learning-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line)}
+.ssp-student-content .ssp-learning-metric{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:8px;padding:21px 24px;border-right:1px solid var(--line)}
+.ssp-student-content .ssp-learning-metric:first-child{padding-left:0}.ssp-student-content .ssp-learning-metric:last-child{border:0}
+.ssp-student-content .ssp-metric-label{color:var(--muted);font:700 .63rem/1.4 var(--font-mono);letter-spacing:.12em}
+.ssp-student-content .ssp-learning-metric>strong{color:var(--ink);font:650 clamp(1.8rem,3vw,2.7rem)/1 var(--font-display);letter-spacing:-.06em}
+.ssp-student-content .ssp-learning-metric>strong small{color:var(--muted);font:500 .48em var(--font-body);letter-spacing:0}
+.ssp-student-content .ssp-metric-note{color:var(--muted);font-size:.76rem}
+.ssp-student-content .ssp-learning-metric .progress{width:100%;height:4px;margin-top:3px;background:var(--surface-3)}.ssp-student-content .ssp-learning-metric .progress>span{background:#e66a00}
+.ssp-student-content .ssp-learning-metric .week-dots{display:flex;gap:6px;margin-top:3px}.ssp-student-content .ssp-learning-metric .week-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-3)}.ssp-student-content .ssp-learning-metric .week-dots i.on{background:#e66a00}
+.ssp-student-content .ssp-metric-link{margin-top:auto;color:var(--primary);font-size:.76rem;font-weight:700;text-decoration:none}.ssp-student-content .ssp-metric-link span{padding-left:5px;color:#e66a00}
+.ssp-student-content .ssp-learning-content-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:clamp(28px,5vw,70px);align-items:start}
+.ssp-student-content .ssp-learning-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:20px}
+.ssp-student-content .ssp-learning-section-head h2{margin:7px 0 0;color:var(--ink);font:620 clamp(1.5rem,2.5vw,2.1rem)/1.1 var(--font-display);letter-spacing:-.05em}
+.ssp-student-content .ssp-learning-section-head>a,.ssp-student-content .ssp-text-link{color:var(--primary);font-size:.76rem;font-weight:750;text-decoration:none;white-space:nowrap}
+.ssp-student-content .ssp-learning-section-head>a span,.ssp-student-content .ssp-text-link span{padding-left:5px;color:#e66a00}
+.ssp-student-content .ssp-enrollment-list,.ssp-student-content .ssp-session-list,.ssp-student-content .ssp-activity-list{border-top:1px solid var(--line)}
+.ssp-student-content .ssp-enrollment-row{display:grid;grid-template-columns:34px minmax(0,1fr) 26px;gap:16px;align-items:start;padding:22px 0;border-bottom:1px solid var(--line)}
+.ssp-student-content .ssp-enrollment-mark{padding-top:4px;color:#a94d00;font:650 .7rem/1.2 var(--font-mono)}
+.ssp-student-content .ssp-enrollment-title{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.ssp-student-content .ssp-enrollment-title h3{margin:0;color:var(--ink);font:620 1.15rem/1.25 var(--font-display);letter-spacing:-.035em}
+.ssp-student-content .ssp-enrollment-title h3 a{color:inherit;text-decoration:none}.ssp-student-content .ssp-enrollment-title h3 a:hover{color:#a94d00}
+.ssp-student-content .ssp-enrollment-type{display:block;margin-top:5px;color:var(--muted);font-size:.75rem}
+.ssp-student-content .ssp-enrollment-progress{display:flex;align-items:center;gap:12px;margin-top:14px}
+.ssp-student-content .ssp-enrollment-progress .progress{flex:1;height:4px;background:var(--surface-3)}.ssp-student-content .ssp-enrollment-progress .progress>span{background:#e66a00}
+.ssp-student-content .ssp-enrollment-progress>span{color:var(--muted);font:650 .68rem var(--font-mono)}
+.ssp-student-content .ssp-enrollment-arrow{padding-top:2px;color:#e66a00;font-size:1.2rem;text-decoration:none}
+.ssp-student-content .ssp-learning-side-content{display:grid;gap:38px}
+.ssp-student-content .ssp-session-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;padding:17px 0;border-bottom:1px solid var(--line)}
+.ssp-student-content .ssp-session-date{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;background:var(--surface-2);color:var(--primary);font:700 1.25rem/1 var(--font-display)}
+.ssp-student-content .ssp-session-date small{margin-top:4px;color:#a94d00;font:700 .6rem var(--font-mono);text-transform:uppercase}
+.ssp-student-content .ssp-session-row h3{margin:0 0 3px;color:var(--ink);font:650 .92rem/1.3 var(--font-display)}
+.ssp-student-content .ssp-session-row p{margin:0 0 4px;color:var(--muted);font-size:.74rem}.ssp-student-content .ssp-session-row div>span{color:var(--muted);font-size:.7rem}
+.ssp-student-content .ssp-text-link{display:inline-block;margin-top:14px}
+.ssp-student-content .ssp-activity-list{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.ssp-student-content .ssp-activity-list li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ssp-student-content .ssp-activity-dot{width:8px;height:8px;margin-top:6px;border:1px solid #e66a00;border-radius:50%}.ssp-student-content .ssp-activity-list li.done .ssp-activity-dot{background:#e66a00}
+.ssp-student-content .ssp-activity-list a{color:var(--primary);font-size:.82rem;font-weight:700;text-decoration:none}
+.ssp-student-content .ssp-activity-list p{margin:4px 0 0;color:var(--muted);font-size:.7rem}
+.ssp-student-content .ssp-learning-empty-note{color:var(--muted);font-size:.85rem}
+.ssp-student-content .ssp-achievement-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line)}
+.ssp-student-content .ssp-achievement-item{display:flex;align-items:center;gap:12px;min-width:0;padding:18px 16px;border-right:1px solid var(--line)}
+.ssp-student-content .ssp-achievement-item:first-child{padding-left:0}.ssp-student-content .ssp-achievement-item:last-child{border:0}
+.ssp-student-content .ssp-achievement-item>.icon{flex:none;color:#e66a00}
+.ssp-student-content .ssp-achievement-item strong,.ssp-student-content .ssp-achievement-item span{display:block}
+.ssp-student-content .ssp-achievement-item strong{color:var(--ink);font-size:.78rem}
+.ssp-student-content .ssp-achievement-item span{margin-top:3px;color:var(--muted);font-size:.68rem;line-height:1.4}
+.ssp-student-content .ssp-achievement-item.locked{opacity:.55}
+:root[data-theme="dark"] .ssp-student-content .ssp-learning-glyph{color:#a9aaff}
+:root[data-theme="dark"] .ssp-student-content .ssp-learning-focus{background:#11194c}
+:root[data-theme="dark"] .ssp-student-content .ssp-session-date{background:var(--surface-2);color:var(--ink)}
+@media(max-width:1050px){.ssp-student-content .ssp-learning-content-grid{grid-template-columns:1fr}.ssp-student-content .ssp-learning-side-content{grid-template-columns:1fr 1fr;gap:24px}.ssp-student-content .ssp-achievement-list{grid-template-columns:repeat(2,minmax(0,1fr))}.ssp-student-content .ssp-achievement-item:nth-child(2){border-right:0}.ssp-student-content .ssp-achievement-item:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:720px){.ssp-student-content .ssp-learning-home{gap:26px}.ssp-student-content .ssp-learning-glyph{font-size:4.5rem}.ssp-student-content .ssp-learning-focus{grid-template-columns:1fr;gap:25px;padding:25px}.ssp-student-content .ssp-focus-progress{padding:20px 0 0;border-top:1px solid rgba(255,255,255,.2);border-left:0}.ssp-student-content .ssp-learning-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ssp-student-content .ssp-learning-metric{padding:16px;border-bottom:1px solid var(--line)}.ssp-student-content .ssp-learning-metric:nth-child(2){border-right:0}.ssp-student-content .ssp-learning-metric:nth-child(3){padding-left:0;border-bottom:0}.ssp-student-content .ssp-learning-metric:nth-child(4){border-bottom:0}.ssp-student-content .ssp-learning-side-content{grid-template-columns:1fr}.ssp-student-content .ssp-achievement-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.ssp-student-content .ssp-learning-greeting{align-items:flex-start}.ssp-student-content .ssp-learning-glyph{font-size:3.5rem}.ssp-student-content .ssp-learning-greeting h1{font-size:2.2rem}.ssp-student-content .ssp-learning-metric{padding:14px 10px}.ssp-student-content .ssp-learning-metric:first-child,.ssp-student-content .ssp-learning-metric:nth-child(3){padding-left:0}.ssp-student-content .ssp-enrollment-row{grid-template-columns:24px minmax(0,1fr) 18px;gap:10px}.ssp-student-content .ssp-achievement-list{grid-template-columns:1fr}.ssp-student-content .ssp-achievement-item{padding:14px 0;border-right:0;border-bottom:1px solid var(--line)}.ssp-student-content .ssp-achievement-item:nth-child(n+3){border-top:0}.ssp-student-content .ssp-achievement-item:last-child{border-bottom:0}}
+@media(prefers-reduced-motion:reduce){.ssp-student-content .ssp-focus-link span{transition:none}}
