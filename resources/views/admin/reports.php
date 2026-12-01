@@ -7,7 +7,7 @@
   <button class="btn btn-primary" type="submit" data-no-loading>Apply</button></form>
 <?php
 $section = function (string $title, string $export, array $rows, callable $render, array $head) use ($qs) { ?>
-<section style="margin-bottom:2rem"><div class="row between"><h2 style="font-size:1.25rem"><?= e($title) ?></h2><?php if ($rows): ?><a class="btn btn-sm" href="/admin/reports?<?= e($qs) ?>&export=<?= e($export) ?>">Export CSV</a><?php endif; ?></div>
+<section class="ssp-admin-report-section"><header><h2><?= e($title) ?></h2><?php if ($rows): ?><a class="btn btn-sm" href="/admin/reports?<?= e($qs) ?>&export=<?= e($export) ?>">Export CSV</a><?php endif; ?></header>
 <?php if ($rows): ?><div class="table-wrap"><table class="table"><thead><tr><?php foreach ($head as $h): ?><th><?= e($h) ?></th><?php endforeach; ?></tr></thead><tbody><?php foreach ($rows as $r) { echo '<tr>' . $render($r) . '</tr>'; } ?></tbody></table></div>
 <?php else: ?><p class="muted">No data for this period.</p><?php endif; ?></section>
 <?php };
