@@ -1,8 +1,8 @@
 <?php $u = current_user(); ?>
-<div class="page-head"><h1>Account</h1></div>
+<div class="page-head ssp-student-page-head"><h1>Account</h1></div>
 <?php component('form-errors'); ?>
-<div class="grid cols-2">
-  <form class="card" method="post" action="/dashboard/account/profile" novalidate><?= csrf_field() ?>
+<div class="grid cols-2 ssp-account-grid">
+  <form class="card ssp-account-panel" method="post" action="/dashboard/account/profile" novalidate><?= csrf_field() ?>
     <h3>Profile</h3>
     <?= form_field('name', 'Full name', ['required' => true, 'value' => $u['name'], 'autocomplete' => 'name']) ?>
     <div class="field"><label for="acct-email">Email</label><input id="acct-email" type="email" value="<?= e($u['email']) ?>" disabled><p class="help">Contact support to change your email.</p></div>
