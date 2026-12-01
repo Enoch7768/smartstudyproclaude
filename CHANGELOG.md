@@ -33,3 +33,14 @@
 - Restored the original Smartbase navy page-title band across the course/product catalogues, course/product detail pages and CMS public pages; content and commerce forms remain unchanged.
 - Accessibility polish: darkened orange primary-action surfaces for stronger white-text contrast, corrected dark-theme button text, and aligned certificate, chat and lesson surfaces with the shared brand system.
 - Scope documentation now enumerates all 79 PHP view templates across public, auth, student, learning, admin, components, layouts and error surfaces; shared-shell coverage is intended to cascade across the full inventory.
+
+
+## 2026-12-01 — Mentor-inspired SmartStudyPro redesign
+
+- Applied a new Mentor-inspired visual layer to the existing SmartStudyPro PHP product, using BootstrapMade Mentor as a layout and experience reference rather than copying its source or adding Bootstrap dependencies.
+- Refined the public header, photographic hero, page-title bands, section rhythm, catalogue cards, product/course details, filters, curriculum, calls to action and footer.
+- Extended the same SmartStudyPro visual language to student and admin application shells, side navigation, dashboard welcome and metric cards, authentication and the focused lesson workspace.
+- Preserved existing PHP templates, CMS content, route contracts, form actions, CSRF fields, business logic, payments, roles and persistence; this batch changes CSS only.
+- Added responsive refinements, visible focus treatment and reduced-motion behavior.
+- Source-level CSS brace check: 254 opening and 254 closing braces. This is not a substitute for browser rendering or PHP/application tests.
+- Browser screenshots, interactive flow checks and local PHP test execution remain outstanding.
