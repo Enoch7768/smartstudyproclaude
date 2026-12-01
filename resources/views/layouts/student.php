@@ -24,7 +24,7 @@ $links = [
 <a class="skip-link" href="#main">Skip to main content</a>
 <div class="app-shell">
   <aside class="sidebar" id="app-sidebar" aria-label="Student navigation">
-    <a class="brand" href="/"><img src="<?= e(asset('images/logo.svg')) ?>" alt="" width="34" height="34"><span>Smart<b>Study</b>Pro</span></a>
+    <a class="brand" href="/"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="176" height="52"></a>
     <nav>
       <ul class="side-nav">
         <?php foreach ($links as [$href, $label, $ic, $exact]): ?>
