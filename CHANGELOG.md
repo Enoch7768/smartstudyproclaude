@@ -286,5 +286,6 @@
 - Improved generic CMS page structure and title hierarchy without changing CMS block rendering, content fields or page routing.
 - Re-composed application errors with clearer status, explanation, support reference and next-step actions; retained 401/403/404 destinations, noindex behavior and developer-only diagnostic detail.
 - Refined reusable empty states, flash notifications and form-error summaries with clearer hierarchy and accessible live/alert semantics.
+- Loaded shared state styling through the common head component and kept error styling compatible with both the public layout and the bare 500-response layout.
 - Preserved flash message types, dismissal hooks, validation summary conditions, CSRF and form behavior. No controllers, routes, services or database logic changed.
 - Source-level review only; PHP lint, keyboard/screen-reader review, browser screenshots and live CMS/error-state workflows remain outstanding.
