@@ -300,3 +300,9 @@ The user rejected the template-like, card-heavy direction and approved a more di
 ### Student dashboard art direction — applied
 
 The student overview now reads as a personal learning home: focused next step, progress-led metric strip, editorial course list, upcoming sessions, activity timeline and milestone list. The repeated stat/card grid has been removed from this page. Existing progress values, routes, course/session links, pending orders, history, achievements and empty states remain intact. Browser validation remains outstanding.
+
+
+
+## Course discovery and detail art direction — applied
+
+The generic course-card grid has been replaced with a numbered editorial catalogue, compact finder controls and image-led course entries. Course detail now reads as a structured learning story, with a separate enrolment rail and clear curriculum/session chapters. Existing query parameters, pagination, prices, enrolment and CSRF contracts are unchanged. Responsive source styling is in place; browser and runtime validation remain pending.
