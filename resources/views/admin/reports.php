@@ -1,5 +1,5 @@
 <?php $qs = http_build_query(['from' => $from, 'to' => $to, 'course' => $courseId]); ?>
-<div class="page-head"><h1>Reports</h1></div>
+<div class="page-head ssp-admin-page-head"><div><span class="ssp-admin-kicker">PERFORMANCE</span><h1>Reports</h1><p class="small muted">Review sales, learning activity and payment outcomes across a selected period.</p></div></div>
 <form class="row card" method="get" action="/admin/reports" style="align-items:flex-end;margin-bottom:1.5rem">
   <div class="field" style="margin:0"><label for="from">From</label><input id="from" type="date" name="from" value="<?= e($from) ?>"></div>
   <div class="field" style="margin:0"><label for="to">To</label><input id="to" type="date" name="to" value="<?= e($to) ?>"></div>
