@@ -318,3 +318,9 @@ The product catalogue now uses an editorial resource index instead of repeated p
 ## Focused lesson player art direction — applied
 
 The learning player now prioritizes the lesson itself: course/section context, lesson title, a dedicated media stage, a readable content column and distinct bookmark/completion/navigation controls. Video, audio, image, PDF, downloadable resource and assessment branches remain intact, as do preview, CSRF, progress and next/previous behavior. Browser and media playback validation remain pending.
+
+
+
+## Administrator command desk — applied
+
+The admin dashboard now presents operational priorities, database-backed figures, direct task destinations, recent orders, upcoming sessions, stock warnings and audit activity without generic metric cards. Existing metrics and links are preserved, including developer-only diagnostics. Browser and admin workflow validation remain pending.
