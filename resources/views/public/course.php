@@ -1,13 +1,13 @@
 <?php $free = (int) $course['effective_minor'] === 0; $isAdmin = auth()->isAdmin(); ?>
-<section class="section tight ssp-page-title"><div class="container">
+<section class="section tight ssp-page-title ssp-course-heading"><div class="container">
   <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/courses">Courses</a></li><li aria-current="page"><?= e($course['title']) ?></li></ol></nav>
   <div class="row" style="margin-bottom:.75rem"><span class="tag"><?= e(delivery_label($course['delivery_type'])) ?></span><?php if ($course['category']): ?><span class="tag"><?= e($course['category']) ?></span><?php endif; ?><?php if ($course['course_level']): ?><span class="tag"><?= e(\App\Services\CourseService::LEVELS[$course['course_level']]) ?></span><?php endif; ?><?php if ($course['status'] !== 'published'): ?><?= status_badge($course['status']) ?><?php endif; ?></div>
   <h1><?= e($course['title']) ?></h1>
   <p class="lead muted read"><?= e((string) $course['short_description']) ?></p>
 </div></section>
-<section class="section tight"><div class="container detail-grid">
+<section class="section tight ssp-course-detail"><div class="container detail-grid">
   <div>
-    <div class="cover" style="border:1.5px solid var(--ink);border-radius:12px;margin-bottom:1.5rem"><?= $course['cover_public_id'] ? '<img src="/media/' . e($course['cover_public_id']) . '" alt="">' : '' ?></div>
+    <div class="cover ssp-course-cover" style="border:1.5px solid var(--ink);border-radius:12px;margin-bottom:1.5rem"><?= $course['cover_public_id'] ? '<img src="/media/' . e($course['cover_public_id']) . '" alt="">' : '' ?></div>
     <?php if (!$course['cover_public_id']): ?><?= cover_html(null, $course['id'], $course['title']) ?><?php endif; ?>
     <div class="prose">
       <h2>About this course</h2>
@@ -42,7 +42,7 @@
       </div>
     <?php endif; ?>
   </div>
-  <aside class="card sticky-card">
+  <aside class="card sticky-card ssp-enrol-card">
     <div class="price-big" style="margin-bottom:1rem"><?= price_html($course) ?></div>
     <?php if ($enrollment): ?>
       <p><?= status_badge($enrollment['status']) ?> You are enrolled.</p>
