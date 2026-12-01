@@ -10,9 +10,9 @@
     <div class="ssp-filter-intro"><span class="eyebrow">THE COURSE INDEX</span><h2>What are you here to learn?</h2><p>Search by subject, then narrow the field until it feels right.</p></div>
     <div class="ssp-filter-fields">
       <div class="field"><label for="q">Search</label><input id="q" type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="A skill, subject or idea"></div>
-      <div class="field"><label for="delivery">How you learn</label><select id="delivery" name="delivery"><option value="">Every format</option><?php foreach (\\App\\Services\\CourseService::DELIVERY as $k => $l): ?><option value="<?= e($k) ?>"<?= $filters['delivery'] === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
+      <div class="field"><label for="delivery">How you learn</label><select id="delivery" name="delivery"><option value="">Every format</option><?php foreach (\App\\Services\\CourseService::DELIVERY as $k => $l): ?><option value="<?= e($k) ?>"<?= $filters['delivery'] === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
       <div class="field"><label for="category">Subject</label><select id="category" name="category"><option value="">All subjects</option><?php foreach ($categories as $cat): ?><option<?= $filters['category'] === $cat ? ' selected' : '' ?>><?= e($cat) ?></option><?php endforeach; ?></select></div>
-      <div class="field"><label for="level">Experience</label><select id="level" name="level"><option value="">Any level</option><?php foreach (\\App\\Services\\CourseService::LEVELS as $k => $l): ?><option value="<?= e($k) ?>"<?= $filters['level'] === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
+      <div class="field"><label for="level">Experience</label><select id="level" name="level"><option value="">Any level</option><?php foreach (\App\\Services\\CourseService::LEVELS as $k => $l): ?><option value="<?= e($k) ?>"<?= $filters['level'] === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
       <div class="field"><label for="price">Investment</label><select id="price" name="price"><option value="">Any price</option><option value="free"<?= $filters['price'] === 'free' ? ' selected' : '' ?>>Free</option><option value="paid"<?= $filters['price'] === 'paid' ? ' selected' : '' ?>>Paid</option></select></div>
       <div class="field"><label for="sort">Order</label><select id="sort" name="sort"><?php foreach (['newest' => 'Recently added', 'price_asc' => 'Price: low to high', 'price_desc' => 'Price: high to low', 'title' => 'Title A–Z'] as $k => $l): ?><option value="<?= e($k) ?>"<?= $filters['sort'] === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
     </div>
@@ -22,12 +22,12 @@
   <?php if ($res['items']): ?>
     <div class="ssp-course-index"><?php foreach ($res['items'] as $i => $c): ?>
       <article class="ssp-course-entry">
-        <span class="ssp-course-entry-number"><?= str_pad((string) ($i + 1 + (($res['page'] - 1) * 12)), 2, '0', STR_PAD_LEFT) ?></span>
+        <span class="ssp-course-entry-number"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
         <a class="ssp-course-entry-image" href="/courses/<?= e($c['slug']) ?>" tabindex="-1" aria-hidden="true"><?= cover_html($c['cover_public_id'] ?? null, $c['id'], $c['title']) ?></a>
         <div class="ssp-course-entry-copy">
-          <div class="ssp-course-entry-meta"><span><?= e(delivery_label($c['delivery_type'])) ?></span><?php if (!empty($c['category'])): ?><span><?= e($c['category']) ?></span><?php endif; ?><?php if (!empty($c['course_level'])): ?><span><?= e(\\App\\Services\\CourseService::LEVELS[$c['course_level']] ?? '') ?></span><?php endif; ?></div>
+          <div class="ssp-course-entry-meta"><span><?= e(delivery_label($c['delivery_type'])) ?></span><?php if (!empty($c['category'])): ?><span><?= e($c['category']) ?></span><?php endif; ?><?php if (!empty($c['course_level'])): ?><span><?= e(\App\\Services\\CourseService::LEVELS[$c['course_level']] ?? '') ?></span><?php endif; ?></div>
           <h2><a href="/courses/<?= e($c['slug']) ?>"><?= e($c['title']) ?></a></h2>
-          <p><?= e(\\App\\Support\\Str::excerpt((string) $c['short_description'], 150)) ?></p>
+          <p><?= e(\App\\Support\\Str::excerpt((string) $c['short_description'], 150)) ?></p>
           <div class="ssp-course-entry-foot"><span><?= (int) $c['lesson_count'] > 0 ? (int) $c['lesson_count'] . ' lessons' : 'Course details' ?></span><span><?= price_html($c) ?></span></div>
         </div>
         <a class="ssp-course-entry-open" href="/courses/<?= e($c['slug']) ?>" aria-label="Explore <?= e($c['title']) ?>"><?= icon('arrow') ?></a>
