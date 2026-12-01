@@ -1,5 +1,7 @@
 # Changelog
 
+- Fixed malformed fully qualified service namespaces in the public course detail view so PHP lint can proceed.
+
 ## 1.0.0 (initial build)
 
 - Core framework, 16 migrations, authentication and access control.
