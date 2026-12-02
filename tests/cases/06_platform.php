@@ -209,7 +209,7 @@ enrol_user_quick($other, $theirs);
 $c = new Client();
 $c->login('stu@example.com');
 $r = $c->post('/dashboard/ai/message', ['message' => 'What is photosynthesis?'], ['Accept' => 'application/json']);
-T::eq($r->status, 422, 'AI request without an API key fails cleanly');
+T::eq($r->status, 503, 'AI request without an API key reports service unavailable');
 T::contains($r->body, 'not switched on', 'friendly unavailable message');
 T::lacks($r->body, 'gsk_', 'no secret in responses');
 $fake = new FakeGroq();
