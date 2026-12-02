@@ -3,6 +3,7 @@
 use App\Integrations\Payments\DemoGateway;
 use App\Services\CartService;
 use App\Services\PaymentService;
+use App\Services\OrderService;
 use App\Services\ReimbursementService;
 
 function shop(): array
@@ -115,3 +116,24 @@ try {
     $refused = true;
 }
 T::ok($refused, 'a paid order cannot be paid again');
+
+
+T::group('Commerce: late verified payment on a cancelled order');
+[$c, $uid] = shop();
+$course = make_course('Late Payment Course', 'app', 30000);
+$c->post('/cart/add', ['item_type' => 'course', 'item_id' => $course]);
+$c->post('/checkout', ['billing_name' => 'Buyer', 'billing_email' => 'buyer@example.com', 'provider' => 'demo']);
+$order = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+$payment = db()->one('SELECT * FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$order['id']]);
+T::ok((new OrderService())->cancelUnpaid((int) $order['id']), 'unpaid order can be cancelled while payment is unresolved');
+$late = (new PaymentService())->apply((int) $payment['id'], [
+    'status' => 'successful',
+    'amount_minor' => 30000,
+    'currency' => 'UGX',
+    'transaction_reference' => 'LATE-OK',
+]);
+T::eq($late['status'], 'successful', 'a provider-confirmed late payment is recorded accurately');
+T::ok(!empty($late['review_required']), 'late payment is flagged for manual review');
+T::eq(db()->value('SELECT failure_reason FROM payments WHERE id = ?', [$payment['id']]), 'paid_order_not_payable_manual_review', 'manual review reason is persisted');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$order['id']]), 'cancelled', 'cancelled order is not silently reopened');
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', [$uid]), 0, 'late payment does not silently grant course access');
