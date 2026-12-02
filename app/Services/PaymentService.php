@@ -54,13 +54,28 @@ final class PaymentService
         }
         $now = Clock::nowUtc();
         $publicId = Str::publicId();
-        $paymentId = db()->insert('payments', [
-            'public_id' => $publicId, 'order_id' => $order['id'], 'provider' => $provider, 'amount_minor' => $order['total_minor'], 'currency' => $order['currency'],
-            'status' => 'initiated', 'idempotency_key' => Str::token(16), 'created_at' => $now, 'updated_at' => $now,
-        ]);
+        $reserved = db()->transaction(function (Database $db) use ($order, $provider, $now, $publicId) {
+            $fresh = $db->one('SELECT * FROM orders WHERE id = ?', [$order['id']]);
+            if (!$fresh || !in_array($fresh['status'], ['awaiting_payment', 'pending'], true) || (int) $fresh['total_minor'] < 1) {
+                throw new RuntimeException('This order can no longer be paid.');
+            }
+            $db->run(
+                "UPDATE payments SET status = 'failed', failure_reason = 'initialization_timeout', updated_at = ? WHERE order_id = ? AND status = 'initiated' AND created_at < ?",
+                [$now, $order['id'], Clock::plusMinutes(-10)]
+            );
+            if ($db->value("SELECT 1 FROM payments WHERE order_id = ? AND status IN ('initiated', 'pending') LIMIT 1", [$order['id']])) {
+                throw new RuntimeException('A payment is already in progress. Wait for confirmation before trying again.');
+            }
+            $id = $db->insert('payments', [
+                'public_id' => $publicId, 'order_id' => $fresh['id'], 'provider' => $provider, 'amount_minor' => $fresh['total_minor'], 'currency' => $fresh['currency'],
+                'status' => 'initiated', 'idempotency_key' => Str::token(16), 'created_at' => $now, 'updated_at' => $now,
+            ]);
+            return ['id' => $id, 'order' => $fresh];
+        });
+        $paymentId = $reserved['id'];
         $payment = db()->one('SELECT * FROM payments WHERE id = ?', [$paymentId]);
         try {
-            $result = $gateway->initialize($payment + ['order_number' => $order['order_number']]);
+            $result = $gateway->initialize($payment + ['order_number' => $reserved['order']['order_number']]);
         } catch (Throwable $e) {
             db()->update('payments', ['status' => 'failed', 'failure_reason' => mb_substr($e->getMessage(), 0, 250), 'updated_at' => Clock::nowUtc()], 'id = ?', [$paymentId]);
             Logger::error('payment.initiate', $e->getMessage(), ['provider' => $provider, 'payment' => $publicId], support_reference());
