@@ -8,6 +8,7 @@ use App\Core\Controller;
 use App\Core\Request;
 use App\Core\Response;
 use App\Services\AiService;
+use App\Services\AiMemoryService;
 use App\Services\LearningService;
 use RuntimeException;
 
@@ -27,6 +28,7 @@ final class AiController extends Controller
             'available' => $ai->available(), 'conversations' => $ai->conversations((int) $u['id']), 'current' => $current,
             'messages' => $current ? $ai->messages((int) $current['id']) : [], 'courses' => (new LearningService())->enrollments((int) $u['id']),
             'courseId' => (int) $r->query('course', $current['course_id'] ?? 0), 'used' => $ai->usedToday((int) $u['id']), 'limit' => $ai->dailyLimit(),
+            'aiSettings' => (new AiMemoryService())->settings((int) $u['id']), 'aiMemories' => (new AiMemoryService())->memories((int) $u['id']),
         ], 'student');
     }
 

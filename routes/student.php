@@ -1,6 +1,7 @@
 <?php
 
 use App\Controllers\Student\AiController;
+use App\Controllers\Student\AiPrivacyController;
 use App\Controllers\Student\AssessmentController;
 use App\Controllers\Student\CertificateController;
 use App\Controllers\Student\DashboardController;
@@ -41,6 +42,10 @@ return function (Router $r): void {
             $r->get('/ai', [AiController::class, 'index']);
             $r->get('/ai/{conversation}', [AiController::class, 'show']);
             $r->post('/ai/message', [AiController::class, 'message']);
+            $r->post('/ai/privacy', [AiPrivacyController::class, 'update']);
+            $r->post('/ai/memory', [AiPrivacyController::class, 'save']);
+            $r->post('/ai/memory/{id}/delete', [AiPrivacyController::class, 'delete']);
+            $r->post('/ai/memory/clear', [AiPrivacyController::class, 'clear']);
         });
         $r->get('/learn/{slug}', [LearnController::class, 'course']);
         $r->get('/learn/{slug}/{lesson}', [LearnController::class, 'lesson']);
