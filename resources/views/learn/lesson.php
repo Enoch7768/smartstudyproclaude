@@ -9,17 +9,17 @@
 <section class="ssp-lesson-stage" aria-label="Lesson material">
 <?php switch ($lesson['content_type']):
   case 'video': if ($media): ?><video class="lesson-media" controls preload="metadata" src="<?= $base ?>/media" aria-label="<?= e($lesson['title']) ?>"></video><?php endif; break;
-  case 'audio': if ($media): ?><div class="ssp-audio-stage"><span class="ssp-audio-mark"><?= icon('audio-lines') ?></span><div><span class="ssp-section-index">LISTEN & LEARN</span><p><?= e($lesson['title']) ?></p></div><audio controls preload="metadata" src="<?= $base ?>/media"></audio></div><?php endif; break;
+  case 'audio': if ($media): ?><div class="ssp-audio-stage"><span class="ssp-audio-mark"><?= icon('audio-lines') ?></span><div><p><?= e($lesson['title']) ?></p></div><audio controls preload="metadata" src="<?= $base ?>/media"></audio></div><?php endif; break;
   case 'image': if ($media): ?><img class="lesson-media ssp-lesson-image" src="<?= $base ?>/media" alt="<?= e($media['alt_text'] ?: $lesson['title']) ?>"><?php endif; break;
-  case 'document': if ($media): if ($media['extension'] === 'pdf'): ?><iframe class="lesson-frame" src="<?= $base ?>/media" title="<?= e($lesson['title']) ?>"></iframe><?php else: ?><div class="ssp-download-stage"><span class="ssp-section-index">COURSE MATERIAL</span><strong><?= e($media['original_name']) ?></strong><a class="btn btn-primary" href="<?= $base ?>/media?download=1"><?= icon('download') ?> Download file</a></div><?php endif; endif; break;
-  case 'resource': if ($media): ?><div class="ssp-download-stage"><span class="ssp-section-index">COURSE RESOURCE</span><strong><?= e($media['original_name']) ?></strong><a class="btn btn-primary" href="<?= $base ?>/media?download=1"><?= icon('download') ?> Download resource</a></div><?php endif; break;
+  case 'document': if ($media): if ($media['extension'] === 'pdf'): ?><iframe class="lesson-frame" src="<?= $base ?>/media" title="<?= e($lesson['title']) ?>"></iframe><?php else: ?><div class="ssp-download-stage"><strong><?= e($media['original_name']) ?></strong><a class="btn btn-primary" href="<?= $base ?>/media?download=1"><?= icon('download') ?> Download file</a></div><?php endif; endif; break;
+  case 'resource': if ($media): ?><div class="ssp-download-stage"><strong><?= e($media['original_name']) ?></strong><a class="btn btn-primary" href="<?= $base ?>/media?download=1"><?= icon('download') ?> Download resource</a></div><?php endif; break;
   case 'assessment': if ($assessment): ?>
-    <div class="ssp-assessment-stage"><span class="ssp-section-index">CHECK YOUR UNDERSTANDING</span><h2><?= e($assessment['title']) ?></h2><p>Pass mark <?= (int) $assessment['passing_score'] ?>%<?= $assessment['time_limit_minutes'] ? ' · ' . (int) $assessment['time_limit_minutes'] . ' minute limit' : '' ?><?= $assessment['max_attempts'] ? ' · ' . (int) $assessment['max_attempts'] . ' attempts' : '' ?></p>
+    <div class="ssp-assessment-stage"><h2><?= e($assessment['title']) ?></h2><p>Pass mark <?= (int) $assessment['passing_score'] ?>%<?= $assessment['time_limit_minutes'] ? ' · ' . (int) $assessment['time_limit_minutes'] . ' minute limit' : '' ?><?= $assessment['max_attempts'] ? ' · ' . (int) $assessment['max_attempts'] . ' attempts' : '' ?></p>
     <?php if ($canTrack): ?><form method="post" action="/dashboard/assessments/<?= (int) $assessment['id'] ?>/start"><?= csrf_field() ?><button class="btn btn-primary" type="submit">Start assessment <?= icon('arrow') ?></button></form><?php endif; ?></div>
   <?php endif; break;
 endswitch; ?>
 </section>
-<?php if (!empty($lesson['content'])): ?><article class="ssp-lesson-reading"><span class="ssp-section-index">THE LESSON</span><div class="prose"><?= markup($lesson['content']) ?></div></article><?php endif; ?>
+<?php if (!empty($lesson['content'])): ?><article class="ssp-lesson-reading"><div class="prose"><?= markup($lesson['content']) ?></div></article><?php endif; ?>
 <footer class="lesson-nav no-print">
   <div class="ssp-lesson-prev"><?php if ($prev): ?><a class="btn" href="/learn/<?= e($course['slug']) ?>/<?= e($prev['slug']) ?>"><?= icon('back') ?> Previous lesson</a><?php endif; ?></div>
   <div class="ssp-lesson-actions">

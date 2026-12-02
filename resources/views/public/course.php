@@ -9,15 +9,15 @@
 <section class="section tight ssp-course-detail"><div class="container detail-grid">
   <div class="ssp-course-story">
     <div class="ssp-course-cover"><?= $course['cover_public_id'] ? '<img src="/media/' . e($course['cover_public_id']) . '" alt="">' : cover_html(null, $course['id'], $course['title']) ?></div>
-    <div class="prose ssp-course-description"><span class="ssp-section-index">01 / THE COURSE</span><h2>Start with the why.</h2><?= markup($course['description']) ?></div>
+    <div class="prose ssp-course-description"><h2>About this course</h2><?= markup($course['description']) ?></div>
     <?php if ($outcomes): ?>
-      <section class="ssp-course-outcomes"><span class="ssp-section-index">02 / YOUR TAKEAWAYS</span><h2>What you'll leave knowing</h2><ul class="checklist"><?php foreach ($outcomes as $o): ?><li><?= icon('check') ?><span><?= e($o) ?></span></li><?php endforeach; ?></ul></section>
+      <section class="ssp-course-outcomes"><h2>What you'll leave knowing</h2><ul class="checklist"><?php foreach ($outcomes as $o): ?><li><?= icon('check') ?><span><?= e($o) ?></span></li><?php endforeach; ?></ul></section>
     <?php endif; ?>
     <?php if ($requirements): ?>
-      <section class="ssp-course-requirements"><span class="ssp-section-index">03 / BEFORE YOU BEGIN</span><h2>What you'll need</h2><ul><?php foreach ($requirements as $o): ?><li><?= e($o) ?></li><?php endforeach; ?></ul></section>
+      <section class="ssp-course-requirements"><h2>What you'll need</h2><ul><?php foreach ($requirements as $o): ?><li><?= e($o) ?></li><?php endforeach; ?></ul></section>
     <?php endif; ?>
     <?php if (in_array($course['delivery_type'], ['app', 'hybrid'], true)): ?>
-      <section class="ssp-course-curriculum"><span class="ssp-section-index">04 / THE LEARNING PATH</span><h2>Inside the course</h2>
+      <section class="ssp-course-curriculum"><h2>Inside the course</h2>
       <?php if ($curriculum && array_filter($curriculum, fn ($s) => $s['lessons'])): ?>
         <div class="curriculum"><?php foreach ($curriculum as $i => $s): if (!$s['lessons']) continue; ?>
           <details<?= $i === 0 ? ' open' : '' ?>><summary><span class="ssp-curriculum-number"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span><span class="ssp-curriculum-title"><?= e($s['title']) ?></span><span class="muted small"><?= count($s['lessons']) ?> lessons</span></summary>
@@ -27,13 +27,13 @@
       </section>
     <?php endif; ?>
     <?php if ($sessions): ?>
-      <section class="ssp-course-sessions"><span class="ssp-section-index">05 / MEET & LEARN</span><h2>Upcoming sessions</h2><div class="ssp-session-index">
+      <section class="ssp-course-sessions"><h2>Upcoming sessions</h2><div class="ssp-session-index">
         <?php foreach ($sessions as $s): ?><article class="ssp-session-entry"><div><strong><?= e($s['title']) ?></strong><span><?= e(local_time($s['starts_at'], 'D j M Y, H:i')) ?> – <?= e(local_time($s['ends_at'], 'H:i')) ?> (<?= e($s['timezone']) ?>)</span></div><p><?php if ($s['platform'] === 'physical'): ?><?= icon('pin') ?> <?= e($s['venue_name']) ?><?= $s['venue_address'] ? ', ' . e($s['venue_address']) : '' ?><?php else: ?><?= e(\App\Services\LiveSessionService::PLATFORMS[$s['platform']]) ?> · joining details shared after enrolment<?php endif; ?></p></article><?php endforeach; ?>
       </div></section>
     <?php endif; ?>
   </div>
   <aside class="ssp-enrol-card">
-    <span class="ssp-section-index">YOUR NEXT STEP</span><div class="price-big"><?= price_html($course) ?></div>
+<div class="price-big"><?= price_html($course) ?></div>
     <?php if ($enrollment): ?>
       <p><?= status_badge($enrollment['status']) ?> You are enrolled.</p>
       <?php if (in_array($course['delivery_type'], ['app', 'hybrid'], true)): ?><a class="btn btn-primary btn-block btn-lg" href="/learn/<?= e($course['slug']) ?>">Continue learning <?= icon('arrow') ?></a><?php else: ?><a class="btn btn-primary btn-block btn-lg" href="/dashboard/sessions">View my sessions <?= icon('arrow') ?></a><?php endif; ?>

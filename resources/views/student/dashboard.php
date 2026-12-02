@@ -63,7 +63,7 @@
 
   <div class="ssp-learning-content-grid">
     <section class="ssp-learning-courses">
-      <div class="ssp-learning-section-head"><div><span class="ssp-section-index">01 / IN PROGRESS</span><h2>My courses</h2></div><a href="/dashboard/courses">All courses <span aria-hidden="true">↗</span></a></div>
+      <div class="ssp-learning-section-head"><div><h2>My courses</h2></div><a href="/dashboard/courses">All courses <span aria-hidden="true">↗</span></a></div>
       <?php if ($enrollments): ?>
         <div class="ssp-enrollment-list">
           <?php foreach ($enrollments as $i => $e): ?>
@@ -85,7 +85,7 @@
 
     <aside class="ssp-learning-side-content">
       <section class="ssp-learning-sessions">
-        <div class="ssp-learning-section-head"><div><span class="ssp-section-index">02 / ON THE CALENDAR</span><h2>Upcoming sessions</h2></div></div>
+        <div class="ssp-learning-section-head"><div><h2>Upcoming sessions</h2></div></div>
         <?php if ($sessions): ?>
           <div class="ssp-session-list">
             <?php foreach ($sessions as $s): ?>
@@ -98,7 +98,7 @@
         <?php endif; ?>
       </section>
       <section class="ssp-learning-activity">
-        <div class="ssp-learning-section-head"><div><span class="ssp-section-index">03 / YOUR JOURNEY</span><h2>Recent activity</h2></div></div>
+        <div class="ssp-learning-section-head"><div><h2>Recent activity</h2></div></div>
         <?php if ($history): ?>
           <ul class="ssp-activity-list"><?php foreach ($history as $h): ?><li class="<?= $h['status'] === 'completed' ? 'done' : '' ?>"><span class="ssp-activity-dot"></span><div><a href="/learn/<?= e($h['course_slug']) ?>/<?= e($h['lesson_slug']) ?>"><?= e($h['lesson_title']) ?></a><p><?= e($h['course_title']) ?> <span>·</span> <?= e(local_time($h['updated_at'], 'j M, H:i')) ?></p></div></li><?php endforeach; ?></ul>
         <?php else: ?><p class="ssp-learning-empty-note">Your recent lessons will appear here.</p><?php endif; ?>
@@ -107,7 +107,7 @@
   </div>
 
   <section class="ssp-learning-achievements">
-    <div class="ssp-learning-section-head"><div><span class="ssp-section-index">04 / MILESTONES</span><h2>Achievements</h2></div></div>
+    <div class="ssp-learning-section-head"><div><h2>Achievements</h2></div></div>
     <div class="ssp-achievement-list"><?php foreach ($achievements as $a): ?><div class="ssp-achievement-item <?= $a['earned'] ? 'earned' : 'locked' ?>"><?= icon($a['earned'] ? 'award' : 'lock') ?><div><strong><?= e($a['title']) ?></strong><span><?= $a['earned'] ? 'Earned' : e($a['hint']) ?></span></div></div><?php endforeach; ?></div>
   </section>
 </div>

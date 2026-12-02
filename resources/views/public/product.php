@@ -9,10 +9,10 @@
 <section class="section tight ssp-product-detail"><div class="container ssp-product-layout">
   <div class="ssp-product-story">
     <div class="ssp-product-cover"><?= cover_html($p['cover_public_id'], $p['id'] + 1000, $p['name']) ?></div>
-    <div class="ssp-product-description"><span class="ssp-section-index">ABOUT THIS RESOURCE</span><h2>Made to be used.</h2><div class="prose"><?= markup($p['description']) ?></div></div>
+    <div class="ssp-product-description"><h2>Made to be used.</h2><div class="prose"><?= markup($p['description']) ?></div></div>
   </div>
   <aside class="ssp-purchase-card">
-    <span class="ssp-section-index"><?= $digital ? 'CHOOSE YOUR ACCESS' : 'GET IT DELIVERED' ?></span>
+
     <?php if ($p['status'] !== 'published'): ?>
       <p class="muted">This resource is not published, so it cannot be bought.</p>
     <?php elseif ($digital): ?>

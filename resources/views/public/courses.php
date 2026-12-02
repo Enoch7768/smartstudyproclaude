@@ -1,13 +1,11 @@
 <?php $hasFilters = !empty($filters['q']) || !empty($filters['delivery']) || !empty($filters['category']) || !empty($filters['level']) || !empty($filters['price']); ?>
-<section class="section tight ssp-page-title ssp-catalogue-heading"><div class="container">
-  <span class="eyebrow">COURSE CATALOGUE / ALL FORMATS</span>
-  <h1 style="margin:0">Choose how you want to learn.</h1>
-  <p style="margin:.8rem 0 0;max-width:62ch">Self-paced app courses, scheduled online classes and in-person training. Compare the format, outline and price before you enrol.</p>
-  <div class="ssp-catalogue-path"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Courses</span></div>
+<section class="page-banner ssp-page-title ssp-catalogue-heading"><div class="container">
+  <nav class="breadcrumbs ssp-catalogue-path" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Courses</li></ol></nav>
+  <h1>Choose how you want to learn</h1>
+  <p>Self-paced app courses, scheduled online classes and in-person training. Compare the format, outline and price before you enrol.</p>
 </div></section>
 <section class="section tight ssp-course-catalogue"><div class="container">
   <form class="filters ssp-catalogue-filters" method="get" action="/courses" role="search">
-    <div class="ssp-filter-intro"><span class="eyebrow">THE COURSE INDEX</span><h2>Find the right course.</h2><p>Search by subject, level or delivery format.</p></div>
     <div class="ssp-filter-fields">
       <div class="field"><label for="q">Search</label><input id="q" type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="A skill, subject or idea"></div>
       <div class="field"><label for="delivery">How you learn</label><select id="delivery" name="delivery"><option value="">Every format</option><?php foreach (\App\Services\CourseService::DELIVERY as $k => $l): ?><option value="<?= e($k) ?>"<?= $filters['delivery'] === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
@@ -16,23 +14,11 @@
       <div class="field"><label for="price">Investment</label><select id="price" name="price"><option value="">Any price</option><option value="free"<?= $filters['price'] === 'free' ? ' selected' : '' ?>>Free</option><option value="paid"<?= $filters['price'] === 'paid' ? ' selected' : '' ?>>Paid</option></select></div>
       <div class="field"><label for="sort">Order</label><select id="sort" name="sort"><?php foreach (['newest' => 'Recently added', 'price_asc' => 'Price: low to high', 'price_desc' => 'Price: high to low', 'title' => 'Title A–Z'] as $k => $l): ?><option value="<?= e($k) ?>"<?= $filters['sort'] === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
     </div>
-    <div class="ssp-filter-actions"><button class="btn btn-primary" type="submit" data-no-loading>Show courses <?= icon('arrow') ?></button><?php if ($hasFilters): ?><a class="ssp-clear-filters" href="/courses">Reset search</a><?php endif; ?></div>
+    <div class="ssp-filter-actions"><button class="btn btn-primary" type="submit" data-no-loading>Search courses</button><?php if ($hasFilters): ?><a class="ssp-clear-filters" href="/courses">Reset search</a><?php endif; ?></div>
   </form>
-  <div class="ssp-results-bar"><p class="muted small" aria-live="polite"><strong><?= (int) $res['total'] ?></strong> course<?= $res['total'] === 1 ? '' : 's' ?> to explore</p><span class="ssp-results-note">Open a course to see its full outline, format and price.</span></div>
+  <div class="ssp-results-bar"><p class="muted small" aria-live="polite"><strong><?= (int) $res['total'] ?></strong> course<?= $res['total'] === 1 ? '' : 's' ?> found</p></div>
   <?php if ($res['items']): ?>
-    <div class="ssp-course-index"><?php foreach ($res['items'] as $i => $c): ?>
-      <article class="ssp-course-entry">
-        <span class="ssp-course-entry-number"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
-        <a class="ssp-course-entry-image" href="/courses/<?= e($c['slug']) ?>" tabindex="-1" aria-hidden="true"><?= cover_html($c['cover_public_id'] ?? null, $c['id'], $c['title']) ?></a>
-        <div class="ssp-course-entry-copy">
-          <div class="ssp-course-entry-meta"><span><?= e(delivery_label($c['delivery_type'])) ?></span><?php if (!empty($c['category'])): ?><span><?= e($c['category']) ?></span><?php endif; ?><?php if (!empty($c['course_level'])): ?><span><?= e(\App\Services\CourseService::LEVELS[$c['course_level']] ?? '') ?></span><?php endif; ?></div>
-          <h2><a href="/courses/<?= e($c['slug']) ?>"><?= e($c['title']) ?></a></h2>
-          <p><?= e(\App\Support\Str::excerpt((string) $c['short_description'], 150)) ?></p>
-          <div class="ssp-course-entry-foot"><span><?= (int) $c['lesson_count'] > 0 ? (int) $c['lesson_count'] . ' lessons' : 'Course details' ?></span><span><?= price_html($c) ?></span></div>
-        </div>
-        <a class="ssp-course-entry-open" href="/courses/<?= e($c['slug']) ?>" aria-label="Explore <?= e($c['title']) ?>"><?= icon('arrow') ?></a>
-      </article>
-    <?php endforeach; ?></div>
+    <div class="grid cols-3"><?php foreach ($res['items'] as $c) { component('course-card', ['c' => $c]); } ?></div>
     <?= pagination_html($res['page'], $res['pages'], $filters, '/courses') ?>
   <?php else: ?>
     <?php component('empty', ['title' => 'No courses match your search', 'text' => 'Try a broader subject or remove one of your filters.', 'icon' => 'search', 'action_url' => '/courses', 'action_label' => 'Reset search']); ?>
