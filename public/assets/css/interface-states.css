@@ -72,3 +72,39 @@
 }
 
 .ssp-public-site .ssp-nav>nav{display:flex;flex:1;min-width:0}
+
+/* Keep session and flash notices compact; never let the notification rail cover the viewport. */
+.toasts.ssp-interface-toasts {
+  position: fixed !important;
+  inset: 1rem 1rem auto auto !important;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: stretch;
+  gap: .65rem;
+  width: min(26rem, calc(100vw - 2rem)) !important;
+  max-width: calc(100vw - 2rem);
+  max-height: min(70vh, 32rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.toasts.ssp-interface-toasts > .ssp-interface-toast {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+@media (max-width: 700px) {
+  .toasts.ssp-interface-toasts {
+    inset: .65rem .65rem auto auto !important;
+    width: min(26rem, calc(100vw - 1.3rem)) !important;
+    max-width: calc(100vw - 1.3rem);
+  }
+}
+
