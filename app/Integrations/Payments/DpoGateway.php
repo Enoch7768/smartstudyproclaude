@@ -63,7 +63,7 @@ final class DpoGateway implements PaymentGatewayInterface
         if ((string) $r->Result !== '000' || (string) $r->TransToken === '') {
             throw new RuntimeException('DPO could not create the payment: ' . (string) $r->ResultExplanation);
         }
-        return ['redirect_url' => 'https://secure.3gdirectpay.com/payv2.php?ID=' . rawurlencode((string) $r->TransToken), 'provider_reference' => (string) $r->TransToken];
+        return ['redirect_url' => 'https://secure.3gdirectpay.com/payv3.php?ID=' . rawurlencode((string) $r->TransToken), 'provider_reference' => (string) $r->TransToken];
     }
 
     public function verify(string $reference): array
@@ -72,15 +72,23 @@ final class DpoGateway implements PaymentGatewayInterface
         $r = $this->call($xml);
         $code = (string) $r->Result;
         if ($code === '000') {
-            $currency = strtoupper((string) $r->TransactionCurrency);
+            $fraud = (string) $r->FraudAlert;
+            if (!in_array($fraud, ['000', '001', '003', '005'], true)) {
+                return [
+                    'status' => 'failed',
+                    'reason' => $fraud === '' ? 'DPO fraud assessment was missing.' : 'DPO fraud assessment requires manual review (code ' . $fraud . ').',
+                ];
+            }
+            $currency = strtoupper((string) ($r->TransactionFinalCurrency ?: $r->TransactionCurrency));
+            $amount = (string) ($r->TransactionFinalAmount ?: $r->TransactionAmount);
             return [
                 'status' => 'successful',
-                'amount_minor' => Money::toMinor((string) $r->TransactionAmount, $currency),
+                'amount_minor' => Money::toMinor($amount, $currency),
                 'currency' => $currency,
                 'transaction_reference' => (string) ($r->TransactionApproval ?: $r->TransactionRef),
             ];
         }
-        if ($code === '900') {
+        if (in_array($code, ['001', '003', '005', '007', '900'], true)) {
             return ['status' => 'pending'];
         }
         if ($code === '904') {
