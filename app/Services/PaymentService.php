@@ -165,16 +165,18 @@ final class PaymentService
                 $this->markEvent($db, $payment, $eventId);
                 return ['status' => 'failed', 'reason' => 'mismatch'];
             }
+            $orderPayable = in_array($order['status'], ['awaiting_payment', 'pending'], true);
+            $reviewReason = $orderPayable ? null : 'paid_order_not_payable_manual_review';
             $db->update('payments', [
-                'status' => 'successful', 'verified_at' => $now, 'transaction_reference' => $result['transaction_reference'] ?? null, 'failure_reason' => null, 'updated_at' => $now,
+                'status' => 'successful', 'verified_at' => $now, 'transaction_reference' => $result['transaction_reference'] ?? null, 'failure_reason' => $reviewReason, 'updated_at' => $now,
             ], 'id = ?', [$paymentId]);
-            if (in_array($order['status'], ['awaiting_payment', 'pending'], true)) {
+            if ($orderPayable) {
                 $this->fulfilment->fulfilPaidOrder($db, $order);
             } else {
-                Logger::warning('payment.orphan', 'Verified payment received for an order that is not payable', ['payment' => $payment['public_id'], 'order' => $order['order_number'], 'order_status' => $order['status']], support_reference());
+                Logger::warning('payment.orphan', 'Verified payment received for an order that is not payable; manual review is required', ['payment' => $payment['public_id'], 'order' => $order['order_number'], 'order_status' => $order['status']], support_reference());
             }
             $this->markEvent($db, $payment, $eventId);
-            return ['status' => 'successful', 'order_id' => (int) $order['id']];
+            return ['status' => 'successful', 'order_id' => (int) $order['id'], 'review_required' => !$orderPayable];
         });
     }
 
