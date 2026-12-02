@@ -44,6 +44,7 @@ return function (Router $r): void {
             $r->post('/ai/message', [AiController::class, 'message']);
             $r->post('/ai/privacy', [AiPrivacyController::class, 'update']);
             $r->post('/ai/memory', [AiPrivacyController::class, 'save']);
+            $r->post('/ai/memory/{id}', [AiPrivacyController::class, 'edit']);
             $r->post('/ai/memory/{id}/delete', [AiPrivacyController::class, 'delete']);
             $r->post('/ai/memory/clear', [AiPrivacyController::class, 'clear']);
         });

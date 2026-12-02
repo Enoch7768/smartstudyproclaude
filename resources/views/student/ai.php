@@ -13,7 +13,7 @@
         <button class="btn btn-primary" type="submit" id="chat-send" data-no-loading<?= $available ? '' : ' disabled' ?>>Send</button>
       </form>
     </div>
-    <p class="small muted" style="margin-top:.75rem">AI can make mistakes. Check important facts against your course material. Your message is sent to our AI provider to generate a reply.</p>
+    <p class="small muted" style="margin-top:.75rem">AI can make mistakes. Check important facts against your course material. Your message and recent conversation history, plus relevant course context, may be sent to Groq to generate a reply. Optional learning progress and saved memories are only included when you enable them.</p>
   </div>
   <aside class="stack">
     <div class="card ssp-ai-panel"><h3>Focus on a course</h3>
@@ -45,7 +45,7 @@
       <?php if ($aiMemories): ?>
         <ul class="stack" style="list-style:none;padding:0;margin:1rem 0 0">
           <?php foreach ($aiMemories as $memory): ?>
-            <li class="stack" style="gap:.35rem"><span class="small muted"><?= e(match ($memory['memory_type']) { 'learning_preference' => 'Learning preference', 'learning_goal' => 'Learning goal', default => 'Current focus' }) ?></span><span><?= e($memory['memory_text']) ?></span><form method="post" action="/dashboard/ai/memory/<?= (int) $memory['id'] ?>/delete"><?= csrf_field() ?><button class="btn btn-sm" type="submit">Delete</button></form></li>
+            <li class="stack" style="gap:.5rem"><form method="post" action="/dashboard/ai/memory/<?= (int) $memory['id'] ?>" class="stack"><?= csrf_field() ?><div class="field"><label for="memory-type-<?= (int) $memory['id'] ?>">Memory type</label><select id="memory-type-<?= (int) $memory['id'] ?>" name="memory_type"><option value="learning_preference"<?= $memory['memory_type'] === 'learning_preference' ? ' selected' : '' ?>>Learning preference</option><option value="learning_goal"<?= $memory['memory_type'] === 'learning_goal' ? ' selected' : '' ?>>Learning goal</option><option value="current_focus"<?= $memory['memory_type'] === 'current_focus' ? ' selected' : '' ?>>Current learning focus</option></select></div><div class="field"><label for="memory-text-<?= (int) $memory['id'] ?>">Saved detail</label><textarea id="memory-text-<?= (int) $memory['id'] ?>" name="memory_text" rows="2" maxlength="240" required><?= e($memory['memory_text']) ?></textarea></div><div class="row" style="gap:.5rem"><button class="btn btn-sm" type="submit">Update</button></form><form method="post" action="/dashboard/ai/memory/<?= (int) $memory['id'] ?>/delete"><?= csrf_field() ?><button class="btn btn-sm" type="submit">Delete</button></form></div></li>
           <?php endforeach; ?>
         </ul>
         <form method="post" action="/dashboard/ai/memory/clear" style="margin-top:1rem" onsubmit="return confirm('Delete all saved AI memories?')"><?= csrf_field() ?><button class="btn btn-sm" type="submit">Clear all memories</button></form>

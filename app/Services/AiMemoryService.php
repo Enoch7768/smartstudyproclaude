@@ -10,6 +10,7 @@ use RuntimeException;
 final class AiMemoryService
 {
     private const TYPES = ['learning_preference', 'learning_goal', 'current_focus'];
+    private const MAX_MEMORIES = 20;
 
     public function settings(int $userId): array
     {
@@ -36,6 +37,25 @@ final class AiMemoryService
 
     public function save(int $userId, string $type, string $content): void
     {
+        $content = $this->validate($type, $content);
+        if ((int) db()->value('SELECT COUNT(*) FROM ai_user_memories WHERE user_id = ?', [$userId]) >= self::MAX_MEMORIES) {
+            throw new RuntimeException('You can save up to 20 learning memories. Delete one before adding another.');
+        }
+        $now = Clock::nowUtc();
+        db()->insert('ai_user_memories', ['user_id' => $userId, 'memory_type' => $type, 'memory_text' => $content, 'created_at' => $now, 'updated_at' => $now]);
+    }
+
+    public function update(int $userId, int $memoryId, string $type, string $content): void
+    {
+        $content = $this->validate($type, $content);
+        db()->run(
+            'UPDATE ai_user_memories SET memory_type = ?, memory_text = ?, updated_at = ? WHERE id = ? AND user_id = ?',
+            [$type, $content, Clock::nowUtc(), $memoryId, $userId]
+        );
+    }
+
+    private function validate(string $type, string $content): string
+    {
         $content = trim(preg_replace('/\s+/u', ' ', $content) ?? '');
         if (!in_array($type, self::TYPES, true)) {
             throw new RuntimeException('Choose a valid memory type.');
@@ -43,8 +63,7 @@ final class AiMemoryService
         if (mb_strlen($content) < 3 || mb_strlen($content) > 240) {
             throw new RuntimeException('A memory must be between 3 and 240 characters.');
         }
-        $now = Clock::nowUtc();
-        db()->insert('ai_user_memories', ['user_id' => $userId, 'memory_type' => $type, 'memory_text' => $content, 'created_at' => $now, 'updated_at' => $now]);
+        return $content;
     }
 
     public function delete(int $userId, int $memoryId): void

@@ -38,3 +38,8 @@ try {
     $invalid = true;
 }
 T::ok($invalid, 'Only approved learning memory categories can be saved');
+
+$memory->save($first, 'learning_preference', 'Use diagrams when explaining systems');
+$memory->update($first, (int) $memory->memories($first)[0]['id'], 'learning_goal', 'Complete the web development course');
+T::contains($memory->memories($first)[0]['memory_text'], 'web development', 'A user can update their own saved memory');
+T::eq($memory->memories($second)[0]['memory_text'], 'Learning basic algebra', 'Updating memory does not affect another user');

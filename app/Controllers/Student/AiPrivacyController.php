@@ -39,6 +39,22 @@ final class AiPrivacyController extends Controller
         return $this->redirect('/dashboard/ai');
     }
 
+    public function edit(Request $r, string $id): Response
+    {
+        try {
+            (new AiMemoryService())->update(
+                (int) $this->user()['id'],
+                (int) $id,
+                (string) $r->post('memory_type', ''),
+                (string) $r->post('memory_text', '')
+            );
+            flash('success', 'Learning memory updated.');
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
+        }
+        return $this->redirect('/dashboard/ai');
+    }
+
     public function delete(Request $r, string $id): Response
     {
         (new AiMemoryService())->delete((int) $this->user()['id'], (int) $id);
