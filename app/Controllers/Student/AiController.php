@@ -46,7 +46,13 @@ final class AiController extends Controller
                 !empty($data['course_id']) ? (int) $data['course_id'] : null
             );
         } catch (RuntimeException $e) {
-            return $this->json(['success' => false, 'error' => ['message' => $e->getMessage()]], 422);
+            $message = $e->getMessage();
+            $status = match (true) {
+                str_contains($message, 'not switched on'), str_contains($message, 'could not answer') => 503,
+                str_contains($message, 'asking quickly'), str_contains($message, 'usage limit') => 429,
+                default => 422,
+            };
+            return $this->json(['success' => false, 'error' => ['message' => $message]], $status);
         }
         return $this->json(['success' => true] + $res);
     }
