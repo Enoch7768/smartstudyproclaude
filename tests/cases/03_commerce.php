@@ -49,6 +49,14 @@ $c->post('/checkout', ['billing_name' => 'Buyer', 'billing_email' => 'buyer@exam
 T::contains($c->loc(), '/payments/demo/', 'checkout redirects to the provider page');
 $order = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
 T::eq($order['status'], 'awaiting_payment', 'order awaits payment');
+$duplicateBlocked = false;
+try {
+    (new PaymentService())->initiate($order, 'demo');
+} catch (RuntimeException $e) {
+    $duplicateBlocked = str_contains($e->getMessage(), 'already in progress');
+}
+T::ok($duplicateBlocked, 'a second payment cannot be started while the first is pending');
+T::eq((int) db()->value('SELECT COUNT(*) FROM payments WHERE order_id = ?', [$order['id']]), 1, 'duplicate payment attempt does not create another provider transaction');
 T::eq((int) $order['total_minor'], 50000, 'order total equals server price');
 T::eq((int) $order['total_minor'], (int) $order['subtotal_minor'] + (int) $order['delivery_minor'] + (int) $order['tax_minor'] - (int) $order['discount_minor'], 'order totals reconcile');
 T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', [$uid]), 0, 'no access before payment is verified');
