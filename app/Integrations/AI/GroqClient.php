@@ -19,15 +19,27 @@ class GroqClient
         if (!$this->configured()) {
             throw new RuntimeException('not_configured');
         }
-        $res = HttpClient::request('POST', 'https://api.groq.com/openai/v1/chat/completions', [
+        $model = (string) config('integrations.groq.model');
+        $headers = [
             'Authorization' => 'Bearer ' . config('integrations.groq.api_key'),
             'Content-Type' => 'application/json',
-        ], json_encode([
-            'model' => config('integrations.groq.model'),
-            'messages' => $messages,
-            'temperature' => 0.3,
-            'max_tokens' => (int) config('integrations.groq.max_output_tokens'),
-        ]), (int) config('integrations.groq.timeout'));
+        ];
+        $request = static function (string $model) use ($headers, $messages): array {
+            $payload = [
+                'model' => $model,
+                'messages' => $messages,
+                'max_completion_tokens' => (int) config('integrations.groq.max_output_tokens'),
+            ];
+            if (!str_starts_with($model, 'openai/gpt-oss-')) {
+                $payload['temperature'] = 0.3;
+            }
+            return HttpClient::request('POST', 'https://api.groq.com/openai/v1/chat/completions', $headers, json_encode($payload), (int) config('integrations.groq.timeout'));
+        };
+        $res = $request($model);
+        if (in_array($res['status'], [400, 404, 422], true) && in_array($model, ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'], true)) {
+            $model = 'openai/gpt-oss-120b';
+            $res = $request($model);
+        }
         if ($res['status'] === 429) {
             throw new RuntimeException('rate_limited');
         }
@@ -38,7 +50,7 @@ class GroqClient
             'content' => (string) $res['json']['choices'][0]['message']['content'],
             'input_tokens' => (int) ($res['json']['usage']['prompt_tokens'] ?? 0),
             'output_tokens' => (int) ($res['json']['usage']['completion_tokens'] ?? 0),
-            'model' => (string) ($res['json']['model'] ?? config('integrations.groq.model')),
+            'model' => (string) ($res['json']['model'] ?? $model),
         ];
     }
 }
