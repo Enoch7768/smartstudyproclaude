@@ -609,3 +609,420 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .9; }
     transition: background-color .18s ease, color .18s ease, border-color .18s ease;
   }
 }
+
+
+/* ---------- 15. Admin workspace surfaces ---------- */
+/* The admin dashboard markup uses its own editorial layout classes. Keep
+   these rules in the final stylesheet so they win over legacy shell styles. */
+.admin-shell .ssp-admin-sidebar {
+  background: var(--surface-2);
+  color: var(--ink);
+  border-right: 1px solid var(--line);
+}
+.admin-shell .ssp-admin-sidebar > .row {
+  min-height: 78px;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--line);
+}
+.admin-shell .ssp-admin-sidebar .brand { padding: 0; }
+.admin-shell .ssp-admin-sidebar .brand img {
+  height: 39px;
+  max-width: 145px;
+  padding: 0;
+  background: transparent;
+  border-radius: var(--r-2);
+}
+.admin-shell .ssp-admin-sidebar .admin-tag {
+  padding: .3rem .65rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 .84rem/1 var(--font-nav);
+  letter-spacing: 0;
+}
+.admin-shell .ssp-admin-sidebar nav { padding-top: .4rem; }
+.admin-shell .ssp-admin-sidebar .side-nav { padding: .5rem .65rem; }
+.admin-shell .ssp-admin-sidebar .side-nav a {
+  min-height: 40px;
+  padding: .65rem .72rem;
+  border-radius: var(--r-2);
+  color: var(--muted);
+  font-size: .84rem;
+  font-weight: 650;
+  transition: background .16s ease, color .16s ease;
+}
+.admin-shell .ssp-admin-sidebar .side-nav a:hover {
+  background: var(--surface-3);
+  color: var(--heading);
+}
+.admin-shell .ssp-admin-sidebar .side-nav a.is-active,
+.admin-shell .ssp-admin-sidebar .side-nav a[aria-current="page"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+  box-shadow: inset 2px 0 var(--accent);
+}
+.admin-shell .ssp-admin-sidebar .side-nav a .icon { width: 16px; height: 16px; }
+.admin-shell .ssp-admin-sidebar .side-label {
+  margin: 1.1rem 1rem .3rem;
+  color: var(--muted);
+  font: 700 .84rem/1.3 var(--font-nav);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.admin-shell .ssp-admin-sidebar form { padding: .65rem; }
+.admin-shell .ssp-admin-sidebar form .btn {
+  min-height: 39px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-2);
+  background: transparent;
+  color: var(--muted);
+  font-size: .84rem;
+}
+.admin-shell .ssp-admin-sidebar form .btn:hover {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.admin-shell .ssp-admin-content {
+  max-width: 1660px;
+  padding: clamp(22px, 3.4vw, 48px);
+}
+.admin-shell .ssp-admin-content h1,
+.admin-shell .ssp-admin-content h2,
+.admin-shell .ssp-admin-content h3 { letter-spacing: -.02em; }
+.admin-shell .ssp-admin-content .btn {
+  border-radius: var(--r-2);
+  box-shadow: none;
+  font-weight: 700;
+}
+.admin-shell .ssp-admin-content .btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.admin-shell .ssp-admin-content .btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: var(--on-primary);
+}
+.admin-shell .ssp-admin-content input,
+.admin-shell .ssp-admin-content select,
+.admin-shell .ssp-admin-content textarea { border-radius: var(--r-2); }
+.admin-shell .ssp-admin-content :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.admin-shell .ssp-admin-dashboard {
+  display: grid;
+  gap: 32px;
+  max-width: 1480px;
+}
+.admin-shell .ssp-admin-command-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px 0 25px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.admin-shell .ssp-admin-kicker,
+.admin-shell .ssp-admin-section-label {
+  color: var(--accent-text);
+  font: 700 .84rem/1.5 var(--font-nav);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.admin-shell .ssp-admin-command-head h1 {
+  margin: 12px 0 8px;
+  color: var(--heading);
+  font: 700 clamp(2.4rem, 4.3vw, 4.1rem)/.98 var(--font-display);
+  letter-spacing: -.02em;
+}
+.admin-shell .ssp-admin-command-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.admin-shell .ssp-admin-live-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 4px;
+  color: var(--muted);
+  font-size: .84rem;
+  white-space: nowrap;
+}
+.admin-shell .ssp-admin-live-note i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.admin-shell .ssp-admin-system-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-2);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: .9rem;
+}
+.admin-shell .ssp-admin-system-alert a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+  color: var(--accent-text);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin-shell .ssp-admin-attention { border-block: 1px solid var(--line-strong); }
+.admin-shell .ssp-admin-attention .ssp-admin-section-label {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 0;
+  color: var(--muted);
+}
+.admin-shell .ssp-admin-attention > a {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 20px;
+  gap: 14px;
+  align-items: center;
+  padding: 13px 4px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  transition: padding .16s ease, background .16s ease;
+}
+.admin-shell .ssp-admin-attention > a:hover {
+  padding-inline: 12px;
+  background: var(--surface-2);
+}
+.admin-shell .ssp-admin-attention > a strong {
+  color: var(--accent-text);
+  font: 700 1.5rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.admin-shell .ssp-admin-attention > a span { font-size: .9rem; }
+.admin-shell .ssp-admin-attention > a > .icon { color: var(--accent); }
+.admin-shell .ssp-admin-overview > .ssp-admin-section-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 13px;
+  color: var(--muted);
+}
+.admin-shell .ssp-admin-ledger {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line-strong);
+}
+.admin-shell .ssp-admin-ledger > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 17px 18px;
+  border-right: 1px solid var(--line);
+}
+.admin-shell .ssp-admin-ledger > div:first-child { padding-left: 0; }
+.admin-shell .ssp-admin-ledger > div:last-child { border: 0; }
+.admin-shell .ssp-admin-ledger > div > span {
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 650;
+}
+.admin-shell .ssp-admin-ledger strong {
+  color: var(--heading);
+  font: 700 clamp(1.65rem, 2.5vw, 2.5rem)/1 var(--font-display);
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.admin-shell .ssp-admin-ledger .ssp-admin-revenue {
+  font-size: clamp(1.05rem, 1.7vw, 1.5rem);
+}
+.admin-shell .ssp-admin-ledger small {
+  color: var(--muted);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+.admin-shell .ssp-admin-workbench {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+.admin-shell .ssp-admin-workbench a {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr) 16px;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  padding: 15px 12px;
+  border-right: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background .16s ease;
+}
+.admin-shell .ssp-admin-workbench a:first-child { padding-left: 0; }
+.admin-shell .ssp-admin-workbench a:last-child { border: 0; }
+.admin-shell .ssp-admin-workbench a:hover { background: var(--surface-2); }
+.admin-shell .ssp-admin-workbench a > span {
+  color: var(--accent-text);
+  font: 650 .84rem var(--font-nav);
+  font-variant-numeric: tabular-nums;
+}
+.admin-shell .ssp-admin-workbench a strong { font-size: .9rem; }
+.admin-shell .ssp-admin-workbench a > .icon { color: var(--accent); }
+.admin-shell .ssp-admin-operations {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: 32px 48px;
+  align-items: start;
+}
+.admin-shell .ssp-admin-operation { min-width: 0; }
+.admin-shell .ssp-admin-operation > header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.admin-shell .ssp-admin-operation > header h2 {
+  margin: 5px 0 0;
+  color: var(--heading);
+  font: 700 1.32rem/1.1 var(--font-display);
+  letter-spacing: -.02em;
+}
+.admin-shell .ssp-admin-operation > header > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--primary);
+  font-size: .84rem;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.admin-shell .ssp-admin-operation .table { font-size: .9rem; }
+.admin-shell .ssp-admin-operation .table td {
+  padding: 11px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-shell .ssp-admin-operation .table td:first-child { padding-left: 0; }
+.admin-shell .ssp-admin-operation .table td:last-child { padding-right: 0; }
+.admin-shell .ssp-admin-operation .table a {
+  color: var(--primary);
+  text-decoration: none;
+}
+.admin-shell .ssp-admin-operation .table a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin-shell .ssp-admin-session-list,
+.admin-shell .ssp-admin-stock-list,
+.admin-shell .ssp-admin-audit-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.admin-shell .ssp-admin-session-list li,
+.admin-shell .ssp-admin-stock-list li,
+.admin-shell .ssp-admin-audit-list li { border-bottom: 1px solid var(--line); }
+.admin-shell .ssp-admin-session-list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 12px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.admin-shell .ssp-admin-session-list strong { font-size: .9rem; }
+.admin-shell .ssp-admin-session-list span {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: .84rem;
+}
+.admin-shell .ssp-admin-session-list time {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  color: var(--muted);
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+}
+.admin-shell .ssp-admin-stock-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  font-size: .9rem;
+}
+.admin-shell .ssp-admin-stock-list strong {
+  color: var(--accent-text);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.admin-shell .ssp-admin-audit-list li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  font-size: .9rem;
+}
+.admin-shell .ssp-admin-audit-list li > span:nth-child(2) { color: var(--muted); }
+.admin-shell .ssp-admin-audit-list time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+}
+.admin-shell .ssp-admin-empty {
+  margin: 0;
+  padding: 14px 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+@media (max-width: 1000px) {
+  .admin-shell .ssp-admin-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-shell .ssp-admin-ledger > div:nth-child(2) { border-right: 0; }
+  .admin-shell .ssp-admin-ledger > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .admin-shell .ssp-admin-operations { gap: 26px; }
+}
+@media (max-width: 760px) {
+  .admin-shell .ssp-admin-workbench { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-shell .ssp-admin-workbench a:nth-child(2) { border-right: 0; }
+  .admin-shell .ssp-admin-workbench a:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .admin-shell .ssp-admin-operations { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .admin-shell .ssp-admin-content { padding: 18px; }
+  .admin-shell .ssp-admin-command-head { align-items: flex-start; flex-direction: column; }
+  .admin-shell .ssp-admin-live-note { padding: 0; }
+  .admin-shell .ssp-admin-overview > .ssp-admin-section-label {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .admin-shell .ssp-admin-ledger > div { padding: 14px 11px; }
+  .admin-shell .ssp-admin-ledger > div:first-child,
+  .admin-shell .ssp-admin-ledger > div:nth-child(3) { padding-left: 0; }
+  .admin-shell .ssp-admin-workbench a {
+    padding: 12px 7px;
+    grid-template-columns: 21px minmax(0, 1fr) 14px;
+    gap: 6px;
+  }
+  .admin-shell .ssp-admin-workbench a strong { font-size: .84rem; }
+  .admin-shell .ssp-admin-attention > a { grid-template-columns: 40px minmax(0, 1fr) 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell .ssp-admin-attention > a,
+  .admin-shell .ssp-admin-workbench a { transition: none; }
+}
