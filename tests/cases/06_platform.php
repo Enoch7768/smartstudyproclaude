@@ -332,6 +332,25 @@ T::eq((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE reusable_block_i
 $public->get('/first-page');
 T::contains($public->body(), 'Published shared update', 'deleting a reusable item preserves existing page content');
 
+T::group('Storefront visual layout editor');
+$admin->get('/admin/storefront');
+T::contains($admin->body(), 'Product listing page', 'administrator can open the storefront layout editor');
+T::contains($admin->body(), 'data-layout-editor', 'storefront sections are presented as reorderable controls');
+$admin->post('/admin/storefront', [
+    'catalogue_order' => ['results', 'filters'],
+    'catalogue_visible' => ['results'],
+    'product_order' => ['description', 'gallery', 'purchase'],
+    'product_visible' => ['description', 'gallery', 'purchase'],
+]);
+$catalogueLayout = (new App\\Services\\StorefrontLayoutService())->get('catalogue');
+$productLayout = (new App\\Services\\StorefrontLayoutService())->get('product');
+T::eq(array_column($catalogueLayout, 'id'), ['results', 'filters'], 'catalogue section order is saved');
+T::eq(array_column($productLayout, 'id'), ['description', 'gallery', 'purchase'], 'product detail section order is saved');
+T::ok($productLayout[2]['visible'], 'purchase panel remains visible in the storefront layout');
+$admin->get('/products');
+T::contains($admin->body(), 'ssp-catalogue-layout', 'public catalogue uses the configured storefront layout');
+$student->post('/admin/storefront', ['catalogue_order' => ['results', 'filters'], 'catalogue_visible' => ['results'], 'product_order' => ['gallery', 'description', 'purchase'], 'product_visible' => ['gallery', 'description', 'purchase']]);
+T::eq($student->last->status, 403, 'students cannot change storefront presentation settings');
 T::group('CMS page starting templates');
 $admin->post('/admin/pages', ['title' => 'Course launch', 'slug' => 'course-launch', 'template' => 'course']);
 $templatePage = (int) db()->value("SELECT id FROM pages WHERE slug = 'course-launch'");
