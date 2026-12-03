@@ -441,6 +441,10 @@ T::contains($admin->body(), 'data-media-picker-open', 'CMS image fields can open
 T::contains($admin->body(), 'data-media-picker-close', 'visual image library provides an accessible close control');
 T::contains($admin->body(), 'Upload images', 'visual image library links directly to image uploads');
 T::contains($admin->body(), 'data-cms-block-choice', 'section library entries can be dragged onto the visual canvas');
+T::contains($admin->body(), 'draggable="true" data-cms-block-choice', 'section library cards expose the native drag interaction');
+T::contains($admin->body(), 'ssp-admin-media-picker-none', 'image picker can clear an existing image selection');
+T::contains($admin->body(), 'image_position', 'hero image controls expose focal positioning');
+T::contains($admin->body(), 'image_fit', 'hero image controls expose fit behavior');
 $addFromCanvas = $admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'faq'], ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest']);
 T::eq($addFromCanvas->status, 200, 'visual canvas can add a section through its JSON endpoint');
 $addedCanvasBlock = json_decode($addFromCanvas->body, true);
