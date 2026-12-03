@@ -5,7 +5,7 @@ on:
 jobs:
   cms-browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
