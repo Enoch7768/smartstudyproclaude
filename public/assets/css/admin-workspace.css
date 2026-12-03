@@ -259,9 +259,9 @@
 .admin-shell .ssp-admin-content .ssp-admin-block-library-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 
 
-.ssp-admin-position-picker{display:grid;grid-template-columns:repeat(3,36px);gap:5px;width:max-content;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft)}
+.ssp-admin-position-picker{display:grid;grid-template-columns:repeat(3,36px);gap:5px;width:max-content;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .ssp-admin-position-option{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--line-strong);border-radius:5px;background:var(--surface);cursor:pointer}
-.ssp-admin-position-option span{width:8px;height:8px;border-radius:50%;background:var(--ink-muted);transition:transform .12s ease,background .12s ease}
+.ssp-admin-position-option span{width:8px;height:8px;border-radius:50%;background:var(--muted);transition:transform .12s ease,background .12s ease}
 .ssp-admin-position-option:hover span{transform:scale(1.25)}
 .ssp-admin-position-option.is-active{border-color:var(--accent);background:var(--accent-soft)}
 .ssp-admin-position-option.is-active span{background:var(--accent);transform:scale(1.35)}
