@@ -767,7 +767,7 @@ The administrator MUST be able to create, edit, publish, unpublish and archive p
 
 ### FR-CMS-002 — Visual Page Builder
 
-The system MUST provide a professional visual page-building experience with a draft canvas, drag-and-drop section placement/reordering, inline editing for supported content, and keyboard-accessible alternatives. The editor MUST protect unsaved changes and MUST keep the draft preview synchronized after saved edits and reordering. The page builder is a P0 release requirement by explicit product-owner priority override.
+The system MUST provide a professional visual page-building experience with a draft canvas, drag-and-drop section placement/reordering, inline editing for supported text and media, searchable reusable sections, and keyboard-accessible alternatives. Every block type MUST expose validated shared background, spacing, width and alignment controls plus tablet/mobile width, spacing, alignment and visibility overrides. Image blocks MUST support validated focal-point positioning and bounded zoom. The editor MUST protect unsaved changes and MUST keep the draft preview synchronized after edits and reordering. The page builder is a P0 release requirement by explicit product-owner priority override.
 
 ### FR-CMS-003 — Content Blocks
 
@@ -779,7 +779,7 @@ The administrator MUST be able to preview changes before publication.
 
 ### FR-CMS-005 — Responsive Preview
 
-The page builder MUST support desktop, tablet and mobile preview modes with accurate viewport widths. This is P0 release-critical.
+The page builder MUST support desktop, tablet and mobile preview modes with accurate viewport widths and MUST preview per-device section overrides accurately. This is P0 release-critical.
 
 ### FR-CMS-006 — Media Library
 
@@ -811,7 +811,7 @@ The system MUST provide visual management of main and footer navigation links, i
 
 ### FR-CMS-013 — Storefront Template Editing
 
-The system MUST allow the administrator to configure approved storefront layouts for the homepage, product catalogue/collection pages and product detail pages using controlled sections and dynamic catalogue data. Product prices, availability, access entitlements and checkout behavior MUST remain system-controlled and MUST NOT be editable as arbitrary page markup. This is P0 release-critical by product-owner priority override.
+The system MUST allow the administrator to configure approved storefront layouts for the homepage, product catalogue/collection pages and product detail pages using controlled sections and dynamic catalogue data. The editor MUST preview unsaved copy, visibility and section-order changes before saving. Product prices, availability, access entitlements and checkout behavior MUST remain system-controlled and MUST NOT be editable as arbitrary page markup. This is P0 release-critical by product-owner priority override.
 
 ### FR-CMS-014 — Draft Editing History
 
