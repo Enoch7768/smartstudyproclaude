@@ -94,7 +94,7 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
 </section>
   <?php if (!$blocks): ?><?php component('empty', ['title' => 'This page has no blocks yet', 'text' => 'Add a block below to start building.', 'icon' => 'file']); ?><?php endif; ?>
   <?php foreach ($blocks as $i => $b): $schema = $types[$b['block_type']] ?? null; if (!$schema) continue; ?>
-    <details class="builder-block ssp-admin-builder-block" draggable="true" data-sortable-block data-block-id="<?= (int) $b['id'] ?>" id="block-<?= (int) $b['id'] ?>"<?= $openBlock === (int) $b['id'] ? ' open' : '' ?>>
+    <details class="builder-block ssp-admin-builder-block" draggable="true" data-sortable-block data-block-id="<?= (int) $b['id'] ?>" data-block-type="<?= e($b['block_type']) ?>" id="block-<?= (int) $b['id'] ?>"<?= $openBlock === (int) $b['id'] ? ' open' : '' ?>>
       <summary><span class="ssp-admin-drag-handle" draggable="true" title="Drag to reorder" aria-hidden="true">⠿</span><span class="ssp-admin-block-title"><?= $i + 1 ?>. <?= e($schema['label']) ?></span><span class="tag"><?= e($b['block_type']) ?></span><?= !empty($b['reusable_block_id']) ? '<span class="tag">SHARED</span>' : '' ?></summary>
       <div class="builder-body ssp-admin-builder-body">
         <form method="post" action="/admin/pages/<?= $pid ?>/blocks/<?= (int) $b['id'] ?>" data-autosave-block novalidate><?= csrf_field() ?><p class="ssp-admin-autosave-status small muted" data-autosave-status aria-live="polite">Changes save automatically</p>
