@@ -62,13 +62,11 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     const undo = page.locator('[data-cms-history-action="undo"]');
     await undo.waitFor({ state: 'visible' });
     assert.equal(await undo.isDisabled(), false);
-    await undo.click();
-    await page.waitForLoadState('domcontentloaded');
+    await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), undo.click()]);
     const redo = page.locator('[data-cms-history-action="redo"]');
     await redo.waitFor({ state: 'visible' });
     assert.equal(await redo.isDisabled(), false);
-    await redo.click();
-    await page.waitForLoadState('domcontentloaded');
+    await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), redo.click()]);
 
     await page.locator('form[action="/admin/pages/' + pageId + '/publish"] button[type="submit"]').click();
     await page.waitForURL(new RegExp('/admin/pages/' + pageId + '$'));
