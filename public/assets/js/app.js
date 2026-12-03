@@ -484,6 +484,11 @@
   var chooseMediaPickerItem = function (item) {
     if (!mediaPickerTarget) return;
     mediaPickerTarget.value = item.getAttribute('data-media-id') || '';
+    var targetForm = mediaPickerTarget.closest('form');
+    var mediaFieldName = mediaPickerTarget.name === 'c[image]' ? 'image_alt' : 'alt';
+    var altField = targetForm && targetForm.elements.namedItem('c[' + mediaFieldName + ']');
+    var pickedAlt = item.getAttribute('data-media-alt') || '';
+    if (altField && !altField.value.trim() && pickedAlt) altField.value = pickedAlt;
     mediaPickerTarget.dispatchEvent(new Event('change', {bubbles:true}));
     mediaPickerTarget.dispatchEvent(new Event('input', {bubbles:true}));
     mediaPicker.close();
@@ -779,6 +784,23 @@
       style.textContent = ".ssp-cms-drop-active:after{content:'Drop to add this section';position:fixed;z-index:9999;inset:auto 18px 18px;padding:14px 18px;border:2px dashed #d97724;border-radius:8px;background:#172b4d;color:#fff;text-align:center;font:700 15px/1.3 sans-serif;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.2)}" + '.ssp-cms-preview-block{position:relative;cursor:pointer;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .12s ease}.ssp-cms-preview-block:hover{outline-color:#d97724}.ssp-cms-preview-block.is-selected{outline:3px solid #d97724;outline-offset:-3px}.ssp-cms-preview-block:after{content:"Select · double-click text to edit";position:absolute;z-index:20;top:8px;right:8px;padding:4px 8px;border-radius:4px;background:#172b4d;color:#fff;font:600 11px/1.2 sans-serif;opacity:0;pointer-events:none}.ssp-cms-preview-block:hover:after{opacity:1}.ssp-cms-preview-block [data-cms-editable]{cursor:text}.ssp-cms-preview-block [contenteditable=true]{outline:2px solid #d97724;outline-offset:3px;background:rgba(255,255,255,.92);color:#172b4d;min-width:1em}';
       previewDoc.head.appendChild(style);
       previewDoc.addEventListener('dblclick', function (event) {
+        var mediaTarget = event.target.closest('[data-cms-media-field]');
+        if (mediaTarget) {
+          var mediaBlock = mediaTarget.closest('[data-cms-block-id]');
+          var mediaEditor = mediaBlock && document.getElementById('block-' + mediaBlock.getAttribute('data-cms-block-id'));
+          var mediaForm = mediaEditor && mediaEditor.querySelector('form[data-autosave-block]');
+          var mediaField = mediaTarget.getAttribute('data-cms-media-field');
+          var mediaSelect = mediaForm && mediaForm.elements.namedItem('c[' + mediaField + ']');
+          var mediaButton = mediaSelect && mediaEditor.querySelector('[data-media-picker-open][data-media-target="' + mediaSelect.id + '"]');
+          if (mediaButton) {
+            event.preventDefault();
+            mediaEditor.open = true;
+            mediaEditor.scrollIntoView({behavior:'smooth', block:'center'});
+            mediaButton.click();
+            if (previewStatus) previewStatus.textContent = 'Choose a replacement image from the media library';
+          }
+          return;
+        }
         var editable = event.target.closest('[data-cms-editable]');
         var previewBlock = editable && editable.closest('[data-cms-block-id]');
         if (!editable || !previewBlock) return;
