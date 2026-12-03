@@ -523,7 +523,7 @@
     return button;
   };
   var loadMediaPicker = function (reset) {
-    if (!mediaPicker || !mediaPickerGrid || mediaPickerLoading) return;
+    if (!mediaPicker || !mediaPickerGrid) return;
     var request = ++mediaPickerRequest;
     var offset = reset ? 0 : mediaPickerOffset;
     var query = mediaPickerSearch ? mediaPickerSearch.value.trim() : '';

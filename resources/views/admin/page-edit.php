@@ -67,7 +67,7 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
     <?php foreach ($mediaRows as $asset): ?><button class="ssp-admin-media-picker-item" type="button" data-media-picker-item data-media-id="<?= e($asset['public_id']) ?>" data-media-name="<?= e($asset['original_name']) ?>" data-media-alt="<?= e($asset['alt_text'] ?? '') ?>" aria-label="Choose <?= e($asset['original_name']) ?>">
       <span class="ssp-admin-media-picker-thumb"><img src="/media/<?= e($asset['public_id']) ?>" alt="" loading="lazy"></span><strong><?= e($asset['original_name']) ?></strong><span class="small muted"><?= e($asset['alt_text'] ?: 'No image description') ?></span>
     </button><?php endforeach; ?>
-    <?php if (!$mediaRows): ?><p class="ssp-admin-media-picker-empty">No public images yet. Upload an image to the media library, then return here.</p><?php endif; ?>
+    <?php if (!$mediaRows): ?><p class="ssp-admin-media-picker-empty" data-media-picker-empty>No public images yet. Upload an image to the media library, then return here.</p><?php endif; ?>
   </div>
   <div class="ssp-admin-media-picker-foot"><span class="small muted" data-media-picker-count><?= count($mediaRows) ?> images available</span><button class="btn btn-sm" type="button" data-media-picker-more hidden>Load more</button><a class="btn btn-primary btn-sm" href="/admin/media?category=images" target="_blank" rel="noopener">Upload images</a></div>
 </dialog>
