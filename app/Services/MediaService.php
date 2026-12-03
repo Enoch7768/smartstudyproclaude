@@ -92,6 +92,11 @@ final class MediaService
         return $sig === "PK\x03\x04" || $sig === "PK\x05\x06";
     }
 
+    public function updateAltText(int $id, string $altText): void
+    {
+        db()->update('media_files', ['alt_text' => trim($altText) === '' ? null : trim($altText)], 'id = ?', [$id]);
+    }
+
     public function find(int $id): ?array
     {
         return db()->one('SELECT * FROM media_files WHERE id = ?', [$id]);

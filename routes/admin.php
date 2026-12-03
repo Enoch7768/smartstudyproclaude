@@ -102,6 +102,7 @@ return function (Router $r): void {
 
         $r->get('/media', [MediaController::class, 'index']);
         $r->post('/media', [MediaController::class, 'upload'], ['throttle:upload,60,600']);
+        $r->post('/media/{id}/alt', [MediaController::class, 'updateAltText']);
         $r->post('/media/{id}/delete', [MediaController::class, 'delete']);
 
         $r->get('/reports', [ReportController::class, 'index']);

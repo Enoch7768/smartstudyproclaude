@@ -16,7 +16,21 @@ final class MediaController extends Controller
     public function index(Request $r): Response
     {
         $cat = (string) $r->query('category', '');
-        $rows = db()->all('SELECT m.*, u.name AS uploader FROM media_files m LEFT JOIN users u ON u.id = m.uploaded_by' . (in_array($cat, ['images', 'documents', 'videos', 'audio'], true) ? ' WHERE m.media_category = ?' : '') . ' ORDER BY m.id DESC LIMIT 200', in_array($cat, ['images', 'documents', 'videos', 'audio'], true) ? [$cat] : []);
+        $query = trim(mb_substr((string) $r->query('q', ''), 0, 80));
+        $where = [];
+        $params = [];
+        if (in_array($cat, ['images', 'documents', 'videos', 'audio'], true)) {
+            $where[] = 'm.media_category = ?';
+            $params[] = $cat;
+        }
+        if ($query !== '') {
+            $where[] = '(m.original_name LIKE ? OR COALESCE(m.alt_text, \'\') LIKE ?)';
+            $needle = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $query) . '%';
+            $params[] = $needle;
+            $params[] = $needle;
+        }
+        $sql = 'SELECT m.*, u.name AS uploader FROM media_files m LEFT JOIN users u ON u.id = m.uploaded_by' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY m.id DESC LIMIT 200';
+        $rows = db()->all($sql, $params);
         $svc = new MediaService();
         foreach ($rows as &$row) {
             $row['in_use'] = $svc->inUse((int) $row['id']);
@@ -42,6 +56,23 @@ final class MediaController extends Controller
         AuditService::admin('media.upload', 'media', (int) $m['id'], null, ['name' => $m['original_name'], 'visibility' => $vis]);
         flash('success', 'Uploaded ' . $m['original_name'] . '.');
         return $this->redirect('/admin/media');
+    }
+
+    public function updateAltText(Request $r, string $id): Response
+    {
+        $media = (new MediaService())->find((int) $id);
+        if (!$media) {
+            $this->notFound();
+        }
+        $alt = trim((string) $r->post('alt_text', ''));
+        if (mb_strlen($alt) > 160) {
+            flash('error', 'Image descriptions must be 160 characters or fewer.');
+            return $this->redirect('/admin/media?category=images');
+        }
+        (new MediaService())->updateAltText((int) $id, $alt);
+        AuditService::admin('media.alt_text', 'media', (int) $id);
+        flash('success', 'Image description saved.');
+        return $this->redirect('/admin/media?category=images');
     }
 
     public function delete(Request $r, string $id): Response
