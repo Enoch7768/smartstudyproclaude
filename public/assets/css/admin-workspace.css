@@ -5,7 +5,7 @@
   --admin-navy:var(--primary);--admin-orange:var(--accent);
 }
 .admin-shell .ssp-admin-content .ssp-admin-page-head{align-items:flex-end;gap:1.5rem;margin-bottom:1.35rem;padding-bottom:1.15rem;border-bottom:1px solid var(--admin-line-strong)}
-.admin-shell .ssp-admin-content .ssp-admin-page-head h1{margin:.35rem 0 .2rem;font:650 clamp(1.8rem,3vw,2.55rem)/1.05 Outfit,"Plus Jakarta Sans",sans-serif;letter-spacing:-.055em;color:var(--admin-ink)}
+.admin-shell .ssp-admin-content .ssp-admin-page-head h1{margin:.35rem 0 .2rem;font:650 clamp(1.8rem,3vw,2.55rem)/1.05 var(--font-display);letter-spacing:-.055em;color:var(--admin-ink)}
 .admin-shell .ssp-admin-content .ssp-admin-page-head .small{display:inline-flex;align-items:center;gap:.4rem;color:var(--admin-muted);text-decoration:none}
 .admin-shell .ssp-admin-content .ssp-admin-page-head .small:hover{color:var(--admin-navy)}
 .admin-shell .ssp-admin-content .ssp-admin-kicker,.admin-shell .ssp-admin-content .ssp-admin-fact-label{font-size:.84rem;font-weight:750;letter-spacing:0;text-transform:none;color:var(--admin-muted)}
@@ -21,7 +21,7 @@
 .admin-shell .ssp-admin-content .ssp-admin-form>.field,
 .admin-shell .ssp-admin-content .ssp-admin-form>.form-grid{margin:0}
 .admin-shell .ssp-admin-content .ssp-admin-form .form-grid{gap:1rem}
-.admin-shell .ssp-admin-content .ssp-admin-form h3{margin:0 0 .25rem;font:650 1.25rem/1.2 Outfit,sans-serif;letter-spacing:-.03em}
+.admin-shell .ssp-admin-content .ssp-admin-form h3{margin:0 0 .25rem;font:650 1.25rem/1.2 var(--font-display);letter-spacing:-.03em}
 .admin-shell .ssp-admin-content .ssp-admin-form .muted{margin:0;max-width:72ch;line-height:1.65}
 .admin-shell .ssp-admin-content .field label,.admin-shell .ssp-admin-content .label{color:var(--admin-ink);font-size:.84rem;font-weight:700}
 .admin-shell .ssp-admin-content .field input,.admin-shell .ssp-admin-content .field select,.admin-shell .ssp-admin-content .field textarea,
@@ -33,7 +33,7 @@
 .admin-shell .ssp-admin-content .btn-primary{background:var(--admin-navy);border-color:var(--admin-navy);color:var(--on-primary)}
 .admin-shell .ssp-admin-content .btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
 .admin-shell .ssp-admin-content .ssp-admin-builder-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin:0 0 1rem;padding:0 0 .9rem;border-bottom:1px solid var(--admin-line)}
-.admin-shell .ssp-admin-content .ssp-admin-builder-intro h2{margin:.2rem 0;font:650 1.35rem/1.1 Outfit,sans-serif;letter-spacing:-.04em}
+.admin-shell .ssp-admin-content .ssp-admin-builder-intro h2{margin:.2rem 0;font:650 1.35rem/1.1 var(--font-display);letter-spacing:-.04em}
 .admin-shell .ssp-admin-content .ssp-admin-builder-intro p{margin:0;color:var(--admin-muted);font-size:.84rem;line-height:1.5}
 .admin-shell .ssp-admin-content .ssp-admin-page-builder-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;align-items:start;gap:clamp(1.2rem,3vw,2.4rem)}
 .admin-shell .ssp-admin-content .ssp-admin-page-builder-main{min-width:0}
@@ -54,7 +54,7 @@
 .admin-shell .ssp-admin-content .ssp-admin-add-block{display:flex;align-items:flex-end;gap:.8rem;margin-top:1rem;padding:1rem 0;border-top:1px solid var(--admin-line)}
 .admin-shell .ssp-admin-content .ssp-admin-page-builder-aside{position:sticky;top:1rem;display:grid;gap:1rem;min-width:0}
 .admin-shell .ssp-admin-content .ssp-admin-page-builder-aside>.card{padding:1.1rem;border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-surface);box-shadow:none}
-.admin-shell .ssp-admin-content .ssp-admin-page-builder-aside h3{margin:0 0 1rem;font:650 1.05rem/1.2 Outfit,sans-serif;letter-spacing:-.025em}
+.admin-shell .ssp-admin-content .ssp-admin-page-builder-aside h3{margin:0 0 1rem;font:650 1.05rem/1.2 var(--font-display);letter-spacing:-.025em}
 .admin-shell .ssp-admin-content .ssp-admin-revision-list{display:grid;gap:0;margin:0;padding:0;list-style:none}
 .admin-shell .ssp-admin-content .ssp-admin-revision-list li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 0;border-top:1px solid var(--admin-line)}
 .admin-shell .ssp-admin-content .ssp-admin-revision-list li:first-child{border-top:0}
@@ -94,7 +94,7 @@
 .admin-shell .ssp-admin-content .ssp-admin-autosave-status{margin:0;padding:.15rem 0;color:var(--admin-muted);font-size:.78rem}
 .admin-shell .ssp-admin-content .ssp-admin-block-library{margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid var(--admin-line)}
 .admin-shell .ssp-admin-content .ssp-admin-block-library-head{margin-bottom:.9rem}
-.admin-shell .ssp-admin-content .ssp-admin-block-library-head h3{margin:.2rem 0;font:650 1.2rem/1.2 Outfit,sans-serif;letter-spacing:-.03em}
+.admin-shell .ssp-admin-content .ssp-admin-block-library-head h3{margin:.2rem 0;font:650 1.2rem/1.2 var(--font-display);letter-spacing:-.03em}
 .admin-shell .ssp-admin-content .ssp-admin-block-library-head p{margin:0;color:var(--admin-muted);font-size:.84rem}
 .admin-shell .ssp-admin-content .ssp-admin-block-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
 .admin-shell .ssp-admin-content .ssp-admin-block-choice{display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:center;gap:.25rem .65rem;min-width:0;padding:.85rem;border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-surface)}
@@ -189,7 +189,7 @@
 .admin-shell .ssp-admin-content .ssp-admin-storefront-editor{display:grid;gap:1rem}
 .admin-shell .ssp-admin-content .ssp-admin-storefront-panel{padding:1.2rem}
 .admin-shell .ssp-admin-content .ssp-admin-storefront-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem}
-.admin-shell .ssp-admin-content .ssp-admin-storefront-head h2{margin:.2rem 0;font:650 1.25rem/1.2 Outfit,sans-serif;letter-spacing:-.03em}
+.admin-shell .ssp-admin-content .ssp-admin-storefront-head h2{margin:.2rem 0;font:650 1.25rem/1.2 var(--font-display);letter-spacing:-.03em}
 .admin-shell .ssp-admin-content .ssp-admin-storefront-head p{margin:0;color:var(--admin-muted);font-size:.82rem}
 .admin-shell .ssp-admin-content .ssp-admin-layout-list{display:grid;gap:.55rem}
 .admin-shell .ssp-admin-content .ssp-admin-layout-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:.75rem;padding:.75rem;border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-surface)}
@@ -271,3 +271,59 @@
 .ssp-admin-range-field{display:flex;align-items:center;gap:12px;max-width:360px}
 .ssp-admin-range-field input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
 .ssp-admin-range-field output{min-width:3.5rem;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);color:var(--ink);font:650 .82rem/1.2 var(--font-mono);text-align:center}
+
+
+/* Phase 1 visual foundation: consistent admin controls in both themes. */
+.admin-shell .ssp-admin-content {
+  --admin-focus-ring: color-mix(in srgb,var(--focus) 24%,transparent);
+}
+.admin-shell .ssp-admin-content .field input,
+.admin-shell .ssp-admin-content .field select,
+.admin-shell .ssp-admin-content .field textarea,
+.admin-shell .ssp-admin-content input.input,
+.admin-shell .ssp-admin-content select.input,
+.admin-shell .ssp-admin-content textarea.input {
+  color: var(--admin-ink);
+  background-color: var(--admin-surface);
+  accent-color: var(--admin-navy);
+}
+.admin-shell .ssp-admin-content .field input::placeholder,
+.admin-shell .ssp-admin-content .field textarea::placeholder,
+.admin-shell .ssp-admin-content input.input::placeholder,
+.admin-shell .ssp-admin-content textarea.input::placeholder {
+  color: var(--admin-muted);
+  opacity: 1;
+}
+.admin-shell .ssp-admin-content select option {
+  color: var(--admin-ink);
+  background: var(--admin-surface);
+}
+.admin-shell .ssp-admin-content .field input:focus,
+.admin-shell .ssp-admin-content .field select:focus,
+.admin-shell .ssp-admin-content .field textarea:focus,
+.admin-shell .ssp-admin-content input.input:focus,
+.admin-shell .ssp-admin-content select.input:focus,
+.admin-shell .ssp-admin-content textarea.input:focus {
+  border-color: var(--focus);
+  outline: 2px solid var(--admin-focus-ring);
+  outline-offset: 1px;
+}
+.admin-shell .ssp-admin-content :is(input,select,textarea,button):disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+.admin-shell .ssp-admin-content .table-wrap {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.admin-shell .ssp-admin-content .table-wrap:focus-within {
+  outline: 1px solid color-mix(in srgb,var(--focus) 45%,transparent);
+  outline-offset: 2px;
+}
+.admin-shell .ssp-admin-content .card,
+.admin-shell .ssp-admin-content .ssp-admin-form,
+.admin-shell .ssp-admin-content .ssp-admin-builder-panel,
+.admin-shell .ssp-admin-content .ssp-admin-builder-block {
+  color: var(--admin-ink);
+}
