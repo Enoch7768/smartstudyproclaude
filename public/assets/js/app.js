@@ -898,6 +898,11 @@
           event.stopPropagation();
           openMediaPicker(image);
         });
+        image.addEventListener('dblclick', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          openMediaPicker(image);
+        }, true);
         host.appendChild(button);
       });
       previewDoc.querySelectorAll('[data-cms-block-id]').forEach(function (previewBlock) {
@@ -955,53 +960,6 @@
           }, {once:true});
         }, true);
       });
-      previewDoc.addEventListener('dblclick', function (event) {
-        var mediaTarget = event.target.closest('[data-cms-media-field]');
-        if (mediaTarget) {
-          event.preventDefault();
-          openMediaPicker(mediaTarget);
-          return;
-        }
-        var editable = event.target.closest('[data-cms-editable]');
-        var previewBlock = editable && editable.closest('[data-cms-block-id]');
-        if (!editable || !previewBlock) return;
-        var editorBlock = document.getElementById('block-' + previewBlock.getAttribute('data-cms-block-id'));
-        var form = editorBlock && editorBlock.querySelector('form[data-autosave-block]');
-        if (!form) return;
-        var field = editable.getAttribute('data-cms-field');
-        var itemIndex = editable.getAttribute('data-cms-item-index');
-        var name = itemIndex === null ? 'c[' + field + ']' : 'c[items][' + itemIndex + '][' + field + ']';
-        var input = form.elements.namedItem(name);
-        if (!input || !('value' in input)) return;
-        event.preventDefault();
-        editorBlock.open = true;
-        editorBlock.scrollIntoView({behavior:'smooth', block:'center'});
-        if (editable.hasAttribute('data-cms-richtext')) {
-          input.focus({preventScroll:true});
-          if (previewStatus) previewStatus.textContent = 'Rich text selected · use the formatting toolbar below';
-          return;
-        }
-        editable.dataset.originalText = editable.innerText;
-        editable.setAttribute('contenteditable', 'true');
-        editable.setAttribute('spellcheck', 'true');
-        editable.focus();
-        editable.addEventListener('keydown', function cancelEdit(keyEvent) {
-          if (keyEvent.key !== 'Escape') return;
-          keyEvent.preventDefault();
-          editable.innerText = editable.dataset.originalText || '';
-          editable.removeAttribute('contenteditable');
-          editable.removeAttribute('spellcheck');
-          editable.removeEventListener('keydown', cancelEdit);
-        });
-        editable.addEventListener('blur', function finishEdit() {
-          if (!editable.isContentEditable) return;
-          input.value = editable.innerText.replace(/\u00a0/g, ' ').trim();
-          editable.removeAttribute('contenteditable');
-          editable.removeAttribute('spellcheck');
-          input.dispatchEvent(new Event('input', {bubbles:true}));
-          input.dispatchEvent(new Event('change', {bubbles:true}));
-        }, {once:true});
-      }, true);
       previewDoc.addEventListener('dragover', function (event) {
         var types = event.dataTransfer && event.dataTransfer.types;
         if (!types || Array.prototype.indexOf.call(types, 'application/x-ssp-block-type') < 0) return;
@@ -1019,23 +977,6 @@
         previewDoc.body.classList.remove('ssp-cms-drop-active');
         addDroppedBlock(type);
       });
-      previewDoc.addEventListener('click', function (event) {
-        if (event.target.closest('[data-cms-image-edit]')) return;
-        var target = event.target.closest('[data-cms-block-id]');
-        if (!target) return;
-        event.preventDefault();
-        previewDoc.querySelectorAll('.ssp-cms-preview-block.is-selected').forEach(function (node) { node.classList.remove('is-selected'); });
-        target.classList.add('is-selected');
-        var editorBlock = document.getElementById('block-' + target.getAttribute('data-cms-block-id'));
-        if (!editorBlock) return;
-        document.querySelectorAll('[data-sortable-block]').forEach(function (node) { node.classList.remove('is-canvas-selected'); });
-        editorBlock.classList.add('is-canvas-selected');
-        editorBlock.open = true;
-        editorBlock.scrollIntoView({behavior:'smooth', block:'center'});
-        var field = editorBlock.querySelector('input:not([type=hidden]),textarea,select');
-        if (field) field.focus({preventScroll:true});
-        if (previewStatus) previewStatus.textContent = 'Section selected · edit its fields below';
-      }, true);
       previewDoc.documentElement.setAttribute('data-cms-editor-bound', 'true');
     };
     if (previewFrame) {
