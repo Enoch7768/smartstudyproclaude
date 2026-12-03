@@ -85,7 +85,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.locator('form[action="/admin/pages/' + pageId + '/publish"] button[type="submit"]').click();
     await page.waitForURL(new RegExp('/admin/pages/' + pageId + '$'));
     await page.goto(baseUrl + '/browser-builder-qa');
-    await page.getByRole('heading', { name: 'Build a skill that moves you forward' }).waitFor({ timeout: 10000 });
+    await page.getByRole('heading', { name: 'A browser-edited learning promise' }).waitFor({ timeout: 10000 });
 
     assert.deepEqual(pageErrors.concat(consoleErrors), [], 'CMS browser flow must not emit browser errors');
     process.stdout.write('CMS browser acceptance passed: upload, page creation, responsive draft preview, section insertion, image search, autosave, undo/redo and publishing.\n');
