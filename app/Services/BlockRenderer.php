@@ -38,7 +38,9 @@ final class BlockRenderer
                 if ($editable && (int) ($block['id'] ?? 0) > 0) {
                     $classes .= ' ssp-cms-preview-block';
                     $html .= '<div class="' . $classes . '" data-cms-block-id="' . (int) $block['id'] . '" data-cms-block-type="' . htmlspecialchars($type, ENT_QUOTES, 'UTF-8') . '">' . $blockHtml . '</div>';
-                } elseif ($background !== 'default' || $spacing !== 'standard' || $width !== 'standard' || $alignment !== 'left') {
+                } elseif ($background !== 'default' || $spacing !== 'standard' || $width !== 'standard' || $alignment !== 'left'
+                    || $tabletWidth !== 'inherit' || $tabletSpacing !== 'inherit' || $tabletAlignment !== 'inherit' || $tabletVisibility !== 'show'
+                    || $mobileWidth !== 'inherit' || $mobileSpacing !== 'inherit' || $mobileAlignment !== 'inherit' || $mobileVisibility !== 'show') {
                     $html .= '<div class="' . $classes . '">' . $blockHtml . '</div>';
                 } else {
                     $html .= $blockHtml;
