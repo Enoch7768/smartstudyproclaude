@@ -243,6 +243,55 @@
   if (storefrontRefresh && storefrontPreviewFrame) storefrontRefresh.addEventListener('click', function () {
     storefrontPreviewFrame.src = storefrontPreviewUrl.split('?')[0] + '?v=' + Date.now();
   });
+  var storefrontEditorForm = document.querySelector('.ssp-admin-storefront-editor');
+  var applyStorefrontDraftPreview = function () {
+    if (!storefrontPreviewFrame || !storefrontPreviewFrame.contentDocument) return;
+    var previewDoc = storefrontPreviewFrame.contentDocument;
+    var pageType = storefrontPreviewUrl.indexOf('/products/') === 0 ? 'product' : 'catalogue';
+    var editor = document.querySelector('[data-storefront-layout="' + pageType + '"]');
+    var list = editor && editor.querySelector('[data-layout-list]');
+    if (list) {
+      var container = previewDoc.querySelector(pageType === 'catalogue' ? '.ssp-catalogue-layout' : '.ssp-product-layout');
+      if (container) {
+        Array.prototype.slice.call(list.querySelectorAll('[data-layout-row]')).forEach(function (row, index) {
+          var keyInput = row.querySelector('input[type="hidden"][name$="_order[]"]');
+          var key = keyInput && keyInput.value;
+          var visibility = row.querySelector('input[type="checkbox"]');
+          var section = key && container.querySelector('[data-storefront-section="' + key + '"]');
+          if (!section) return;
+          section.hidden = !!visibility && !visibility.checked && !visibility.disabled;
+          if (pageType === 'catalogue') {
+            section.style.order = String(index);
+            container.appendChild(section);
+          } else {
+            section.style.gridRow = key === 'purchase' ? (index + 1) + ' / span 2' : String(index + 1);
+            container.appendChild(section);
+          }
+        });
+      }
+    }
+    previewDoc.querySelectorAll('[data-storefront-copy]').forEach(function (node) {
+      var key = node.getAttribute('data-storefront-copy');
+      var input = storefrontEditorForm && storefrontEditorForm.querySelector('[data-storefront-copy-input="' + key + '"]');
+      if (input) node.textContent = input.value;
+    });
+    var status = document.querySelector('[data-storefront-preview-status]');
+    if (status) status.textContent = 'Previewing unsaved changes';
+  };
+  if (storefrontPreviewFrame) {
+    storefrontPreviewFrame.addEventListener('load', applyStorefrontDraftPreview);
+    try { if (storefrontPreviewFrame.contentDocument && storefrontPreviewFrame.contentDocument.readyState === 'complete') applyStorefrontDraftPreview(); } catch (error) {}
+  }
+  if (storefrontEditorForm) {
+    storefrontEditorForm.addEventListener('input', applyStorefrontDraftPreview);
+    storefrontEditorForm.addEventListener('change', applyStorefrontDraftPreview);
+    storefrontEditorForm.querySelectorAll('[data-layout-list]').forEach(function (list) {
+      list.addEventListener('click', function (event) {
+        if (event.target.closest('[data-layout-up], [data-layout-down]')) window.setTimeout(applyStorefrontDraftPreview, 0);
+      });
+      list.addEventListener('dragend', function () { window.setTimeout(applyStorefrontDraftPreview, 0); });
+    });
+  }
 
   document.querySelectorAll('[data-layout-editor]').forEach(function (editor) {
     var list = editor.querySelector('[data-layout-list]');
