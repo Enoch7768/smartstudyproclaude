@@ -1,5 +1,6 @@
 name: CMS Browser Acceptance
 on:
+  push:
   pull_request:
   workflow_run:
     workflows: ["CI"]
