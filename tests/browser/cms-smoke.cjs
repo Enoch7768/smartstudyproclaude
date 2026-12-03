@@ -26,10 +26,17 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.waitForURL(url => url.pathname === '/admin', { timeout: 15000 });
 
     await page.goto(baseUrl + '/admin/media');
-    await page.locator('[data-media-upload-form] input[name="files[]"]').setInputFiles(logoPath);
+    await page.locator('[data-media-upload-form] input[name="files[]"]').setInputFiles([logoPath, logoPath]);
     await page.locator('[data-media-upload-form] button[type="submit"]').click();
     await page.waitForURL(url => url.pathname === '/admin/media');
     await page.getByText('smartstudypro-logo.png', { exact: true }).first().waitFor({ timeout: 10000 });
+    assert.equal(await page.getByText('smartstudypro-logo.png', { exact: true }).count(), 2, 'bulk upload should create both media items');
+    const firstMediaCard = page.locator('.ssp-admin-media-card').first();
+    const stableMediaUrl = await firstMediaCard.locator('img').getAttribute('src');
+    await firstMediaCard.locator('form[action$="/replace"] input[name="file"]').setInputFiles(logoPath);
+    await firstMediaCard.locator('form[action$="/replace"] button[type="submit"]').click();
+    await page.waitForURL(url => url.pathname === '/admin/media');
+    assert.equal(await page.locator('.ssp-admin-media-card').first().locator('img').getAttribute('src'), stableMediaUrl, 'replacement must preserve the media reference used by pages');
 
     await page.goto(baseUrl + '/admin/pages');
     await page.locator('form[action="/admin/pages"] input[name="title"]').fill('Browser Builder QA');
@@ -83,6 +90,21 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await redo.waitFor({ state: 'visible' });
     assert.equal(await redo.isDisabled(), false);
     await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), redo.click()]);
+
+    const orderBefore = await page.locator('[data-sortable-block]').evaluateAll(blocks => blocks.map(block => block.getAttribute('data-block-id')));
+    await page.evaluate(() => {
+      const list = document.querySelector('[data-sortable-list]');
+      const blocks = list ? list.querySelectorAll('[data-sortable-block]') : [];
+      if (blocks.length < 2) return;
+      const handle = blocks[0].querySelector('.ssp-admin-drag-handle');
+      const transfer = new DataTransfer();
+      handle.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: transfer }));
+      list.insertBefore(blocks[0], blocks[1].nextSibling);
+      list.dispatchEvent(new DragEvent('drop', { bubbles: true, dataTransfer: transfer }));
+    });
+    await page.locator('[data-preview-status]').filter({ hasText: 'Order saved' }).waitFor({ timeout: 10000 });
+    const orderAfter = await page.locator('[data-sortable-block]').evaluateAll(blocks => blocks.map(block => block.getAttribute('data-block-id')));
+    assert.notDeepEqual(orderAfter, orderBefore, 'drag reorder should change the persisted section order');
 
     await page.locator('form[action="/admin/pages/' + pageId + '/publish"] button[type="submit"]').click();
     await page.waitForURL(new RegExp('/admin/pages/' + pageId + '$'));
