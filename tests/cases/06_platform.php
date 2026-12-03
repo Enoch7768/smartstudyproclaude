@@ -382,7 +382,8 @@ T::eq((int) db()->value("SELECT COUNT(*) FROM page_blocks WHERE page_id = ? AND 
 $redoDraft = $admin->post("/admin/pages/{$firstPage}/redo", [], ['Accept' => 'application/json']);
 T::eq($redoDraft->status, 200, 'administrator can redo an undone draft change');
 T::eq((int) db()->value("SELECT COUNT(*) FROM page_blocks WHERE page_id = ? AND content_json LIKE '%Autosaved headline%'", [$firstPage]), 1, 'redo reapplies the saved block content');
-$invalidAutoSave = $admin->post("/admin/pages/{$firstPage}/blocks/{$builderIds[0]}", ['c' => ['heading' => str_repeat('x', 200), 'body' => 'invalid']], ['Accept' => 'application/json']);
+$autosavedBlockId = (int) db()->value("SELECT id FROM page_blocks WHERE page_id = ? AND content_json LIKE '%Autosaved headline%' LIMIT 1", [$firstPage]);
+$invalidAutoSave = $admin->post("/admin/pages/{$firstPage}/blocks/{$autosavedBlockId}", ['c' => ['heading' => str_repeat('x', 200), 'body' => 'invalid']], ['Accept' => 'application/json']);
 T::eq($invalidAutoSave->status, 422, 'autosave returns validation errors without redirecting');
 
 $student = new Client();
