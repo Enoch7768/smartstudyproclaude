@@ -351,7 +351,8 @@ T::ok($productLayout[2]['visible'], 'purchase panel remains visible in the store
 $admin->get('/products');
 T::contains($admin->body(), 'ssp-catalogue-layout', 'public catalogue uses the configured storefront layout');
 $student->post('/admin/storefront', ['catalogue_order' => ['results', 'filters'], 'catalogue_visible' => ['results'], 'product_order' => ['gallery', 'description', 'purchase'], 'product_visible' => ['gallery', 'description', 'purchase']]);
-T::eq($student->last->status, 403, 'students cannot change storefront presentation settings');
+T::eq($student->last->status, 302, 'non-administrators are redirected away from storefront settings');
+T::eq(array_column((new StorefrontLayoutService())->get('catalogue'), 'id'), ['results', 'filters'], 'non-administrator storefront requests cannot alter saved layouts');
 T::group('CMS page starting templates');
 $admin->post('/admin/pages', ['title' => 'Course launch', 'slug' => 'course-launch', 'template' => 'course']);
 $templatePage = (int) db()->value("SELECT id FROM pages WHERE slug = 'course-launch'");
