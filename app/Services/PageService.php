@@ -94,10 +94,12 @@ final class PageService
         if (!$block) {
             throw new RuntimeException('Block not found.');
         }
+        $this->beginDraftChange($pageId);
         $now = Clock::nowUtc();
         if (!empty($block['reusable_block_id'])) {
             db()->update('reusable_content_blocks', ['name' => $name, 'updated_by' => $userId, 'updated_at' => $now], 'id = ?', [$block['reusable_block_id']]);
             $this->touch($pageId);
+            $this->finishDraftChange($pageId);
             return (int) $block['reusable_block_id'];
         }
         $id = db()->insert('reusable_content_blocks', [
@@ -112,6 +114,7 @@ final class PageService
         ]);
         db()->update('page_blocks', ['reusable_block_id' => $id, 'updated_at' => $now], 'id = ? AND page_id = ?', [$blockId, $pageId]);
         $this->touch($pageId);
+        $this->finishDraftChange($pageId);
         return $id;
     }
 
@@ -121,7 +124,6 @@ final class PageService
         if (!$shared || !BlockRegistry::exists($shared['block_type'])) {
             throw new RuntimeException('Reusable block not found.');
         }
-        $this->beginDraftChange($pageId);
         $this->beginDraftChange($pageId);
         $position = (int) db()->value('SELECT COALESCE(MAX(position), -1) + 1 FROM page_blocks WHERE page_id = ?', [$pageId]);
         $now = Clock::nowUtc();
@@ -238,6 +240,7 @@ final class PageService
         if (!BlockRegistry::exists($type)) {
             throw new RuntimeException('Unknown block type.');
         }
+        $this->beginDraftChange($pageId);
         $position = (int) db()->value('SELECT COALESCE(MAX(position), -1) + 1 FROM page_blocks WHERE page_id = ?', [$pageId]);
         $now = Clock::nowUtc();
         $id = db()->insert('page_blocks', [
