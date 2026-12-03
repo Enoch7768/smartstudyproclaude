@@ -3,7 +3,7 @@ $res = (new \App\Services\CourseService())->catalogue(['category' => $c['categor
 ?>
 <section class="section"><div class="container">
   <div class="section-title section-title-split">
-    <div><?php if (!empty($c['heading'])): ?><h2><?= e($c['heading']) ?></h2><?php endif; ?><?php if (!empty($c['intro'])): ?><p><?= e($c['intro']) ?></p><?php endif; ?></div>
+    <div><?php if (!empty($c['heading'])): ?><h2 data-cms-editable data-cms-field="heading"><?= e($c['heading']) ?></h2><?php endif; ?><?php if (!empty($c['intro'])): ?><p data-cms-editable data-cms-field="intro"><?= e($c['intro']) ?></p><?php endif; ?></div>
     <a class="btn" href="/courses">All courses <?= icon('arrow') ?></a>
   </div>
   <?php if ($res['items']): ?>

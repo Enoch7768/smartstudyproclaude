@@ -1,7 +1,7 @@
 <section class="section tight"><div class="container"><div class="detail-grid">
   <div>
-    <?php if (!empty($c['heading'])): ?><h2><?= e($c['heading']) ?></h2><?php endif; ?>
-    <?php if (!empty($c['intro'])): ?><p class="muted"><?= e($c['intro']) ?></p><?php endif; ?>
+    <?php if (!empty($c['heading'])): ?><h2 data-cms-editable data-cms-field="heading"><?= e($c['heading']) ?></h2><?php endif; ?>
+    <?php if (!empty($c['intro'])): ?><p class="muted" data-cms-editable data-cms-field="intro"><?= e($c['intro']) ?></p><?php endif; ?>
     <form method="post" action="/contact" class="card" novalidate>
       <?= csrf_field() ?>
       <?php component('form-errors'); ?>
