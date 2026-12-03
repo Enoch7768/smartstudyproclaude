@@ -17,6 +17,14 @@ final class MediaController extends Controller
     {
         $cat = (string) $r->query('category', '');
         $query = trim(mb_substr((string) $r->query('q', ''), 0, 80));
+        $sort = (string) $r->query('sort', 'newest');
+        $sortSql = match ($sort) {
+            'oldest' => 'm.id ASC',
+            'name' => 'm.original_name COLLATE NOCASE ASC, m.id DESC',
+            'largest' => 'm.size_bytes DESC, m.id DESC',
+            default => 'm.id DESC',
+        };
+        if (!in_array($sort, ['newest', 'oldest', 'name', 'largest'], true)) $sort = 'newest';
         $where = [];
         $params = [];
         if (in_array($cat, ['images', 'documents', 'videos', 'audio'], true)) {
@@ -29,14 +37,20 @@ final class MediaController extends Controller
             $params[] = $needle;
             $params[] = $needle;
         }
-        $sql = 'SELECT m.*, u.name AS uploader FROM media_files m LEFT JOIN users u ON u.id = m.uploaded_by' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY m.id DESC LIMIT 200';
-        $rows = db()->all($sql, $params);
+        $clause = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+        $total = (int) db()->value('SELECT COUNT(*) FROM media_files m' . $clause, $params);
+        $perPage = 40;
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = max(1, min($pages, (int) $r->query('page', 1)));
+        $offset = ($page - 1) * $perPage;
+        $sql = 'SELECT m.*, u.name AS uploader FROM media_files m LEFT JOIN users u ON u.id = m.uploaded_by' . $clause . ' ORDER BY ' . $sortSql . ' LIMIT ? OFFSET ?';
+        $rows = db()->all($sql, array_merge($params, [$perPage, $offset]));
         $svc = new MediaService();
         foreach ($rows as &$row) {
             $row['in_use'] = $svc->inUse((int) $row['id']);
         }
         page_title('Media library');
-        return $this->view('admin/media', ['rows' => $rows, 'category' => $cat, 'query' => $query], 'admin');
+        return $this->view('admin/media', ['rows' => $rows, 'category' => $cat, 'query' => $query, 'sort' => $sort, 'page' => $page, 'pages' => $pages, 'total' => $total], 'admin');
     }
 
     public function upload(Request $r): Response

@@ -211,8 +211,11 @@ T::eq($r->headers['Content-Type'], 'image/png', 'content type comes from the val
 make_user('media-admin@example.com', 'Media Admin', 'admin');
 $mediaAdmin = new Client();
 $mediaAdmin->login('media-admin@example.com');
-$mediaAdmin->get('/admin/media?category=images&q=pic');
+$mediaAdmin->get('/admin/media?category=images&q=pic&sort=name');
 T::contains($mediaAdmin->body(), 'ssp-admin-media-grid', 'image library uses visual thumbnail cards');
+T::contains($mediaAdmin->body(), 'name', 'media library offers name-based sorting');
+T::contains($mediaAdmin->body(), 'Sort by', 'media library exposes explicit sort controls');
+T::contains($mediaAdmin->body(), 'assets', 'media library displays the asset count');
 T::contains($mediaAdmin->body(), 'Save description', 'image library exposes alt-text management');
 $mediaAdmin->post('/admin/media/' . $row['id'] . '/alt', ['alt_text' => 'A small blue study icon']);
 T::eq(db()->value('SELECT alt_text FROM media_files WHERE id = ?', [$row['id']]), 'A small blue study icon', 'administrator can update image alt text');

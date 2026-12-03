@@ -241,3 +241,6 @@
 .admin-shell .ssp-admin-content .ssp-admin-media-dropzone-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--admin-line);color:var(--admin-ink);font-size:1.5rem}
 .admin-shell .ssp-admin-content .ssp-admin-media-dropzone input[type=file]{max-width:100%;font-size:.8rem}
 .admin-shell .ssp-admin-content .ssp-admin-media-upload{align-items:center}
+
+.admin-shell .ssp-admin-content .ssp-admin-media-pagination{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1.25rem 0;padding-top:1rem;border-top:1px solid var(--admin-line)}
+@media(max-width:560px){.admin-shell .ssp-admin-content .ssp-admin-media-pagination{align-items:flex-start;flex-direction:column}}
