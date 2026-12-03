@@ -232,6 +232,8 @@ Deliverables:
 - Theme support.
 - Accessibility foundation.
 
+**Implementation update — 3 December 2026:** Light/dark theme contrast was audited against the original SmartStudyPro palette without changing page composition. Admin primary buttons now use the theme-aware foreground token; focus rings and form focus borders use dedicated focus tokens. Automated checks verify 4.5:1 normal-text contrast and 3:1 focus-indicator contrast for the core light/dark tokens. This is a token-level gate, not a substitute for browser testing of every rendered component.
+
 **Exit criteria:**
 
 - Core layouts work on desktop, tablet, and mobile.
