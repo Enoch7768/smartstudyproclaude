@@ -684,6 +684,10 @@
   });
   var saveBlockForm = function (form) {
     var status = form.querySelector('[data-autosave-status]');
+    if (form.__savePromise) {
+      form.__saveAgain = true;
+      return form.__savePromise;
+    }
     var saveVersion = Number(form.dataset.saveVersion || 0);
     if (autosaveTimers.has(form)) {
       window.clearTimeout(autosaveTimers.get(form));
@@ -691,7 +695,7 @@
     }
     if (status) status.textContent = 'Saving changes…';
     var payload = new URLSearchParams(new FormData(form));
-    return fetch(form.action, {
+    var request = fetch(form.action, {
       method: 'POST', credentials: 'same-origin',
       headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
       body: payload
@@ -713,6 +717,17 @@
       if (status) status.textContent = error.message || 'Save failed. Retry your changes.';
       throw error;
     });
+    form.__savePromise = request;
+    var finish = function () {
+      if (form.__savePromise !== request) return;
+      form.__savePromise = null;
+      if (form.__saveAgain) {
+        form.__saveAgain = false;
+        if (form.dataset.dirty === 'true') saveBlockForm(form).catch(function () {});
+      }
+    };
+    request.then(finish, finish);
+    return request;
   };
   autosaveForms.forEach(function (form) {
     var schedule = function () {
