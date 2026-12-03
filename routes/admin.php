@@ -89,6 +89,8 @@ return function (Router $r): void {
         $r->post('/pages/{id}', [PageController::class, 'updateMeta']);
         $r->post('/pages/{id}/blocks', [PageController::class, 'addBlock']);
         $r->post('/pages/{id}/blocks/reorder', [PageController::class, 'reorderBlocks']);
+        $r->post('/pages/{id}/undo', [PageController::class, 'undoDraft']);
+        $r->post('/pages/{id}/redo', [PageController::class, 'redoDraft']);
         $r->post('/pages/{id}/blocks/{blockId}', [PageController::class, 'saveBlock']);
         $r->post('/pages/{id}/blocks/{blockId}/move', [PageController::class, 'moveBlock']);
         $r->post('/pages/{id}/blocks/{blockId}/delete', [PageController::class, 'deleteBlock']);

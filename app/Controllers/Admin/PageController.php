@@ -62,7 +62,7 @@ final class PageController extends Controller
         page_title('Edit page: ' . $page['title']);
         return $this->view('admin/page-edit', [
             'page' => $page, 'blocks' => $svc->draftBlocks((int) $page['id']), 'types' => BlockRegistry::types(), 'revisions' => $svc->revisions((int) $page['id']),
-            'unpublishedChanges' => $changed, 'openBlock' => (int) $r->query('block', 0), 'reusableBlocks' => $svc->reusableBlocks(),
+            'unpublishedChanges' => $changed, 'openBlock' => (int) $r->query('block', 0), 'reusableBlocks' => $svc->reusableBlocks(), 'draftHistory' => $svc->draftHistoryState((int) $page['id']),
         ], 'admin');
     }
 
@@ -134,6 +134,22 @@ final class PageController extends Controller
         } catch (RuntimeException $e) {
             return Response::json(['ok' => false, 'message' => $e->getMessage()], 422);
         }
+    }
+
+    public function undoDraft(Request $r, string $id): Response
+    {
+        $svc = new PageService();
+        if (!$svc->find((int) $id)) $this->notFound();
+        $ok = $svc->undoDraft((int) $id);
+        return Response::json(['ok' => $ok, 'history' => $svc->draftHistoryState((int) $id)], $ok ? 200 : 409);
+    }
+
+    public function redoDraft(Request $r, string $id): Response
+    {
+        $svc = new PageService();
+        if (!$svc->find((int) $id)) $this->notFound();
+        $ok = $svc->redoDraft((int) $id);
+        return Response::json(['ok' => $ok, 'history' => $svc->draftHistoryState((int) $id)], $ok ? 200 : 409);
     }
 
     public function moveBlock(Request $r, string $id, string $blockId): Response
