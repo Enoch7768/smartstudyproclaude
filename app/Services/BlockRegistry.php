@@ -241,8 +241,11 @@ final class BlockRegistry
                     break;
                 case 'int':
                 case 'range':
-                    if (filter_var($value, FILTER_VALIDATE_INT) === false || (int) $value < ($field['min'] ?? 0) || (int) $value > ($field['max'] ?? 1000)) {
-                        $errors[$name] = $label . ' must be between ' . ($field['min'] ?? 0) . ' and ' . ($field['max'] ?? 1000) . '.';
+                    $minimum = (int) ($field['min'] ?? 0);
+                    $maximum = (int) ($field['max'] ?? 1000);
+                    $step = max(1, (int) ($field['step'] ?? 1));
+                    if (filter_var($value, FILTER_VALIDATE_INT) === false || (int) $value < $minimum || (int) $value > $maximum || ($field['type'] === 'range' && ((int) $value - $minimum) % $step !== 0)) {
+                        $errors[$name] = $label . ' must be between ' . $minimum . ' and ' . $maximum . ($field['type'] === 'range' ? ' in steps of ' . $step : '') . '.';
                     }
                     $clean[$name] = (int) $value;
                     break;
