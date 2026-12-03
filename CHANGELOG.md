@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Requirements traceability baseline
+
+- Added a living PRD/TRD/SRS/application-flow/UI/UX/build-plan traceability ledger that distinguishes implemented behavior, partial work and environment-blocked verification.
+- Updated the testing record to the latest verified CI result: 465 assertions, zero failures, including DPO callback and AI privacy/memory coverage.
+- Corrected deviation notes where optional or unrequested enhancements had been described as though they were mandatory specification requirements.
+
+
 ## 2026-12-03 — DPO push-payment callback verification
 
 - Implemented DPO `pushPayments` XML callback parsing with strict size, successful-result, transaction-token and company-reference validation; optional callback metadata does not block mobile-money notifications.

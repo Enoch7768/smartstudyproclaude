@@ -16,11 +16,11 @@
 ## Not implemented
 
 
-- Reusable content blocks shared across pages (FR-CMS-004).
-- Email address verification at sign-up (tables exist; flow is not enforced).
+- Reusable content blocks shared across pages (implementation-plan deliverable; not yet implemented).
+- Email address verification at sign-up (tables exist; flow is not enforced; SRS classifies this as SHOULD, not MUST).
 - Google sign-in.
-- Automatic refunds through PayPal or DPO.
-- Drag-and-drop page builder and an image picker with thumbnails.
+- Automatic provider refunds through PayPal or DPO. The PRD/SRS require an auditable online-activity reimbursement workflow, not automatic gateway refund execution.
+- Drag-and-drop page builder and an image picker with thumbnails. The SRS requires a visual page builder, but does not prescribe drag-and-drop as the interaction model or require image thumbnails.
 - SMTP email client.
 - Saved-address book management page (an address can be saved at checkout).
 - Course reviews and ratings, coupons and discounts, tax rules.

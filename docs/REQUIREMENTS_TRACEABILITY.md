@@ -1,0 +1,73 @@
+# SmartStudyPro — Requirements Traceability and Completion Ledger
+
+**Baseline date:** 3 December 2026  
+**Repository:** `Enoch7768/smartstudyproclaude`  
+**Branch:** `main`  
+**Baseline commit:** `39373e4e50d9d39e2252fecc953b4537e7a2a7dd`  
+**Specification sources:** PRD, TRD, SRS, App flow, UI/UX brief, BUILD_PLAN, implementation plan, architecture, database, security, testing, deployment, deviations and project brief.
+
+This is the working completion ledger. It separates implementation evidence from release verification. A passing automated test suite does not prove live-provider operation, visual acceptance, WCAG conformance or production deployment.
+
+## Status definitions
+
+- **Implemented / automated coverage:** the relevant code path exists and is covered by the current automated suite.
+- **Partial:** the main workflow exists, but one or more specified capabilities or acceptance checks remain.
+- **Blocked verification:** implementation exists, but a real provider, browser, hosting environment or credential is required to verify it.
+- **Not in baseline:** the capability is not a mandatory PRD/SRS requirement. It must not be treated as a release blocker unless product scope is explicitly changed.
+
+## Functional requirement ledger
+
+| Requirement family | Specification references | Current evidence | Status | Remaining acceptance work |
+|---|---|---|---|---|
+| Public website and discovery | PRD FR-WEB; SRS FR-PUB-001–008; App flow 4 | Public pages, course/product catalogues, details, search/filter, CMS pages and clean routes exist; smoke and catalogue tests cover key routes | Implemented / automated coverage | Browser review of populated pages, search/filter states, mobile navigation, static assets and all public page variants |
+| Authentication and accounts | PRD FR-AUTH; SRS FR-AUTH-001–010 | Registration, login, logout, password reset, profile updates, session controls, lockout, role separation and single-admin constraint are tested | Implemented / automated coverage | Email verification is a SHOULD in the SRS and remains unimplemented; verify account recovery and mail delivery in the target host |
+| Student workspace | PRD FR-LEARN; SRS FR-STU-001–010; App flow 6 and 13 | Dashboard, courses, bookmarks, progress, certificates, notifications, account preferences and weekly learning goal are present and exercised | Partial | Independently verify resume position, goal/streak behavior and every student subpage in a browser at supported widths |
+| Course management and curriculum | PRD FR-COURSE; SRS FR-CRS-001–012 | Course CRUD, publication lifecycle, sections, lessons, previews, enrollment and access controls are covered by automated tests | Implemented / automated coverage | Browser verification of the complete administrator editor and student discovery-to-enrollment journey |
+| Learning delivery and progress | PRD FR-LEARN; SRS FR-LRN-001–008 | Enrollment authorization, lesson access, completion, progress, resume, bookmarks and course completion recalculation are tested | Implemented / automated coverage | Verify real lesson media and protected downloads through browser forms and supported devices |
+| Assessments | PRD FR-ASSESS; SRS FR-ASM | Assessment creation, server-side grading, attempts, time limits, ownership and tampering checks are covered | Implemented / automated coverage | Browser QA for timed attempts, validation, keyboard operation and result presentation |
+| Certificates | PRD certificate requirements; SRS FR-CER | Eligibility, issuance, verification and revocation are covered; public verification masks personal details | Implemented / automated coverage | Verify generated certificate appearance, print/PDF behavior and public verification in a browser |
+| Live and physical learning | PRD FR-MEET; SRS FR-LIVE-001–008; App flow 9 | Session scheduling, Zoom/Meet link validation, physical venues, registration, capacity and attendance are implemented and tested; API clients exist for optional meeting creation | Partial / blocked verification | Run Zoom and Google Meet sandbox/API tests; verify time-zone display, access rules and reminders; test physical-session journeys |
+| Product catalogue and digital access | PRD FR-PROD; SRS FR-PROD and FR-DIG | Digital/physical product types, separate read/download prices, protected delivery, entitlements and media restrictions are tested | Implemented / automated coverage | Browser upload, reader, download and entitlement-revocation QA with real sample files |
+| Cart, checkout and orders | PRD FR-CHECKOUT; SRS FR-COM | Server-side pricing, cart updates, delivery calculation, order snapshots, ownership and free checkout are tested | Implemented / automated coverage | Browser end-to-end checkout for mixed carts, physical delivery and failed/retried payment states |
+| Payments | PRD FR-PAY; SRS FR-PAY; implementation plan Phase 8 | PayPal and DPO adapters, server-side verification, amount/currency checks, payment event idempotency, order-state transactions and callback routes exist; DPO pushPayments XML parsing and verification handoff now have regression tests | Implemented in code / provider verification blocked | Run PayPal and DPO sandbox purchases and callback delivery; verify webhook configuration, provider retries, reconciliation and production credential separation |
+| Online-activity reimbursements | PRD FR-PAY-011–014; SRS FR-REF-001–007 | Only eligible online course activities enter the workflow; physical products are excluded; amount caps, review states and audit records are tested | Implemented workflow | Confirm the business policy and operator procedure for executing an approved repayment; automatic gateway refunds are not required by the PRD/SRS baseline |
+| Physical fulfilment and inventory | PRD FR-SHIP; SRS FR-FUL | Stock reservation/contention, release, sale, shipment creation, tracking/status and delivery calculations are covered | Implemented / automated coverage | Browser QA for admin shipment updates and customer order tracking; verify real delivery operations |
+| CMS and visual page builder | PRD CMS scope; SRS FR-CMS-001–010; implementation plan Phase 11 | Page CRUD, block registry, validated content, draft/publish, preview, revisions/restore, media management and navigation settings exist and have automated coverage | Partial | Reusable content blocks shared across pages remain missing; verify builder coverage across every approved public page and responsive preview behavior; complete browser publish/restore QA |
+| Notifications | PRD notification requirements; SRS FR-NOT-001–005; implementation plan Phase 10 | In-app notifications, read state, preferences and transactional events are implemented and tested; mailer integration exists | Partial / blocked verification | Verify email delivery on the target host, preference behavior, reminder scheduling and notification accuracy under failure/retry |
+| AI learning companion | PRD FR-AI-001–012; SRS FR-AI-001–009; implementation plan Phase 9 | Groq server integration, conversations, usage limits, usage records, course catalogue context, enrolled text-lesson retrieval, source links, error handling and safe rendering exist | Partial / blocked verification | Run live Groq sandbox tests; verify course/lesson citations in browser; audit context coverage for schedules/resources and confirm privacy disclosure against provider settings |
+| AI privacy and memory | Privacy direction agreed in project work; migrations 017–018 | Personalization and long-term memory default off; explicit user-managed learning memories, user-scoped editing/deletion and consent-gated context are tested | Implemented / automated coverage | Browser review of consent controls and data disclosure; verify privacy-policy copy with the product owner/legal reviewer |
+| Administration and reporting | PRD admin scope; SRS FR-ADM-001–012; App flow 12 | Single-admin model, CRUD surfaces, orders, payments, sessions, students, CMS, reports and audit actions are present; smoke and lifecycle tests cover key routes | Implemented / automated coverage | Browser review of operational density, destructive confirmations, exports and every admin editor |
+| Developer diagnostics | PRD diagnostics; SRS FR-DEV-001–008; implementation plan Phase 12 | Developer-only access, support references, structured logs, secret redaction, DB integrity, migration, storage and extension health checks exist and are tested | Partial | Verify request/response summaries and probable-cause usefulness against real failures; inspect diagnostic exports and ensure no private payload leakage |
+| Design system and accessibility | PRD visual/accessibility principles; SRS NFR-ACC-001–006; UI/UX brief; BUILD_PLAN | Shared SmartStudyPro design foundation and responsive/dark styles are applied across the 79-view inventory; keyboard focus, labels and reduced-motion patterns have source-level work | Blocked verification | Real browser/device review for phone, tablet, laptop, desktop and foldable widths; verify light/dark contrast, keyboard-only flows, screen readers and WCAG 2.2 AA |
+| Security and privacy | SRS NFR-SEC, NFR-PRIV; SECURITY.md | Automated tests cover authorization, CSRF, ownership, upload safety, payment replay, session controls and secret/log redaction | Partial | Independent security review and full negative testing across every route and file-delivery path; review retention/deletion policy |
+| Reliability, performance and recovery | TRD §§21–23; SRS NFR-REL and NFR-PERF; DATABASE.md; DEPLOYMENT.md | Migrations, transactional workflows, SQLite integrity checks, backup tooling and local test harness exist | Partial / blocked verification | Perform backup-and-restore drill, load/concurrency tests, cPanel/Apache deployment test and production recovery exercise |
+| Release and operations | Implementation plan Phases 13–14; DEPLOYMENT.md | CI validates lint, fresh migrations and automated tests; deployment and production checklists exist | Partial / blocked verification | Complete provider sandboxes, browser/accessibility review, backup restore, production diagnostics and end-to-end release sign-off |
+
+## Confirmed scope distinctions
+
+These distinctions prevent optional enhancements from being mistaken for mandatory specification gaps:
+
+- **Email verification:** SRS FR-AUTH-007 is SHOULD, not MUST. It remains a worthwhile enhancement, not a P0 release blocker.
+- **Google sign-in:** not required by the PRD/SRS baseline.
+- **AI streaming:** not required by the PRD/SRS baseline; current responses are returned after completion.
+- **Drag-and-drop editing:** the SRS requires a visual page builder, but does not prescribe drag-and-drop. The existing builder uses ordered blocks and move controls.
+- **Automatic provider refunds:** the mandatory requirement is an auditable online-activity reimbursement workflow. Automatic gateway refund execution is not stated as a PRD/SRS MUST.
+- **Reviews, coupons, tax rules and advanced recommendations:** not mandatory initial-release requirements in the current PRD/SRS.
+- **SMTP client and saved-address book UI:** not explicit mandatory PRD/SRS acceptance requirements. Current mail delivery depends on the configured mail driver; checkout can save address details.
+
+## Current verification baseline
+
+- Latest verified commit: `39373e4e50d9d39e2252fecc953b4537e7a2a7dd`
+- CI run: [47146667381](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47146667381)
+- Result: PHP lint passed, fresh database migrations passed, **465 automated assertions passed, 0 failed**.
+- This does not replace live provider, browser, accessibility, load, backup/restore or production-host testing. Those remain explicit release gates.
+
+## Execution order from this ledger
+
+1. Finish payment verification with PayPal and DPO sandbox credentials, including callback retries and reconciliation.
+2. Complete CMS reusable content blocks and verify builder coverage across public pages.
+3. Close the remaining student, notification, live-session and AI contextual-knowledge gaps.
+4. Complete diagnostics review and security/privacy negative tests.
+5. Perform browser-based visual, responsive, keyboard, screen-reader and WCAG 2.2 AA verification without changing the approved page compositions.
+6. Run backup/restore, performance/concurrency and target-host deployment exercises.
+7. Update this ledger after each batch and do not mark release-ready until every mandatory acceptance item is verified.
