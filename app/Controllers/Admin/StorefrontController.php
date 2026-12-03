@@ -20,6 +20,7 @@ final class StorefrontController extends Controller
         return $this->view('admin/storefront', [
             'catalogueLayout' => $svc->get('catalogue'),
             'productLayout' => $svc->get('product'),
+            'copy' => $svc->copy(),
         ], 'admin');
     }
 
@@ -30,6 +31,7 @@ final class StorefrontController extends Controller
             db()->transaction(function () use ($svc, $r) {
                 $svc->save('catalogue', (array) $r->post('catalogue_order', []), (array) $r->post('catalogue_visible', []));
                 $svc->save('product', (array) $r->post('product_order', []), (array) $r->post('product_visible', []));
+                $svc->saveCopy((array) $r->post('copy', []));
             });
         } catch (RuntimeException $e) {
             return $this->fail(['layout' => $e->getMessage()], $r->post, '/admin/storefront');

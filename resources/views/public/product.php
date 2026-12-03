@@ -12,7 +12,7 @@
     <?php if ($section['id'] === 'gallery'): ?>
       <div class="ssp-product-cover" style="grid-column:1;grid-row:<?= $row ?>"><?= cover_html($p['cover_public_id'], $p['id'] + 1000, $p['name']) ?></div>
     <?php elseif ($section['id'] === 'description'): ?>
-      <div class="ssp-product-description" style="grid-column:1;grid-row:<?= $row ?>"><h2>Made to be used.</h2><div class="prose"><?= markup($p['description']) ?></div></div>
+      <div class="ssp-product-description" style="grid-column:1;grid-row:<?= $row ?>"><h2><?= e($storefrontCopy['product_description_heading']) ?></h2><div class="prose"><?= markup($p['description']) ?></div></div>
     <?php elseif ($section['id'] === 'purchase'): ?>
       <aside class="ssp-purchase-card" style="grid-column:2;grid-row:<?= $row ?> / span 2">
         <?php if ($p['status'] !== 'published'): ?>

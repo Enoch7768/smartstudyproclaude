@@ -56,7 +56,7 @@ final class CatalogueController extends Controller
         $res = $svc->catalogue($filters, (int) $r->query('page', 1), 9);
         page_title('Products');
         View::set('description', 'Study books, guides and resources: read online, download, or have them delivered.');
-        return $this->view('public/products', ['res' => $res, 'filters' => $filters, 'categories' => $svc->categories(), 'catalogueLayout' => (new StorefrontLayoutService())->get('catalogue')]);
+        return $this->view('public/products', ['res' => $res, 'filters' => $filters, 'categories' => $svc->categories(), 'catalogueLayout' => (new StorefrontLayoutService())->get('catalogue'), 'storefrontCopy' => (new StorefrontLayoutService())->copy()]);
     }
 
     public function product(Request $r, string $slug): Response
@@ -75,6 +75,6 @@ final class CatalogueController extends Controller
         }
         page_title($p['name']);
         View::set('description', \App\Support\Str::excerpt((string) $p['short_description'], 155));
-        return $this->view('public/product', ['p' => $p, 'owned' => $owned, 'productLayout' => (new StorefrontLayoutService())->get('product')]);
+        return $this->view('public/product', ['p' => $p, 'owned' => $owned, 'productLayout' => (new StorefrontLayoutService())->get('product'), 'storefrontCopy' => (new StorefrontLayoutService())->copy()]);
     }
 }

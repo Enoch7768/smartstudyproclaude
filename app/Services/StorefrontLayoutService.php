@@ -21,6 +21,36 @@ final class StorefrontLayoutService
         ],
     ];
 
+    public function copy(): array
+    {
+        $defaults = [
+            'catalogue_heading' => 'Books and materials for your next lesson',
+            'catalogue_intro' => 'Digital guides, books and course materials. Read online, download a file or order a physical copy for delivery.',
+            'product_description_heading' => 'Made to be used.',
+        ];
+        $stored = db()->value('SELECT setting_value FROM site_settings WHERE setting_key = ?', ['storefront_copy']);
+        $decoded = is_string($stored) ? json_decode($stored, true) : null;
+        return is_array($decoded) ? array_merge($defaults, array_intersect_key($decoded, $defaults)) : $defaults;
+    }
+
+    public function saveCopy(array $input): void
+    {
+        $copy = [];
+        foreach (['catalogue_heading' => 140, 'catalogue_intro' => 300, 'product_description_heading' => 100] as $key => $max) {
+            $value = trim((string) ($input[$key] ?? ''));
+            if ($value === '' || mb_strlen($value) > $max) throw new RuntimeException('Storefront copy is required and must fit its field limit.');
+            $copy[$key] = $value;
+        }
+        $key = 'storefront_copy';
+        $value = json_encode($copy, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $now = Clock::nowUtc();
+        if (db()->value('SELECT 1 FROM site_settings WHERE setting_key = ?', [$key])) {
+            db()->update('site_settings', ['setting_value' => $value, 'value_type' => 'json', 'is_public' => 1, 'updated_at' => $now], 'setting_key = ?', [$key]);
+        } else {
+            db()->insert('site_settings', ['setting_key' => $key, 'setting_value' => $value, 'value_type' => 'json', 'is_public' => 1, 'updated_at' => $now]);
+        }
+    }
+
     public function get(string $type): array
     {
         $definitions = self::DEFINITIONS[$type] ?? null;

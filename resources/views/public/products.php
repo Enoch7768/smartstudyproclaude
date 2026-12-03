@@ -1,8 +1,8 @@
 <?php $hasFilters = !empty($filters['q']) || !empty($filters['type']) || !empty($filters['category']) || (($filters['sort'] ?? 'newest') !== 'newest'); ?>
 <section class="page-banner ssp-page-title ssp-product-index-heading"><div class="container">
   <nav class="breadcrumbs ssp-catalogue-path" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Study resources</li></ol></nav>
-  <h1>Books and materials for your next lesson</h1>
-  <p>Digital guides, books and course materials. Read online, download a file or order a physical copy for delivery.</p>
+  <h1><?= e($storefrontCopy['catalogue_heading']) ?></h1>
+  <p><?= e($storefrontCopy['catalogue_intro']) ?></p>
 </div></section>
 <section class="section tight ssp-course-catalogue ssp-product-catalogue"><div class="container">
   <div class="ssp-catalogue-layout">
