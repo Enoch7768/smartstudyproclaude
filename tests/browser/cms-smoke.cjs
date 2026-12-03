@@ -103,6 +103,14 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     }, null, { timeout: 15000 });
     assert.equal(await draftFrame.locator('.hero-m-bg').evaluate(image => image.style.objectPosition), 'right bottom');
 
+    await heroEditorBlock.locator('[name="c[section_background]"]').selectOption('soft');
+    await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-preview-stage] iframe');
+      const block = frame && frame.contentDocument && frame.contentDocument.querySelector('[data-cms-block-type="hero"]');
+      return !!block && block.classList.contains('ssp-cms-layout-bg-soft');
+    }, null, { timeout: 15000 });
+
     const primaryLabel = draftFrame.locator('[data-cms-editable][data-cms-field="primary_label"]');
     await primaryLabel.dblclick();
     await primaryLabel.fill('Explore learning');
