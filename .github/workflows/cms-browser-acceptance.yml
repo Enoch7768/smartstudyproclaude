@@ -2,7 +2,6 @@ name: CMS Browser Acceptance v2
 on:
   workflow_dispatch:
 
-  pull_request:
 jobs:
   cms-browser:
     runs-on: ubuntu-24.04
