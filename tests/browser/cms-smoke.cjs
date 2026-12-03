@@ -135,7 +135,12 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
 
     const primaryLabel = heroEditorBlock.locator('[name="c[primary_label]"]');
     await primaryLabel.fill('Explore learning');
-    await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    await primaryLabel.press('Tab');
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-preview-stage] iframe');
+      const action = frame && frame.contentDocument && frame.contentDocument.querySelector('.hero-m-actions a');
+      return !!action && action.textContent.trim() === 'Explore learning';
+    }, null, { timeout: 15000 });
     assert.equal(await draftFrame.locator('.hero-m-actions a').first().innerText(), 'Explore learning');
 
     await page.locator('[data-block-search]').fill('statistics');
