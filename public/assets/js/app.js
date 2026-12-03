@@ -564,6 +564,35 @@
       if (draggedBlock) draggedBlock.classList.remove('is-dragging');
       draggedBlock = null;
     });
+    sortableList.querySelectorAll('.ssp-admin-drag-handle').forEach(function (handle) {
+      handle.addEventListener('pointerdown', function (event) {
+        if (event.button !== 0) return;
+        var block = handle.closest('[data-sortable-block]');
+        if (!block) return;
+        event.preventDefault();
+        draggedBlock = block;
+        block.classList.add('is-dragging');
+        if (handle.setPointerCapture) handle.setPointerCapture(event.pointerId);
+      });
+      handle.addEventListener('pointermove', function (event) {
+        if (!draggedBlock || !handle.hasPointerCapture || !handle.hasPointerCapture(event.pointerId)) return;
+        var under = document.elementFromPoint(event.clientX, event.clientY);
+        var target = under && under.closest('[data-sortable-block]');
+        if (!target || target === draggedBlock || !sortableList.contains(target)) return;
+        var rect = target.getBoundingClientRect();
+        sortableList.insertBefore(draggedBlock, event.clientY > rect.top + rect.height / 2 ? target.nextSibling : target);
+      });
+      var finishPointerSort = function (event) {
+        if (!draggedBlock) return;
+        sortableList.dispatchEvent(new Event('drop', {bubbles:true,cancelable:true}));
+        draggedBlock.classList.remove('is-dragging');
+        draggedBlock = null;
+        if (handle.hasPointerCapture && handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+      };
+      handle.addEventListener('pointerup', finishPointerSort);
+      handle.addEventListener('pointercancel', finishPointerSort);
+    });
+
     document.querySelectorAll('[data-preview-width]').forEach(function (button) {
       button.addEventListener('click', function () {
         var width = button.getAttribute('data-preview-width');
