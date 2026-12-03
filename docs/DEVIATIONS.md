@@ -20,7 +20,7 @@
 - Email address verification at sign-up (tables exist; flow is not enforced; SRS classifies this as SHOULD, not MUST).
 - Google sign-in.
 - Automatic provider refunds through PayPal or DPO. The PRD/SRS require an auditable online-activity reimbursement workflow, not automatic gateway refund execution.
-- A complete production-grade visual CMS is not yet finished. The core visual editing workflow is implemented, but undo/redo and durable draft history, durable draft history, full storefront/product-detail template customization, rich media selection, comprehensive browser verification and cross-device acceptance remain.
+- A complete production-grade visual CMS is not yet finished. The core visual editing workflow is implemented, but undo/redo and durable draft history, full storefront/product-detail template customization, rich media selection, comprehensive browser verification and cross-device acceptance remain.
 - SMTP email client.
 - Saved-address book management page (an address can be saved at checkout).
 - Course reviews and ratings, coupons and discounts, tax rules.

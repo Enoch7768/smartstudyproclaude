@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-03 — Persistent CMS draft history
+
+- Added a server-side draft snapshot history with a bounded 50-step window per page.
+- Added secure administrator-only undo/redo endpoints; changes remain drafts and never publish automatically.
+- Wired the visual editor controls to the persistent history cursor and kept their enabled state synchronized after autosave and section reorder.
+- Added migration 022 and regression coverage for saved edit, undo, redo and student authorization.
+- CI passed PHP lint, fresh migrations and all 579 assertions (run [47161507716](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47161507716)).
+
+
 ## 2026-12-03 — Visual CMS navigation and page templates
 
 - Added visual main/footer navigation editors with drag ordering, add/remove actions and keyboard move controls while retaining server-side URL validation.

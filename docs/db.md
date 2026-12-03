@@ -1455,3 +1455,10 @@ The database implementation is ready when:
 - `reusable_content_blocks`: shared, validated CMS block definitions; `page_blocks.reusable_block_id` links page sections to a shared definition. Deleting a library record detaches references while preserving the current page content.
 - `notification_reminder_dispatches`: unique per-user reminder keys prevent repeated session and weekly learning reminders from being sent by overlapping cron runs.
 - `request_summaries`: bounded slow/error request summaries with request ID, route template, response status, duration and content type. It deliberately stores no query string, request headers, request body or response body.
+
+
+## Migration 022 — Page draft history
+
+- Adds pages.draft_history_position as the current undo/redo cursor.
+- Adds page_draft_history with bounded ordered draft snapshots per page, cascade deletion and a page/position uniqueness constraint.
+- Draft snapshots preserve page title, SEO metadata, block content, reusable-block references and section order. Undo/redo changes only the draft and never publishes automatically.
