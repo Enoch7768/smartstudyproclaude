@@ -153,6 +153,24 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.goto(baseUrl + '/browser-builder-qa');
     await page.getByRole('heading', { name: 'A browser-edited learning promise' }).waitFor({ timeout: 10000 });
 
+    await page.goto(baseUrl + '/admin/storefront');
+    const storefrontFrame = page.frameLocator('[data-storefront-preview-stage] iframe');
+    await storefrontFrame.locator('[data-storefront-section="results"]').waitFor({ timeout: 15000 });
+    await page.locator('[data-storefront-copy-input="catalogue_heading"]').fill('Unsaved catalogue preview headline');
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-storefront-preview-stage] iframe');
+      const heading = frame && frame.contentDocument && frame.contentDocument.querySelector('[data-storefront-copy="catalogue_heading"]');
+      return !!heading && heading.textContent === 'Unsaved catalogue preview headline';
+    }, null, { timeout: 10000 });
+    await page.locator('[data-layout-editor][data-storefront-layout="catalogue"] [data-layout-up]').last().click();
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-storefront-preview-stage] iframe');
+      const container = frame && frame.contentDocument && frame.contentDocument.querySelector('.ssp-catalogue-layout');
+      return !!container && container.querySelector('[data-storefront-section]')?.getAttribute('data-storefront-section') === 'results';
+    }, null, { timeout: 10000 });
+    await page.goto(baseUrl + '/products');
+    await page.getByRole('heading', { name: 'Books and materials for your next lesson' }).waitFor({ timeout: 10000 });
+
     assert.deepEqual(pageErrors.concat(consoleErrors), [], 'CMS browser flow must not emit browser errors');
     process.stdout.write('CMS browser acceptance passed: upload, page creation, responsive draft preview, section insertion, canvas text and image editing, image search, autosave, undo/redo and publishing.\n');
   } finally {
