@@ -20,10 +20,16 @@ final class BlockRenderer
             $content = $block['content'] ?? [];
             try {
                 $blockHtml = View::partial('components/blocks/' . $type, ['c' => $content, 'media' => new MediaService()]);
+                $background = in_array($content['section_background'] ?? 'default', ['default', 'soft', 'surface'], true) ? (string) ($content['section_background'] ?? 'default') : 'default';
+                $spacing = in_array($content['section_spacing'] ?? 'standard', ['compact', 'standard', 'spacious'], true) ? (string) ($content['section_spacing'] ?? 'standard') : 'standard';
+                $width = in_array($content['section_width'] ?? 'standard', ['narrow', 'standard', 'wide', 'full'], true) ? (string) ($content['section_width'] ?? 'standard') : 'standard';
+                $alignment = in_array($content['section_alignment'] ?? 'left', ['left', 'center', 'right'], true) ? (string) ($content['section_alignment'] ?? 'left') : 'left';
+                $classes = 'ssp-cms-block-layout ssp-cms-layout-bg-' . $background . ' ssp-cms-layout-spacing-' . $spacing . ' ssp-cms-layout-width-' . $width . ' ssp-cms-layout-align-' . $alignment;
                 if ($editable && (int) ($block['id'] ?? 0) > 0) {
-                    $html .= '<div class="ssp-cms-preview-block" data-cms-block-id="' . (int) $block['id'] . '" data-cms-block-type="' . htmlspecialchars($type, ENT_QUOTES, 'UTF-8') . '">' . $blockHtml . '</div>';
+                    $classes .= ' ssp-cms-preview-block';
+                    $html .= '<div class="' . $classes . '" data-cms-block-id="' . (int) $block['id'] . '" data-cms-block-type="' . htmlspecialchars($type, ENT_QUOTES, 'UTF-8') . '">' . $blockHtml . '</div>';
                 } else {
-                    $html .= $blockHtml;
+                    $html .= '<div class="' . $classes . '">' . $blockHtml . '</div>';
                 }
             } catch (Throwable $e) {
                 \App\Core\Logger::warning('cms.block', 'Block failed to render', ['type' => $type, 'error' => $e->getMessage()]);
