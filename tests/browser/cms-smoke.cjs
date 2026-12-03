@@ -65,18 +65,20 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     const canvasHeading = draftFrame.locator('[data-cms-editable][data-cms-field="heading"]').first();
     const canvasBlockId = await canvasHeading.evaluate(element => element.closest('[data-cms-block-id]')?.getAttribute('data-cms-block-id') || '');
     assert.ok(canvasBlockId, 'editable preview text must belong to a CMS block');
-    const heroEditorBlock = page.locator('[data-sortable-block][data-block-id="' + canvasBlockId + '"]');
-    assert.equal(await heroEditorBlock.count(), 1, 'editable preview text must map to exactly one editor block');
+    const textEditorBlock = page.locator('[data-sortable-block][data-block-id="' + canvasBlockId + '"]');
+    assert.equal(await textEditorBlock.count(), 1, 'editable preview text must map to exactly one editor block');
     await canvasHeading.click();
     await page.waitForFunction(id => !!document.querySelector('[data-sortable-block][data-block-id="' + id + '"]')?.open, canvasBlockId, { timeout: 5000 });
-    assert.equal(await heroEditorBlock.evaluate(element => element.open), true, 'clicking canvas text should open its matching block editor');
+    assert.equal(await textEditorBlock.evaluate(element => element.open), true, 'clicking canvas text should open its matching block editor');
     await canvasHeading.dblclick();
     assert.equal(await canvasHeading.evaluate(element => element.isContentEditable), true, 'double-clicking canvas text should enable inline editing');
-    const heroHeading = heroEditorBlock.locator('[name="c[heading]"]');
-    await heroHeading.fill('A browser-edited learning promise');
-    await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
-    assert.equal(await heroHeading.inputValue(), 'A browser-edited learning promise');
+    const contentHeading = textEditorBlock.locator('[name="c[heading]"]');
+    await contentHeading.fill('A browser-edited learning promise');
+    await textEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    assert.equal(await contentHeading.inputValue(), 'A browser-edited learning promise');
 
+    const heroBlockId = await draftFrame.locator('.hero-m-bg').evaluate(image => image.closest('[data-cms-block-id]')?.getAttribute('data-cms-block-id') || '');
+    const heroEditorBlock = page.locator('[data-sortable-block][data-block-id="' + heroBlockId + '"]');
     await heroEditorBlock.locator('[data-position-value="right bottom"]').click();
     assert.equal(await heroEditorBlock.locator('[data-position-value-input]').inputValue(), 'right bottom');
     await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
