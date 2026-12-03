@@ -114,6 +114,7 @@ final class MediaService
         $newPath = $this->path($replacement);
         try {
             db()->transaction(function ($db) use ($existing, $replacement, $userId): void {
+                $db->run('DELETE FROM media_files WHERE id = ?', [$replacement['id']]);
                 $db->update('media_files', [
                     'original_name' => $replacement['original_name'],
                     'stored_name' => $replacement['stored_name'],
@@ -123,7 +124,6 @@ final class MediaService
                     'size_bytes' => $replacement['size_bytes'],
                     'uploaded_by' => $userId,
                 ], 'id = ?', [$existing['id']]);
-                $db->run('DELETE FROM media_files WHERE id = ?', [$replacement['id']]);
             });
         } catch (\Throwable $e) {
             @unlink($newPath);

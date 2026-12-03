@@ -214,7 +214,8 @@ T::contains($mediaAdmin->body(), 'Replace image', 'image library supports safe f
 $oldPublicId = $row['public_id'];
 $oldPath = $media->path($row);
 file_put_contents("$dir/replacement.png", tiny_png());
-$replaced = $media->replaceFromPath((int) $row['id'], "$dir/replacement.png", 'replacement.png', 1);
+$mediaUploaderId = (int) db()->value('SELECT id FROM users WHERE email = ?', ['media-admin@example.com']);
+$replaced = $media->replaceFromPath((int) $row['id'], "$dir/replacement.png", 'replacement.png', $mediaUploaderId);
 T::eq($replaced['public_id'], $oldPublicId, 'media replacement preserves the stable public identifier');
 T::eq($replaced['original_name'], 'replacement.png', 'media replacement updates the display filename');
 T::eq($replaced['mime_type'], 'image/png', 'media replacement revalidates the new file content');
@@ -222,7 +223,7 @@ T::ok(is_file($media->path($replaced)), 'media replacement stores the new file s
 T::ok(!is_file($oldPath), 'media replacement removes the superseded private storage object');
 $wrongCategoryReplace = false;
 file_put_contents("$dir/replacement.pdf", "%PDF-1.4\n");
-try { $media->replaceFromPath((int) $row['id'], "$dir/replacement.pdf", 'replacement.pdf', 1); } catch (RuntimeException $e) { $wrongCategoryReplace = true; }
+try { $media->replaceFromPath((int) $row['id'], "$dir/replacement.pdf", 'replacement.pdf', $mediaUploaderId); } catch (RuntimeException $e) { $wrongCategoryReplace = true; }
 T::ok($wrongCategoryReplace, 'media replacement cannot change the existing asset category');
 
 T::group('Reimbursements');
