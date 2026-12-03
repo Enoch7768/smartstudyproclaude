@@ -120,9 +120,14 @@
 }
 
 
+/* Mobile workspace navigation: fit dynamic viewport heights and safe-area insets. */
+@media(max-width:960px){
+ .ssp-admin-shell .ssp-admin-sidebar,.ssp-student-shell .ssp-student-sidebar{height:100vh;height:100dvh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:max(1rem,env(safe-area-inset-bottom))}
+}
+
 /* Student workspace: clear learning priorities and calm application chrome */
 /* Student workspace — warm neutral learning environment */
-.ssp-student-shell{--bg:var(--surface-2);--surface:var(--surface);--surface-2:var(--surface-2);--surface-3:var(--surface-3);--ink:var(--heading);--muted:var(--muted);--line:var(--line);--line-strong:var(--line-strong);--primary:var(--primary);--primary-soft:var(--primary-soft);--accent:var(--accent);background:var(--bg);color:var(--ink)}
+.ssp-student-shell{--bg:var(--surface-2);--ink:var(--heading);background:var(--bg);color:var(--ink)}
 .ssp-student-sidebar{background:var(--surface-2);border-right:1px solid var(--line)}
 .ssp-student-sidebar>.brand{display:flex;align-items:center;min-height:78px;padding:1rem 1.15rem;border-bottom:1px solid var(--line)}
 .ssp-student-sidebar>.brand img{max-width:164px;height:auto;padding:0;background:transparent}
@@ -140,7 +145,7 @@
 
 
 /* Administration — warm paper, hard edges, restrained brand signal */
-.ssp-admin-shell{--bg:var(--surface-2);--surface:var(--surface);--surface-2:var(--surface-2);--surface-3:var(--surface-3);--ink:var(--heading);--muted:var(--muted);--line:var(--line);--line-strong:var(--line-strong);--primary:var(--primary);--primary-hover:var(--primary-hover);--primary-soft:var(--primary-soft);--accent:var(--accent);--accent-soft:var(--accent-soft);--font-display:Outfit,"Plus Jakarta Sans",sans-serif;--font-body:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,sans-serif;--font-mono:"SFMono-Regular",Consolas,monospace;background:var(--bg);color:var(--ink);font-family:var(--font-body)}
+.ssp-admin-shell{--bg:var(--surface-2);--font-mono:"SFMono-Regular",Consolas,monospace;background:var(--bg);color:var(--ink);font-family:var(--font-body)}
 .ssp-admin-sidebar{background:var(--surface-2)!important;border-right:1px solid var(--line)!important;color:var(--heading)!important}
 .ssp-admin-sidebar>.row{min-height:78px;padding:1rem 1.15rem;border-bottom:1px solid var(--line)}
 .ssp-admin-sidebar .brand{padding:0}
