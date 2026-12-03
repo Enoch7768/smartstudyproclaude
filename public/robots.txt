@@ -1,6 +1,0 @@
-User-agent: *
-Disallow: /admin
-Disallow: /dashboard
-Disallow: /learn
-Disallow: /checkout
-Disallow: /cart

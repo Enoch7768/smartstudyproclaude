@@ -1,9 +1,0 @@
-.env
-storage/database/*
-storage/logs/*
-storage/sessions/*
-storage/uploads/*
-storage/backups/*
-storage/mail/*
-!storage/**/.gitkeep
-storage/demo-payments/*

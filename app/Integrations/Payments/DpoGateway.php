@@ -118,7 +118,6 @@ final class DpoGateway implements PaymentGatewayInterface
             || $companyReference === ''
             || strlen($token) > 128
             || strlen($companyReference) > 128
-            || strlen($approval) > 128
         ) {
             return ['valid' => false];
         }

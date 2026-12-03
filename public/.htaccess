@@ -1,8 +1,0 @@
-Options -Indexes
-RewriteEngine On
-RewriteCond %{REQUEST_FILENAME} -f
-RewriteRule ^ - [L]
-RewriteRule ^ index.php [L,QSA]
-<FilesMatch "\.(env|sqlite|log|sql|md)$">
-    Require all denied
-</FilesMatch>

@@ -1,5 +1,0 @@
-<div class="page-head ssp-student-page-head"><h1>Certificates</h1></div>
-<?php if (!$items): ?><?php component('empty', ['title' => 'No certificates yet', 'text' => 'Complete a course, including any required assessments, to earn one.', 'icon' => 'award', 'action_url' => '/dashboard/courses', 'action_label' => 'My courses']); ?>
-<?php else: ?><div class="grid cols-2 ssp-certificate-grid"><?php foreach ($items as $c): ?>
-  <div class="card ssp-certificate-card"><?= icon('award') ?> <?= $c['revoked_at'] ? status_badge('cancelled') . ' Revoked' : '' ?><h3 style="margin-top:.5rem"><?= e($c['course_title_snapshot']) ?></h3><p class="small muted">Issued <?= e(local_time($c['issued_at'], 'j M Y')) ?> · <span class="code"><?= e($c['certificate_number']) ?></span></p><div class="actions"><a class="btn btn-primary btn-sm" href="/dashboard/certificates/<?= e($c['public_id']) ?>" target="_blank">View and print</a><a class="btn btn-sm" href="/verify/<?= e($c['certificate_number']) ?>">Public verification page</a></div></div>
-<?php endforeach; ?></div><?php endif; ?>
