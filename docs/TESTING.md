@@ -4,7 +4,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 
 ## Result of the last run
 
-579 checks, 0 failures (2026-12-03; CI run [47161507716](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47161507716), commit `0cd6e9cda243ea2cd268a7ae5d08de82543646b4`).
+620 checks, 0 failures (2026-12-03; CI run [47165033406](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47165033406), commit `f3df68366c68692cd96ee8016c328770feedd37d`).
 
 | Group | Checks | What it covers |
 | --- | ---: | --- |
@@ -22,6 +22,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 | CMS | 19 | drafts, publishing, preview, revisions and restore |
 | CMS reusable blocks | 13 | shared library, cross-page references, live published updates, revision references, safe deletion and authorization |
 | CMS page templates | 3 | selected starter template creation and editable generated sections |
+| Storefront layout editor | 11 | catalogue/product section order, required commerce sections, visibility, editable storefront copy and public rendering |
 | Administration | 20 | course lifecycle and administrative actions |
 | AI companion | 16 | usage limits, retrieval, conversations and provider failure handling |
 | Diagnostics | 9 | access restrictions, health checks, support references and log redaction |

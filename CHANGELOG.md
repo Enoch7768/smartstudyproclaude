@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-03 — Configurable commerce storefront layouts
+
+- Added a dedicated storefront editor for catalogue and product-detail section ordering and visibility.
+- Added editable catalogue and product-description copy while keeping product results, checkout/purchase actions, pricing, inventory and access rules protected.
+- Wired the public catalogue and product detail pages to the saved section configuration, including responsive layout behavior.
+- Added regression coverage for administrator access, public rendering, section order and required purchase controls.
+- CI passed PHP lint, fresh migrations and all 620 assertions (run [47165033406](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47165033406)).
+
+
 ## 2026-12-03 — Persistent CMS draft history
 
 - Added a server-side draft snapshot history with a bounded 50-step window per page.
