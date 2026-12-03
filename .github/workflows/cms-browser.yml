@@ -35,9 +35,3 @@ jobs:
           exit 1
       - name: Run CMS browser acceptance
         run: NODE_PATH="$RUNNER_TEMP/ssp-playwright/node_modules" BASE_URL=http://localhost:3000 node tests/browser/cms-smoke.cjs
-      - name: Upload browser server log
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: cms-browser-server-log
-          path: ${{ runner.temp }}/ssp-php-server.log
