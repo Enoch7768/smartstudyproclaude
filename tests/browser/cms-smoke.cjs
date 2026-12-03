@@ -168,6 +168,14 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
       const container = frame && frame.contentDocument && frame.contentDocument.querySelector('.ssp-catalogue-layout');
       return !!container && container.querySelector('[data-storefront-section]')?.getAttribute('data-storefront-section') === 'results';
     }, null, { timeout: 10000 });
+    await page.locator('[data-storefront-preview-page]').filter({ hasText: 'Product detail' }).click();
+    await storefrontFrame.locator('[data-storefront-copy="product_description_heading"]').waitFor({ timeout: 15000 });
+    await page.locator('[data-storefront-copy-input="product_description_heading"]').fill('Unsaved product detail heading');
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-storefront-preview-stage] iframe');
+      const heading = frame && frame.contentDocument && frame.contentDocument.querySelector('[data-storefront-copy="product_description_heading"]');
+      return !!heading && heading.textContent === 'Unsaved product detail heading';
+    }, null, { timeout: 10000 });
     await page.goto(baseUrl + '/products');
     await page.getByRole('heading', { name: 'Books and materials for your next lesson' }).waitFor({ timeout: 10000 });
 
