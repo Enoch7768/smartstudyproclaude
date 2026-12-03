@@ -409,6 +409,8 @@ $sectionLayoutHtml = App\Services\BlockRenderer::render([['id' => 94, 'type' => 
 T::contains($sectionLayoutHtml, 'ssp-cms-layout-bg-soft ssp-cms-layout-spacing-spacious ssp-cms-layout-width-wide ssp-cms-layout-align-center', 'all block types render shared section design classes');
 $defaultPublicHtml = App\Services\BlockRenderer::render([['id' => 95, 'type' => 'text', 'content' => ['body' => 'Existing page content.']]], false);
 T::ok(!str_contains($defaultPublicHtml, 'ssp-cms-block-layout'), 'default public block markup remains unchanged');
+$publicResponsiveHtml = App\Services\BlockRenderer::render([['id' => 96, 'type' => 'text', 'content' => ['body' => 'Responsive public section.', 'mobile_section_visibility' => 'hide']]], false);
+T::contains($publicResponsiveHtml, 'ssp-cms-layout-mobile-visibility-hide', 'published pages render validated mobile overrides');
 [$invalidImageSettings, $invalidImageErrors] = App\Services\BlockRegistry::sanitize('image', ['image_position' => 'arbitrary-css', 'image_fit' => 'javascript']);
 T::ok(isset($invalidImageErrors['image_position']) && isset($invalidImageErrors['image_fit']), 'image controls reject arbitrary style values');
 [$cleanStats, $statsErrors] = App\Services\BlockRegistry::sanitize('stats', ['items' => [['value' => '92%', 'label' => 'Completion']]]);
