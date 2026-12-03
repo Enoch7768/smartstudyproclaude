@@ -223,6 +223,25 @@ final class PageService
         return [];
     }
 
+    public function reorderBlocks(int $pageId, array $orderedIds): void
+    {
+        $current = array_map('intval', array_column(db()->all('SELECT id FROM page_blocks WHERE page_id = ? ORDER BY position, id', [$pageId]), 'id'));
+        $ordered = array_map(static fn ($id) => filter_var($id, FILTER_VALIDATE_INT) ?: 0, $orderedIds);
+        $a = $current;
+        $b = $ordered;
+        sort($a);
+        sort($b);
+        if (!$current || count($ordered) !== count($current) || count(array_unique($ordered)) !== count($ordered) || $a !== $b || in_array(0, $ordered, true)) {
+            throw new RuntimeException('The block order is invalid. Refresh the editor and try again.');
+        }
+        db()->transaction(function (Database $db) use ($pageId, $ordered) {
+            foreach ($ordered as $position => $blockId) {
+                $db->run('UPDATE page_blocks SET position = ?, updated_at = ? WHERE id = ? AND page_id = ?', [$position, Clock::nowUtc(), $blockId, $pageId]);
+            }
+        });
+        $this->touch($pageId);
+    }
+
     public function moveBlock(int $pageId, int $blockId, string $direction): void
     {
         $blocks = db()->all('SELECT id FROM page_blocks WHERE page_id = ? ORDER BY position, id', [$pageId]);

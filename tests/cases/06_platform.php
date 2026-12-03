@@ -331,6 +331,24 @@ T::eq((int) db()->value('SELECT COUNT(*) FROM reusable_content_blocks WHERE id =
 T::eq((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE reusable_block_id = ?', [$reusableId]), 0, 'deleting a reusable item safely detaches page references');
 $public->get('/first-page');
 T::contains($public->body(), 'Published shared update', 'deleting a reusable item preserves existing page content');
+
+T::group('CMS visual builder drag ordering');
+$admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'text']);
+$admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'hero']);
+$builderBlocks = db()->all('SELECT id FROM page_blocks WHERE page_id = ? ORDER BY position, id', [$firstPage]);
+$builderIds = array_map('intval', array_column($builderBlocks, 'id'));
+$reversedIds = array_reverse($builderIds);
+$reorder = $admin->post("/admin/pages/{$firstPage}/blocks/reorder", ['order' => $reversedIds], ['Accept' => 'application/json']);
+T::eq($reorder->status, 200, 'administrator can save a drag-and-drop block order');
+T::eq(json_decode($reorder->body, true)['ok'] ?? false, true, 'reorder endpoint confirms successful persistence');
+T::eq(array_map('intval', array_column(db()->all('SELECT id FROM page_blocks WHERE page_id = ? ORDER BY position, id', [$firstPage]), 'id')), $reversedIds, 'new block order is persisted exactly');
+$invalidOrder = $admin->post("/admin/pages/{$firstPage}/blocks/reorder", ['order' => [$reversedIds[0]]], ['Accept' => 'application/json']);
+T::eq($invalidOrder->status, 422, 'partial reorder payload is rejected');
+$duplicateOrder = $admin->post("/admin/pages/{$firstPage}/blocks/reorder", ['order' => [$reversedIds[0], $reversedIds[0], $reversedIds[2]]], ['Accept' => 'application/json']);
+T::eq($duplicateOrder->status, 422, 'duplicate block ids are rejected');
+$student->post("/admin/pages/{$firstPage}/blocks/reorder", ['order' => $reversedIds], ['Accept' => 'application/json']);
+T::eq($student->last->status, 403, 'students cannot reorder CMS blocks');
+
 $student = new Client();
 make_user('student@example.com', 'Student');
 $student->login('student@example.com');

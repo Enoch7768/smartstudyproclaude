@@ -114,6 +114,16 @@ final class PageController extends Controller
         return $this->redirect('/admin/pages/' . $id . '?block=' . $blockId . '#block-' . $blockId);
     }
 
+    public function reorderBlocks(Request $r, string $id): Response
+    {
+        try {
+            (new PageService())->reorderBlocks((int) $id, (array) $r->post('order', []));
+            return Response::json(['ok' => true]);
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
     public function moveBlock(Request $r, string $id, string $blockId): Response
     {
         (new PageService())->moveBlock((int) $id, (int) $blockId, (string) $r->post('dir') === 'up' ? 'up' : 'down');
