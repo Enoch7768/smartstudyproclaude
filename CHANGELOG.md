@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-03 — DPO push-payment callback verification
+
+- Implemented DPO `pushPayments` XML callback parsing with strict size, result, transaction-token, company-reference, approval and fraud-code validation.
+- Matched the callback company reference to the stored payment and re-verified the transaction directly with DPO before applying payment state or fulfilling an order.
+- Added DPO's required XML acknowledgement response and retryable server-error handling when verification is temporarily unavailable.
+- Added automated callback parsing, malformed-payload, unpaid-result, fraud-code, missing-reference and payload-size tests.
+- DPO's merchant portal must be configured with `/payments/webhook/dpo`; live callback delivery still requires merchant credentials and sandbox verification.
+
+
 - Updated the course catalogue's filtered empty state to clearly tell learners when no courses match their search.
 
 - Fixed malformed fully qualified service namespaces in the public course detail view so PHP lint can proceed.

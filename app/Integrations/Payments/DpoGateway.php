@@ -99,6 +99,39 @@ final class DpoGateway implements PaymentGatewayInterface
 
     public function processWebhook(array $headers, string $body): array
     {
-        return ['valid' => false];
+        if ($body === '' || strlen($body) > 16384) {
+            return ['valid' => false];
+        }
+        $previous = libxml_use_internal_errors(true);
+        $payload = simplexml_load_string($body, 'SimpleXMLElement', LIBXML_NONET | LIBXML_NOBLANKS);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        if ($payload === false) {
+            return ['valid' => false];
+        }
+        $result = trim((string) ($payload->Result ?? ''));
+        $token = trim((string) ($payload->TransactionToken ?? ''));
+        $companyReference = trim((string) ($payload->TransactionRef ?? ''));
+        $approval = trim((string) ($payload->TransactionApproval ?? ''));
+        $fraud = trim((string) ($payload->FraudAlert ?? ''));
+        if (
+            $result !== '000'
+            || $token === ''
+            || $companyReference === ''
+            || $approval === ''
+            || !in_array($fraud, ['000', '001', '003', '005'], true)
+            || strlen($token) > 128
+            || strlen($companyReference) > 128
+            || strlen($approval) > 128
+        ) {
+            return ['valid' => false];
+        }
+        return [
+            'valid' => true,
+            'provider_reference' => $token,
+            'company_reference' => $companyReference,
+            'event_id' => 'dpo-' . hash('sha256', $token . '|' . $approval),
+            'event_type' => 'pushPayments',
+        ];
     }
 }

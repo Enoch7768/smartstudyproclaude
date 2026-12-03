@@ -87,11 +87,18 @@ final class PaymentController extends Controller
         return $this->redirect('/payments/' . ($outcome === 'cancelled' ? 'cancel' : 'return') . '/' . $payment['public_id']);
     }
 
+    private function dpoWebhookResponse(bool $accepted, int $status = 200): Response
+    {
+        $value = $accepted ? 'OK' : 'ERROR';
+        return Response::text('<?xml version="1.0" encoding="utf-8"?><API3G><Response>' . $value . '</Response></API3G>', $status, 'application/xml');
+    }
+
     public function webhook(Request $r, string $provider): Response
     {
         if (!in_array($provider, ['paypal', 'dpo'], true)) {
             return Response::json(['received' => false], 404);
         }
+        $isDpo = $provider === 'dpo';
         $payments = new PaymentService();
         try {
             $gateway = $payments->gateway($provider);
@@ -104,15 +111,31 @@ final class PaymentController extends Controller
             $event = $gateway->processWebhook($headers, $r->body());
         } catch (Throwable $e) {
             Logger::error('payment.webhook', $e->getMessage(), ['provider' => $provider], support_reference());
-            return Response::json(['received' => false], 500);
+            return $isDpo ? $this->dpoWebhookResponse(false, 503) : Response::json(['received' => false], 500);
         }
         if (empty($event['valid'])) {
             Logger::warning('payment.webhook', 'Rejected webhook (verification failed)', ['provider' => $provider, 'ip' => $r->ip()]);
-            return Response::json(['received' => false], 400);
+            return $isDpo ? $this->dpoWebhookResponse(false, 400) : Response::json(['received' => false], 400);
         }
         $payment = !empty($event['provider_reference']) ? $payments->findByReference($provider, (string) $event['provider_reference']) : null;
-        if ($payment) {
-            $payments->verifyAndApply($payment, $event['event_id'] ?? null, $event['event_type'] ?? null);
+        if (!$payment) {
+            Logger::warning('payment.webhook', 'No matching payment was found for the provider event', ['provider' => $provider]);
+            return $isDpo ? $this->dpoWebhookResponse(false, 404) : Response::json(['received' => false], 404);
+        }
+        if ($isDpo && !hash_equals((string) $payment['public_id'], (string) ($event['company_reference'] ?? ''))) {
+            Logger::warning('payment.webhook', 'DPO callback company reference did not match the payment', ['payment' => $payment['public_id']]);
+            return $this->dpoWebhookResponse(false, 400);
+        }
+        $result = $payments->verifyAndApply($payment, $event['event_id'] ?? null, $event['event_type'] ?? null);
+        if ($isDpo) {
+            if (($result['status'] ?? '') === 'pending') {
+                return $this->dpoWebhookResponse(false, 503);
+            }
+            if (($result['status'] ?? '') !== 'successful') {
+                Logger::warning('payment.webhook', 'DPO callback did not pass server-side transaction verification', ['payment' => $payment['public_id']]);
+                return $this->dpoWebhookResponse(false, 400);
+            }
+            return $this->dpoWebhookResponse(true);
         }
         return Response::json(['received' => true]);
     }

@@ -10,6 +10,7 @@
    - `MAIL_DRIVER=mail` (or keep `log` until mail is set up) and `MAIL_FROM`
    - `DEVELOPER_EMAILS=you@example.com`
    - payment provider credentials
+   - Configure DPO Pay pushPayments callback URL as `https://your-domain/payments/webhook/dpo` in the merchant account
    - leave `DEMO_PAYMENTS_ALLOWED` unset or `false`
 4. Make `storage/` writable by the web user (`chmod -R 750 storage`, owner = web user).
 5. From SSH or the cPanel terminal, run:

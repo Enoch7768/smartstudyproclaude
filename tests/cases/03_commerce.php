@@ -1,6 +1,7 @@
 <?php
 
 use App\Integrations\Payments\DemoGateway;
+use App\Integrations\Payments\DpoGateway;
 use App\Services\CartService;
 use App\Services\PaymentService;
 use App\Services\OrderService;
@@ -137,3 +138,22 @@ T::ok(!empty($late['review_required']), 'late payment is flagged for manual revi
 T::eq(db()->value('SELECT failure_reason FROM payments WHERE id = ?', [$payment['id']]), 'paid_order_not_payable_manual_review', 'manual review reason is persisted');
 T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$order['id']]), 'cancelled', 'cancelled order is not silently reopened');
 T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', [$uid]), 0, 'late payment does not silently grant course access');
+
+
+T::group('DPO push payment callback validation');
+$dpo = new DpoGateway();
+$validDpoCallback = '<?xml version="1.0" encoding="utf-8"?><API3G><Result>000</Result><TransactionToken>token-123</TransactionToken><TransactionRef>payment-public-id</TransactionRef><TransactionApproval>approval-456</TransactionApproval><FraudAlert>000</FraudAlert></API3G>';
+$parsedDpo = $dpo->processWebhook([], $validDpoCallback);
+T::eq($parsedDpo['valid'], true, 'a structurally valid successful DPO callback is accepted for server verification');
+T::eq($parsedDpo['provider_reference'], 'token-123', 'DPO transaction token is extracted');
+T::eq($parsedDpo['company_reference'], 'payment-public-id', 'DPO company reference is extracted for payment ownership matching');
+T::eq($parsedDpo['event_type'], 'pushPayments', 'DPO push callback event is classified');
+T::ok(str_starts_with($parsedDpo['event_id'], 'dpo-'), 'DPO callback receives a deterministic idempotency reference');
+$badDpoResult = str_replace('<Result>000</Result>', '<Result>900</Result>', $validDpoCallback);
+T::eq($dpo->processWebhook([], $badDpoResult)['valid'], false, 'unpaid DPO callbacks are rejected');
+$badDpoFraud = str_replace('<FraudAlert>000</FraudAlert>', '<FraudAlert>006</FraudAlert>', $validDpoCallback);
+T::eq($dpo->processWebhook([], $badDpoFraud)['valid'], false, 'fraudulent DPO callbacks are rejected');
+$missingDpoReference = str_replace('<TransactionRef>payment-public-id</TransactionRef>', '', $validDpoCallback);
+T::eq($dpo->processWebhook([], $missingDpoReference)['valid'], false, 'DPO callbacks without a company reference are rejected');
+T::eq($dpo->processWebhook([], '<API3G><Result>000</API3G>')['valid'], false, 'malformed DPO callback XML is rejected');
+T::eq($dpo->processWebhook([], str_repeat('x', 16385))['valid'], false, 'oversized DPO callback bodies are rejected');

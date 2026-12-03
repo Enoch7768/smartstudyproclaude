@@ -13,6 +13,7 @@
 
 ## Not implemented
 
+
 - Reusable content blocks shared across pages (FR-CMS-004).
 - Email address verification at sign-up (tables exist; flow is not enforced).
 - Google sign-in.
