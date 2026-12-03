@@ -125,7 +125,7 @@ final class MediaService
                 ], 'id = ?', [$existing['id']]);
                 $db->run('DELETE FROM media_files WHERE id = ?', [$replacement['id']]);
             });
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             @unlink($newPath);
             db()->run('DELETE FROM media_files WHERE id = ?', [$replacement['id']]);
             throw new RuntimeException('The replacement could not be saved. The original file is unchanged.', 0, $e);
