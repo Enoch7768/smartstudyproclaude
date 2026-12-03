@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — CMS reusable block verification
+
+- Confirmed the reusable CMS block feature with 14 regression assertions covering cross-page references, published content propagation, revision references, deletion safety and authorization.
+- Latest CI run passed PHP lint, fresh migrations and all 479 automated assertions.
+
+
 ## 2026-12-03 — Shared reusable CMS content blocks
 
 - Added a reusable block library that lets administrators save existing page blocks and insert shared references on other pages.

@@ -4,7 +4,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 
 ## Result of the last run
 
-465 checks, 0 failures (2026-12-03; CI run [47146667381](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47146667381), commit `39373e4e50d9d39e2252fecc953b4537e7a2a7dd`).
+479 checks, 0 failures (2026-12-03; CI run [47147755200](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47147755200), commit `2e1cb6c34bd0a157a985ea0e3cce849527fc0ea2`).
 
 | Group | Checks | What it covers |
 | --- | ---: | --- |
@@ -20,6 +20,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 | Assessments | 30 | server-side grading, attempts, time limits, ownership and tampering |
 | Live sessions | 20 | meeting links, capacity, registration and attendance |
 | CMS | 19 | drafts, publishing, preview, revisions and restore |
+| CMS reusable blocks | 14 | shared library, cross-page references, live published updates, revision references, safe deletion and authorization |
 | Administration | 20 | course lifecycle and administrative actions |
 | AI companion | 16 | usage limits, retrieval, conversations and provider failure handling |
 | Diagnostics | 9 | access restrictions, health checks, support references and log redaction |

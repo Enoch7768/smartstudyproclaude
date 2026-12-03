@@ -3,7 +3,7 @@
 **Baseline date:** 3 December 2026  
 **Repository:** `Enoch7768/smartstudyproclaude`  
 **Branch:** `main`  
-**Baseline commit:** `39373e4e50d9d39e2252fecc953b4537e7a2a7dd`  
+**Baseline commit:** `2e1cb6c34bd0a157a985ea0e3cce849527fc0ea2`  
 **Specification sources:** PRD, TRD, SRS, App flow, UI/UX brief, BUILD_PLAN, implementation plan, architecture, database, security, testing, deployment, deviations and project brief.
 
 This is the working completion ledger. It separates implementation evidence from release verification. A passing automated test suite does not prove live-provider operation, visual acceptance, WCAG conformance or production deployment.
@@ -58,8 +58,8 @@ These distinctions prevent optional enhancements from being mistaken for mandato
 ## Current verification baseline
 
 - Latest verified commit: `39373e4e50d9d39e2252fecc953b4537e7a2a7dd`
-- CI run: [47146667381](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47146667381)
-- Result: PHP lint passed, fresh database migrations passed, **465 automated assertions passed, 0 failed**.
+- CI run: [47147755200](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47147755200)
+- Result: PHP lint passed, fresh database migrations passed, **479 automated assertions passed, 0 failed**.
 - This does not replace live provider, browser, accessibility, load, backup/restore or production-host testing. Those remain explicit release gates.
 
 ## Execution order from this ledger
