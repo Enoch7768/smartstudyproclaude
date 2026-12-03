@@ -67,6 +67,11 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.locator('[data-autosave-block]').first().locator('[data-position-value="right bottom"]').click();
     assert.equal(await page.locator('[data-autosave-block]').first().locator('[data-position-value-input]').inputValue(), 'right bottom');
     await page.locator('[data-autosave-status]').first().filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-preview-stage] iframe');
+      const image = frame && frame.contentDocument && frame.contentDocument.querySelector('.hero-m-bg');
+      return !!image && image.style.objectPosition === 'right bottom';
+    }, null, { timeout: 15000 });
     assert.equal(await draftFrame.locator('.hero-m-bg').evaluate(image => image.style.objectPosition), 'right bottom');
 
     const primaryLabel = draftFrame.locator('[data-cms-editable][data-cms-field="primary_label"]');
