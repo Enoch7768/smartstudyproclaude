@@ -108,6 +108,8 @@ return function (Router $r): void {
         $r->post('/media/{id}/delete', [MediaController::class, 'delete']);
 
         $r->get('/reports', [ReportController::class, 'index']);
+        $r->get('/storefront', [StorefrontController::class, 'edit']);
+        $r->post('/storefront', [StorefrontController::class, 'save']);
         $r->get('/settings', [SettingsController::class, 'edit']);
         $r->post('/settings', [SettingsController::class, 'update']);
     });

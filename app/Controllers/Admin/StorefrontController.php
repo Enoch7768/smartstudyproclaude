@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers\Admin;
+
+use App\Core\Controller;
+use App\Core\Request;
+use App\Core\Response;
+use App\Services\AuditService;
+use App\Services\StorefrontLayoutService;
+use RuntimeException;
+
+final class StorefrontController extends Controller
+{
+    public function edit(Request $r): Response
+    {
+        $svc = new StorefrontLayoutService();
+        page_title('Storefront editor');
+        return $this->view('admin/storefront', [
+            'catalogueLayout' => $svc->get('catalogue'),
+            'productLayout' => $svc->get('product'),
+        ], 'admin');
+    }
+
+    public function save(Request $r): Response
+    {
+        $svc = new StorefrontLayoutService();
+        try {
+            $svc->save('catalogue', (array) $r->post('catalogue_order', []), (array) $r->post('catalogue_visible', []));
+            $svc->save('product', (array) $r->post('product_order', []), (array) $r->post('product_visible', []));
+        } catch (RuntimeException $e) {
+            return $this->fail(['layout' => $e->getMessage()], $r->post, '/admin/storefront');
+        }
+        AuditService::admin('storefront.layout.update', 'storefront', null);
+        flash('success', 'Storefront layout saved.');
+        return $this->redirect('/admin/storefront');
+    }
+}

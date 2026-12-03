@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Support\Clock;
+use RuntimeException;
+
+final class StorefrontLayoutService
+{
+    private const DEFINITIONS = [
+        'catalogue' => [
+            'filters' => 'Search and filters',
+            'results' => 'Product results',
+        ],
+        'product' => [
+            'gallery' => 'Product image',
+            'description' => 'Product description',
+            'purchase' => 'Purchase and access panel',
+        ],
+    ];
+
+    public function get(string $type): array
+    {
+        $definitions = self::DEFINITIONS[$type] ?? null;
+        if (!$definitions) throw new RuntimeException('Unknown storefront layout.');
+        $stored = db()->value('SELECT setting_value FROM site_settings WHERE setting_key = ?', ['storefront_' . $type . '_layout']);
+        $decoded = is_string($stored) ? json_decode($stored, true) : null;
+        $order = is_array($decoded['order'] ?? null) ? $decoded['order'] : array_keys($definitions);
+        $visible = is_array($decoded['visible'] ?? null) ? $decoded['visible'] : array_keys($definitions);
+        $order = array_values(array_filter($order, fn ($id) => is_string($id) && array_key_exists($id, $definitions)));
+        foreach (array_keys($definitions) as $id) if (!in_array($id, $order, true)) $order[] = $id;
+        return array_map(fn ($id) => ['id' => $id, 'label' => $definitions[$id], 'visible' => in_array($id, $visible, true) || ($type === 'product' && $id === 'purchase')], $order);
+    }
+
+    public function save(string $type, array $order, array $visible): void
+    {
+        $definitions = self::DEFINITIONS[$type] ?? null;
+        if (!$definitions) throw new RuntimeException('Unknown storefront layout.');
+        $allowed = array_keys($definitions);
+        $order = array_values(array_map('strval', $order));
+        $sorted = $order;
+        $expected = $allowed;
+        sort($sorted);
+        sort($expected);
+        if (count($order) !== count($allowed) || count(array_unique($order)) !== count($order) || $sorted !== $expected) {
+            throw new RuntimeException('The storefront section order is invalid.');
+        }
+        $visible = array_values(array_intersect(array_map('strval', $visible), $allowed));
+        if ($type === 'product' && !in_array('purchase', $visible, true)) {
+            throw new RuntimeException('The purchase panel must remain available to customers.');
+        }
+        $key = 'storefront_' . $type . '_layout';
+        $value = json_encode(['order' => $order, 'visible' => $visible], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $now = Clock::nowUtc();
+        if (db()->value('SELECT 1 FROM site_settings WHERE setting_key = ?', [$key])) {
+            db()->update('site_settings', ['setting_value' => $value, 'value_type' => 'json', 'is_public' => 1, 'updated_at' => $now], 'setting_key = ?', [$key]);
+        } else {
+            db()->insert('site_settings', ['setting_key' => $key, 'setting_value' => $value, 'value_type' => 'json', 'is_public' => 1, 'updated_at' => $now]);
+        }
+    }
+}

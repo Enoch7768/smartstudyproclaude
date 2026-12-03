@@ -9,7 +9,7 @@ $links = [
     ['/admin/payments', 'Payments', 'card', false],
     ['/admin/reimbursements', 'Reimbursements', 'activity', false],
     ['/admin/users', 'Students', 'users', false],
-    ['/admin/pages', 'Pages', 'file', false],
+    ['/admin/pages', 'Pages', 'file', false],\n    ['/admin/storefront', 'Storefront', 'layout', false],
     ['/admin/media', 'Media', 'image', false],
     ['/admin/reports', 'Reports', 'chart', false],
     ['/admin/settings', 'Settings', 'tool', false],
