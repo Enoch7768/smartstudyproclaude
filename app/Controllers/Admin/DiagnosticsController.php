@@ -41,6 +41,24 @@ final class DiagnosticsController extends Controller
         ], 'admin');
     }
 
+    public function export(Request $r): Response
+    {
+        $logs = db()->all('SELECT level, category, message, support_reference, created_at FROM system_logs ORDER BY id DESC LIMIT 100');
+        foreach ($logs as &$log) {
+            $log['message'] = \App\Core\Logger::redactString((string) $log['message']);
+        }
+        unset($log);
+        $requests = db()->all('SELECT request_id, method, route, response_status, duration_ms, content_type, created_at FROM request_summaries ORDER BY id DESC LIMIT 100');
+        $response = Response::json([
+            'generated_at' => gmdate('Y-m-d H:i:s'),
+            'logs' => $logs,
+            'request_summaries' => $requests,
+        ]);
+        $response->header('Content-Disposition', 'attachment; filename="smartstudypro-diagnostics-' . gmdate('Ymd-His') . '.json"');
+        $response->header('Cache-Control', 'private, no-store');
+        return $response;
+    }
+
     private function checks(): array
     {
         $checks = [];

@@ -1,4 +1,4 @@
-<div class="page-head"><h1>Diagnostics</h1><span class="admin-tag">DEVELOPER</span></div>
+<div class="page-head"><h1>Diagnostics</h1><div class="actions"><a class="btn btn-sm" href="/admin/diagnostics/export">Download safe export</a><span class="admin-tag">DEVELOPER</span></div></div>
 <div class="alert alert-info"><?= icon('shield') ?><div>This area is restricted to developer accounts. Secrets, passwords, tokens and card data are never shown or logged. Request summaries contain route templates, status, timing and content type only; query strings, headers, request bodies and response bodies are not stored.</div></div>
 <h2 style="font-size:1.25rem">Health checks</h2>
 <div class="table-wrap" style="margin-bottom:2rem"><table class="table"><tbody><?php foreach ($checks as $c): ?><tr><td><?= $c['ok'] ? status_badge('successful') : status_badge('failed') ?></td><td><?= e($c['name']) ?></td><td class="small muted"><?= e($c['detail']) ?></td></tr><?php endforeach; ?></tbody></table></div>

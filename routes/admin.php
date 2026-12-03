@@ -109,5 +109,6 @@ return function (Router $r): void {
     });
     $r->group(['prefix' => '/admin', 'middleware' => ['developer']], function (Router $r) {
         $r->get('/diagnostics', [DiagnosticsController::class, 'index']);
+        $r->get('/diagnostics/export', [DiagnosticsController::class, 'export']);
     });
 };
