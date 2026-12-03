@@ -64,8 +64,10 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     const draftFrame = page.frameLocator('[data-preview-stage] iframe');
     const heroEditorBlock = page.locator('[data-sortable-block]').first();
     const canvasHeading = draftFrame.locator('[data-cms-editable][data-cms-field="heading"]').first();
+    await canvasHeading.click();
+    await page.waitForFunction(() => !!document.querySelector('[data-sortable-block]')?.open, null, { timeout: 5000 });
+    assert.equal(await heroEditorBlock.evaluate(element => element.open), true, 'clicking canvas text should open its matching block editor');
     await canvasHeading.dblclick();
-    assert.equal(await heroEditorBlock.evaluate(element => element.open), true, 'selecting canvas text should open its matching block editor');
     assert.equal(await canvasHeading.evaluate(element => element.isContentEditable), true, 'double-clicking canvas text should enable inline editing');
     const heroHeading = heroEditorBlock.locator('[name="c[heading]"]');
     await heroHeading.fill('A browser-edited learning promise');
