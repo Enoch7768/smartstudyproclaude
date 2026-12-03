@@ -112,14 +112,10 @@ final class DpoGateway implements PaymentGatewayInterface
         $result = trim((string) ($payload->Result ?? ''));
         $token = trim((string) ($payload->TransactionToken ?? ''));
         $companyReference = trim((string) ($payload->TransactionRef ?? ''));
-        $approval = trim((string) ($payload->TransactionApproval ?? ''));
-        $fraud = trim((string) ($payload->FraudAlert ?? ''));
         if (
             $result !== '000'
             || $token === ''
             || $companyReference === ''
-            || $approval === ''
-            || !in_array($fraud, ['000', '001', '003', '005'], true)
             || strlen($token) > 128
             || strlen($companyReference) > 128
             || strlen($approval) > 128
@@ -130,7 +126,7 @@ final class DpoGateway implements PaymentGatewayInterface
             'valid' => true,
             'provider_reference' => $token,
             'company_reference' => $companyReference,
-            'event_id' => 'dpo-' . hash('sha256', $token . '|' . $approval),
+            'event_id' => 'dpo-' . hash('sha256', $token),
             'event_type' => 'pushPayments',
         ];
     }

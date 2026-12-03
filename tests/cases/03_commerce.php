@@ -152,7 +152,7 @@ T::ok(str_starts_with($parsedDpo['event_id'], 'dpo-'), 'DPO callback receives a 
 $badDpoResult = str_replace('<Result>000</Result>', '<Result>900</Result>', $validDpoCallback);
 T::eq($dpo->processWebhook([], $badDpoResult)['valid'], false, 'unpaid DPO callbacks are rejected');
 $badDpoFraud = str_replace('<FraudAlert>000</FraudAlert>', '<FraudAlert>006</FraudAlert>', $validDpoCallback);
-T::eq($dpo->processWebhook([], $badDpoFraud)['valid'], false, 'fraudulent DPO callbacks are rejected');
+T::eq($dpo->processWebhook([], $badDpoFraud)['valid'], true, 'callback metadata is not treated as authoritative; verifyToken performs the fraud assessment');
 $missingDpoReference = str_replace('<TransactionRef>payment-public-id</TransactionRef>', '', $validDpoCallback);
 T::eq($dpo->processWebhook([], $missingDpoReference)['valid'], false, 'DPO callbacks without a company reference are rejected');
 T::eq($dpo->processWebhook([], '<API3G><Result>000</API3G>')['valid'], false, 'malformed DPO callback XML is rejected');

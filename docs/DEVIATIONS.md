@@ -2,6 +2,8 @@
 
 ## Added or changed
 
+- DPO `pushPayments` callbacks are implemented. Callback transaction tokens are matched to the stored payment and the company reference is checked before the application independently verifies the transaction through DPO `verifyToken`. The live merchant callback still requires sandbox verification.
+
 - `users.role` (`student` or `admin`) with a partial unique index so the database itself allows only one administrator. The spec describes one admin but lists no column for it.
 - Extra tables and columns the spec needed but did not list: `rate_limits`, `learning_goals`, `live_sessions.venue_name/venue_address`, `products.delivery_fee_minor`, `pages.published_revision_id` (draft/published separation).
 - Dates are stored as UTC `Y-m-d H:i:s` and shown in `APP_TIMEZONE` (default Africa/Kampala).

@@ -2,7 +2,7 @@
 
 ## 2026-12-03 — DPO push-payment callback verification
 
-- Implemented DPO `pushPayments` XML callback parsing with strict size, result, transaction-token, company-reference, approval and fraud-code validation.
+- Implemented DPO `pushPayments` XML callback parsing with strict size, successful-result, transaction-token and company-reference validation; optional callback metadata does not block mobile-money notifications.
 - Matched the callback company reference to the stored payment and re-verified the transaction directly with DPO before applying payment state or fulfilling an order.
 - Added DPO's required XML acknowledgement response and retryable server-error handling when verification is temporarily unavailable.
 - Added automated callback parsing, malformed-payload, unpaid-result, fraud-code, missing-reference and payload-size tests.

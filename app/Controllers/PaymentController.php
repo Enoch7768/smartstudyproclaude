@@ -126,7 +126,12 @@ final class PaymentController extends Controller
             Logger::warning('payment.webhook', 'DPO callback company reference did not match the payment', ['payment' => $payment['public_id']]);
             return $this->dpoWebhookResponse(false, 400);
         }
-        $result = $payments->verifyAndApply($payment, $event['event_id'] ?? null, $event['event_type'] ?? null);
+        try {
+            $result = $payments->verifyAndApply($payment, $event['event_id'] ?? null, $event['event_type'] ?? null);
+        } catch (Throwable $e) {
+            Logger::error('payment.webhook.apply', $e->getMessage(), ['provider' => $provider, 'payment' => $payment['public_id']], support_reference());
+            return $isDpo ? $this->dpoWebhookResponse(false, 503) : Response::json(['received' => false], 500);
+        }
         if ($isDpo) {
             if (($result['status'] ?? '') === 'pending') {
                 return $this->dpoWebhookResponse(false, 503);
