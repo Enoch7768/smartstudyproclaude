@@ -197,6 +197,82 @@
   update();
   window.addEventListener('scroll', update, { passive: true });
 
+  document.querySelectorAll('[data-layout-editor]').forEach(function (editor) {
+    var list = editor.querySelector('[data-layout-list]');
+    if (!list) return;
+    var dragged = null;
+    var sync = function () {
+      var rows = Array.prototype.slice.call(list.querySelectorAll('[data-layout-row]'));
+      rows.forEach(function (row, index) {
+        var up = row.querySelector('[data-layout-up]');
+        var down = row.querySelector('[data-layout-down]');
+        if (up) up.disabled = index === 0;
+        if (down) down.disabled = index === rows.length - 1;
+      });
+    };
+    list.addEventListener('click', function (event) {
+      var up = event.target.closest('[data-layout-up]');
+      var down = event.target.closest('[data-layout-down]');
+      if (!up && !down) return;
+      var row = event.target.closest('[data-layout-row]');
+      if (!row) return;
+      var sibling = up ? row.previousElementSibling : row.nextElementSibling;
+      if (!sibling) return;
+      list.insertBefore(up ? row : sibling, up ? sibling : row);
+      sync();
+    });
+    list.addEventListener('dragstart', function (event) {
+      var row = event.target.closest('[data-layout-row]');
+      if (!row || !event.target.closest('.ssp-admin-layout-handle')) { event.preventDefault(); return; }
+      dragged = row;
+      row.classList.add('is-dragging');
+      event.dataTransfer.effectAllowed = 'move';
+    });
+    list.addEventListener('dragover', function (event) {
+      if (!dragged) return;
+      var target = event.target.closest('[data-layout-row]');
+      if (!target || target === dragged) return;
+      event.preventDefault();
+      var rect = target.getBoundingClientRect();
+      list.insertBefore(dragged, event.clientY > rect.top + rect.height / 2 ? target.nextSibling : target);
+      sync();
+    });
+    list.addEventListener('dragend', function () {
+      if (dragged) dragged.classList.remove('is-dragging');
+      dragged = null;
+      sync();
+    });
+    list.querySelectorAll('.ssp-admin-layout-handle').forEach(function (handle) {
+      handle.addEventListener('pointerdown', function (event) {
+        if (event.button !== 0) return;
+        var row = handle.closest('[data-layout-row]');
+        if (!row) return;
+        event.preventDefault();
+        dragged = row;
+        row.classList.add('is-dragging');
+        if (handle.setPointerCapture) handle.setPointerCapture(event.pointerId);
+      });
+      handle.addEventListener('pointermove', function (event) {
+        if (!dragged || !handle.hasPointerCapture || !handle.hasPointerCapture(event.pointerId)) return;
+        var under = document.elementFromPoint(event.clientX,event.clientY);
+        var target = under && under.closest('[data-layout-row]');
+        if (!target || target === dragged || !list.contains(target)) return;
+        var rect = target.getBoundingClientRect();
+        list.insertBefore(dragged,event.clientY > rect.top + rect.height / 2 ? target.nextSibling : target);
+        sync();
+      });
+      var finish = function (event) {
+        if (dragged) dragged.classList.remove('is-dragging');
+        dragged = null;
+        if (handle.hasPointerCapture && handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+        sync();
+      };
+      handle.addEventListener('pointerup',finish);
+      handle.addEventListener('pointercancel',finish);
+    });
+    sync();
+  });
+
   document.querySelectorAll('[data-nav-editor]').forEach(function (editor) {
     var source = editor.querySelector('[data-nav-source]');
     var list = editor.querySelector('[data-nav-items]');

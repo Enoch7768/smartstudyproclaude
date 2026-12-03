@@ -537,3 +537,10 @@
 @media(max-width:480px){.ssp-student-content .ssp-learning-greeting{align-items:flex-start}.ssp-student-content .ssp-learning-greeting h1{font-size:2.25rem}.ssp-student-content .ssp-learning-metric{padding:13px 10px}.ssp-student-content .ssp-learning-metric:first-child,.ssp-student-content .ssp-learning-metric:nth-child(3){padding-left:0}.ssp-student-content .ssp-enrollment-row{grid-template-columns:22px minmax(0,1fr) 17px;gap:9px}.ssp-student-content .ssp-achievement-list{grid-template-columns:1fr}.ssp-student-content .ssp-achievement-item{padding:12px 0;border-right:0;border-bottom:1px solid var(--line)}.ssp-student-content .ssp-achievement-item:nth-child(n+3){border-top:0}.ssp-student-content .ssp-achievement-item:last-child{border-bottom:0}}
 @media(prefers-reduced-motion:reduce){.ssp-student-content .ssp-focus-link span{transition:none}}
 
+
+.ssp-catalogue-layout{display:flex;flex-direction:column;gap:2rem}
+.ssp-catalogue-layout-section{min-width:0}
+.ssp-product-layout{grid-template-rows:repeat(3,auto);row-gap:32px}
+.ssp-product-layout .ssp-product-description{margin-top:0}
+.ssp-product-layout .ssp-purchase-card{align-self:start}
+@media(max-width:720px){.ssp-product-layout{grid-template-columns:minmax(0,1fr)}.ssp-product-layout>*{grid-column:1!important;grid-row:auto!important}.ssp-product-layout .ssp-purchase-card{position:static;order:initial}}
