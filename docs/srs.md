@@ -787,7 +787,7 @@ The administrator MUST be able to manage permitted uploaded media through a sear
 
 ### FR-CMS-007 — Page Revisions
 
-The system SHOULD preserve page revisions.
+The system MUST preserve recoverable page revisions and allow the administrator to inspect and restore a prior revision without publishing it automatically.
 
 ### FR-CMS-008 — Page Builder Scope
 
@@ -799,7 +799,7 @@ The system MUST prevent arbitrary server-side code execution through page conten
 
 ### FR-CMS-010 — SEO Metadata
 
-The administrator SHOULD be able to manage supported page metadata.
+The administrator MUST be able to manage page titles, descriptions, indexability and supported canonical/social preview metadata.
 
 ### FR-CMS-011 — Page Starter Templates
 
