@@ -122,7 +122,7 @@
 
 /* Student workspace: clear learning priorities and calm application chrome */
 /* Student workspace — warm neutral learning environment */
-.ssp-student-shell{--bg:var(--surface-2);--surface:var(--surface);--surface-2:var(--surface-2);--surface-3:var(--surface-3);--ink:var(--heading);--muted:var(--muted);--line:var(--line);--line-strong:var(--line-strong);--primary:var(--primary);--primary-soft:var(--primary-soft);--accent:var(--accent);background:var(--bg);color:var(--ink)}
+.ssp-student-shell{--bg:var(--surface-2);--ink:var(--heading);background:var(--bg);color:var(--ink)}
 .ssp-student-sidebar{background:var(--surface-2);border-right:1px solid var(--line)}
 .ssp-student-sidebar>.brand{display:flex;align-items:center;min-height:78px;padding:1rem 1.15rem;border-bottom:1px solid var(--line)}
 .ssp-student-sidebar>.brand img{max-width:164px;height:auto;padding:0;background:transparent}
