@@ -121,6 +121,8 @@ final class PageService
         if (!$shared || !BlockRegistry::exists($shared['block_type'])) {
             throw new RuntimeException('Reusable block not found.');
         }
+        $this->beginDraftChange($pageId);
+        $this->beginDraftChange($pageId);
         $position = (int) db()->value('SELECT COALESCE(MAX(position), -1) + 1 FROM page_blocks WHERE page_id = ?', [$pageId]);
         $now = Clock::nowUtc();
         $id = db()->insert('page_blocks', [
@@ -133,12 +135,16 @@ final class PageService
             'updated_at' => $now,
         ]);
         $this->touch($pageId);
+        $this->finishDraftChange($pageId);
         return $id;
     }
 
     public function deleteReusableBlock(int $reusableId): void
     {
+        $pageIds = array_map('intval', array_column(db()->all('SELECT DISTINCT page_id FROM page_blocks WHERE reusable_block_id = ?', [$reusableId]), 'page_id'));
+        foreach ($pageIds as $pageId) $this->beginDraftChange($pageId);
         db()->run('DELETE FROM reusable_content_blocks WHERE id = ?', [$reusableId]);
+        foreach ($pageIds as $pageId) $this->finishDraftChange($pageId);
     }
 
     public function templates(): array
@@ -221,8 +227,10 @@ final class PageService
 
     public function updateMeta(int $id, array $data): void
     {
+        $this->beginDraftChange($id);
         $data['updated_at'] = Clock::nowUtc();
         db()->update('pages', $data, 'id = ?', [$id]);
+        $this->finishDraftChange($id);
     }
 
     public function addBlock(int $pageId, string $type, ?array $content = null): int
@@ -241,6 +249,7 @@ final class PageService
             'updated_at' => $now,
         ]);
         $this->touch($pageId);
+        $this->finishDraftChange($pageId);
         return $id;
     }
 
@@ -255,6 +264,10 @@ final class PageService
             return $errors;
         }
         $json = json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $historyPages = !empty($block['reusable_block_id'])
+            ? array_map('intval', array_column(db()->all('SELECT DISTINCT page_id FROM page_blocks WHERE reusable_block_id = ?', [(int) $block['reusable_block_id']]), 'page_id'))
+            : [$pageId];
+        foreach ($historyPages as $historyPageId) $this->beginDraftChange($historyPageId);
         $now = Clock::nowUtc();
         if (!empty($block['reusable_block_id'])) {
             $reusableId = (int) $block['reusable_block_id'];
@@ -267,6 +280,7 @@ final class PageService
             db()->update('page_blocks', ['content_json' => $json, 'updated_at' => $now], 'id = ?', [$blockId]);
             $this->touch($pageId);
         }
+        foreach ($historyPages as $historyPageId) $this->finishDraftChange($historyPageId);
         return [];
     }
 
@@ -281,12 +295,14 @@ final class PageService
         if (!$current || count($ordered) !== count($current) || count(array_unique($ordered)) !== count($ordered) || $a !== $b || in_array(0, $ordered, true)) {
             throw new RuntimeException('The block order is invalid. Refresh the editor and try again.');
         }
+        $this->beginDraftChange($pageId);
         db()->transaction(function (Database $db) use ($pageId, $ordered) {
             foreach ($ordered as $position => $blockId) {
                 $db->run('UPDATE page_blocks SET position = ?, updated_at = ? WHERE id = ? AND page_id = ?', [$position, Clock::nowUtc(), $blockId, $pageId]);
             }
         });
         $this->touch($pageId);
+        $this->finishDraftChange($pageId);
     }
 
     public function moveBlock(int $pageId, int $blockId, string $direction): void
@@ -302,18 +318,22 @@ final class PageService
             return;
         }
         [$ids[$index], $ids[$swap]] = [$ids[$swap], $ids[$index]];
+        $this->beginDraftChange($pageId);
         db()->transaction(function (Database $db) use ($ids, $pageId) {
             foreach ($ids as $pos => $id) {
                 $db->run('UPDATE page_blocks SET position = ? WHERE id = ? AND page_id = ?', [$pos, $id, $pageId]);
             }
         });
         $this->touch($pageId);
+        $this->finishDraftChange($pageId);
     }
 
     public function deleteBlock(int $pageId, int $blockId): void
     {
+        $this->beginDraftChange($pageId);
         db()->run('DELETE FROM page_blocks WHERE id = ? AND page_id = ?', [$blockId, $pageId]);
         $this->touch($pageId);
+        $this->finishDraftChange($pageId);
     }
 
     public function publish(int $pageId, ?int $userId): int
@@ -368,6 +388,7 @@ final class PageService
             throw new RuntimeException('Revision not found.');
         }
         $snapshot = json_decode($revision['content_snapshot_json'], true);
+        $this->beginDraftChange($pageId);
         db()->transaction(function (Database $db) use ($pageId, $snapshot) {
             $db->run('DELETE FROM page_blocks WHERE page_id = ?', [$pageId]);
             foreach (($snapshot['blocks'] ?? []) as $i => $block) {
@@ -387,6 +408,7 @@ final class PageService
             }
         });
         $this->touch($pageId);
+        $this->finishDraftChange($pageId);
     }
 
     public function delete(int $pageId): void
@@ -396,6 +418,108 @@ final class PageService
             throw new RuntimeException('The homepage cannot be deleted.');
         }
         db()->run('DELETE FROM pages WHERE id = ?', [$pageId]);
+    }
+
+
+    public function draftHistoryState(int $pageId): array
+    {
+        $position = (int) (db()->value('SELECT draft_history_position FROM pages WHERE id = ?', [$pageId]) ?? 0);
+        return [
+            'can_undo' => $position > 0 && (bool) db()->value('SELECT 1 FROM page_draft_history WHERE page_id = ? AND position = ?', [$pageId, $position - 1]),
+            'can_redo' => (bool) db()->value('SELECT 1 FROM page_draft_history WHERE page_id = ? AND position = ?', [$pageId, $position + 1]),
+        ];
+    }
+
+    public function undoDraft(int $pageId): bool
+    {
+        $position = (int) (db()->value('SELECT draft_history_position FROM pages WHERE id = ?', [$pageId]) ?? 0);
+        if ($position < 1) return false;
+        $row = db()->one('SELECT snapshot_json FROM page_draft_history WHERE page_id = ? AND position = ?', [$pageId, $position - 1]);
+        if (!$row) return false;
+        $this->applyDraftSnapshot($pageId, json_decode($row['snapshot_json'], true) ?: []);
+        db()->update('pages', ['draft_history_position' => $position - 1, 'updated_at' => Clock::nowUtc()], 'id = ?', [$pageId]);
+        return true;
+    }
+
+    public function redoDraft(int $pageId): bool
+    {
+        $position = (int) (db()->value('SELECT draft_history_position FROM pages WHERE id = ?', [$pageId]) ?? 0);
+        $row = db()->one('SELECT snapshot_json FROM page_draft_history WHERE page_id = ? AND position = ?', [$pageId, $position + 1]);
+        if (!$row) return false;
+        $this->applyDraftSnapshot($pageId, json_decode($row['snapshot_json'], true) ?: []);
+        db()->update('pages', ['draft_history_position' => $position + 1, 'updated_at' => Clock::nowUtc()], 'id = ?', [$pageId]);
+        return true;
+    }
+
+    private function beginDraftChange(int $pageId): void
+    {
+        if (db()->value('SELECT 1 FROM page_draft_history WHERE page_id = ? LIMIT 1', [$pageId])) return;
+        $snapshot = $this->draftSnapshot($pageId);
+        db()->insert('page_draft_history', [
+            'page_id' => $pageId,
+            'position' => 0,
+            'snapshot_json' => json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'created_at' => Clock::nowUtc(),
+        ]);
+        db()->update('pages', ['draft_history_position' => 0], 'id = ?', [$pageId]);
+    }
+
+    private function finishDraftChange(int $pageId): void
+    {
+        $position = (int) (db()->value('SELECT draft_history_position FROM pages WHERE id = ?', [$pageId]) ?? 0);
+        $snapshot = json_encode($this->draftSnapshot($pageId), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $current = db()->value('SELECT snapshot_json FROM page_draft_history WHERE page_id = ? AND position = ?', [$pageId, $position]);
+        if ($current === $snapshot) return;
+        db()->run('DELETE FROM page_draft_history WHERE page_id = ? AND position > ?', [$pageId, $position]);
+        $next = $position + 1;
+        db()->insert('page_draft_history', [
+            'page_id' => $pageId,
+            'position' => $next,
+            'snapshot_json' => $snapshot,
+            'created_at' => Clock::nowUtc(),
+        ]);
+        db()->update('pages', ['draft_history_position' => $next, 'updated_at' => Clock::nowUtc()], 'id = ?', [$pageId]);
+        db()->run('DELETE FROM page_draft_history WHERE page_id = ? AND position < ?', [$pageId, max(0, $next - 49)]);
+    }
+
+    private function draftSnapshot(int $pageId): array
+    {
+        $page = $this->find($pageId);
+        return [
+            'title' => $page['title'] ?? '',
+            'seo_title' => $page['seo_title'] ?? null,
+            'seo_description' => $page['seo_description'] ?? null,
+            'blocks' => $this->draftForRender($pageId),
+        ];
+    }
+
+    private function applyDraftSnapshot(int $pageId, array $snapshot): void
+    {
+        db()->transaction(function (Database $db) use ($pageId, $snapshot) {
+            $db->run('DELETE FROM page_blocks WHERE page_id = ?', [$pageId]);
+            $db->update('pages', [
+                'title' => (string) ($snapshot['title'] ?? ''),
+                'seo_title' => $snapshot['seo_title'] ?? null,
+                'seo_description' => $snapshot['seo_description'] ?? null,
+                'updated_at' => Clock::nowUtc(),
+            ], 'id = ?', [$pageId]);
+            foreach (($snapshot['blocks'] ?? []) as $index => $block) {
+                $type = (string) ($block['type'] ?? '');
+                if (!BlockRegistry::exists($type)) continue;
+                $reusableId = (int) ($block['reusable_id'] ?? 0);
+                if ($reusableId < 1 || !$db->value('SELECT 1 FROM reusable_content_blocks WHERE id = ?', [$reusableId])) $reusableId = null;
+                $now = Clock::nowUtc();
+                $db->insert('page_blocks', [
+                    'page_id' => $pageId,
+                    'block_type' => $type,
+                    'content_json' => json_encode($block['content'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'reusable_block_id' => $reusableId,
+                    'position' => $index,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+        });
     }
 
     private function touch(int $pageId): void
