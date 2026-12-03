@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — Safe diagnostics export
+
+- Added a developer-only JSON export containing the latest redacted system log summaries and safe request summaries.
+- Export omits log context, user identifiers, query strings, request headers, request bodies and response bodies; student access is denied.
+- Added six regression assertions for export shape, download headers, query privacy and authorization.
+- Latest CI passed PHP lint, fresh migrations and all 504 automated assertions.
+
+
 ## 2026-12-03 — Safe request summaries in diagnostics
 
 - Added request IDs and bounded summaries for failed or slow requests, storing route templates, status, duration and content type only.

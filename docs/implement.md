@@ -653,7 +653,7 @@ Deliverables:
 - Health checks.
 - Operational troubleshooting tools.
 
-**Implementation update — 3 December 2026:** The developer-only screen now includes health checks, support-reference log lookup, secret redaction, probable-cause hints and bounded summaries for failed or slow requests. Summaries contain a request ID, route template, response status, duration and content type only; request/response payloads, query values and headers are not stored. The table retains the latest 1,000 records. Safe diagnostic exports and real-production incident review remain outstanding.
+**Implementation update — 3 December 2026:** The developer-only screen now includes health checks, support-reference log lookup, secret redaction, probable-cause hints and bounded summaries for failed or slow requests. Summaries contain a request ID, route template, response status, duration and content type only; request/response payloads, query values and headers are not stored. The table retains the latest 1,000 records. Real-production incident review and validation of probable-cause usefulness remain outstanding.
 
 **Exit criteria:**
 
