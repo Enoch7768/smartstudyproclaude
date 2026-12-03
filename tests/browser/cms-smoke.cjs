@@ -75,10 +75,13 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.locator('[data-autosave-block]').first().locator('[data-position-value="right bottom"]').click();
     assert.equal(await page.locator('[data-autosave-block]').first().locator('[data-position-value-input]').inputValue(), 'right bottom');
     await page.locator('[data-autosave-status]').first().filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    const zoomField = heroEditorBlock.locator('[data-range-value]');
+    await zoomField.evaluate(input => { input.value = '125'; input.dispatchEvent(new Event('input', {bubbles:true})); input.dispatchEvent(new Event('change', {bubbles:true})); });
+    await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
     await page.waitForFunction(() => {
       const frame = document.querySelector('[data-preview-stage] iframe');
       const image = frame && frame.contentDocument && frame.contentDocument.querySelector('.hero-m-bg');
-      return !!image && image.style.objectPosition === 'right bottom';
+      return !!image && image.style.objectPosition === 'right bottom' && image.style.transform === 'scale(1.25)';
     }, null, { timeout: 15000 });
     assert.equal(await draftFrame.locator('.hero-m-bg').evaluate(image => image.style.objectPosition), 'right bottom');
 
