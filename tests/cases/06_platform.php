@@ -87,10 +87,10 @@ try {
 T::ok($auto, 'auto-creating a Zoom meeting without credentials fails with a clear message (no fake link)');
 
 T::group('CMS: drafts, publishing, revisions');
-[$validFocal, $validFocalErrors] = \\App\\Services\\BlockRegistry::sanitize('hero', ['heading' => 'A clear promise', 'image_position' => 'right bottom']);
+[$validFocal, $validFocalErrors] = \App\Services\BlockRegistry::sanitize('hero', ['heading' => 'A clear promise', 'image_position' => 'right bottom']);
 T::eq($validFocalErrors, [], 'hero focal point accepts a supported nine-point position');
 T::eq($validFocal['image_position'], 'right bottom', 'hero focal point is preserved by the block sanitizer');
-[$invalidFocal, $invalidFocalErrors] = \\App\\Services\\BlockRegistry::sanitize('image', ['image_position' => 'url(javascript:alert(1))']);
+[$invalidFocal, $invalidFocalErrors] = \App\Services\BlockRegistry::sanitize('image', ['image_position' => 'url(javascript:alert(1))']);
 T::ok(isset($invalidFocalErrors['image_position']), 'arbitrary CSS cannot be injected as an image focal point');
 T::fresh();
 make_user('boss@example.com', 'Boss', 'admin');
