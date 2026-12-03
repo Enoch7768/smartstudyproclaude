@@ -218,3 +218,20 @@
 .admin-shell .ssp-admin-content .ssp-admin-storefront-preview .ssp-admin-preview-toolbar{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-top:1px solid var(--admin-line)}
 .admin-shell .ssp-admin-content .ssp-admin-preview-toolbar button.is-active{border-color:var(--admin-navy);color:var(--admin-navy);background:var(--admin-paper)}
 @media(max-width:650px){.admin-shell .ssp-admin-content .ssp-admin-preview-toolbar{align-items:flex-start;flex-direction:column}.admin-shell .ssp-admin-content .ssp-admin-preview-stage[data-storefront-preview-stage]{min-height:360px;padding:.5rem}.admin-shell .ssp-admin-content .ssp-admin-preview-stage[data-storefront-preview-stage] iframe{height:520px}}
+
+.admin-shell .ssp-admin-content .ssp-admin-block-library-tools{display:grid;gap:.65rem;margin:.8rem 0}
+.admin-shell .ssp-admin-content .ssp-admin-block-library-tools .field{max-width:420px;margin:0}
+.admin-shell .ssp-admin-content .ssp-admin-block-filters{display:flex;flex-wrap:wrap;gap:.35rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-filters .btn.is-active{border-color:var(--admin-navy);color:var(--admin-navy);background:var(--admin-paper)}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice[hidden]{display:none}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview{display:flex;align-items:flex-end;gap:4px;height:68px;padding:8px;border:1px solid var(--admin-line);border-radius:7px;background:var(--admin-paper)}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview span{display:block;flex:1;height:35%;border-radius:3px;background:var(--admin-line-strong)}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview span:first-child{height:65%;background:var(--admin-navy)}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview span:last-child{height:48%;background:var(--admin-orange)}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="hero"]{align-items:center;flex-direction:column;justify-content:center}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="hero"] span{height:6px;max-width:70%}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="gallery"] span{height:70%}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="stats"] span{height:50%}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="quote"]{align-items:center}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="quote"] span:first-child{height:8px;flex:2}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="products"] span,.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="courses"] span{height:75%}

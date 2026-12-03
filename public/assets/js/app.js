@@ -385,6 +385,31 @@
     render();
   });
 
+  var blockSearch = document.querySelector('[data-block-search]');
+  var blockChoices = document.querySelectorAll('[data-cms-block-choice]');
+  var blockCategory = 'all';
+  var blockFilters = document.querySelectorAll('[data-block-category-filter]');
+  var filterBlockChoices = function () {
+    var query = blockSearch ? blockSearch.value.trim().toLowerCase() : '';
+    blockChoices.forEach(function (choice) {
+      var matchesCategory = blockCategory === 'all' || choice.getAttribute('data-block-category') === blockCategory;
+      var matchesQuery = !query || (choice.getAttribute('data-block-label') || '').indexOf(query) !== -1;
+      choice.hidden = !(matchesCategory && matchesQuery);
+    });
+  };
+  if (blockSearch) blockSearch.addEventListener('input', filterBlockChoices);
+  blockFilters.forEach(function (button) {
+    button.addEventListener('click', function () {
+      blockCategory = button.getAttribute('data-block-category-filter');
+      blockFilters.forEach(function (item) {
+        var active = item === button;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      filterBlockChoices();
+    });
+  });
+
   document.querySelectorAll('[data-media-select]').forEach(function (select) {
     select.addEventListener('change', function () {
       var wrap = select.parentElement.querySelector('[data-media-preview-wrap]');
