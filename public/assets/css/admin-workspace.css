@@ -203,3 +203,9 @@
 .admin-shell .ssp-admin-content .ssp-admin-layout-actions{display:flex;gap:.25rem}
 .admin-shell .ssp-admin-content .ssp-admin-storefront-save{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 @media(max-width:600px){.admin-shell .ssp-admin-content .ssp-admin-storefront-head{flex-direction:column}.admin-shell .ssp-admin-content .ssp-admin-layout-row{grid-template-columns:24px minmax(0,1fr) auto}.admin-shell .ssp-admin-content .ssp-admin-layout-visible{grid-column:2;grid-row:2}.admin-shell .ssp-admin-content .ssp-admin-layout-actions{grid-column:3;grid-row:1/3;flex-direction:column}.admin-shell .ssp-admin-content .ssp-admin-storefront-save{align-items:flex-start;flex-direction:column}}
+
+.admin-shell .ssp-admin-content .ssp-admin-media-row-actions{display:grid;gap:.5rem;min-width:160px}
+.admin-shell .ssp-admin-content .ssp-admin-media-row-actions form{display:grid;gap:.35rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-row-actions .field{margin:0}
+.admin-shell .ssp-admin-content .ssp-admin-media-row-actions .field span{font-size:.75rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-row-actions input[type=file]{max-width:190px;font-size:.75rem}
