@@ -405,6 +405,10 @@ T::eq($heroLayout['overlay_strength'], 'balanced', 'hero overlay strength is sto
 T::ok(isset($invalidHeroLayoutErrors['content_alignment'], $invalidHeroLayoutErrors['content_width'], $invalidHeroLayoutErrors['hero_height'], $invalidHeroLayoutErrors['overlay_strength']), 'hero visual settings reject arbitrary CSS and unlisted values');
 $heroLayoutHtml = App\Services\BlockRenderer::render([['id' => 93, 'type' => 'hero', 'content' => ['heading' => 'Build your future', 'content_alignment' => 'center', 'content_width' => 'wide', 'hero_height' => 'tall', 'overlay_strength' => 'balanced']]], true);
 T::contains($heroLayoutHtml, 'is-align-center is-width-wide is-height-tall is-overlay-balanced', 'hero preview renders validated layout classes');
+$sectionLayoutHtml = App\Services\BlockRenderer::render([['id' => 94, 'type' => 'text', 'content' => ['body' => 'A flexible section.', 'section_background' => 'soft', 'section_spacing' => 'spacious', 'section_width' => 'wide', 'section_alignment' => 'center']]], true);
+T::contains($sectionLayoutHtml, 'ssp-cms-layout-bg-soft ssp-cms-layout-spacing-spacious ssp-cms-layout-width-wide ssp-cms-layout-align-center', 'all block types render shared section design classes');
+$defaultPublicHtml = App\Services\BlockRenderer::render([['id' => 95, 'type' => 'text', 'content' => ['body' => 'Existing page content.']]], false);
+T::ok(!str_contains($defaultPublicHtml, 'ssp-cms-block-layout'), 'default public block markup remains unchanged');
 [$invalidImageSettings, $invalidImageErrors] = App\Services\BlockRegistry::sanitize('image', ['image_position' => 'arbitrary-css', 'image_fit' => 'javascript']);
 T::ok(isset($invalidImageErrors['image_position']) && isset($invalidImageErrors['image_fit']), 'image controls reject arbitrary style values');
 [$cleanStats, $statsErrors] = App\Services\BlockRegistry::sanitize('stats', ['items' => [['value' => '92%', 'label' => 'Completion']]]);
