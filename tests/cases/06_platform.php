@@ -378,10 +378,10 @@ T::contains((string) db()->value('SELECT content_json FROM page_blocks WHERE id 
 T::ok((new App\\Services\\PageService())->draftHistoryState($firstPage)['can_undo'], 'saved edits create a durable undo point');
 $undoDraft = $admin->post("/admin/pages/{$firstPage}/undo", [], ['Accept' => 'application/json']);
 T::eq($undoDraft->status, 200, 'administrator can undo a saved draft change');
-T::lacks((string) db()->value('SELECT content_json FROM page_blocks WHERE id = ?', [$builderIds[0]]), 'Autosaved headline', 'undo restores the previous saved block content');
+T::eq((int) db()->value("SELECT COUNT(*) FROM page_blocks WHERE page_id = ? AND content_json LIKE '%Autosaved headline%'", [$firstPage]), 0, 'undo restores the previous saved block content');
 $redoDraft = $admin->post("/admin/pages/{$firstPage}/redo", [], ['Accept' => 'application/json']);
 T::eq($redoDraft->status, 200, 'administrator can redo an undone draft change');
-T::contains((string) db()->value('SELECT content_json FROM page_blocks WHERE page_id = ? ORDER BY position, id LIMIT 1', [$firstPage]), 'Autosaved headline', 'redo reapplies the saved block content');
+T::eq((int) db()->value("SELECT COUNT(*) FROM page_blocks WHERE page_id = ? AND content_json LIKE '%Autosaved headline%'", [$firstPage]), 1, 'redo reapplies the saved block content');
 $invalidAutoSave = $admin->post("/admin/pages/{$firstPage}/blocks/{$builderIds[0]}", ['c' => ['heading' => str_repeat('x', 200), 'body' => 'invalid']], ['Accept' => 'application/json']);
 T::eq($invalidAutoSave->status, 422, 'autosave returns validation errors without redirecting');
 
