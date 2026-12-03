@@ -103,6 +103,27 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     });
     await page.locator('[data-autosave-status]').first().filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
 
+    await page.locator('[data-block-search]').fill('gallery');
+    const galleryChoice = page.locator('[data-cms-block-choice][data-block-type="gallery"]');
+    await galleryChoice.waitFor({ state: 'visible' });
+    await galleryChoice.locator('button[type="submit"]').click();
+    await page.waitForURL(url => url.pathname === '/admin/pages/' + pageId);
+    const galleryBlock = page.locator('[data-sortable-block]').last();
+    await galleryBlock.locator('summary').click();
+    await galleryBlock.locator('[data-media-picker-open]').first().click();
+    await page.locator('[data-media-picker]').waitFor({ state: 'visible' });
+    const gallerySearchResponse = page.waitForResponse(response => response.url().includes('/admin/media/search') && response.status() === 200);
+    await page.locator('[data-media-picker-search]').fill('smartstudypro-logo');
+    await gallerySearchResponse;
+    await page.locator('[data-media-picker-item][data-media-name="smartstudypro-logo.png"]').first().click();
+    await galleryBlock.locator('[name="c[items][0][alt]"]').fill('SmartStudyPro brand mark');
+    await galleryBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    await draftFrame.locator('.ssp-cms-gallery-item img').waitFor({ timeout: 15000 });
+    await draftFrame.locator('.ssp-cms-gallery-item [data-cms-image-edit="image"]').click();
+    await page.locator('[data-media-picker]').waitFor({ state: 'visible' });
+    assert.ok(await galleryBlock.locator('[name="c[items][0][image]"]').inputValue(), 'gallery canvas image control must target the correct item field');
+    await page.locator('[data-media-picker-close]').click();
+
     const undo = page.locator('[data-cms-history-action="undo"]');
     await undo.waitFor({ state: 'visible' });
     assert.equal(await undo.isDisabled(), false);
