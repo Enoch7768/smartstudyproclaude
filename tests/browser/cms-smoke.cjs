@@ -185,6 +185,13 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
       const container = frame && frame.contentDocument && frame.contentDocument.querySelector('.ssp-catalogue-layout');
       return !!container && container.querySelector('[data-storefront-section]')?.getAttribute('data-storefront-section') === 'results';
     }, null, { timeout: 10000 });
+    const filtersRow = page.locator('[data-storefront-layout="catalogue"] [data-layout-row]').filter({ hasText: 'Search and filters' });
+    await filtersRow.locator('input[type="checkbox"]').uncheck();
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-storefront-preview-stage] iframe');
+      const filters = frame && frame.contentDocument && frame.contentDocument.querySelector('[data-storefront-section="filters"]');
+      return !!filters && filters.hidden;
+    }, null, { timeout: 10000 });
     await page.locator('[data-storefront-preview-page]').filter({ hasText: 'Product detail' }).click();
     await storefrontFrame.locator('[data-storefront-copy="product_description_heading"]').waitFor({ timeout: 15000 });
     await page.locator('[data-storefront-copy-input="product_description_heading"]').fill('Unsaved product detail heading');
@@ -195,6 +202,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     }, null, { timeout: 10000 });
     await page.goto(baseUrl + '/products');
     await page.getByRole('heading', { name: 'Books and materials for your next lesson' }).waitFor({ timeout: 10000 });
+    await page.locator('.ssp-catalogue-filters').waitFor({ state: 'visible' });
 
     assert.deepEqual(pageErrors.concat(consoleErrors), [], 'CMS browser flow must not emit browser errors');
     process.stdout.write('CMS browser acceptance passed: upload, page creation, responsive draft preview, section insertion, canvas text and image editing, image search, autosave, undo/redo and publishing.\n');
