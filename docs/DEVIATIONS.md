@@ -8,7 +8,7 @@
 - Extra tables and columns the spec needed but did not list: `rate_limits`, `learning_goals`, `live_sessions.venue_name/venue_address`, `products.delivery_fee_minor`, `pages.published_revision_id` (draft/published separation).
 - Dates are stored as UTC `Y-m-d H:i:s` and shown in `APP_TIMEZONE` (default Africa/Kampala).
 - Delivery fee is charged once per physical product line, not per unit.
-- The CMS builder moves blocks with up/down buttons rather than drag and drop, and forms are saved block by block.
+- The first CMS editor used up/down controls and save-per-block forms. The product owner has explicitly elevated a Wix/Spotify-quality visual CMS to P0. Drag-and-drop ordering and an embedded responsive draft preview are now being implemented; inline live editing, visual media picker, autosave/undo-redo and browser acceptance remain outstanding.
 - Tests use a small custom runner instead of PHPUnit, to keep the project free of Composer dependencies. A GitHub Actions workflow runs it.
 - Hybrid courses are not eligible for reimbursement because they include a physical part. Only fully online courses (app and live online) are.
 - Free courses go through the same cart and checkout path (no payment step) so there is one enrolment route.
@@ -20,7 +20,7 @@
 - Email address verification at sign-up (tables exist; flow is not enforced; SRS classifies this as SHOULD, not MUST).
 - Google sign-in.
 - Automatic provider refunds through PayPal or DPO. The PRD/SRS require an auditable online-activity reimbursement workflow, not automatic gateway refund execution.
-- Drag-and-drop page builder and an image picker with thumbnails. The SRS requires a visual page builder, but does not prescribe drag-and-drop as the interaction model or require image thumbnails.
+- A complete production-grade visual CMS is not yet finished. Drag-and-drop and responsive embedded preview are in progress; visual media thumbnails/picker, inline editing, autosave/undo-redo and comprehensive browser verification remain.
 - SMTP email client.
 - Saved-address book management page (an address can be saved at checkout).
 - Course reviews and ratings, coupons and discounts, tax rules.

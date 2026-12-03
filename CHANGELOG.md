@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — CMS priority raised to P0
+
+- Product owner explicitly elevated the visual CMS/page builder to release-critical priority, overriding its former P1 schedule.
+- PRD, SRS, implementation plan and traceability now require a polished visual canvas, drag-and-drop composition, responsive preview, visual media library and safe publishing workflow.
+- Initial implementation adds validated server-side full-order persistence, visual drag handles, and embedded desktop/tablet/mobile draft preview. Full live-editing and media workflows remain planned acceptance gates.
+
+
 ## 2026-12-03 — Light/dark theme contrast corrections
 
 - Corrected admin primary-button foregrounds to use the theme-aware `--on-primary` token, preventing pale dark-theme buttons from retaining white text.

@@ -30,6 +30,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 | Safe diagnostics summaries | 11 | request IDs, route-template capture, response status, duration, content type and query/body privacy |
 | Safe diagnostics export | 6 | developer-only JSON export, structured summaries, redacted logs, no query/body leakage and student denial |
 | Theme contrast | 21 | light/dark text and control contrast, focus indicators, theme-aware admin button text and accessible focus states |
+| CMS visual builder | pending CI | secure full-order persistence, invalid/duplicate order rejection, admin-only access, drag handles and embedded responsive draft preview |
 
 Also done by hand against the running server: HTML structure and accessibility scan (one h1, labels, alt text, unique ids, no inline scripts or handlers) on public, student and admin pages; probes for exposed files and path traversal; cookie flags and response headers.
 

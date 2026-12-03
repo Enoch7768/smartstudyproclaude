@@ -594,9 +594,23 @@ Deliverables:
 - Reusable content blocks.
 - Content revisions where supported.
 
-**Visual page builder**
+**Visual page builder — P0 release-critical by explicit product-owner priority override**
 
-The page builder should work across eligible pages throughout the public website and other approved editable content surfaces.
+The page builder MUST work across eligible public website pages and approved editable content surfaces. The required quality bar is a professional visual publishing workflow comparable in polish and responsiveness to leading visual publishing tools.
+
+Required capabilities:
+- Visual draft canvas and accurate embedded preview.
+- Drag-and-drop section placement/reordering with keyboard alternatives.
+- Responsive desktop/tablet/mobile preview.
+- Searchable visual block/section library.
+- Inline editing for supported content.
+- Visual media picker with thumbnails, upload and alt text.
+- Autosave or robust unsaved-change protection.
+- Undo/redo and recoverable page revisions.
+- Preview, validation and controlled publish/unpublish.
+- Reusable shared sections with clear editing scope.
+
+The developer terminal, diagnostics, security-sensitive application interfaces and system-controlled functionality remain excluded. Controlled components and validated content structures are mandatory; arbitrary PHP and unrestricted JavaScript must never execute.
 
 It must not provide editing access to:
 
@@ -797,7 +811,7 @@ The following priority order should guide development when time or resources are
 | Priority | Features |
 |---|---|
 | P0 — Essential | Foundation, security, authentication, public website, courses, learning, commerce, payments, admin |
-| P1 — Important | Live learning, physical learning, digital entitlements, CMS, page builder, notifications, certificates |
+| P1 — Important | Live learning, physical learning, digital entitlements, notifications, certificates |
 | P2 — Enhancement | AI companion enhancements, advanced analytics, additional themes, advanced diagnostics |
 
 P0 does not mean that security, privacy, or accessibility can be postponed. These are cross-cutting requirements and must be addressed from the beginning.
@@ -825,7 +839,7 @@ Some modules cannot be implemented reliably until their foundations exist.
 | AI companion | Authentication, server configuration |
 | Notifications | User accounts, event-producing modules |
 | CMS | Routing, database, storage, frontend foundation |
-| Page builder | CMS, page templates, content validation |
+| Page builder | CMS, page templates, content validation, media library, responsive preview and revision controls |
 | Diagnostics | Logging, configuration, authorization |
 | Deployment | All release-critical modules |
 
@@ -844,7 +858,8 @@ Milestones represent completed, testable outcomes rather than arbitrary dates.
 | M6 | Digital and physical commerce operational |
 | M7 | Payments and financial workflows operational |
 | M8 | AI, notifications, and certificates operational |
-| M9 | Administration, CMS, and page builder operational |
+| M9 | Administration and core CMS operational |
+| M9A | P0 visual CMS builder, drag-and-drop, live preview and visual media library accepted |
 | M10 | Diagnostics and operational tooling operational |
 | M11 | Quality assurance completed |
 | M12 | Production release approved |

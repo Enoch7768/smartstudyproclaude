@@ -693,19 +693,20 @@ It must not depend on Legacy Cockpit or an external CMS runtime.
 
 The page builder should work across the entire public website and relevant administrative content surfaces, with the developer terminal excluded.
 
-Expected capabilities:
+Expected capabilities (release-critical):
 
-- Visual page editing.
-- Section management.
-- Text editing.
-- Image management.
-- Content rearrangement.
-- Preview.
-- Publication controls.
-- Reusable components.
-- Responsive layout support.
+- A true visual canvas with an accurate draft preview beside the editing controls.
+- Drag-and-drop section placement and reordering, with keyboard-accessible alternatives.
+- Inline text and image editing where the selected block supports it.
+- A searchable section/block library with clear previews and useful starting layouts.
+- Media-library browsing, image thumbnails, upload, alt text and safe replacement.
+- Desktop, tablet and mobile preview modes.
+- Reusable components with clear shared-versus-local editing behavior.
+- Draft autosave or explicit unsaved-change protection, undo/redo and recoverable revisions.
+- Page-level SEO, navigation and publication controls.
+- Clear publishing status, validation and a safe preview-before-publish workflow.
 
-The page builder must respect the existing SmartStudyPro design system.
+The editing experience must feel like a professional visual publishing product: fast, precise, visually engaging and predictable. Wix/Spotify-level quality is the product bar, not a request to copy their proprietary interfaces. The builder must respect the existing SmartStudyPro design system and must not expose arbitrary PHP or unrestricted JavaScript.
 
 ---
 

@@ -767,7 +767,7 @@ The administrator MUST be able to create, edit, publish, unpublish and archive p
 
 ### FR-CMS-002 — Visual Page Builder
 
-The system MUST provide a visual page-building experience.
+The system MUST provide a professional visual page-building experience with a draft canvas, drag-and-drop section placement/reordering, inline editing for supported content, and keyboard-accessible alternatives. The editor MUST protect unsaved changes and MUST keep the draft preview synchronized after saved edits and reordering. The page builder is a P0 release requirement by explicit product-owner priority override.
 
 ### FR-CMS-003 — Content Blocks
 
@@ -779,11 +779,11 @@ The administrator MUST be able to preview changes before publication.
 
 ### FR-CMS-005 — Responsive Preview
 
-The page builder SHOULD support desktop, tablet and mobile previews.
+The page builder MUST support desktop, tablet and mobile preview modes with accurate viewport widths. This is P0 release-critical.
 
 ### FR-CMS-006 — Media Library
 
-The administrator MUST be able to manage permitted uploaded media.
+The administrator MUST be able to manage permitted uploaded media through a searchable visual library with image thumbnails, upload, alt-text editing and safe replacement. This is P0 release-critical.
 
 ### FR-CMS-007 — Page Revisions
 
@@ -1579,6 +1579,7 @@ Every mandatory requirement should be traceable to at least one implementation m
 ## P0 — Release Critical
 
 - Authentication and authorization.
+- Complete visual CMS/page builder, drag-and-drop section composition, responsive draft preview and visual media library (explicit product-owner priority override).
 - Course discovery and enrollment.
 - Lesson access and progress.
 - Product purchasing.
@@ -1597,7 +1598,6 @@ Every mandatory requirement should be traceable to at least one implementation m
 - Certificates.
 - Live sessions.
 - Physical fulfillment.
-- CMS page builder.
 - Notifications.
 - Reimbursement workflow.
 - AI companion.
