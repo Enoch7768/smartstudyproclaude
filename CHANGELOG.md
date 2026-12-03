@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — Light/dark theme contrast corrections
+
+- Corrected admin primary-button foregrounds to use the theme-aware `--on-primary` token, preventing pale dark-theme buttons from retaining white text.
+- Updated keyboard focus indicators and form-focus borders to use accessible theme focus tokens; the light focus color now meets 3:1 non-text contrast.
+- Added 21 automated checks for WCAG AA text contrast, focus contrast and admin control token usage.
+- Latest CI passed PHP lint, fresh migrations and all 525 automated assertions.
+
+
 ## 2026-12-03 — Safe diagnostics export
 
 - Added a developer-only JSON export containing the latest redacted system log summaries and safe request summaries.

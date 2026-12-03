@@ -671,6 +671,14 @@ Animations must never interfere with reading, form submission, navigation or lea
 
 Target WCAG 2.2 AA.
 
+Contrast acceptance thresholds:
+
+- Normal text: at least 4.5:1 against its rendered background.
+- Large text: at least 3:1.
+- Focus indicators and meaningful non-text controls: at least 3:1 against adjacent colors.
+- These thresholds apply in both light and dark themes and to the actual component states, not only the root palette.
+- Components must use the matching foreground tokens (such as `--on-primary` and `--on-accent`) rather than hard-coded white or black text on theme-dependent backgrounds.
+
 Requirements:
 
 - Semantic HTML.

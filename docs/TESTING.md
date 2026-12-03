@@ -4,7 +4,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 
 ## Result of the last run
 
-504 checks, 0 failures (2026-12-03; CI run [47149972823](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47149972823), commit `c56afd8e12917358187a45bc9f3466efcda2d1d2`).
+525 checks, 0 failures (2026-12-03; CI run [47151003169](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47151003169), commit `4e512d2fe57b57c2656ef3547da57aa5f60cd57d`).
 
 | Group | Checks | What it covers |
 | --- | ---: | --- |
@@ -29,6 +29,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 | Scheduled reminders | 8 | 24-hour and one-hour session reminders, weekly learning reminders, private-link protection and idempotent dispatch |
 | Safe diagnostics summaries | 11 | request IDs, route-template capture, response status, duration, content type and query/body privacy |
 | Safe diagnostics export | 6 | developer-only JSON export, structured summaries, redacted logs, no query/body leakage and student denial |
+| Theme contrast | 21 | light/dark text and control contrast, focus indicators, theme-aware admin button text and accessible focus states |
 
 Also done by hand against the running server: HTML structure and accessibility scan (one h1, labels, alt text, unique ids, no inline scripts or handlers) on public, student and admin pages; probes for exposed files and path traversal; cookie flags and response headers.
 

@@ -3,7 +3,7 @@
 **Baseline date:** 3 December 2026  
 **Repository:** `Enoch7768/smartstudyproclaude`  
 **Branch:** `main`  
-**Baseline commit:** `c56afd8e12917358187a45bc9f3466efcda2d1d2`  
+**Baseline commit:** `4e512d2fe57b57c2656ef3547da57aa5f60cd57d`  
 **Specification sources:** PRD, TRD, SRS, App flow, UI/UX brief, BUILD_PLAN, implementation plan, architecture, database, security, testing, deployment, deviations and project brief.
 
 This is the working completion ledger. It separates implementation evidence from release verification. A passing automated test suite does not prove live-provider operation, visual acceptance, WCAG conformance or production deployment.
@@ -38,7 +38,7 @@ This is the working completion ledger. It separates implementation evidence from
 | AI privacy and memory | Privacy direction agreed in project work; migrations 017–018 | Personalization and long-term memory default off; explicit user-managed learning memories, user-scoped editing/deletion and consent-gated context are tested | Implemented / automated coverage | Browser review of consent controls and data disclosure; verify privacy-policy copy with the product owner/legal reviewer |
 | Administration and reporting | PRD admin scope; SRS FR-ADM-001–012; App flow 12 | Single-admin model, CRUD surfaces, orders, payments, sessions, students, CMS, reports and audit actions are present; smoke and lifecycle tests cover key routes | Implemented / automated coverage | Browser review of operational density, destructive confirmations, exports and every admin editor |
 | Developer diagnostics | PRD diagnostics; SRS FR-DEV-001–008; implementation plan Phase 12 | Developer-only access, support references, structured logs, secret redaction, DB integrity, migration, storage and extension health checks, probable-cause hints and safe slow/error request summaries are implemented and tested | Partial | Verify probable-cause usefulness against real failures; verify probable-cause usefulness against real production incidents and ensure exports remain free of private payloads |
-| Design system and accessibility | PRD visual/accessibility principles; SRS NFR-ACC-001–006; UI/UX brief; BUILD_PLAN | Shared SmartStudyPro design foundation and responsive/dark styles are applied across the 79-view inventory; keyboard focus, labels and reduced-motion patterns have source-level work | Blocked verification | Real browser/device review for phone, tablet, laptop, desktop and foldable widths; verify light/dark contrast, keyboard-only flows, screen readers and WCAG 2.2 AA |
+| Design system and accessibility | PRD visual/accessibility principles; SRS NFR-ACC-001–006; UI/UX brief; BUILD_PLAN | Shared SmartStudyPro design foundation and responsive/dark styles are applied across the 79-view inventory; automated token checks verify light/dark text contrast, theme-aware admin buttons and 3:1 focus indicators | Partial / blocked verification | Real browser/device review for phone, tablet, laptop, desktop and foldable widths; verify all component combinations, keyboard-only flows, screen readers and WCAG 2.2 AA |
 | Security and privacy | SRS NFR-SEC, NFR-PRIV; SECURITY.md | Automated tests cover authorization, CSRF, ownership, upload safety, payment replay, session controls and secret/log redaction | Partial | Independent security review and full negative testing across every route and file-delivery path; review retention/deletion policy |
 | Reliability, performance and recovery | TRD §§21–23; SRS NFR-REL and NFR-PERF; DATABASE.md; DEPLOYMENT.md | Migrations, transactional workflows, SQLite integrity checks, backup tooling and local test harness exist | Partial / blocked verification | Perform backup-and-restore drill, load/concurrency tests, cPanel/Apache deployment test and production recovery exercise |
 | Release and operations | Implementation plan Phases 13–14; DEPLOYMENT.md | CI validates lint, fresh migrations and automated tests; deployment and production checklists exist | Partial / blocked verification | Complete provider sandboxes, browser/accessibility review, backup restore, production diagnostics and end-to-end release sign-off |
@@ -58,8 +58,8 @@ These distinctions prevent optional enhancements from being mistaken for mandato
 ## Current verification baseline
 
 - Latest verified commit: `39373e4e50d9d39e2252fecc953b4537e7a2a7dd`
-- CI run: [47149972823](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47149972823)
-- Result: PHP lint passed, fresh database migrations passed, **504 automated assertions passed, 0 failed**.
+- CI run: [47151003169](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47151003169)
+- Result: PHP lint passed, fresh database migrations passed, **525 automated assertions passed, 0 failed**.
 - This does not replace live provider, browser, accessibility, load, backup/restore or production-host testing. Those remain explicit release gates.
 
 ## Execution order from this ledger
