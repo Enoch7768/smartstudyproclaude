@@ -111,6 +111,24 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
       return !!block && block.classList.contains('ssp-cms-layout-bg-soft');
     }, null, { timeout: 15000 });
 
+    await heroEditorBlock.locator('[name="c[mobile_section_width]"]').selectOption('full');
+    await heroEditorBlock.locator('[name="c[mobile_section_spacing]"]').selectOption('compact');
+    await heroEditorBlock.locator('[name="c[mobile_section_alignment]"]').selectOption('center');
+    await heroEditorBlock.locator('[name="c[mobile_section_visibility]"]').selectOption('hide');
+    await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    await page.locator('[data-preview-width="mobile"]').click();
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-preview-stage] iframe');
+      const block = frame && frame.contentDocument && frame.contentDocument.querySelector('[data-cms-block-type="hero"]');
+      return !!block && frame.contentDocument.documentElement.clientWidth <= 650 && block.classList.contains('ssp-cms-layout-mobile-width-full') && getComputedStyle(block).display === 'none';
+    }, null, { timeout: 15000 });
+    await page.locator('[data-preview-width="desktop"]').click();
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-preview-stage] iframe');
+      const block = frame && frame.contentDocument && frame.contentDocument.querySelector('[data-cms-block-type="hero"]');
+      return !!block && getComputedStyle(block).display !== 'none';
+    }, null, { timeout: 15000 });
+
     const primaryLabel = draftFrame.locator('[data-cms-editable][data-cms-field="primary_label"]');
     await primaryLabel.dblclick();
     await primaryLabel.fill('Explore learning');
