@@ -68,7 +68,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     const heroEditorBlock = page.locator('[data-sortable-block][data-block-id="' + canvasBlockId + '"]');
     assert.equal(await heroEditorBlock.count(), 1, 'editable preview text must map to exactly one editor block');
     await canvasHeading.click();
-    await page.waitForFunction(() => !!document.querySelector('[data-sortable-block]')?.open, null, { timeout: 5000 });
+    await page.waitForFunction(id => !!document.querySelector('[data-sortable-block][data-block-id="' + id + '"]')?.open, canvasBlockId, { timeout: 5000 });
     assert.equal(await heroEditorBlock.evaluate(element => element.open), true, 'clicking canvas text should open its matching block editor');
     await canvasHeading.dblclick();
     assert.equal(await canvasHeading.evaluate(element => element.isContentEditable), true, 'double-clicking canvas text should enable inline editing');
@@ -79,7 +79,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
 
     await heroEditorBlock.locator('[data-position-value="right bottom"]').click();
     assert.equal(await heroEditorBlock.locator('[data-position-value-input]').inputValue(), 'right bottom');
-    await page.locator('[data-autosave-status]').first().filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
     const zoomField = heroEditorBlock.locator('[data-range-value]');
     await zoomField.evaluate(input => { input.value = '125'; input.dispatchEvent(new Event('input', {bubbles:true})); input.dispatchEvent(new Event('change', {bubbles:true})); });
     await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
