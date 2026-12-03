@@ -120,6 +120,11 @@
 }
 
 
+/* Mobile workspace navigation: fit dynamic viewport heights and safe-area insets. */
+@media(max-width:960px){
+ .ssp-admin-shell .ssp-admin-sidebar,.ssp-student-shell .ssp-student-sidebar{height:100vh;height:100dvh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:max(1rem,env(safe-area-inset-bottom))}
+}
+
 /* Student workspace: clear learning priorities and calm application chrome */
 /* Student workspace — warm neutral learning environment */
 .ssp-student-shell{--bg:var(--surface-2);--ink:var(--heading);background:var(--bg);color:var(--ink)}
