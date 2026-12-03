@@ -38,6 +38,13 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     assert.equal(await page.locator('[data-preview-stage]').getAttribute('data-viewport'), 'mobile');
     await page.frameLocator('[data-preview-stage] iframe').locator('.preview-banner').waitFor({ timeout: 15000 });
 
+    const draftFrame = page.frameLocator('[data-preview-stage] iframe');
+    await draftFrame.locator('[data-cms-editable][data-cms-field="heading"]').first().dblclick();
+    const heroHeading = page.locator('[data-autosave-block]').first().locator('[name="c[heading]"]');
+    await heroHeading.fill('A browser-edited learning promise');
+    await page.locator('[data-autosave-status]').first().filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    assert.equal(await heroHeading.inputValue(), 'A browser-edited learning promise');
+
     await page.locator('[data-block-search]').fill('statistics');
     const statsChoice = page.locator('[data-cms-block-choice][data-block-type="stats"]');
     await statsChoice.waitFor({ state: 'visible' });
