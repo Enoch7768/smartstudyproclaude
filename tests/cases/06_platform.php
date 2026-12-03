@@ -354,6 +354,7 @@ T::contains($admin->body(), 'data-preview-width="tablet"', 'page editor includes
 T::contains($admin->body(), 'data-preview-width="mobile"', 'page editor includes responsive mobile preview');
 $admin->get("/admin/pages/{$firstPage}/preview");
 T::eq($admin->last->status, 200, 'draft preview is available to the administrator');
+$admin->get("/admin/pages/{$firstPage}");
 T::contains($admin->body(), 'data-autosave-block', 'block editor enables background autosave');
 T::contains($admin->body(), 'ssp-admin-block-library-grid', 'page editor presents a visual section library');
 T::contains($admin->body(), 'Add a section', 'section library is clearly labelled');
