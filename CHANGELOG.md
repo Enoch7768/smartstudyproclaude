@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-03 — Visual CMS editing and media workflow expanded
+
+- Added a searchable image-library dialog with thumbnails, filename/description search, preview, clear-selection and upload/manage entry points.
+- Added safe media replacement. The media record keeps its stable public ID, so existing page/product references remain valid; replacements must pass the original category's upload validation.
+- Added drag-and-drop section insertion from the block palette onto the draft canvas, while preserving keyboard-operable add controls.
+- Added rich-text formatting controls for bold, italic, links and lists; preview editing routes rich text to the toolbar to avoid flattening markup.
+- Expanded the controlled section library with statistics, gallery and editorial quote blocks.
+- Added configurable related-resource sections and a responsive storefront preview for catalogue/product detail.
+- Added regression coverage for media replacement, section insertion, rich-text tools, expanded blocks and storefront safety.
+- CI passed lint, fresh migrations and all 628 assertions (run [47166093840](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47166093840)).
+- Remaining P0 acceptance: complete visual storefront composition, image crop/focal-point controls, unsaved storefront-layout preview, and real-browser/device verification.
+
+
 ## 2026-12-03 — Configurable commerce storefront layouts
 
 - Added a dedicated storefront editor for catalogue and product-detail section ordering and visibility.

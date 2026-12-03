@@ -614,6 +614,8 @@ Required capabilities:
 
 The developer terminal, diagnostics, security-sensitive application interfaces and system-controlled functionality remain excluded. Controlled components and validated content structures are mandatory; arbitrary PHP and unrestricted JavaScript must never execute.
 
+**Verified CMS milestone — 3 December 2026:** the implementation now includes drag-and-drop section insertion/reordering, searchable thumbnail media picker, stable-ID media replacement, rich-text tools, supported inline editing, autosave, durable undo/redo, responsive draft preview, three additional section types (statistics, gallery and quote), and a responsive storefront preview. CI run 47166093840 passed with 628 assertions. This is not final acceptance: full storefront composition, image crop/focal-point controls and real-browser/device verification remain open.
+
 It must not provide editing access to:
 
 - Developer terminal.

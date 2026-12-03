@@ -4,7 +4,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 
 ## Result of the last run
 
-620 checks, 0 failures (2026-12-03; CI run [47165033406](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47165033406), commit `f3df68366c68692cd96ee8016c328770feedd37d`).
+628 checks, 0 failures (2026-12-03; CI run [47166093840](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47166093840), commit `57f32b138b208a8871d5af5f93cc908f73fab185`).
 
 | Group | Checks | What it covers |
 | --- | ---: | --- |
@@ -14,7 +14,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 | DPO callbacks | 10 | successful-result parsing, token/reference extraction, idempotency, invalid results, missing references, malformed and oversized XML |
 | Physical products | 24 | stock reservation, contention, cancellation, delivery and fulfilment |
 | Digital products | 15 | read/download entitlements, authorized delivery and revocation |
-| Media uploads | 19 | upload validation, private-file safety, visual thumbnail library, search and alt-text updates |
+| Media uploads | 26 | upload validation, private-file safety, visual thumbnail library, search, alt-text updates and safe replacement preserving stable references |
 | Reimbursements | 11 | online-only eligibility, amount limits, status transitions and auditability |
 | Learning and certificates | 32 | access rules, progress, resume, bookmarks, previews, completion, certificate issuance and verification |
 | Assessments | 30 | server-side grading, attempts, time limits, ownership and tampering |
@@ -22,7 +22,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 | CMS | 19 | drafts, publishing, preview, revisions and restore |
 | CMS reusable blocks | 13 | shared library, cross-page references, live published updates, revision references, safe deletion and authorization |
 | CMS page templates | 3 | selected starter template creation and editable generated sections |
-| Storefront layout editor | 11 | catalogue/product section order, required commerce sections, visibility, editable storefront copy and public rendering |
+| Storefront layout editor | 11 | catalogue/product section order, related-resource section, required commerce sections, visibility, editable storefront copy and responsive preview controls |
 | Administration | 20 | course lifecycle and administrative actions |
 | AI companion | 16 | usage limits, retrieval, conversations and provider failure handling |
 | Diagnostics | 9 | access restrictions, health checks, support references and log redaction |
@@ -32,7 +32,8 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 | Safe diagnostics summaries | 11 | request IDs, route-template capture, response status, duration, content type and query/body privacy |
 | Safe diagnostics export | 6 | developer-only JSON export, structured summaries, redacted logs, no query/body leakage and student denial |
 | Theme contrast | 21 | light/dark text and control contrast, focus indicators, theme-aware admin button text and accessible focus states |
-| CMS visual builder | 32 | secure pointer/drag ordering, admin-only access, responsive draft canvas, section palette, autosave, durable draft undo/redo, visual image fields and inline-edit targets |
+| CMS visual builder | 32 | secure pointer/drag ordering and insertion, admin-only access, responsive draft canvas, visual section palette, searchable image picker, rich-text tools, autosave, durable draft undo/redo and inline-edit targets |
+| CMS expanded sections | 9 | validated statistics, gallery and editorial quote blocks with safe rendering and editable fields |
 
 Also done by hand against the running server: HTML structure and accessibility scan (one h1, labels, alt text, unique ids, no inline scripts or handlers) on public, student and admin pages; probes for exposed files and path traversal; cookie flags and response headers.
 
@@ -42,7 +43,7 @@ Also done by hand against the running server: HTML structure and accessibility s
 | --- | --- |
 | PayPal, DPO, Groq, Zoom, Google Meet against the real services | Blocked: needs merchant/provider sandbox credentials. DPO callback parsing is tested, but live callback delivery and provider-side verification are not |
 | Real browsers (layout at phone, tablet, desktop widths; dark mode appearance; keyboard focus order; screen readers) | Not run: no browser was available in the build environment |
-| File upload through the browser form | The upload validation is tested directly; the multipart form path was not exercised |
+| File upload and replacement through the browser form | Service validation, safe replacement and stable-reference behavior are tested; real multipart browser upload remains unverified |
 | Load and concurrency | Not run beyond the single-unit contention test |
 | Email delivery with `MAIL_DRIVER=mail` | Not run |
 | Hosting on cPanel / Apache with `.htaccess` | Not run (tested on PHP's built-in server) |

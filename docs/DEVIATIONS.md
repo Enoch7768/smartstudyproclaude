@@ -8,7 +8,7 @@
 - Extra tables and columns the spec needed but did not list: `rate_limits`, `learning_goals`, `live_sessions.venue_name/venue_address`, `products.delivery_fee_minor`, `pages.published_revision_id` (draft/published separation).
 - Dates are stored as UTC `Y-m-d H:i:s` and shown in `APP_TIMEZONE` (default Africa/Kampala).
 - Delivery fee is charged once per physical product line, not per unit.
-- The first CMS editor used up/down controls and save-per-block forms. The product owner has explicitly elevated a Wix/Shopify-quality visual CMS to P0. Drag-and-drop, responsive preview, visual section palette, thumbnail media library/search/alt text, block-field image previews, autosave, click-to-select and double-click inline text editing are now implemented. Undo/redo with durable draft history, a richer media picker and browser acceptance remain outstanding.
+- The product owner explicitly elevated the visual CMS to P0 with a Wix/Shopify-quality product bar. Implemented now: drag-and-drop section insertion and reordering, responsive draft canvas, section palette, searchable thumbnail media picker, alt-text editing, safe file replacement that preserves stable media references, inline editing for supported text, a Markdown formatting toolbar, autosave, unsaved-change protection, persistent undo/redo, page revisions, visual navigation management, six starter choices, and controlled storefront layout/copy editing. This is a substantial foundation, not a claim of feature parity. Full visual composition of every storefront surface, focal-point/crop controls, true unsaved storefront-layout preview, and browser/device acceptance remain open.
 - Tests use a small custom runner instead of PHPUnit, to keep the project free of Composer dependencies. A GitHub Actions workflow runs it.
 - Hybrid courses are not eligible for reimbursement because they include a physical part. Only fully online courses (app and live online) are.
 - Free courses go through the same cart and checkout path (no payment step) so there is one enrolment route.
@@ -20,7 +20,7 @@
 - Email address verification at sign-up (tables exist; flow is not enforced; SRS classifies this as SHOULD, not MUST).
 - Google sign-in.
 - Automatic provider refunds through PayPal or DPO. The PRD/SRS require an auditable online-activity reimbursement workflow, not automatic gateway refund execution.
-- A complete production-grade visual CMS is not yet finished. The core visual editing workflow is implemented, but undo/redo and durable draft history, full storefront/product-detail template composition, rich media selection, comprehensive browser verification and cross-device acceptance remain.
+- A complete production-grade visual CMS is not yet finished. The core editing workflow, media selection/replacement and durable draft history are implemented. Full storefront composition, deeper product-layout controls, image crop/focal-point editing, unsaved storefront-layout preview, comprehensive browser verification and cross-device acceptance remain.
 - SMTP email client.
 - Saved-address book management page (an address can be saved at checkout).
 - Course reviews and ratings, coupons and discounts, tax rules.
