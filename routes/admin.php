@@ -91,6 +91,9 @@ return function (Router $r): void {
         $r->post('/pages/{id}/blocks/{blockId}', [PageController::class, 'saveBlock']);
         $r->post('/pages/{id}/blocks/{blockId}/move', [PageController::class, 'moveBlock']);
         $r->post('/pages/{id}/blocks/{blockId}/delete', [PageController::class, 'deleteBlock']);
+        $r->post('/pages/{id}/blocks/{blockId}/reuse', [PageController::class, 'saveReusable']);
+        $r->post('/pages/{id}/reusable-blocks/{reusableId}', [PageController::class, 'addReusable']);
+        $r->post('/pages/{id}/reusable-blocks/{reusableId}/delete', [PageController::class, 'deleteReusable']);
         $r->post('/pages/{id}/publish', [PageController::class, 'publish']);
         $r->post('/pages/{id}/unpublish', [PageController::class, 'unpublish']);
         $r->post('/pages/{id}/restore/{revisionId}', [PageController::class, 'restore']);

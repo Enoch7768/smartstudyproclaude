@@ -56,7 +56,7 @@ final class PageController extends Controller
         page_title('Edit page: ' . $page['title']);
         return $this->view('admin/page-edit', [
             'page' => $page, 'blocks' => $svc->draftBlocks((int) $page['id']), 'types' => BlockRegistry::types(), 'revisions' => $svc->revisions((int) $page['id']),
-            'unpublishedChanges' => $changed, 'openBlock' => (int) $r->query('block', 0),
+            'unpublishedChanges' => $changed, 'openBlock' => (int) $r->query('block', 0), 'reusableBlocks' => $svc->reusableBlocks(),
         ], 'admin');
     }
 
@@ -126,6 +126,46 @@ final class PageController extends Controller
         flash('success', 'Block removed from the draft.');
         return $this->redirect('/admin/pages/' . $id);
     }
+
+    public function saveReusable(Request $r, string $id, string $blockId): Response
+    {
+        $v = Validator::make($r->post, ['name' => 'required|min:2|max:100']);
+        if ($v->fails()) {
+            return $this->fail($v->errors(), $r->post, '/admin/pages/' . $id . '?block=' . $blockId . '#block-' . $blockId);
+        }
+        try {
+            $reusableId = (new PageService())->saveAsReusable((int) $id, (int) $blockId, (string) $v->data()['name'], auth()->id());
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
+            return $this->redirect('/admin/pages/' . $id);
+        }
+        AuditService::admin('page.block.reuse', 'reusable_block', $reusableId, null, ['page_id' => (int) $id, 'block_id' => (int) $blockId]);
+        flash('success', 'Shared block saved. Changes to it will appear on every page that uses it.');
+        return $this->redirect('/admin/pages/' . $id . '?block=' . $blockId . '#block-' . $blockId);
+    }
+
+    public function addReusable(Request $r, string $id, string $reusableId): Response
+    {
+        try {
+            $blockId = (new PageService())->addReusableBlock((int) $id, (int) $reusableId);
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
+            return $this->redirect('/admin/pages/' . $id);
+        }
+        AuditService::admin('page.block.reuse.add', 'reusable_block', (int) $reusableId, null, ['page_id' => (int) $id, 'block_id' => $blockId]);
+        flash('success', 'Shared block added to this page.');
+        return $this->redirect('/admin/pages/' . $id . '?block=' . $blockId . '#block-' . $blockId);
+    }
+
+    public function deleteReusable(Request $r, string $id, string $reusableId): Response
+    {
+        (new PageService())->deleteReusableBlock((int) $reusableId);
+        AuditService::admin('page.block.reuse.delete', 'reusable_block', (int) $reusableId, null, ['page_id' => (int) $id]);
+        flash('success', 'Shared block removed from the library. Pages keep their current content as independent blocks.');
+        return $this->redirect('/admin/pages/' . $id);
+    }
+
+
 
     public function publish(Request $r, string $id): Response
     {

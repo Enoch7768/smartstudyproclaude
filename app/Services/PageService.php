@@ -35,21 +35,109 @@ final class PageService
     {
         $revision = db()->one('SELECT content_snapshot_json FROM page_revisions WHERE id = ?', [$page['published_revision_id']]);
         $snapshot = $revision ? json_decode($revision['content_snapshot_json'], true) : null;
-        return is_array($snapshot) ? $snapshot : ['blocks' => []];
+        if (!is_array($snapshot)) {
+            return ['blocks' => []];
+        }
+        if (isset($snapshot['blocks']) && is_array($snapshot['blocks'])) {
+            foreach ($snapshot['blocks'] as $index => &$block) {
+                $reusableId = (int) ($block['reusable_id'] ?? 0);
+                if ($reusableId < 1) {
+                    continue;
+                }
+                $shared = db()->one('SELECT content_json FROM reusable_content_blocks WHERE id = ?', [$reusableId]);
+                if ($shared) {
+                    $block['content'] = json_decode($shared['content_json'], true) ?: [];
+                } else {
+                    $detached = db()->one('SELECT content_json FROM page_blocks WHERE page_id = ? AND position = ? AND reusable_block_id IS NULL AND block_type = ?', [(int) $page['id'], $index, (string) ($block['type'] ?? '')]);
+                    if ($detached) {
+                        $block['content'] = json_decode($detached['content_json'], true) ?: [];
+                    }
+                }
+            }
+            unset($block);
+        }
+        return $snapshot;
     }
 
     public function draftBlocks(int $pageId): array
     {
-        $rows = db()->all('SELECT * FROM page_blocks WHERE page_id = ? ORDER BY position, id', [$pageId]);
+        $rows = db()->all('SELECT pb.*, r.name AS reusable_name, r.content_json AS reusable_content_json FROM page_blocks pb LEFT JOIN reusable_content_blocks r ON r.id = pb.reusable_block_id WHERE pb.page_id = ? ORDER BY pb.position, pb.id', [$pageId]);
         foreach ($rows as &$row) {
-            $row['content'] = json_decode($row['content_json'], true) ?: [];
+            $json = $row['reusable_content_json'] ?? $row['content_json'];
+            $row['content'] = json_decode($json, true) ?: [];
         }
         return $rows;
     }
 
     public function draftForRender(int $pageId): array
     {
-        return array_map(fn ($b) => ['type' => $b['block_type'], 'content' => $b['content']], $this->draftBlocks($pageId));
+        return array_map(fn ($b) => [
+            'type' => $b['block_type'],
+            'content' => $b['content'],
+            'reusable_id' => $b['reusable_block_id'] ? (int) $b['reusable_block_id'] : null,
+        ], $this->draftBlocks($pageId));
+    }
+
+    public function reusableBlocks(): array
+    {
+        return db()->all('SELECT r.*, COUNT(pb.id) AS usage_count FROM reusable_content_blocks r LEFT JOIN page_blocks pb ON pb.reusable_block_id = r.id GROUP BY r.id ORDER BY r.name COLLATE NOCASE, r.id');
+    }
+
+    public function saveAsReusable(int $pageId, int $blockId, string $name, ?int $userId): int
+    {
+        $name = trim($name);
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
+            throw new RuntimeException('Give the reusable block a name between 2 and 100 characters.');
+        }
+        $block = db()->one('SELECT * FROM page_blocks WHERE id = ? AND page_id = ?', [$blockId, $pageId]);
+        if (!$block) {
+            throw new RuntimeException('Block not found.');
+        }
+        $now = Clock::nowUtc();
+        if (!empty($block['reusable_block_id'])) {
+            db()->update('reusable_content_blocks', ['name' => $name, 'updated_by' => $userId, 'updated_at' => $now], 'id = ?', [$block['reusable_block_id']]);
+            $this->touch($pageId);
+            return (int) $block['reusable_block_id'];
+        }
+        $id = db()->insert('reusable_content_blocks', [
+            'public_id' => Str::publicId(),
+            'name' => $name,
+            'block_type' => $block['block_type'],
+            'content_json' => $block['content_json'],
+            'created_by' => $userId,
+            'updated_by' => $userId,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        db()->update('page_blocks', ['reusable_block_id' => $id, 'updated_at' => $now], 'id = ? AND page_id = ?', [$blockId, $pageId]);
+        $this->touch($pageId);
+        return $id;
+    }
+
+    public function addReusableBlock(int $pageId, int $reusableId): int
+    {
+        $shared = db()->one('SELECT * FROM reusable_content_blocks WHERE id = ?', [$reusableId]);
+        if (!$shared || !BlockRegistry::exists($shared['block_type'])) {
+            throw new RuntimeException('Reusable block not found.');
+        }
+        $position = (int) db()->value('SELECT COALESCE(MAX(position), -1) + 1 FROM page_blocks WHERE page_id = ?', [$pageId]);
+        $now = Clock::nowUtc();
+        $id = db()->insert('page_blocks', [
+            'page_id' => $pageId,
+            'block_type' => $shared['block_type'],
+            'content_json' => $shared['content_json'],
+            'reusable_block_id' => $reusableId,
+            'position' => $position,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $this->touch($pageId);
+        return $id;
+    }
+
+    public function deleteReusableBlock(int $reusableId): void
+    {
+        db()->run('DELETE FROM reusable_content_blocks WHERE id = ?', [$reusableId]);
     }
 
     public function listAll(): array
@@ -119,8 +207,19 @@ final class PageService
         if ($errors) {
             return $errors;
         }
-        db()->update('page_blocks', ['content_json' => json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'updated_at' => Clock::nowUtc()], 'id = ?', [$blockId]);
-        $this->touch($pageId);
+        $json = json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $now = Clock::nowUtc();
+        if (!empty($block['reusable_block_id'])) {
+            $reusableId = (int) $block['reusable_block_id'];
+            db()->transaction(function (Database $db) use ($json, $now, $reusableId) {
+                $db->update('reusable_content_blocks', ['content_json' => $json, 'updated_at' => $now], 'id = ?', [$reusableId]);
+                $db->run('UPDATE page_blocks SET content_json = ?, updated_at = ? WHERE reusable_block_id = ?', [$json, $now, $reusableId]);
+                $db->run('UPDATE pages SET updated_at = ? WHERE id IN (SELECT page_id FROM page_blocks WHERE reusable_block_id = ?)', [$now, $reusableId]);
+            });
+        } else {
+            db()->update('page_blocks', ['content_json' => $json, 'updated_at' => $now], 'id = ?', [$blockId]);
+            $this->touch($pageId);
+        }
         return [];
     }
 
@@ -214,6 +313,7 @@ final class PageService
                     'page_id' => $pageId,
                     'block_type' => $block['type'],
                     'content_json' => json_encode($block['content'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'reusable_block_id' => !empty($block['reusable_id']) && $db->value('SELECT 1 FROM reusable_content_blocks WHERE id = ?', [(int) $block['reusable_id']]) ? (int) $block['reusable_id'] : null,
                     'position' => $i,
                     'created_at' => $now,
                     'updated_at' => $now,
