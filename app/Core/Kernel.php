@@ -81,8 +81,13 @@ final class Kernel
         $app = Application::instance();
         $app->set('request', $request);
         View::reset();
+        $requestId = 'REQ-' . strtoupper(bin2hex(random_bytes(5)));
+        $request->set('request_id', $requestId);
+        $started = hrtime(true);
+        $routePath = '[unmatched]';
         try {
             [$route, $params] = app('router')->match($request);
+            $routePath = $route['path'];
             $stack = array_merge(['session', 'csrf'], $route['middleware']);
             $core = fn (Request $req): Response => self::dispatch($route['handler'], $req, $params);
             $pipeline = array_reduce(
@@ -100,7 +105,15 @@ final class Kernel
             }
             $response = ErrorHandler::render($e, $request);
         }
-        return SecurityHeadersMiddleware::apply($response, $request);
+        $response = SecurityHeadersMiddleware::apply($response, $request);
+        $response->header('X-Request-ID', $requestId);
+        $durationMs = (int) round((hrtime(true) - $started) / 1000000);
+        try {
+            (new RequestSummaryService())->record($request, $routePath, $response, $durationMs);
+        } catch (Throwable $e) {
+            Logger::warning('diagnostics.request_summary', 'Request summary could not be recorded', ['error' => $e->getMessage()]);
+        }
+        return $response;
     }
 
     private static function runMiddleware(string $spec, Request $request, callable $next): Response
