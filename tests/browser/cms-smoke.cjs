@@ -14,6 +14,11 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
   page.on('pageerror', error => pageErrors.push(error.message));
 
   try {
+    const scriptAsset = await page.request.get(baseUrl + '/assets/js/app.js');
+    const styleAsset = await page.request.get(baseUrl + '/assets/css/admin-workspace.css');
+    assert.equal(scriptAsset.status(), 200, 'development router must serve JavaScript assets');
+    assert.equal(styleAsset.status(), 200, 'development router must serve stylesheet assets');
+
     await page.goto(baseUrl + '/login', { waitUntil: 'domcontentloaded' });
     await page.locator('input[name="email"]').fill('cms-browser@example.com');
     await page.locator('input[name="password"]').fill('test-password-123');
