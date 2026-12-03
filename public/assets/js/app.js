@@ -921,8 +921,9 @@
         }, true);
       });
       previewDoc.querySelectorAll('[data-cms-editable]').forEach(function (editable) {
+        var interactionTarget = editable.closest('a') || editable;
         editable.setAttribute('data-cms-inline-ready', 'true');
-        editable.addEventListener('dblclick', function (event) {
+        interactionTarget.addEventListener('dblclick', function (event) {
           var previewBlock = editable.closest('[data-cms-block-id]');
           var editorBlock = previewBlock && document.getElementById('block-' + previewBlock.getAttribute('data-cms-block-id'));
           var form = editorBlock && editorBlock.querySelector('form[data-autosave-block]');
