@@ -56,7 +56,7 @@
 }
 
 /* Consistent touch targets and keyboard-visible controls */
-.ssp-public-site :focus-visible,.ssp-student-shell :focus-visible,.ssp-learn-shell :focus-visible,.ssp-admin-shell :focus-visible,.ssp-auth-shell :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ssp-public-site :focus-visible,.ssp-student-shell :focus-visible,.ssp-learn-shell :focus-visible,.ssp-admin-shell :focus-visible,.ssp-auth-shell :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .ssp-public-site button:focus-visible,.ssp-student-shell button:focus-visible,.ssp-learn-shell button:focus-visible,.ssp-admin-shell button:focus-visible{position:relative;z-index:2}
 .ssp-public-site .nav-toggle,.ssp-student-shell .sidebar-toggle,.ssp-learn-shell .sidebar-toggle,.ssp-admin-shell .sidebar-toggle{min-width:44px;min-height:44px}
 .ssp-public-site .nav-links a,.ssp-student-shell .side-nav a,.ssp-admin-shell .side-nav a,.ssp-learn-shell .learn-side nav li a{min-height:44px}

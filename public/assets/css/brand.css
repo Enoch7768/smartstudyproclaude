@@ -9,7 +9,7 @@
 .learn-bar{ background:var(--surface);border-bottom:1px solid var(--line); }
 .learn-content{ width:min(100%,1120px);padding:clamp(1.25rem,3vw,2.5rem); }
 .learn-content .card{border-radius:var(--r-2);box-shadow:none}
-:focus-visible{ outline:3px solid var(--accent)!important;outline-offset:3px!important; }
+:focus-visible{ outline:3px solid var(--focus)!important;outline-offset:3px!important; }
 @media(max-width:780px){
  .app-content{ padding:1.1rem; }
  .app-top{ min-height:62px; }
@@ -102,7 +102,7 @@
 .ssp-auth-form .field{ margin-bottom:1rem; }
 .ssp-auth-form .field label{ color:var(--heading);font-size:.82rem;font-weight:800; }
 .ssp-auth-form .field input,.ssp-auth-form .field select,.ssp-auth-form .field textarea{min-height:48px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--surface);color:var(--heading)}
-.ssp-auth-form .field input:focus, .ssp-auth-form .field select:focus, .ssp-auth-form .field textarea:focus{ border-color:var(--accent);box-shadow:0 0 0 3px rgba(230,106,0,.13); }
+.ssp-auth-form .field input:focus, .ssp-auth-form .field select:focus, .ssp-auth-form .field textarea:focus{ border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 30%,transparent); }
 .ssp-auth-form .btn{min-height:48px;margin-top:.4rem;border-radius:var(--r-2);font-weight:750}
 .ssp-auth-card a{ font-weight:700; }
 .ssp-auth-card .alert{margin-bottom:1.2rem;border-radius:var(--r-2)}
@@ -165,7 +165,7 @@
 .ssp-admin-content .btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
 .ssp-admin-content .btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
 .ssp-admin-content input,.ssp-admin-content select,.ssp-admin-content textarea{border-radius:var(--r-2)}
-.ssp-admin-content :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ssp-admin-content :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .ssp-admin-dashboard{display:grid;gap:32px;max-width:1480px}
 .ssp-admin-command-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:8px 0 25px;border-bottom:1px solid var(--line-strong)}
 .ssp-admin-kicker,.ssp-admin-section-label{color:var(--accent-text);font:700 .84rem/1.5 var(--font-nav);letter-spacing:0;text-transform:none}

@@ -1,0 +1,54 @@
+<?php
+
+T::group('Theme contrast: light, dark and admin controls');
+$root = dirname(__DIR__, 2);
+$mentor = (string) file_get_contents($root . '/public/assets/css/mentor.css');
+$brand = (string) file_get_contents($root . '/public/assets/css/brand.css');
+$admin = (string) file_get_contents($root . '/public/assets/css/admin-workspace.css');
+$states = (string) file_get_contents($root . '/public/assets/css/interface-states.css');
+preg_match('/:root,\s*\.ssp-public-site\s*\{([^}]*)\}/', $mentor, $lightMatch);
+preg_match('/:root\[data-theme="dark"\],\s*:root\[data-theme="dark"\]\s*\.ssp-public-site\s*\{([^}]*)\}/', $mentor, $darkMatch);
+$light = $lightMatch[1] ?? '';
+$dark = $darkMatch[1] ?? '';
+$token = static function (string $block, string $name): string {
+    preg_match('/--' . preg_quote($name, '/') . '\s*:\s*(#[0-9a-f]{3,6})/i', $block, $match);
+    return strtolower($match[1] ?? '#000000');
+};
+$luminance = static function (string $hex): float {
+    $hex = ltrim($hex, '#');
+    if (strlen($hex) === 3) {
+        $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+    }
+    $channels = [];
+    foreach ([0, 2, 4] as $offset) {
+        $value = hexdec(substr($hex, $offset, 2)) / 255;
+        $channels[] = $value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+    }
+    return .2126 * $channels[0] + .7152 * $channels[1] + .0722 * $channels[2];
+};
+$contrast = static function (string $a, string $b) use ($luminance): float {
+    $values = [$luminance($a), $luminance($b)];
+    rsort($values);
+    return ($values[0] + .05) / ($values[1] + .05);
+};
+T::ok($light !== '', 'light theme token block is present');
+T::ok($dark !== '', 'dark theme token block is present');
+T::ok($contrast($token($light, 'ink'), $token($light, 'surface')) >= 4.5, 'light body text meets WCAG AA contrast');
+T::ok($contrast($token($light, 'muted'), $token($light, 'surface')) >= 4.5, 'light secondary text meets WCAG AA contrast');
+T::ok($contrast($token($light, 'accent-text'), $token($light, 'surface')) >= 4.5, 'light accent text meets WCAG AA contrast');
+T::ok($contrast($token($light, 'on-primary'), $token($light, 'primary')) >= 4.5, 'light primary button text meets WCAG AA contrast');
+T::ok($contrast($token($light, 'on-accent'), $token($light, 'accent')) >= 4.5, 'light accent button text meets WCAG AA contrast');
+T::ok($contrast($token($light, 'focus'), $token($light, 'surface')) >= 3, 'light focus indicator meets non-text contrast');
+T::ok($contrast($token($dark, 'ink'), $token($dark, 'surface')) >= 4.5, 'dark body text meets WCAG AA contrast');
+T::ok($contrast($token($dark, 'muted'), $token($dark, 'surface')) >= 4.5, 'dark secondary text meets WCAG AA contrast');
+T::ok($contrast($token($dark, 'accent-text'), $token($dark, 'surface')) >= 4.5, 'dark accent text meets WCAG AA contrast');
+T::ok($contrast($token($dark, 'on-primary'), $token($dark, 'primary')) >= 4.5, 'dark primary button text meets WCAG AA contrast');
+T::ok($contrast($token($dark, 'on-accent'), $token($dark, 'accent')) >= 4.5, 'dark accent button text meets WCAG AA contrast');
+T::ok($contrast($token($dark, 'focus'), $token($dark, 'surface')) >= 3, 'dark focus indicator meets non-text contrast');
+T::ok((bool) preg_match('/\.btn-primary\{[^}]*color:\s*var\(--on-primary\)/', $admin), 'admin primary buttons use the theme-aware foreground token');
+T::ok(str_contains($brand, ':focus-visible{ outline:3px solid var(--focus)'), 'global keyboard focus uses the accessible focus token');
+T::ok(str_contains($brand, '.ssp-admin-content :focus-visible{outline:2px solid var(--focus)'), 'admin keyboard focus uses the accessible focus token');
+T::ok(str_contains($states, 'outline:2px solid var(--focus)'), 'role-specific focus states use the accessible focus token');
+T::ok(str_contains($admin, 'summary:focus-visible{outline:2px solid var(--focus)'), 'page-builder disclosure controls use the accessible focus token');
+T::ok(str_contains($brand, 'border-color:var(--focus)'), 'authentication form focus borders use the accessible focus token');
+T::ok(str_contains($mentor, 'border-color: var(--focus)'), 'shared form focus borders use the accessible focus token');
