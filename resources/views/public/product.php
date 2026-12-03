@@ -13,6 +13,8 @@
       <div class="ssp-product-cover" style="grid-column:1;grid-row:<?= $row ?>"><?= cover_html($p['cover_public_id'], $p['id'] + 1000, $p['name']) ?></div>
     <?php elseif ($section['id'] === 'description'): ?>
       <div class="ssp-product-description" style="grid-column:1;grid-row:<?= $row ?>"><h2><?= e($storefrontCopy['product_description_heading']) ?></h2><div class="prose"><?= markup($p['description']) ?></div></div>
+    <?php elseif ($section['id'] === 'related'): ?>
+      <?php if (!empty($relatedProducts)): ?><section class="ssp-product-related" style="grid-column:1/-1;grid-row:<?= $row ?>"><div class="section-heading"><div><span class="eyebrow">KEEP EXPLORING</span><h2>Related resources</h2></div><a href="/products">View all resources →</a></div><div class="grid cols-3"><?php foreach ($relatedProducts as $relatedProduct) component('product-card', ['p' => $relatedProduct]); ?></div></section><?php endif; ?>
     <?php elseif ($section['id'] === 'purchase'): ?>
       <aside class="ssp-purchase-card" style="grid-column:2;grid-row:<?= $row ?> / span 2">
         <?php if ($p['status'] !== 'published'): ?>

@@ -340,14 +340,14 @@ T::contains($admin->body(), 'data-layout-editor', 'storefront sections are prese
 $admin->post('/admin/storefront', [
     'catalogue_order' => ['results', 'filters'],
     'catalogue_visible' => ['results'],
-    'product_order' => ['description', 'gallery', 'purchase'],
-    'product_visible' => ['description', 'gallery', 'purchase'],
+    'product_order' => ['description', 'gallery', 'purchase', 'related'],
+    'product_visible' => ['description', 'gallery', 'purchase', 'related'],
     'copy' => ['catalogue_heading' => 'Study resources', 'catalogue_intro' => 'Find books and learning materials.', 'product_description_heading' => 'About this resource'],
 ]);
 $catalogueLayout = (new StorefrontLayoutService())->get('catalogue');
 $productLayout = (new App\Services\StorefrontLayoutService())->get('product');
 T::eq(array_column($catalogueLayout, 'id'), ['results', 'filters'], 'catalogue section order is saved');
-T::eq(array_column($productLayout, 'id'), ['description', 'gallery', 'purchase'], 'product detail section order is saved');
+T::eq(array_column($productLayout, 'id'), ['description', 'gallery', 'purchase', 'related'], 'product detail section order is saved');
 T::ok($productLayout[2]['visible'], 'purchase panel remains visible in the storefront layout');
 T::eq((new StorefrontLayoutService())->copy()['catalogue_heading'], 'Study resources', 'storefront catalogue copy is saved');
 T::eq((new StorefrontLayoutService())->copy()['product_description_heading'], 'About this resource', 'product detail copy is saved');

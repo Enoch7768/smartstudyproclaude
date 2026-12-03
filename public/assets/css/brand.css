@@ -559,3 +559,8 @@
 .ssp-cms-gallery-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .ssp-cms-gallery-item figcaption{padding:.65rem .8rem;font-size:.88rem}
 @media(max-width:520px){.ssp-cms-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.ssp-cms-gallery-item figcaption{padding:.5rem;font-size:.78rem}}
+
+.ssp-product-layout{grid-template-rows:repeat(5,auto)}
+.ssp-product-layout .ssp-product-related{grid-column:1/-1;min-width:0}
+.ssp-product-layout .ssp-product-related .section-heading{margin:0 0 1rem}
+@media(max-width:720px){.ssp-product-layout .ssp-product-related{grid-column:1!important;grid-row:auto!important}}

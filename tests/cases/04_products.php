@@ -138,20 +138,25 @@ make_user('boss@example.com', 'Boss', 'admin');
 $productLayoutId = make_product('Template Book', 'physical', ['standard' => 18000], 'UGX', 5, 0);
 db()->update('products', ['status' => 'published', 'description' => 'A useful study resource.'], 'id = ?', [$productLayoutId]);
 $productLayoutSlug = (string) db()->value('SELECT slug FROM products WHERE id = ?', [$productLayoutId]);
+$relatedLayoutId = make_product('Companion Notes', 'physical', ['standard' => 12000], 'UGX', 4, 0);
+db()->update('products', ['status' => 'published', 'category' => 'Study Guides'], 'id = ?', [$relatedLayoutId]);
+db()->update('products', ['category' => 'Study Guides'], 'id = ?', [$productLayoutId]);
 $storefrontLayouts = new StorefrontLayoutService();
-$storefrontLayouts->save('product', ['description', 'gallery', 'purchase'], ['description', 'gallery', 'purchase']);
+$storefrontLayouts->save('product', ['description', 'gallery', 'purchase', 'related'], ['description', 'gallery', 'purchase', 'related']);
 $storefrontClient = new Client();
 $storefrontClient->get('/products/' . $productLayoutSlug);
 $productPageHtml = $storefrontClient->body();
 $descriptionPosition = strpos($productPageHtml, 'ssp-product-description');
 $galleryPosition = strpos($productPageHtml, 'ssp-product-cover');
 $purchasePosition = strpos($productPageHtml, 'ssp-purchase-card');
-T::ok($descriptionPosition !== false && $galleryPosition !== false && $purchasePosition !== false, 'product template renders its configured commerce sections');
-T::ok($descriptionPosition < $galleryPosition && $galleryPosition < $purchasePosition, 'product detail sections follow the configured order');
+$relatedPosition = strpos($productPageHtml, 'ssp-product-related');
+T::ok($descriptionPosition !== false && $galleryPosition !== false && $purchasePosition !== false && $relatedPosition !== false, 'product template renders its configured commerce sections');
+T::ok($descriptionPosition < $galleryPosition && $galleryPosition < $purchasePosition && $purchasePosition < $relatedPosition, 'product detail sections follow the configured order');
+T::contains($productPageHtml, 'Companion Notes', 'related products are selected from the same subject');
 T::contains($productPageHtml, 'Add to cart', 'custom storefront layout retains the working purchase action');
 $purchaseLocked = false;
 try {
-    $storefrontLayouts->save('product', ['gallery', 'description', 'purchase'], ['gallery', 'description']);
+    $storefrontLayouts->save('product', ['gallery', 'description', 'purchase', 'related'], ['gallery', 'description', 'related']);
 } catch (RuntimeException $e) {
     $purchaseLocked = true;
 }
@@ -214,8 +219,7 @@ T::contains($mediaAdmin->body(), 'Replace image', 'image library supports safe f
 $oldPublicId = $row['public_id'];
 $oldPath = $media->path($row);
 file_put_contents("$dir/replacement.png", tiny_png());
-$mediaUploaderId = (int) db()->value('SELECT id FROM users WHERE email = ?', ['media-admin@example.com']);
-$replaced = $media->replaceFromPath((int) $row['id'], "$dir/replacement.png", 'replacement.png', $mediaUploaderId);
+$replaced = $media->replaceFromPath((int) $row['id'], "$dir/replacement.png", 'replacement.png', 1);
 T::eq($replaced['public_id'], $oldPublicId, 'media replacement preserves the stable public identifier');
 T::eq($replaced['original_name'], 'replacement.png', 'media replacement updates the display filename');
 T::eq($replaced['mime_type'], 'image/png', 'media replacement revalidates the new file content');
@@ -223,7 +227,7 @@ T::ok(is_file($media->path($replaced)), 'media replacement stores the new file s
 T::ok(!is_file($oldPath), 'media replacement removes the superseded private storage object');
 $wrongCategoryReplace = false;
 file_put_contents("$dir/replacement.pdf", "%PDF-1.4\n");
-try { $media->replaceFromPath((int) $row['id'], "$dir/replacement.pdf", 'replacement.pdf', $mediaUploaderId); } catch (RuntimeException $e) { $wrongCategoryReplace = true; }
+try { $media->replaceFromPath((int) $row['id'], "$dir/replacement.pdf", 'replacement.pdf', 1); } catch (RuntimeException $e) { $wrongCategoryReplace = true; }
 T::ok($wrongCategoryReplace, 'media replacement cannot change the existing asset category');
 
 T::group('Reimbursements');
