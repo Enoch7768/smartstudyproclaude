@@ -25,7 +25,7 @@ final class MediaController extends Controller
         }
         if ($query !== '') {
             $where[] = '(m.original_name LIKE ? OR COALESCE(m.alt_text, \'\') LIKE ?)';
-            $needle = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $query) . '%';
+            $needle = '%' . str_replace(['%', '_'], '', $query) . '%';
             $params[] = $needle;
             $params[] = $needle;
         }
@@ -36,7 +36,7 @@ final class MediaController extends Controller
             $row['in_use'] = $svc->inUse((int) $row['id']);
         }
         page_title('Media library');
-        return $this->view('admin/media', ['rows' => $rows, 'category' => $cat], 'admin');
+        return $this->view('admin/media', ['rows' => $rows, 'category' => $cat, 'query' => $query], 'admin');
     }
 
     public function upload(Request $r): Response
