@@ -209,6 +209,21 @@ $mediaAdmin->get('/admin/media?category=images&q=blue+study');
 T::contains($mediaAdmin->body(), 'pic.png', 'media search matches image descriptions');
 $mediaAdmin->post('/admin/media/' . $row['id'] . '/alt', ['alt_text' => str_repeat('x', 161)]);
 T::eq(db()->value('SELECT alt_text FROM media_files WHERE id = ?', [$row['id']]), 'A small blue study icon', 'overlong alt text is rejected');
+$mediaAdmin->get('/admin/media?category=images');
+T::contains($mediaAdmin->body(), 'Replace image', 'image library supports safe file replacement');
+$oldPublicId = $row['public_id'];
+$oldPath = $media->path($row);
+file_put_contents("$dir/replacement.png", tiny_png());
+$replaced = $media->replaceFromPath((int) $row['id'], "$dir/replacement.png", 'replacement.png', 1);
+T::eq($replaced['public_id'], $oldPublicId, 'media replacement preserves the stable public identifier');
+T::eq($replaced['original_name'], 'replacement.png', 'media replacement updates the display filename');
+T::eq($replaced['mime_type'], 'image/png', 'media replacement revalidates the new file content');
+T::ok(is_file($media->path($replaced)), 'media replacement stores the new file safely');
+T::ok(!is_file($oldPath), 'media replacement removes the superseded private storage object');
+$wrongCategoryReplace = false;
+file_put_contents("$dir/replacement.pdf", "%PDF-1.4\n");
+try { $media->replaceFromPath((int) $row['id'], "$dir/replacement.pdf", 'replacement.pdf', 1); } catch (RuntimeException $e) { $wrongCategoryReplace = true; }
+T::ok($wrongCategoryReplace, 'media replacement cannot change the existing asset category');
 
 T::group('Reimbursements');
 T::fresh();

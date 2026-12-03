@@ -58,6 +58,24 @@ final class MediaController extends Controller
         return $this->redirect('/admin/media');
     }
 
+    public function replace(Request $r, string $id): Response
+    {
+        $file = $r->file('file');
+        if (!$file) {
+            flash('error', 'Choose a replacement file.');
+            return $this->redirect('/admin/media');
+        }
+        try {
+            $media = (new MediaService())->replaceUpload((int) $id, $file, auth()->id());
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
+            return $this->redirect('/admin/media');
+        }
+        AuditService::admin('media.replace', 'media', (int) $id, null, ['name' => $media['original_name'], 'visibility' => $media['visibility']]);
+        flash('success', 'File replaced. Existing page and product references remain connected.');
+        return $this->redirect('/admin/media?category=' . rawurlencode($media['media_category']));
+    }
+
     public function updateAltText(Request $r, string $id): Response
     {
         $media = (new MediaService())->find((int) $id);

@@ -92,6 +92,50 @@ final class MediaService
         return $sig === "PK\x03\x04" || $sig === "PK\x05\x06";
     }
 
+    public function replaceUpload(int $id, array $file, ?int $userId): array
+    {
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            throw new RuntimeException($this->uploadError((int) ($file['error'] ?? UPLOAD_ERR_NO_FILE)));
+        }
+        if (!is_uploaded_file((string) $file['tmp_name'])) {
+            throw new RuntimeException('The replacement upload could not be verified.');
+        }
+        return $this->replaceFromPath($id, (string) $file['tmp_name'], (string) $file['name'], $userId, true);
+    }
+
+    public function replaceFromPath(int $id, string $tmpPath, string $originalName, ?int $userId, bool $move = false): array
+    {
+        $existing = $this->find($id);
+        if (!$existing) {
+            throw new RuntimeException('The media item no longer exists.');
+        }
+        $replacement = $this->storeFromPath($tmpPath, $originalName, $existing['visibility'], $userId, $existing['alt_text'], [$existing['media_category']], $move);
+        $oldPath = $this->path($existing);
+        $newPath = $this->path($replacement);
+        try {
+            db()->transaction(function ($db) use ($existing, $replacement, $userId): void {
+                $db->update('media_files', [
+                    'original_name' => $replacement['original_name'],
+                    'stored_name' => $replacement['stored_name'],
+                    'storage_path' => $replacement['storage_path'],
+                    'mime_type' => $replacement['mime_type'],
+                    'extension' => $replacement['extension'],
+                    'size_bytes' => $replacement['size_bytes'],
+                    'uploaded_by' => $userId,
+                ], 'id = ?', [$existing['id']]);
+                $db->run('DELETE FROM media_files WHERE id = ?', [$replacement['id']]);
+            });
+        } catch (\\Throwable $e) {
+            @unlink($newPath);
+            db()->run('DELETE FROM media_files WHERE id = ?', [$replacement['id']]);
+            throw new RuntimeException('The replacement could not be saved. The original file is unchanged.', 0, $e);
+        }
+        if ($oldPath !== $newPath && is_file($oldPath)) {
+            @unlink($oldPath);
+        }
+        return $this->find($id) ?? throw new RuntimeException('The replacement was saved but could not be reloaded.');
+    }
+
     public function updateAltText(int $id, string $altText): void
     {
         db()->update('media_files', ['alt_text' => trim($altText) === '' ? null : trim($altText)], 'id = ?', [$id]);
