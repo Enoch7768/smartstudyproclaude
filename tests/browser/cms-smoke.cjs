@@ -134,10 +134,14 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     }, null, { timeout: 15000 });
 
     const primaryLabel = draftFrame.locator('[data-cms-editable][data-cms-field="primary_label"]');
+    const primaryLabelBlockId = await primaryLabel.evaluate(element => element.closest('[data-cms-block-id]')?.getAttribute('data-cms-block-id') || '');
+    const primaryLabelEditorBlock = page.locator('[data-sortable-block][data-block-id="' + primaryLabelBlockId + '"]');
+    assert.equal(await primaryLabelEditorBlock.count(), 1, 'canvas button text must map to its own editor block');
     await primaryLabel.dblclick();
+    assert.equal(await primaryLabel.evaluate(element => element.isContentEditable), true, 'button labels support inline editing');
     await primaryLabel.fill('Explore learning');
     await page.locator('[data-preview-status]').click();
-    await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    await primaryLabelEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
     assert.equal(await draftFrame.locator('.hero-m-actions a').first().innerText(), 'Explore learning');
 
     await page.locator('[data-block-search]').fill('statistics');
