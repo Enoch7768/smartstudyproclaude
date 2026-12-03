@@ -19,6 +19,16 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
                 $out .= '<textarea id="' . e($id) . '" name="' . $nm . '" rows="4">' . e($value) . '</textarea>';
             }
             break;
+        case 'position':
+            $positions = ['left top' => 'Top left', 'center top' => 'Top centre', 'right top' => 'Top right', 'left center' => 'Middle left', 'center' => 'Centre', 'right center' => 'Middle right', 'left bottom' => 'Bottom left', 'center bottom' => 'Bottom centre', 'right bottom' => 'Bottom right'];
+            $legacyPosition = ['top' => 'center top', 'bottom' => 'center bottom', 'left' => 'left center', 'right' => 'right center'];
+            $selectedPosition = $legacyPosition[(string) $value] ?? ((string) $value !== '' ? (string) $value : 'center');
+            $out .= '<input type="hidden" id="' . e($id) . '" name="' . $nm . '" value="' . e($selectedPosition) . '" data-position-value-input><div class="ssp-admin-position-picker" data-position-picker role="group" aria-label="' . e($f['label']) . '">';
+            foreach ($positions as $position => $labelText) {
+                $out .= '<button type="button" class="ssp-admin-position-option' . ($position === $selectedPosition ? ' is-active' : '') . '" data-position-value="' . e($position) . '" aria-label="' . e($labelText) . '" aria-pressed="' . ($position === $selectedPosition ? 'true' : 'false') . '" title="' . e($labelText) . '"><span aria-hidden="true"></span></button>';
+            }
+            $out .= '</div>';
+            break;
         case 'select':
             $out .= '<select id="' . e($id) . '" name="' . $nm . '">';
             foreach ($f['options'] as $k => $l) {
