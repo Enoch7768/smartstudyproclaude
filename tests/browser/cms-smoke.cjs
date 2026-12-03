@@ -169,8 +169,8 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await galleryChoice.waitFor({ state: 'visible' });
     await galleryChoice.locator('button[type="submit"]').click();
     await page.waitForURL(url => url.pathname === '/admin/pages/' + pageId);
-    const galleryBlock = page.locator('[data-sortable-block]').last();
-    await galleryBlock.locator('summary').click();
+    const galleryBlock = page.locator('[data-sortable-block][data-block-type="gallery"]').last();
+    if (!(await galleryBlock.evaluate(element => element.open))) await galleryBlock.locator('summary').click();
     await galleryBlock.locator('[data-media-picker-open]').first().click();
     await page.locator('[data-media-picker]').waitFor({ state: 'visible' });
     const gallerySearchResponse = page.waitForResponse(response => response.url().includes('/admin/media/search') && response.status() === 200);
