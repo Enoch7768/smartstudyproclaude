@@ -388,9 +388,10 @@
         form.dataset.saveVersion = String(Number(form.dataset.saveVersion || 0) + 1);
         form.setAttribute('data-dirty', 'true');
       });
+      var insertPoint = sortableList.querySelector('.ssp-admin-block-library');
       state.order.forEach(function (id) {
         var block = sortableList.querySelector('[data-block-id="' + id + '"]');
-        if (block) sortableList.insertBefore(block, sortableList.querySelector('[data-sortable-block]') === block ? block : block.nextSibling);
+        if (block) sortableList.insertBefore(block, insertPoint);
       });
       var saves = Array.prototype.map.call(autosaveForms, function (form) { return saveBlockForm(form).catch(function () { return null; }); });
       Promise.all(saves).then(function () {
