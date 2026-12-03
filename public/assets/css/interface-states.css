@@ -108,6 +108,23 @@
   }
 }
 
+
+/* Respect device safe areas and keep long notification stacks contained. */
+.toasts {
+  inset-block-start: max(1rem, env(safe-area-inset-top)) !important;
+  inset-inline-end: max(1rem, env(safe-area-inset-right)) !important;
+  overscroll-behavior: contain;
+}
+.toasts > .toast {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .toasts {
+    inset-block-start: max(.65rem, env(safe-area-inset-top)) !important;
+    inset-inline-end: max(.65rem, env(safe-area-inset-right)) !important;
+    max-height: min(60svh, 28rem);
+  }
+}
 /* Apply the same viewport-safe layout to every toast rail, not only flash messages. */
 .toasts {
   position: fixed !important;
