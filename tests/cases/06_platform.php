@@ -4,6 +4,7 @@ use App\Integrations\AI\GroqClient;
 use App\Services\AiService;
 use App\Services\FulfilmentService;
 use App\Services\LiveSessionService;
+use App\Services\StorefrontLayoutService;
 
 class FakeGroq extends GroqClient
 {
@@ -342,7 +343,7 @@ $admin->post('/admin/storefront', [
     'product_order' => ['description', 'gallery', 'purchase'],
     'product_visible' => ['description', 'gallery', 'purchase'],
 ]);
-$catalogueLayout = (new App\Services\StorefrontLayoutService())->get('catalogue');
+$catalogueLayout = (new StorefrontLayoutService())->get('catalogue');
 $productLayout = (new App\Services\StorefrontLayoutService())->get('product');
 T::eq(array_column($catalogueLayout, 'id'), ['results', 'filters'], 'catalogue section order is saved');
 T::eq(array_column($productLayout, 'id'), ['description', 'gallery', 'purchase'], 'product detail section order is saved');
