@@ -382,6 +382,8 @@ T::eq($cleanStats['items'][0]['value'], '92%', 'statistics content is safely nor
 [$cleanGallery, $galleryErrors] = App\Services\BlockRegistry::sanitize('gallery', ['items' => []]);
 T::eq($galleryErrors, [], 'gallery can start empty before images are selected');
 T::eq($cleanGallery['items'], [], 'empty gallery does not invent image references');
+[$galleryImageSettings, $galleryImageErrors] = App\Services\BlockRegistry::sanitize('gallery', ['items' => [['image' => 'public-image-id', 'alt' => 'A classroom', 'position' => 'left', 'fit' => 'contain']]]);
+T::eq($galleryImageErrors, ['items' => 'Gallery images: Image must be a public image from the media library.'], 'gallery rejects media IDs that are not real public images');
 $statsHtml = App\Services\BlockRenderer::render([['id' => 91, 'type' => 'stats', 'content' => ['heading' => 'Learning outcomes', 'items' => [['value' => '92%', 'label' => 'Completion']]]]], true);
 T::contains($statsHtml, '92%', 'statistics block renders configured outcome values');
 T::contains($statsHtml, 'data-cms-item-index="0"', 'statistics block exposes supported inline editing targets');
