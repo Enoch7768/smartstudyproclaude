@@ -617,7 +617,7 @@ Required capabilities:
 
 The developer terminal, diagnostics, security-sensitive application interfaces and system-controlled functionality remain excluded. Controlled components and validated content structures are mandatory; arbitrary PHP and unrestricted JavaScript must never execute.
 
-**Verified CMS milestone — 3 December 2026:** the implementation now includes drag-and-drop section insertion/reordering, searchable thumbnail media picker, stable-ID media replacement, rich-text tools, supported inline editing, autosave, durable undo/redo, responsive draft preview, three additional section types (statistics, gallery and quote), and a responsive storefront preview. CI run 47166093840 passed with 628 assertions. This is not final acceptance: full storefront composition, image crop/focal-point controls and real-browser/device verification remain open.
+**Verified CMS milestone — 3 December 2026:** the implementation includes drag-and-drop section insertion/reordering, reusable shared sections, inline canvas editing, searchable thumbnail media picker, stable-ID image replacement, gallery item editing, rich-text tools, serialized autosave, unsaved-change protection, durable undo/redo and revisions, nine-point image focal positioning, bounded zoom, shared section design controls, tablet/mobile layout overrides, responsive draft previews, and a live unsaved storefront preview for copy/order/visibility. CI run [47189121588](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47189121588) passed 692 assertions, including PHP and JavaScript syntax checks. Expanded Chromium acceptance is being rerun in [47189222885](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47189222885); this is not final acceptance. Advanced image crop framing, deeper product-detail composition, full cross-template/device coverage and assistive-technology review remain open.
 
 It must not provide editing access to:
 
@@ -628,7 +628,7 @@ It must not provide editing access to:
 
 The page builder must use controlled components and validated content structures. It must not execute arbitrary PHP or unrestricted JavaScript.
 
-**Implementation update — 3 December 2026:** The CMS includes reusable shared blocks, secure drag-and-drop ordering, embedded desktop/tablet/mobile preview, a visual section palette, a searchable thumbnail media library with alt-text editing, image previews inside block fields, background block autosave with unsaved-change protection, canvas click-to-select and double-click inline text editing for supported fields. These changes are covered by 24 CMS visual-builder assertions and 19 media-safety/library assertions in a 566-assertion passing CI run. Undo/redo with durable draft history, richer media picking, full visual acceptance and real-browser testing remain open.
+**Implementation update — 3 December 2026:** CMS block schemas now share validated background, spacing, width and alignment controls, with tablet/mobile width, spacing, alignment and visibility overrides. Hero, image and gallery blocks support focal positioning and bounded zoom. The storefront editor applies unsaved copy, section ordering and visibility to its preview without persisting those edits. The active browser workflow now covers the full authoring path; its latest run must pass before these additions are considered browser-verified.
 
 Deliverables:
 
