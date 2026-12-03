@@ -40,12 +40,17 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
 <?php if ($page['status'] === 'published' && $page['page_type'] !== 'home'): ?><form method="post" action="/admin/pages/<?= $pid ?>/unpublish" data-confirm="Unpublish this page?"><?= csrf_field() ?><button class="btn btn-sm" type="submit" data-no-loading>Unpublish</button></form><?php endif; ?></div></div>
 <?php component('form-errors'); ?>
 <div class="detail-grid ssp-admin-page-builder-layout">
-<div class="ssp-admin-page-builder-main">
-  <div class="ssp-admin-builder-intro"><div><span class="ssp-admin-kicker">PAGE COMPOSITION</span><h2>Content blocks</h2><p>Arrange the sections that make up this page. Save each block before publishing.</p></div><span class="ssp-admin-kicker"><?= count($blocks) ?> <?= count($blocks) === 1 ? 'BLOCK' : 'BLOCKS' ?></span></div>
+<div class="ssp-admin-page-builder-main" data-sortable-list data-reorder-url="/admin/pages/<?= $pid ?>/blocks/reorder">
+  <div class="ssp-admin-builder-intro"><div><span class="ssp-admin-kicker">PAGE COMPOSITION</span><h2>Content blocks</h2><p>Drag sections to reorder them. Use the move controls for keyboard access. Save content before publishing.</p></div><span class="ssp-admin-kicker"><?= count($blocks) ?> <?= count($blocks) === 1 ? 'BLOCK' : 'BLOCKS' ?></span></div>
+<section class="ssp-admin-live-preview" aria-label="Live page preview">
+<div class="ssp-admin-preview-toolbar"><div><strong>Live preview</strong><span class="small muted" data-preview-status aria-live="polite">Draft · refreshes when you save or reorder</span></div><div class="actions" role="group" aria-label="Preview size">
+<button class="btn btn-sm is-active" type="button" data-preview-width="desktop" aria-pressed="true">Desktop</button><button class="btn btn-sm" type="button" data-preview-width="tablet" aria-pressed="false">Tablet</button><button class="btn btn-sm" type="button" data-preview-width="mobile" aria-pressed="false">Mobile</button><button class="btn btn-sm" type="button" data-preview-refresh aria-label="Refresh preview">↻</button>
+</div></div><div class="ssp-admin-preview-stage" data-preview-stage data-viewport="desktop"><iframe src="/admin/pages/<?= $pid ?>/preview" title="Live draft preview of <?= e($page['title']) ?>" loading="lazy"></iframe></div></section>
+<form hidden data-reorder-token><?= csrf_field() ?></form>
   <?php if (!$blocks): ?><?php component('empty', ['title' => 'This page has no blocks yet', 'text' => 'Add a block below to start building.', 'icon' => 'file']); ?><?php endif; ?>
   <?php foreach ($blocks as $i => $b): $schema = $types[$b['block_type']] ?? null; if (!$schema) continue; ?>
-    <details class="builder-block ssp-admin-builder-block" id="block-<?= (int) $b['id'] ?>"<?= $openBlock === (int) $b['id'] ? ' open' : '' ?>>
-      <summary><span><?= $i + 1 ?>. <?= e($schema['label']) ?></span><span class="tag"><?= e($b['block_type']) ?></span><?= !empty($b['reusable_block_id']) ? '<span class="tag">SHARED</span>' : '' ?></summary>
+    <details class="builder-block ssp-admin-builder-block" draggable="true" data-sortable-block data-block-id="<?= (int) $b['id'] ?>" id="block-<?= (int) $b['id'] ?>"<?= $openBlock === (int) $b['id'] ? ' open' : '' ?>>
+      <summary><span class="ssp-admin-drag-handle" draggable="true" title="Drag to reorder" aria-hidden="true">⠿</span><span class="ssp-admin-block-title"><?= $i + 1 ?>. <?= e($schema['label']) ?></span><span class="tag"><?= e($b['block_type']) ?></span><?= !empty($b['reusable_block_id']) ? '<span class="tag">SHARED</span>' : '' ?></summary>
       <div class="builder-body ssp-admin-builder-body">
         <form method="post" action="/admin/pages/<?= $pid ?>/blocks/<?= (int) $b['id'] ?>" novalidate><?= csrf_field() ?>
           <?php foreach ($schema['fields'] as $name => $f): ?>

@@ -196,4 +196,83 @@
   var update = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
   update();
   window.addEventListener('scroll', update, { passive: true });
+
+  var sortableList = document.querySelector('[data-sortable-list]');
+  if (sortableList) {
+    var draggedBlock = null;
+    var reorderToken = document.querySelector('[data-reorder-token] [name="_csrf"]');
+    var previewStage = document.querySelector('[data-preview-stage]');
+    var previewFrame = previewStage && previewStage.querySelector('iframe');
+    var previewStatus = document.querySelector('[data-preview-status]');
+    var renumberBlocks = function () {
+      sortableList.querySelectorAll('[data-sortable-block]').forEach(function (block, index) {
+        var title = block.querySelector('.ssp-admin-block-title');
+        if (title) title.textContent = (index + 1) + '. ' + title.textContent.replace(/^\d+\.\s*/, '');
+      });
+    };
+    sortableList.addEventListener('dragstart', function (event) {
+      if (!event.target.closest('.ssp-admin-drag-handle')) { event.preventDefault(); return; }
+      draggedBlock = event.target.closest('[data-sortable-block]');
+      if (!draggedBlock) { event.preventDefault(); return; }
+      draggedBlock.classList.add('is-dragging');
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', draggedBlock.getAttribute('data-block-id'));
+    });
+    sortableList.addEventListener('dragover', function (event) {
+      if (!draggedBlock) return;
+      var target = event.target.closest('[data-sortable-block]');
+      if (!target || target === draggedBlock) return;
+      event.preventDefault();
+      var rect = target.getBoundingClientRect();
+      sortableList.insertBefore(draggedBlock, event.clientY > rect.top + rect.height / 2 ? target.nextSibling : target);
+    });
+    sortableList.addEventListener('drop', function (event) {
+      if (!draggedBlock) return;
+      event.preventDefault();
+      var order = Array.prototype.map.call(sortableList.querySelectorAll('[data-sortable-block]'), function (block) { return block.getAttribute('data-block-id'); });
+      var params = new URLSearchParams();
+      order.forEach(function (id) { params.append('order[]', id); });
+      if (reorderToken) params.set('_csrf', reorderToken.value);
+      if (previewStatus) previewStatus.textContent = 'Saving new section order…';
+      fetch(sortableList.getAttribute('data-reorder-url'), {
+        method: 'POST', credentials: 'same-origin',
+        headers: {'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'X-CSRF-Token': reorderToken ? reorderToken.value : ''},
+        body: params.toString()
+      }).then(function (response) {
+        if (!response.ok) throw new Error('The new order could not be saved.');
+        return response.json();
+      }).then(function (result) {
+        if (!result.ok) throw new Error(result.message || 'The new order could not be saved.');
+        renumberBlocks();
+        if (previewFrame) previewFrame.src = previewFrame.src.split('?')[0] + '?v=' + Date.now();
+        if (previewStatus) previewStatus.textContent = 'Order saved · draft preview updated';
+      }).catch(function () {
+        if (previewStatus) previewStatus.textContent = 'Could not save the order. Refresh and try again.';
+        window.setTimeout(function () { window.location.reload(); }, 900);
+      });
+    });
+    sortableList.addEventListener('dragend', function () {
+      if (draggedBlock) draggedBlock.classList.remove('is-dragging');
+      draggedBlock = null;
+    });
+    document.querySelectorAll('[data-preview-width]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var width = button.getAttribute('data-preview-width');
+        if (!previewStage) return;
+        previewStage.setAttribute('data-viewport', width);
+        document.querySelectorAll('[data-preview-width]').forEach(function (item) {
+          var active = item === button;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      });
+    });
+    var refreshPreview = document.querySelector('[data-preview-refresh]');
+    if (refreshPreview && previewFrame) refreshPreview.addEventListener('click', function () {
+      previewFrame.src = previewFrame.src.split('?')[0] + '?v=' + Date.now();
+      if (previewStatus) previewStatus.textContent = 'Preview refreshed';
+    });
+    renumberBlocks();
+  }
+
 })();
