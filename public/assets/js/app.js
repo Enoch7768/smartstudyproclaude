@@ -900,6 +900,61 @@
         });
         host.appendChild(button);
       });
+      previewDoc.querySelectorAll('[data-cms-block-id]').forEach(function (previewBlock) {
+        previewBlock.addEventListener('click', function (event) {
+          if (event.target.closest('[data-cms-image-edit]')) return;
+          var editorBlock = document.getElementById('block-' + previewBlock.getAttribute('data-cms-block-id'));
+          if (!editorBlock) return;
+          event.preventDefault();
+          editorBlock.open = true;
+          editorBlock.scrollIntoView({behavior:'smooth', block:'center'});
+          previewBlock.classList.add('is-selected');
+          editorBlock.classList.add('is-canvas-selected');
+          if (previewStatus) previewStatus.textContent = 'Section selected · edit its fields below';
+        }, true);
+      });
+      previewDoc.querySelectorAll('[data-cms-editable]').forEach(function (editable) {
+        editable.addEventListener('dblclick', function (event) {
+          var previewBlock = editable.closest('[data-cms-block-id]');
+          var editorBlock = previewBlock && document.getElementById('block-' + previewBlock.getAttribute('data-cms-block-id'));
+          var form = editorBlock && editorBlock.querySelector('form[data-autosave-block]');
+          if (!form) return;
+          var field = editable.getAttribute('data-cms-field');
+          var itemIndex = editable.getAttribute('data-cms-item-index');
+          var name = itemIndex === null ? 'c[' + field + ']' : 'c[items][' + itemIndex + '][' + field + ']';
+          var input = form.elements.namedItem(name);
+          if (!input || !('value' in input)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          editorBlock.open = true;
+          editorBlock.scrollIntoView({behavior:'smooth', block:'center'});
+          if (editable.hasAttribute('data-cms-richtext')) {
+            input.focus({preventScroll:true});
+            if (previewStatus) previewStatus.textContent = 'Rich text selected · use the formatting toolbar below';
+            return;
+          }
+          editable.dataset.originalText = editable.innerText;
+          editable.setAttribute('contenteditable', 'true');
+          editable.setAttribute('spellcheck', 'true');
+          editable.focus();
+          editable.addEventListener('keydown', function cancelEdit(keyEvent) {
+            if (keyEvent.key !== 'Escape') return;
+            keyEvent.preventDefault();
+            editable.innerText = editable.dataset.originalText || '';
+            editable.removeAttribute('contenteditable');
+            editable.removeAttribute('spellcheck');
+            editable.removeEventListener('keydown', cancelEdit);
+          });
+          editable.addEventListener('blur', function finishEdit() {
+            if (!editable.isContentEditable) return;
+            input.value = editable.innerText.replace(/\u00a0/g, ' ').trim();
+            editable.removeAttribute('contenteditable');
+            editable.removeAttribute('spellcheck');
+            input.dispatchEvent(new Event('input', {bubbles:true}));
+            input.dispatchEvent(new Event('change', {bubbles:true}));
+          }, {once:true});
+        }, true);
+      });
       previewDoc.addEventListener('dblclick', function (event) {
         var mediaTarget = event.target.closest('[data-cms-media-field]');
         if (mediaTarget) {
