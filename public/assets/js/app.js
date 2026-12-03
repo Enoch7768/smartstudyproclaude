@@ -287,8 +287,42 @@
       if (previewDoc.getElementById('ssp-preview-editor-style')) return;
       var style = previewDoc.createElement('style');
       style.id = 'ssp-preview-editor-style';
-      style.textContent = '.ssp-cms-preview-block{position:relative;cursor:pointer;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .12s ease}.ssp-cms-preview-block:hover{outline-color:#d97724}.ssp-cms-preview-block.is-selected{outline:3px solid #d97724;outline-offset:-3px}.ssp-cms-preview-block:after{content:"Select to edit";position:absolute;z-index:20;top:8px;right:8px;padding:4px 8px;border-radius:4px;background:#172b4d;color:#fff;font:600 11px/1.2 sans-serif;opacity:0;pointer-events:none}.ssp-cms-preview-block:hover:after{opacity:1}';
+      style.textContent = '.ssp-cms-preview-block{position:relative;cursor:pointer;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .12s ease}.ssp-cms-preview-block:hover{outline-color:#d97724}.ssp-cms-preview-block.is-selected{outline:3px solid #d97724;outline-offset:-3px}.ssp-cms-preview-block:after{content:"Select · double-click text to edit";position:absolute;z-index:20;top:8px;right:8px;padding:4px 8px;border-radius:4px;background:#172b4d;color:#fff;font:600 11px/1.2 sans-serif;opacity:0;pointer-events:none}.ssp-cms-preview-block:hover:after{opacity:1}.ssp-cms-preview-block [data-cms-editable]{cursor:text}.ssp-cms-preview-block [contenteditable=true]{outline:2px solid #d97724;outline-offset:3px;background:rgba(255,255,255,.92);color:#172b4d;min-width:1em}';
       previewDoc.head.appendChild(style);
+      previewDoc.addEventListener('dblclick', function (event) {
+        var editable = event.target.closest('[data-cms-editable]');
+        var previewBlock = editable && editable.closest('[data-cms-block-id]');
+        if (!editable || !previewBlock) return;
+        var editorBlock = document.getElementById('block-' + previewBlock.getAttribute('data-cms-block-id'));
+        var form = editorBlock && editorBlock.querySelector('form[data-autosave-block]');
+        if (!form) return;
+        var field = editable.getAttribute('data-cms-field');
+        var itemIndex = editable.getAttribute('data-cms-item-index');
+        var name = itemIndex === null ? 'c[' + field + ']' : 'c[items][' + itemIndex + '][' + field + ']';
+        var input = form.elements.namedItem(name);
+        if (!input || !('value' in input)) return;
+        event.preventDefault();
+        editable.dataset.originalText = editable.innerText;
+        editable.setAttribute('contenteditable', 'true');
+        editable.setAttribute('spellcheck', 'true');
+        editable.focus();
+        editable.addEventListener('keydown', function cancelEdit(keyEvent) {
+          if (keyEvent.key !== 'Escape') return;
+          keyEvent.preventDefault();
+          editable.innerText = editable.dataset.originalText || '';
+          editable.removeAttribute('contenteditable');
+          editable.removeAttribute('spellcheck');
+          editable.removeEventListener('keydown', cancelEdit);
+        });
+        editable.addEventListener('blur', function finishEdit() {
+          if (!editable.isContentEditable) return;
+          input.value = editable.innerText.replace(/\u00a0/g, ' ').trim();
+          editable.removeAttribute('contenteditable');
+          editable.removeAttribute('spellcheck');
+          input.dispatchEvent(new Event('input', {bubbles:true}));
+          input.dispatchEvent(new Event('change', {bubbles:true}));
+        }, {once:true});
+      });
       previewDoc.addEventListener('click', function (event) {
         var target = event.target.closest('[data-cms-block-id]');
         if (!target) return;
