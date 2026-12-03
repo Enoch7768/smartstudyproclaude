@@ -1,0 +1,86 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudypro-logo.png');
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  try {
+    await page.goto(baseUrl + '/login', { waitUntil: 'domcontentloaded' });
+    await page.locator('input[name="email"]').fill('cms-browser@example.com');
+    await page.locator('input[name="password"]').fill('test-password-123');
+    await page.locator('form[action="/login"] button[type="submit"]').click();
+    await page.waitForURL(url => url.pathname === '/admin', { timeout: 15000 });
+
+    await page.goto(baseUrl + '/admin/media');
+    await page.locator('[data-media-upload-form] input[name="files[]"]').setInputFiles(logoPath);
+    await page.locator('[data-media-upload-form] button[type="submit"]').click();
+    await page.waitForURL(url => url.pathname === '/admin/media');
+    await page.getByText('smartstudypro-logo.png', { exact: true }).first().waitFor({ timeout: 10000 });
+
+    await page.goto(baseUrl + '/admin/pages');
+    await page.locator('form[action="/admin/pages"] input[name="title"]').fill('Browser Builder QA');
+    await page.locator('form[action="/admin/pages"] input[name="slug"]').fill('browser-builder-qa');
+    await page.locator('form[action="/admin/pages"] input[name="template"][value="course"]').check();
+    await page.locator('form[action="/admin/pages"] button[type="submit"]').click();
+    await page.waitForURL(/\/admin\/pages\/\d+$/);
+    const pageId = new URL(page.url()).pathname.split('/').pop();
+
+    await page.locator('[data-preview-width="tablet"]').click();
+    assert.equal(await page.locator('[data-preview-stage]').getAttribute('data-viewport'), 'tablet');
+    await page.locator('[data-preview-width="mobile"]').click();
+    assert.equal(await page.locator('[data-preview-stage]').getAttribute('data-viewport'), 'mobile');
+    await page.frameLocator('[data-preview-stage] iframe').locator('.preview-banner').waitFor({ timeout: 15000 });
+
+    await page.locator('[data-block-search]').fill('statistics');
+    const statsChoice = page.locator('[data-cms-block-choice][data-block-type="stats"]');
+    await statsChoice.waitFor({ state: 'visible' });
+    await statsChoice.locator('button[type="submit"]').click();
+    await page.waitForURL(new RegExp('/admin/pages/' + pageId + '$'));
+
+    await page.locator('[data-media-picker-open]').first().click();
+    await page.locator('[data-media-picker]').waitFor({ state: 'visible' });
+    const searchResponse = page.waitForResponse(response => response.url().includes('/admin/media/search') && response.status() === 200);
+    await page.locator('[data-media-picker-search]').fill('smartstudypro-logo');
+    await searchResponse;
+    const logoChoice = page.locator('[data-media-picker-item][data-media-name="smartstudypro-logo.png"]');
+    await logoChoice.waitFor({ state: 'visible', timeout: 10000 });
+    await logoChoice.click();
+    await page.locator('[data-media-picker]').waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => {
+      const select = document.querySelector('[data-media-select]');
+      return !!select && !!select.value;
+    });
+    await page.locator('[data-autosave-status]').first().filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+
+    const undo = page.locator('[data-cms-history-action="undo"]');
+    await undo.waitFor({ state: 'visible' });
+    assert.equal(await undo.isDisabled(), false);
+    await undo.click();
+    await page.waitForLoadState('domcontentloaded');
+    const redo = page.locator('[data-cms-history-action="redo"]');
+    await redo.waitFor({ state: 'visible' });
+    assert.equal(await redo.isDisabled(), false);
+    await redo.click();
+    await page.waitForLoadState('domcontentloaded');
+
+    await page.locator('form[action="/admin/pages/' + pageId + '/publish"] button[type="submit"]').click();
+    await page.waitForURL(new RegExp('/admin/pages/' + pageId + '$'));
+    await page.goto(baseUrl + '/browser-builder-qa');
+    await page.getByRole('heading', { name: 'Build a skill that moves you forward' }).waitFor({ timeout: 10000 });
+
+    assert.deepEqual(pageErrors, [], 'CMS browser flow must not emit uncaught page errors');
+    process.stdout.write('CMS browser acceptance passed: upload, page creation, responsive draft preview, section insertion, image search, autosave, undo/redo and publishing.\n');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  process.stderr.write((error && error.stack) ? error.stack + '\n' : String(error) + '\n');
+  process.exit(1);
+});
