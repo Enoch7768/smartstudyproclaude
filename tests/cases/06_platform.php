@@ -92,6 +92,11 @@ T::eq($validFocalErrors, [], 'hero focal point accepts a supported nine-point po
 T::eq($validFocal['image_position'], 'right bottom', 'hero focal point is preserved by the block sanitizer');
 [$invalidFocal, $invalidFocalErrors] = \App\Services\BlockRegistry::sanitize('image', ['image_position' => 'url(javascript:alert(1))']);
 T::ok(isset($invalidFocalErrors['image_position']), 'arbitrary CSS cannot be injected as an image focal point');
+[$validZoom, $validZoomErrors] = \App\Services\BlockRegistry::sanitize('hero', ['heading' => 'A clear promise', 'image_zoom' => '125']);
+T::eq($validZoomErrors, [], 'hero image zoom accepts a supported scale');
+T::eq($validZoom['image_zoom'], 125, 'hero image zoom is stored as a bounded integer');
+[$invalidZoom, $invalidZoomErrors] = \App\Services\BlockRegistry::sanitize('hero', ['heading' => 'A clear promise', 'image_zoom' => '999']);
+T::ok(isset($invalidZoomErrors['image_zoom']), 'image zoom cannot exceed the safe scale limit');
 T::fresh();
 make_user('boss@example.com', 'Boss', 'admin');
 $admin = new Client();
