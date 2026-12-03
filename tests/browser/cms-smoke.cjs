@@ -64,6 +64,13 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.locator('[data-autosave-status]').first().filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
     assert.equal(await heroHeading.inputValue(), 'A browser-edited learning promise');
 
+    const primaryLabel = draftFrame.locator('[data-cms-editable][data-cms-field="primary_label"]');
+    await primaryLabel.dblclick();
+    await primaryLabel.fill('Explore learning');
+    await page.locator('[data-preview-status]').click();
+    await page.locator('[data-autosave-status]').first().filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    assert.equal(await draftFrame.locator('.hero-m-actions a').first().innerText(), 'Explore learning');
+
     await page.locator('[data-block-search]').fill('statistics');
     const statsChoice = page.locator('[data-cms-block-choice][data-block-type="stats"]');
     await statsChoice.waitFor({ state: 'visible' });
@@ -71,8 +78,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.waitForURL(url => url.pathname === '/admin/pages/' + pageId);
 
     const heroBlock = page.locator('[data-sortable-block]').first();
-    await heroBlock.locator('summary').click();
-    await heroBlock.locator('[data-media-picker-open]').click();
+    await draftFrame.locator('.hero-m-bg[data-cms-media-field="image"]').dblclick();
     await page.locator('[data-media-picker]').waitFor({ state: 'visible' });
     const searchResponse = page.waitForResponse(response => response.url().includes('/admin/media/search') && response.status() === 200);
     await page.locator('[data-media-picker-search]').fill('smartstudypro-logo');
@@ -117,7 +123,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.getByRole('heading', { name: 'A browser-edited learning promise' }).waitFor({ timeout: 10000 });
 
     assert.deepEqual(pageErrors.concat(consoleErrors), [], 'CMS browser flow must not emit browser errors');
-    process.stdout.write('CMS browser acceptance passed: upload, page creation, responsive draft preview, section insertion, image search, autosave, undo/redo and publishing.\n');
+    process.stdout.write('CMS browser acceptance passed: upload, page creation, responsive draft preview, section insertion, canvas text and image editing, image search, autosave, undo/redo and publishing.\n');
   } finally {
     await browser.close();
   }
