@@ -801,6 +801,22 @@ The system MUST prevent arbitrary server-side code execution through page conten
 
 The administrator SHOULD be able to manage supported page metadata.
 
+### FR-CMS-011 — Page Starter Templates
+
+The system MUST provide ready-to-edit page starter layouts for common publishing goals, including informational, course landing, resource collection, FAQ and contact pages. Templates MUST use the controlled block registry and remain fully editable after creation.
+
+### FR-CMS-012 — Visual Navigation Management
+
+The system MUST provide visual management of main and footer navigation links, including add, edit, remove and reorder operations. The editor MUST provide keyboard-accessible ordering controls and MUST validate labels and destinations server-side.
+
+### FR-CMS-013 — Storefront Template Editing
+
+The system MUST allow the administrator to configure approved storefront layouts for the homepage, product catalogue/collection pages and product detail pages using controlled sections and dynamic catalogue data. Product prices, availability, access entitlements and checkout behavior MUST remain system-controlled and MUST NOT be editable as arbitrary page markup. This is P0 release-critical by product-owner priority override.
+
+### FR-CMS-014 — Draft Editing History
+
+The system MUST provide undo/redo for supported editor changes and recoverable page revisions. Undo/redo MUST NOT publish content automatically.
+
 ## 3.16 Notifications
 
 ### FR-NOT-001 — In-App Notifications

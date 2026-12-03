@@ -4,7 +4,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 
 ## Result of the last run
 
-566 checks, 0 failures (2026-12-03; CI run [47157601723](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47157601723), commit `d6d993380a13f00ac04b536a615fac108bb2f079`).
+573 checks, 0 failures (2026-12-03; CI run [47159528063](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47159528063), commit `cad9f930aff760971cc65cc6bd7cbdc2b7159821`).
 
 | Group | Checks | What it covers |
 | --- | ---: | --- |
@@ -20,17 +20,18 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 | Assessments | 30 | server-side grading, attempts, time limits, ownership and tampering |
 | Live sessions | 20 | meeting links, capacity, registration and attendance |
 | CMS | 19 | drafts, publishing, preview, revisions and restore |
-| CMS reusable blocks | 14 | shared library, cross-page references, live published updates, revision references, safe deletion and authorization |
+| CMS reusable blocks | 13 | shared library, cross-page references, live published updates, revision references, safe deletion and authorization |
+| CMS page templates | 3 | selected starter template creation and editable generated sections |
 | Administration | 20 | course lifecycle and administrative actions |
 | AI companion | 16 | usage limits, retrieval, conversations and provider failure handling |
 | Diagnostics | 9 | access restrictions, health checks, support references and log redaction |
-| Smoke | 94 | page rendering for supported roles, settings, notifications, account and report export |
+| Smoke | 96 | page rendering for supported roles, settings, visual navigation editors, notifications, account and report export |
 | AI privacy and memory | 13 | opt-in defaults, consent gating, user isolation, editing and deletion |
 | Scheduled reminders | 8 | 24-hour and one-hour session reminders, weekly learning reminders, private-link protection and idempotent dispatch |
 | Safe diagnostics summaries | 11 | request IDs, route-template capture, response status, duration, content type and query/body privacy |
 | Safe diagnostics export | 6 | developer-only JSON export, structured summaries, redacted logs, no query/body leakage and student denial |
 | Theme contrast | 21 | light/dark text and control contrast, focus indicators, theme-aware admin button text and accessible focus states |
-| CMS visual builder | 24 | secure drag ordering, admin-only access, responsive draft canvas, section palette, autosave validation/persistence, visual image fields and inline-edit targets |
+| CMS visual builder | 26 | secure drag ordering, admin-only access, responsive draft canvas, section palette, autosave, session undo/redo controls, visual image fields and inline-edit targets |
 
 Also done by hand against the running server: HTML structure and accessibility scan (one h1, labels, alt text, unique ids, no inline scripts or handlers) on public, student and admin pages; probes for exposed files and path traversal; cookie flags and response headers.
 

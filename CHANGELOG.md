@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-03 — Visual CMS navigation and page templates
+
+- Added visual main/footer navigation editors with drag ordering, add/remove actions and keyboard move controls while retaining server-side URL validation.
+- Added five page starter templates: blank, about/story, course landing, resource collection, FAQ and contact (six choices including blank).
+- Added template selection during page creation; generated sections remain editable in the visual builder.
+- Added SRS acceptance requirements for storefront template editing and draft undo/redo. These remain open where not yet implemented.
+- Latest verified CI passed PHP lint, fresh migrations and 573 assertions (run [47159528063](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47159528063)).
+
+
 ## 2026-12-03 — CMS visual editing and media workflow expanded
 
 - Added a visual section palette and background autosave for block content, with server-side validation and an unsaved-change guard.

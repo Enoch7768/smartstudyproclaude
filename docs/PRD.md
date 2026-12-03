@@ -699,6 +699,8 @@ Expected capabilities (release-critical):
 - Drag-and-drop section placement and reordering, with keyboard-accessible alternatives.
 - Inline text and image editing where the selected block supports it.
 - A searchable section/block library with clear previews and useful starting layouts.
+- Ready-to-edit page starter templates for common publishing goals.
+- Visual, reorderable main and footer navigation management.
 - Media-library browsing, image thumbnails, upload, alt text and safe replacement.
 - Desktop, tablet and mobile preview modes.
 - Reusable components with clear shared-versus-local editing behavior.

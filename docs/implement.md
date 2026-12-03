@@ -592,6 +592,8 @@ Deliverables:
 - Image and media management.
 - Navigation management.
 - Reusable content blocks.
+- Visual main/footer navigation editing.
+- Page starter templates.
 - Content revisions where supported.
 
 **Visual page builder — P0 release-critical by explicit product-owner priority override**
