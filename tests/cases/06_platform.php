@@ -337,7 +337,7 @@ $admin->post('/admin/pages', ['title' => 'Course launch', 'slug' => 'course-laun
 $templatePage = (int) db()->value("SELECT id FROM pages WHERE slug = 'course-launch'");
 T::ok($templatePage > 0, 'page can be created from a selected starting template');
 T::ok((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE page_id = ?', [$templatePage]) >= 4, 'course landing template creates its section structure');
-T::contains($admin->get("/admin/pages/{$templatePage}")->body(), 'Course landing', 'template page opens in the visual editor');
+T::contains($admin->get("/admin/pages/{$templatePage}")->body(), 'Build a skill that moves you forward', 'template content is editable in the visual editor');
 T::group('CMS visual builder drag ordering');
 $admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'text']);
 $admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'hero']);

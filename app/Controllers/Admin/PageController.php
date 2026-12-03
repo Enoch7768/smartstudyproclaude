@@ -33,13 +33,13 @@ final class PageController extends Controller
         }
         $svc = new PageService();
         $d = $v->data();
+        $template = (string) $r->post('template', 'blank');
+        if (!array_key_exists($template, $svc->templates())) {
+            return $this->fail(['template' => 'Choose a valid page template.'], $r->post, '/admin/pages');
+        }
         try {
             $slug = $svc->uniqueSlug($d['slug'] ?: Str::slug($d['title']));
             $id = $svc->create($d['title'], $slug, 'page');
-            $template = (string) $r->post('template', 'blank');
-            if (!array_key_exists($template, $svc->templates())) {
-                throw new RuntimeException('Choose a valid page template.');
-            }
             $svc->applyTemplate($id, $template);
         } catch (RuntimeException $e) {
             return $this->fail(['slug' => $e->getMessage()], $r->post, '/admin/pages');
