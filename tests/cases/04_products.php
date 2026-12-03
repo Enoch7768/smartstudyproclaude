@@ -4,6 +4,7 @@ use App\Services\MediaService;
 use App\Services\PaymentService;
 use App\Services\ReimbursementService;
 use App\Services\OrderService;
+use App\Services\StorefrontLayoutService;
 
 function buy_all(Client $c, string $provider = 'demo', array $extra = []): void
 {
@@ -130,6 +131,31 @@ T::eq($s->get("/dashboard/library/{$slug}/file/{$fileId}")->status, 403, 'other 
 T::eq((new Client())->get('/media/' . $m['public_id'])->status, 404, 'private media is not served from the public route');
 $rng = $c->request('GET', "/dashboard/library/{$slug}/file/{$fileId}", [], ['Range' => 'bytes=0-9']);
 T::eq($rng->status, 206, 'range requests are honoured');
+
+T::group('Storefront product detail layout');
+T::fresh();
+make_user('boss@example.com', 'Boss', 'admin');
+$productLayoutId = make_product('Template Book', 'physical', ['standard' => 18000], 'UGX', 5, 0);
+db()->update('products', ['status' => 'published', 'description' => 'A useful study resource.'], 'id = ?', [$productLayoutId]);
+$productLayoutSlug = (string) db()->value('SELECT slug FROM products WHERE id = ?', [$productLayoutId]);
+$storefrontLayouts = new StorefrontLayoutService();
+$storefrontLayouts->save('product', ['description', 'gallery', 'purchase'], ['description', 'gallery', 'purchase']);
+$storefrontClient = new Client();
+$storefrontClient->get('/products/' . $productLayoutSlug);
+$productPageHtml = $storefrontClient->body();
+$descriptionPosition = strpos($productPageHtml, 'ssp-product-description');
+$galleryPosition = strpos($productPageHtml, 'ssp-product-cover');
+$purchasePosition = strpos($productPageHtml, 'ssp-purchase-card');
+T::ok($descriptionPosition !== false && $galleryPosition !== false && $purchasePosition !== false, 'product template renders its configured commerce sections');
+T::ok($descriptionPosition < $galleryPosition && $galleryPosition < $purchasePosition, 'product detail sections follow the configured order');
+T::contains($productPageHtml, 'Add to cart', 'custom storefront layout retains the working purchase action');
+$purchaseLocked = false;
+try {
+    $storefrontLayouts->save('product', ['gallery', 'description', 'purchase'], ['gallery', 'description']);
+} catch (RuntimeException $e) {
+    $purchaseLocked = true;
+}
+T::ok($purchaseLocked, 'storefront layout cannot hide the purchase panel');
 
 T::group('Media upload safety');
 T::fresh();
