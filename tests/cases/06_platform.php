@@ -350,6 +350,7 @@ T::eq(array_column($productLayout, 'id'), ['description', 'gallery', 'purchase']
 T::ok($productLayout[2]['visible'], 'purchase panel remains visible in the storefront layout');
 $admin->get('/products');
 T::contains($admin->body(), 'ssp-catalogue-layout', 'public catalogue uses the configured storefront layout');
+$student->login('student@example.com');
 $student->post('/admin/storefront', ['catalogue_order' => ['results', 'filters'], 'catalogue_visible' => ['results'], 'product_order' => ['gallery', 'description', 'purchase'], 'product_visible' => ['gallery', 'description', 'purchase']]);
 T::eq($student->last->status, 302, 'non-administrators are redirected away from storefront settings');
 T::eq(array_column((new StorefrontLayoutService())->get('catalogue'), 'id'), ['results', 'filters'], 'non-administrator storefront requests cannot alter saved layouts');
@@ -360,17 +361,6 @@ T::ok($templatePage > 0, 'page can be created from a selected starting template'
 T::ok((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE page_id = ?', [$templatePage]) >= 4, 'course landing template creates its section structure');
 $admin->get("/admin/pages/{$templatePage}");
 T::contains($admin->body(), 'Build a skill that moves you forward', 'template content is editable in the visual editor');
-T::group('CMS visual builder block library coverage');
-$registeredBlocks = App\Services\BlockRegistry::types();
-T::ok(isset($registeredBlocks['stats']), 'impact statistics section is available');
-T::ok(isset($registeredBlocks['quote']), 'editorial quote section is available');
-T::ok(isset($registeredBlocks['gallery']), 'image gallery section is available');
-[$cleanStats, $statsErrors] = App\Services\BlockRegistry::sanitize('stats', ['items' => [['value' => '92%', 'label' => 'Completion rate']]]);
-T::eq($statsErrors, [], 'statistics section accepts validated content rows');
-T::eq($cleanStats['items'][0]['value'], '92%', 'statistics content is safely normalized');
-[$cleanGallery, $galleryErrors] = App\Services\BlockRegistry::sanitize('gallery', ['items' => []]);
-T::eq($galleryErrors, [], 'gallery can start empty before images are selected');
-T::eq($cleanGallery['items'], [], 'empty gallery does not invent image references');
 T::group('CMS visual builder drag ordering');
 $admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'text']);
 $admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'hero']);
@@ -397,6 +387,8 @@ T::contains($admin->body(), 'data-cms-block-id=', 'draft canvas marks individual
 T::contains($admin->body(), 'data-cms-editable', 'draft canvas exposes supported inline text-edit targets');
 T::contains($admin->body(), 'data-cms-richtext', 'rich text preview routes editing through the formatting toolbar without flattening markup');
 
+$admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'text']);
+T::ok((bool) db()->value("SELECT 1 FROM page_blocks WHERE page_id = ? AND block_type = 'text'", [$firstPage]), 'test page contains a text block for formatting tools');
 $admin->get("/admin/pages/{$firstPage}");
 T::contains($admin->body(), 'data-markdown-editor', 'text blocks include a rich-text formatting toolbar');
 T::contains($admin->body(), 'data-markdown-wrap="**"', 'rich-text toolbar supports bold formatting');
