@@ -603,7 +603,9 @@ The page builder MUST work across eligible public website pages and approved edi
 Required capabilities:
 - Visual draft canvas and accurate embedded preview.
 - Drag-and-drop section placement/reordering with keyboard alternatives.
-- Responsive desktop/tablet/mobile preview.
+- Responsive desktop/tablet/mobile preview with per-device section width, spacing, alignment and visibility overrides.
+- Shared background, spacing, width and alignment controls across every block type.
+- Image focal-point positioning and bounded zoom.
 - Searchable visual block/section library.
 - Inline editing for supported content.
 - Visual media picker with thumbnails, upload and alt text.
@@ -611,6 +613,7 @@ Required capabilities:
 - Undo/redo and recoverable page revisions.
 - Preview, validation and controlled publish/unpublish.
 - Reusable shared sections with clear editing scope.
+- Live unsaved storefront preview for catalogue and product detail copy, section ordering and visibility.
 
 The developer terminal, diagnostics, security-sensitive application interfaces and system-controlled functionality remain excluded. Controlled components and validated content structures are mandatory; arbitrary PHP and unrestricted JavaScript must never execute.
 
