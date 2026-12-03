@@ -3,7 +3,7 @@
 **Baseline date:** 3 December 2026  
 **Repository:** `Enoch7768/smartstudyproclaude`  
 **Branch:** `main`  
-**Baseline commit:** `75f3ec7ab168948c1e69dd5ca64121b69860558e`  
+**Baseline commit:** `c2fcea0af5cc77621f996aaa20d8ec50d9811b04`  
 **Specification sources:** PRD, TRD, SRS, App flow, UI/UX brief, BUILD_PLAN, implementation plan, architecture, database, security, testing, deployment, deviations and project brief.
 
 This is the working completion ledger. It separates implementation evidence from release verification. A passing automated test suite does not prove live-provider operation, visual acceptance, WCAG conformance or production deployment.
@@ -37,7 +37,7 @@ This is the working completion ledger. It separates implementation evidence from
 | AI learning companion | PRD FR-AI-001–012; SRS FR-AI-001–009; implementation plan Phase 9 | Groq server integration, conversations, usage limits, usage records, course catalogue context, enrolled text-lesson retrieval, source links, error handling and safe rendering exist | Partial / blocked verification | Run live Groq sandbox tests; verify course/lesson citations in browser; audit context coverage for schedules/resources and confirm privacy disclosure against provider settings |
 | AI privacy and memory | Privacy direction agreed in project work; migrations 017–018 | Personalization and long-term memory default off; explicit user-managed learning memories, user-scoped editing/deletion and consent-gated context are tested | Implemented / automated coverage | Browser review of consent controls and data disclosure; verify privacy-policy copy with the product owner/legal reviewer |
 | Administration and reporting | PRD admin scope; SRS FR-ADM-001–012; App flow 12 | Single-admin model, CRUD surfaces, orders, payments, sessions, students, CMS, reports and audit actions are present; smoke and lifecycle tests cover key routes | Implemented / automated coverage | Browser review of operational density, destructive confirmations, exports and every admin editor |
-| Developer diagnostics | PRD diagnostics; SRS FR-DEV-001–008; implementation plan Phase 12 | Developer-only access, support references, structured logs, secret redaction, DB integrity, migration, storage and extension health checks exist and are tested | Partial | Verify request/response summaries and probable-cause usefulness against real failures; inspect diagnostic exports and ensure no private payload leakage |
+| Developer diagnostics | PRD diagnostics; SRS FR-DEV-001–008; implementation plan Phase 12 | Developer-only access, support references, structured logs, secret redaction, DB integrity, migration, storage and extension health checks, probable-cause hints and safe slow/error request summaries are implemented and tested | Partial | Verify probable-cause usefulness against real failures; complete safe diagnostic exports and ensure no private payload leakage |
 | Design system and accessibility | PRD visual/accessibility principles; SRS NFR-ACC-001–006; UI/UX brief; BUILD_PLAN | Shared SmartStudyPro design foundation and responsive/dark styles are applied across the 79-view inventory; keyboard focus, labels and reduced-motion patterns have source-level work | Blocked verification | Real browser/device review for phone, tablet, laptop, desktop and foldable widths; verify light/dark contrast, keyboard-only flows, screen readers and WCAG 2.2 AA |
 | Security and privacy | SRS NFR-SEC, NFR-PRIV; SECURITY.md | Automated tests cover authorization, CSRF, ownership, upload safety, payment replay, session controls and secret/log redaction | Partial | Independent security review and full negative testing across every route and file-delivery path; review retention/deletion policy |
 | Reliability, performance and recovery | TRD §§21–23; SRS NFR-REL and NFR-PERF; DATABASE.md; DEPLOYMENT.md | Migrations, transactional workflows, SQLite integrity checks, backup tooling and local test harness exist | Partial / blocked verification | Perform backup-and-restore drill, load/concurrency tests, cPanel/Apache deployment test and production recovery exercise |
@@ -58,8 +58,8 @@ These distinctions prevent optional enhancements from being mistaken for mandato
 ## Current verification baseline
 
 - Latest verified commit: `39373e4e50d9d39e2252fecc953b4537e7a2a7dd`
-- CI run: [47148657295](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47148657295)
-- Result: PHP lint passed, fresh database migrations passed, **487 automated assertions passed, 0 failed**.
+- CI run: [47149568786](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47149568786)
+- Result: PHP lint passed, fresh database migrations passed, **498 automated assertions passed, 0 failed**.
 - This does not replace live provider, browser, accessibility, load, backup/restore or production-host testing. Those remain explicit release gates.
 
 ## Execution order from this ledger

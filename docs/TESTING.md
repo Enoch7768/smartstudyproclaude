@@ -4,7 +4,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 
 ## Result of the last run
 
-487 checks, 0 failures (2026-12-03; CI run [47148657295](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47148657295), commit `75f3ec7ab168948c1e69dd5ca64121b69860558e`).
+498 checks, 0 failures (2026-12-03; CI run [47149568786](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47149568786), commit `c2fcea0af5cc77621f996aaa20d8ec50d9811b04`).
 
 | Group | Checks | What it covers |
 | --- | ---: | --- |
@@ -27,6 +27,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 | Smoke | 94 | page rendering for supported roles, settings, notifications, account and report export |
 | AI privacy and memory | 13 | opt-in defaults, consent gating, user isolation, editing and deletion |
 | Scheduled reminders | 8 | 24-hour and one-hour session reminders, weekly learning reminders, private-link protection and idempotent dispatch |
+| Safe diagnostics summaries | 11 | request IDs, route-template capture, response status, duration, content type and query/body privacy |
 
 Also done by hand against the running server: HTML structure and accessibility scan (one h1, labels, alt text, unique ids, no inline scripts or handlers) on public, student and admin pages; probes for exposed files and path traversal; cookie flags and response headers.
 

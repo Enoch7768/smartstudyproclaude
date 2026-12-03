@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — Safe request summaries in diagnostics
+
+- Added request IDs and bounded summaries for failed or slow requests, storing route templates, status, duration and content type only.
+- Added a developer-only diagnostics table; query strings, headers, request bodies and response bodies are not stored.
+- Retained only the latest 1,000 summaries and added regression tests for route normalization and query privacy.
+- Latest CI passed PHP lint, fresh migrations and all 498 automated assertions.
+
+
 ## 2026-12-03 — Scheduled learning and live-session reminders
 
 - Added an idempotent CLI reminder dispatcher for registered live-session attendees (24-hour and one-hour reminders) and students inactive for seven days (weekly learning reminders).
