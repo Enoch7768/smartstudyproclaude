@@ -913,6 +913,8 @@
           event.preventDefault();
           editorBlock.open = true;
           editorBlock.scrollIntoView({behavior:'smooth', block:'center'});
+          previewDoc.querySelectorAll('[data-cms-block-id].is-selected').forEach(function (node) { node.classList.remove('is-selected'); });
+          document.querySelectorAll('[data-sortable-block]').forEach(function (node) { node.classList.remove('is-canvas-selected'); });
           previewBlock.classList.add('is-selected');
           editorBlock.classList.add('is-canvas-selected');
           if (previewStatus) previewStatus.textContent = 'Section selected · edit its fields below';
