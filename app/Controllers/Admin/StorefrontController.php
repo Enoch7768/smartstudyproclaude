@@ -27,8 +27,10 @@ final class StorefrontController extends Controller
     {
         $svc = new StorefrontLayoutService();
         try {
-            $svc->save('catalogue', (array) $r->post('catalogue_order', []), (array) $r->post('catalogue_visible', []));
-            $svc->save('product', (array) $r->post('product_order', []), (array) $r->post('product_visible', []));
+            db()->transaction(function () use ($svc, $r) {
+                $svc->save('catalogue', (array) $r->post('catalogue_order', []), (array) $r->post('catalogue_visible', []));
+                $svc->save('product', (array) $r->post('product_order', []), (array) $r->post('product_visible', []));
+            });
         } catch (RuntimeException $e) {
             return $this->fail(['layout' => $e->getMessage()], $r->post, '/admin/storefront');
         }
