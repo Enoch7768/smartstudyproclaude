@@ -298,6 +298,61 @@
     });
   });
 
+
+  var mediaPicker = document.querySelector('[data-media-picker]');
+  var mediaPickerSearch = mediaPicker && mediaPicker.querySelector('[data-media-picker-search]');
+  var mediaPickerItems = mediaPicker ? Array.prototype.slice.call(mediaPicker.querySelectorAll('[data-media-picker-item]')) : [];
+  var mediaPickerTarget = null;
+  var mediaPickerTrigger = null;
+  var mediaPickerCount = mediaPicker && mediaPicker.querySelector('[data-media-picker-count]');
+  var updateMediaPickerFilter = function () {
+    if (!mediaPickerSearch) return;
+    var query = mediaPickerSearch.value.trim().toLocaleLowerCase();
+    var visible = 0;
+    mediaPickerItems.forEach(function (item) {
+      var haystack = (item.getAttribute('data-media-name') + ' ' + item.getAttribute('data-media-alt')).toLocaleLowerCase();
+      var match = !query || haystack.indexOf(query) !== -1;
+      item.hidden = !match;
+      if (match) visible++;
+    });
+    if (mediaPickerCount) mediaPickerCount.textContent = visible + ' image' + (visible === 1 ? '' : 's') + ' shown';
+  };
+  document.querySelectorAll('[data-media-picker-open]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      mediaPickerTarget = document.getElementById(button.getAttribute('data-media-target'));
+      mediaPickerTrigger = button;
+      if (!mediaPicker || !mediaPickerTarget) return;
+      if (mediaPickerSearch) { mediaPickerSearch.value = ''; updateMediaPickerFilter(); }
+      if (typeof mediaPicker.showModal === 'function') mediaPicker.showModal();
+      else mediaPicker.setAttribute('open', '');
+      if (mediaPickerSearch) mediaPickerSearch.focus();
+    });
+  });
+  if (mediaPicker) {
+    mediaPicker.querySelectorAll('[data-media-picker-close]').forEach(function (button) {
+      button.addEventListener('click', function () { mediaPicker.close(); });
+    });
+    if (mediaPickerSearch) mediaPickerSearch.addEventListener('input', updateMediaPickerFilter);
+    mediaPickerItems.forEach(function (item) {
+      item.addEventListener('click', function () {
+        if (!mediaPickerTarget) return;
+        mediaPickerTarget.value = item.getAttribute('data-media-id') || '';
+        mediaPickerTarget.dispatchEvent(new Event('change', {bubbles:true}));
+        mediaPickerTarget.dispatchEvent(new Event('input', {bubbles:true}));
+        mediaPicker.close();
+        if (mediaPickerTrigger) mediaPickerTrigger.focus();
+        mediaPickerTarget = null;
+      });
+    });
+    mediaPicker.addEventListener('click', function (event) {
+      if (event.target === mediaPicker) mediaPicker.close();
+    });
+    mediaPicker.addEventListener('close', function () {
+      if (mediaPickerTrigger) mediaPickerTrigger.focus();
+      mediaPickerTarget = null;
+    });
+  }
+
   var autosaveForms = document.querySelectorAll('[data-autosave-block]');
   var autosaveTimers = new WeakMap();
   var historyButtons = document.querySelectorAll('[data-cms-history-action]');

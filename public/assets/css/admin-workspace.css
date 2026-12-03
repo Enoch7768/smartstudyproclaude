@@ -154,3 +154,24 @@
 .admin-shell .ssp-admin-content .ssp-admin-template-art span:last-child{width:45%;background:var(--admin-orange)}
 @media(max-width:760px){.admin-shell .ssp-admin-content .ssp-admin-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.admin-shell .ssp-admin-content .ssp-admin-template-grid{grid-template-columns:1fr}}
+
+.admin-shell .ssp-admin-content .ssp-admin-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.admin-shell .ssp-admin-content .ssp-admin-media-field-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker{width:min(900px,calc(100vw - 2rem));max-width:900px;max-height:min(84vh,850px);padding:1.25rem;border:1px solid var(--admin-line-strong);border-radius:12px;background:var(--admin-surface);color:var(--admin-ink);box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker::backdrop{background:rgba(9,18,32,.68);backdrop-filter:blur(3px)}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-head,.admin-shell .ssp-admin-content .ssp-admin-media-picker-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-head h2{margin:.25rem 0;font-size:1.35rem;color:var(--admin-ink)}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-head p{margin:.2rem 0}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-search{margin:1rem 0}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem;max-height:52vh;overflow:auto;padding:.15rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-item{display:grid;align-content:start;gap:.35rem;min-width:0;padding:.5rem;text-align:left;border:1px solid var(--admin-line);border-radius:8px;background:var(--admin-paper);color:var(--admin-ink);cursor:pointer}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-item:hover,.admin-shell .ssp-admin-content .ssp-admin-media-picker-item:focus-visible{border-color:var(--admin-orange);box-shadow:0 0 0 2px color-mix(in srgb,var(--admin-orange) 24%,transparent)}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-item[hidden]{display:none}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-thumb{display:block;aspect-ratio:4/3;overflow:hidden;border-radius:5px;background:var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-thumb img{width:100%;height:100%;object-fit:cover}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-item strong,.admin-shell .ssp-admin-content .ssp-admin-media-picker-item .small{overflow-wrap:anywhere}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-none{align-content:center;justify-items:center;min-height:180px;text-align:center}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-none-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--admin-line);font-size:2rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-empty{grid-column:1/-1;padding:2rem;text-align:center;color:var(--admin-muted)}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-foot{padding-top:1rem;margin-top:1rem;border-top:1px solid var(--admin-line)}
+@media(max-width:560px){.admin-shell .ssp-admin-content .ssp-admin-media-picker{padding:.85rem}.admin-shell .ssp-admin-content .ssp-admin-media-picker-head{align-items:flex-start}.admin-shell .ssp-admin-content .ssp-admin-media-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:55vh}}
