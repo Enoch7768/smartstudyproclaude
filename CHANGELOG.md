@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — Shared reusable CMS content blocks
+
+- Added a reusable block library that lets administrators save existing page blocks and insert shared references on other pages.
+- Shared content edits propagate across every page using the block, including already-published pages; page revision snapshots preserve the shared reference.
+- Deleting a library item detaches references while retaining the latest content on each page.
+- Added admin audit events and automated coverage for reuse, cross-page propagation, published updates, revision references, safe deletion and authorization.
+
+
 ## 2026-12-03 — Requirements traceability baseline
 
 - Added a living PRD/TRD/SRS/application-flow/UI/UX/build-plan traceability ledger that distinguishes implemented behavior, partial work and environment-blocked verification.

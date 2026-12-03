@@ -287,3 +287,46 @@ class DemoGateway_Probe
         return (new App\Integrations\Payments\DemoGateway())->configured();
     }
 }
+
+
+T::group('CMS reusable shared content blocks');
+T::fresh();
+make_user('boss@example.com', 'Boss', 'admin');
+$admin = new Client();
+$admin->login('boss@example.com');
+$admin->post('/admin/pages', ['title' => 'First Page', 'slug' => 'first-page']);
+$firstPage = (int) db()->value("SELECT id FROM pages WHERE slug = 'first-page'");
+$admin->post('/admin/pages', ['title' => 'Second Page', 'slug' => 'second-page']);
+$secondPage = (int) db()->value("SELECT id FROM pages WHERE slug = 'second-page'");
+$admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'text']);
+$firstBlock = (int) db()->value('SELECT id FROM page_blocks WHERE page_id = ?', [$firstPage]);
+$admin->post("/admin/pages/{$firstPage}/blocks/{$firstBlock}", ['c' => ['heading' => 'Shared notice', 'body' => 'Original shared copy']]);
+$admin->post("/admin/pages/{$firstPage}/blocks/{$firstBlock}/reuse", ['name' => 'Global notice']);
+$reusableId = (int) db()->value("SELECT id FROM reusable_content_blocks WHERE name = 'Global notice'");
+T::ok($reusableId > 0, 'an existing page block can be saved to the reusable library');
+T::eq((int) db()->value('SELECT reusable_block_id FROM page_blocks WHERE id = ?', [$firstBlock]), $reusableId, 'the source page block is linked to the reusable record');
+$admin->post("/admin/pages/{$secondPage}/reusable-blocks/{$reusableId}");
+$secondBlock = (int) db()->value('SELECT id FROM page_blocks WHERE page_id = ?', [$secondPage]);
+T::eq((int) db()->value('SELECT reusable_block_id FROM page_blocks WHERE id = ?', [$secondBlock]), $reusableId, 'a reusable block can be inserted on another page by reference');
+T::eq((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE reusable_block_id = ?', [$reusableId]), 2, 'both pages share the same reusable block');
+$admin->post("/admin/pages/{$secondPage}/blocks/{$secondBlock}", ['c' => ['heading' => 'Shared notice', 'body' => 'Updated from second page']]);
+$draft = (new App\Services\PageService())->draftForRender($firstPage);
+T::contains($draft[0]['content']['body'], 'Updated from second page', 'editing a shared block updates the other page draft');
+$admin->post("/admin/pages/{$firstPage}/publish");
+$admin->post("/admin/pages/{$secondPage}/publish");
+$public = new Client();
+T::contains($public->get('/first-page')->body(), 'Updated from second page', 'the first published page renders shared content');
+T::contains($public->get('/second-page')->body(), 'Updated from second page', 'the second published page renders shared content');
+$admin->post("/admin/pages/{$firstPage}/blocks/{$firstBlock}", ['c' => ['heading' => 'Shared notice', 'body' => 'Published shared update']]);
+T::contains($public->get('/first-page')->body(), 'Published shared update', 'shared content changes propagate to an already published page');
+T::contains($public->get('/second-page')->body(), 'Published shared update', 'shared content changes propagate across all published references');
+$snapshot = (string) db()->value('SELECT content_snapshot_json FROM page_revisions WHERE page_id = ? ORDER BY revision_number DESC LIMIT 1', [$firstPage]);
+T::contains($snapshot, '"reusable_id":' . $reusableId, 'page revisions preserve reusable block references');
+$admin->post("/admin/pages/{$firstPage}/reusable-blocks/{$reusableId}/delete");
+T::eq((int) db()->value('SELECT COUNT(*) FROM reusable_content_blocks WHERE id = ?', [$reusableId]), 0, 'reusable library item can be deleted');
+T::eq((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE reusable_block_id = ?', [$reusableId]), 0, 'deleting a reusable item safely detaches page references');
+T::contains($public->get('/first-page')->body(), 'Published shared update', 'deleting a reusable item preserves existing page content');
+$student = new Client();
+make_user('student@example.com', 'Student');
+$student->login('student@example.com');
+T::eq($student->post("/admin/pages/{$secondPage}/reusable-blocks/{$reusableId}")->status, 403, 'students cannot insert reusable CMS blocks');

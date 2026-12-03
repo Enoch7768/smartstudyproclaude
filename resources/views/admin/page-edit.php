@@ -45,7 +45,7 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
   <?php if (!$blocks): ?><?php component('empty', ['title' => 'This page has no blocks yet', 'text' => 'Add a block below to start building.', 'icon' => 'file']); ?><?php endif; ?>
   <?php foreach ($blocks as $i => $b): $schema = $types[$b['block_type']] ?? null; if (!$schema) continue; ?>
     <details class="builder-block ssp-admin-builder-block" id="block-<?= (int) $b['id'] ?>"<?= $openBlock === (int) $b['id'] ? ' open' : '' ?>>
-      <summary><span><?= $i + 1 ?>. <?= e($schema['label']) ?></span><span class="tag"><?= e($b['block_type']) ?></span></summary>
+      <summary><span><?= $i + 1 ?>. <?= e($schema['label']) ?></span><span class="tag"><?= e($b['block_type']) ?></span><?= !empty($b['reusable_block_id']) ? '<span class="tag">SHARED</span>' : '' ?></summary>
       <div class="builder-body ssp-admin-builder-body">
         <form method="post" action="/admin/pages/<?= $pid ?>/blocks/<?= (int) $b['id'] ?>" novalidate><?= csrf_field() ?>
           <?php foreach ($schema['fields'] as $name => $f): ?>
@@ -55,6 +55,11 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
             <?php else: echo $renderField($name, $f, $b['content'][$name] ?? '', 'c', (int) $b['id']); endif; ?>
           <?php endforeach; ?>
           <button class="btn btn-primary btn-sm" type="submit">Save block</button>
+        </form>
+        <form class="ssp-admin-reusable-save" method="post" action="/admin/pages/<?= $pid ?>/blocks/<?= (int) $b['id'] ?>/reuse"><?= csrf_field() ?>
+          <div class="field"><label for="reuse-name-<?= (int) $b['id'] ?>">Reusable block name</label><input id="reuse-name-<?= (int) $b['id'] ?>" type="text" name="name" maxlength="100" required value="<?= e($b['reusable_name'] ?? '') ?>" placeholder="e.g. Site-wide contact strip"></div>
+          <button class="btn btn-sm" type="submit"><?= !empty($b['reusable_block_id']) ? 'Save shared name' : 'Save as reusable' ?></button>
+          <?php if (!empty($b['reusable_block_id'])): ?><p class="help">This block is shared. Content edits update every page that uses it.</p><?php endif; ?>
         </form>
         <div class="actions" style="margin-top:1rem;border-top:1px dashed var(--line-strong);padding-top:1rem">
           <form method="post" action="/admin/pages/<?= $pid ?>/blocks/<?= (int) $b['id'] ?>/move"><?= csrf_field() ?><input type="hidden" name="dir" value="up"><button class="btn btn-sm" type="submit" data-no-loading<?= $i === 0 ? ' disabled' : '' ?>>Move up</button></form>
@@ -79,6 +84,11 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
     <?php if ($revisions): ?><ul class="stack ssp-admin-revision-list"><?php foreach ($revisions as $rv): ?><li><span class="small">#<?= (int) $rv['revision_number'] ?> · <?= e(local_time($rv['created_at'], 'j M, H:i')) ?><?= (int) $page['published_revision_id'] === (int) $rv['id'] ? ' <span class="badge badge-success">Live</span>' : '' ?></span>
       <form method="post" action="/admin/pages/<?= $pid ?>/restore/<?= (int) $rv['id'] ?>" data-confirm="Replace the current draft with this version?"><?= csrf_field() ?><button class="btn btn-sm" type="submit" data-no-loading>Load into draft</button></form></li><?php endforeach; ?></ul>
     <?php else: ?><p class="muted small">Nothing published yet.</p><?php endif; ?></div>
+  <div class="card ssp-admin-reusable-library"><h3>Reusable blocks</h3><p class="muted small">Shared content updates every published page that uses the block.</p>
+    <?php if ($reusableBlocks): ?><ul class="stack"><?php foreach ($reusableBlocks as $shared): ?><li class="ssp-admin-reusable-item"><div><strong><?= e($shared['name']) ?></strong><p class="small muted"><?= e($types[$shared['block_type']]['label'] ?? $shared['block_type']) ?> · <?= (int) $shared['usage_count'] ?> uses</p></div>
+      <div class="actions"><form method="post" action="/admin/pages/<?= $pid ?>/reusable-blocks/<?= (int) $shared['id'] ?>"><?= csrf_field() ?><button class="btn btn-sm" type="submit">Add</button></form>
+      <form method="post" action="/admin/pages/<?= $pid ?>/reusable-blocks/<?= (int) $shared['id'] ?>/delete" data-confirm="Remove this shared block from the library? Existing pages will keep their latest content."><?= csrf_field() ?><button class="btn btn-sm btn-danger" type="submit" data-no-loading>Delete</button></form></div></li><?php endforeach; ?></ul><?php else: ?><p class="small muted">Save a page block to the library to reuse it elsewhere.</p><?php endif; ?>
+  </div>
   <?php if ($page['page_type'] !== 'home'): ?><form method="post" action="/admin/pages/<?= $pid ?>/delete" data-confirm="Delete this page permanently?"><?= csrf_field() ?><button class="btn btn-sm btn-danger" type="submit" data-no-loading>Delete page</button></form><?php endif; ?>
 </aside>
 </div>

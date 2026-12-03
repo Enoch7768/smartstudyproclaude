@@ -16,7 +16,7 @@
 ## Not implemented
 
 
-- Reusable content blocks shared across pages (implementation-plan deliverable; not yet implemented).
+- ~~Reusable content blocks shared across pages.~~ Implemented in the CMS library; referenced blocks share published content across pages and retain a local content copy when removed from the library.
 - Email address verification at sign-up (tables exist; flow is not enforced; SRS classifies this as SHOULD, not MUST).
 - Google sign-in.
 - Automatic provider refunds through PayPal or DPO. The PRD/SRS require an auditable online-activity reimbursement workflow, not automatic gateway refund execution.
