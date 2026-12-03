@@ -22,7 +22,7 @@ final class BlockRegistry
                     'secondary_url' => ['label' => 'Second button link'] + $link,
                     'image' => ['label' => 'Image', 'type' => 'media'],
                     'image_alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160],
-                    'image_position' => ['label' => 'Image focal position', 'type' => 'select', 'options' => ['center' => 'Center', 'top' => 'Top', 'bottom' => 'Bottom', 'left' => 'Left', 'right' => 'Right'], 'default' => 'center'],
+                    'image_position' => ['label' => 'Image focal point', 'type' => 'position', 'default' => 'center'],
                     'image_fit' => ['label' => 'Image fit', 'type' => 'select', 'options' => ['cover' => 'Fill frame', 'contain' => 'Show entire image'], 'default' => 'cover'],
                 ],
             ],
@@ -143,7 +143,7 @@ final class BlockRegistry
                     'image' => ['label' => 'Image', 'type' => 'media', 'required' => true],
                     'alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160, 'required' => true],
                     'caption' => ['label' => 'Caption', 'type' => 'text', 'max' => 200],
-                    'image_position' => ['label' => 'Image focal position', 'type' => 'select', 'options' => ['center' => 'Center', 'top' => 'Top', 'bottom' => 'Bottom', 'left' => 'Left', 'right' => 'Right'], 'default' => 'center'],
+                    'image_position' => ['label' => 'Image focal point', 'type' => 'position', 'default' => 'center'],
                     'image_fit' => ['label' => 'Image fit', 'type' => 'select', 'options' => ['cover' => 'Fill frame', 'contain' => 'Show entire image'], 'default' => 'cover'],
                 ],
             ],
@@ -215,7 +215,7 @@ final class BlockRegistry
                 if (!empty($field['required'])) {
                     $errors[$name] = $label . ' is required.';
                 }
-                $clean[$name] = $field['type'] === 'int' ? ($field['default'] ?? 0) : '';
+                $clean[$name] = in_array($field['type'], ['int', 'position'], true) ? ($field['default'] ?? ($field['type'] === 'position' ? 'center' : 0)) : '';
                 continue;
             }
             switch ($field['type']) {
@@ -237,6 +237,12 @@ final class BlockRegistry
                         $errors[$name] = $label . ' must be between ' . ($field['min'] ?? 0) . ' and ' . ($field['max'] ?? 1000) . '.';
                     }
                     $clean[$name] = (int) $value;
+                    break;
+                case 'position':
+                    if (!in_array($value, ['left top', 'center top', 'right top', 'left center', 'center', 'right center', 'left bottom', 'center bottom', 'right bottom', 'top', 'bottom', 'left', 'right'], true)) {
+                        $errors[$name] = 'Choose a valid image focal point.';
+                    }
+                    $clean[$name] = $value;
                     break;
                 case 'select':
                     if (!isset($field['options'][$value])) {
