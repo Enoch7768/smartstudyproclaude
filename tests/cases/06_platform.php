@@ -346,10 +346,17 @@ $invalidOrder = $admin->post("/admin/pages/{$firstPage}/blocks/reorder", ['order
 T::eq($invalidOrder->status, 422, 'partial reorder payload is rejected');
 $duplicateOrder = $admin->post("/admin/pages/{$firstPage}/blocks/reorder", ['order' => [$reversedIds[0], $reversedIds[0], $reversedIds[2]]], ['Accept' => 'application/json']);
 T::eq($duplicateOrder->status, 422, 'duplicate block ids are rejected');
-$student->post("/admin/pages/{$firstPage}/blocks/reorder", ['order' => $reversedIds], ['Accept' => 'application/json']);
-T::eq($student->last->status, 403, 'students cannot reorder CMS blocks');
-
+$admin->get("/admin/pages/{$firstPage}");
+T::contains($admin->body(), 'data-sortable-list', 'page editor exposes sortable block list');
+T::contains($admin->body(), 'data-sortable-block', 'individual content sections expose drag handles');
+T::contains($admin->body(), 'data-preview-stage', 'page editor includes an embedded draft preview');
+T::contains($admin->body(), 'data-preview-width="tablet"', 'page editor includes responsive tablet preview');
+T::contains($admin->body(), 'data-preview-width="mobile"', 'page editor includes responsive mobile preview');
+$admin->get("/admin/pages/{$firstPage}/preview");
+T::eq($admin->last->status, 200, 'draft preview is available to the administrator');
 $student = new Client();
 make_user('student@example.com', 'Student');
 $student->login('student@example.com');
+$student->post("/admin/pages/{$firstPage}/blocks/reorder", ['order' => $reversedIds], ['Accept' => 'application/json']);
+T::eq($student->last->status, 403, 'students cannot reorder CMS blocks');
 T::eq($student->post("/admin/pages/{$secondPage}/reusable-blocks/{$reusableId}")->status, 403, 'students cannot insert reusable CMS blocks');
