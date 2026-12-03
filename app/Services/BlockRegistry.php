@@ -88,7 +88,7 @@ final class BlockRegistry
                         'image' => ['label' => 'Image', 'type' => 'media', 'required' => true],
                         'alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160, 'required' => true],
                         'caption' => ['label' => 'Caption', 'type' => 'text', 'max' => 140],
-                        'position' => ['label' => 'Image focal position', 'type' => 'select', 'options' => ['center' => 'Center', 'top' => 'Top', 'bottom' => 'Bottom', 'left' => 'Left', 'right' => 'Right'], 'default' => 'center'],
+                        'position' => ['label' => 'Image focal point', 'type' => 'position', 'default' => 'center'],
                         'fit' => ['label' => 'Image fit', 'type' => 'select', 'options' => ['cover' => 'Fill frame', 'contain' => 'Show entire image'], 'default' => 'cover'],
                     ]],
                 ],
