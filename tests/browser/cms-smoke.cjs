@@ -79,7 +79,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
 
     const heroBlockId = await draftFrame.locator('.hero-m-bg').evaluate(image => image.closest('[data-cms-block-id]')?.getAttribute('data-cms-block-id') || '');
     const heroEditorBlock = page.locator('[data-sortable-block][data-block-id="' + heroBlockId + '"]');
-    await heroEditorBlock.locator('summary').click();
+    if (!(await heroEditorBlock.evaluate(element => element.open))) await heroEditorBlock.locator('summary').click();
     await heroEditorBlock.locator('[data-position-value="right bottom"]').click();
     assert.equal(await heroEditorBlock.locator('[data-position-value-input]').inputValue(), 'right bottom');
     await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
