@@ -501,7 +501,7 @@
     if (!mediaPickerTarget) return;
     mediaPickerTarget.value = item.getAttribute('data-media-id') || '';
     var targetForm = mediaPickerTarget.closest('form');
-    var altFieldName = mediaPickerTarget.name === 'c[image]' ? 'c[image_alt]' : mediaPickerTarget.name.replace(/\\[image\\]$/, '[alt]');
+    var altFieldName = mediaPickerTarget.name === 'c[image]' ? 'c[image_alt]' : mediaPickerTarget.name.replace(/\[image\]$/, '[alt]');
     var altField = targetForm && targetForm.elements.namedItem(altFieldName);
     var pickedAlt = item.getAttribute('data-media-alt') || '';
     if (altField && !altField.value.trim() && pickedAlt) altField.value = pickedAlt;
