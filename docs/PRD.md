@@ -702,13 +702,16 @@ Expected capabilities (release-critical):
 - Ready-to-edit page starter templates for common publishing goals.
 - Visual, reorderable main and footer navigation management.
 - Media-library browsing, image thumbnails, upload, alt text and safe replacement.
-- Desktop, tablet and mobile preview modes.
+- Desktop, tablet and mobile preview modes with per-device section width, spacing, alignment and visibility controls.
 - Reusable components with clear shared-versus-local editing behavior.
 - Draft autosave or explicit unsaved-change protection, undo/redo and recoverable revisions.
+- Shared section design controls for background, spacing, content width and alignment across every block type.
+- Image focal-point positioning and bounded zoom, with advanced crop framing tracked as a further enhancement.
+- Unsaved storefront previews that apply copy, section order and visibility changes before publishing or saving.
 - Page-level SEO, navigation and publication controls.
 - Clear publishing status, validation and a safe preview-before-publish workflow.
 
-The editing experience must feel like a professional visual publishing product: fast, precise, visually engaging and predictable. Wix/Spotify-level quality is the product bar, not a request to copy their proprietary interfaces. The builder must respect the existing SmartStudyPro design system and must not expose arbitrary PHP or unrestricted JavaScript.
+The editing experience must feel like a professional visual publishing product: fast, precise, visually engaging and predictable. Shopify/Wix-level quality is the product bar, not a request to copy their proprietary interfaces. The builder must respect the existing SmartStudyPro design system and must not expose arbitrary PHP or unrestricted JavaScript.
 
 ---
 
