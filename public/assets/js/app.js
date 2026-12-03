@@ -46,6 +46,22 @@
   else if (mobileLayout.addListener) mobileLayout.addListener(syncDisclosureState);
 
   document.addEventListener('click', function (e) {
+    var focalOption = e.target.closest('[data-position-value]');
+    if (focalOption) {
+      var focalPicker = focalOption.closest('[data-position-picker]');
+      var focalInput = focalPicker && focalPicker.parentElement.querySelector('[data-position-value-input]');
+      if (focalInput) {
+        focalInput.value = focalOption.getAttribute('data-position-value');
+        focalPicker.querySelectorAll('[data-position-value]').forEach(function (option) {
+          var active = option === focalOption;
+          option.classList.toggle('is-active', active);
+          option.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        focalInput.dispatchEvent(new Event('input', {bubbles:true}));
+        focalInput.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+      return;
+    }
     var t = e.target.closest('[data-theme-toggle]');
     if (t) {
       var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
