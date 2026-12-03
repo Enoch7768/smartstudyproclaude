@@ -7,29 +7,33 @@
   <div class="ssp-product-promise"><?= $digital ? 'Instant access options · Read in your library or download' : 'A physical resource · Delivery calculated at checkout' ?></div>
 </div></section>
 <section class="section tight ssp-product-detail"><div class="container ssp-product-layout">
-  <div class="ssp-product-story">
-    <div class="ssp-product-cover"><?= cover_html($p['cover_public_id'], $p['id'] + 1000, $p['name']) ?></div>
-    <div class="ssp-product-description"><h2>Made to be used.</h2><div class="prose"><?= markup($p['description']) ?></div></div>
-  </div>
-  <aside class="ssp-purchase-card">
-
-    <?php if ($p['status'] !== 'published'): ?>
-      <p class="muted">This resource is not published, so it cannot be bought.</p>
-    <?php elseif ($digital): ?>
-      <?php foreach (['read' => ['Read online', 'Read in your browser from your library. No file download.', $p['read_minor']], 'download' => ['Download', 'Download the file to keep on your device.', $p['download_minor']]] as $key => [$label, $desc, $price]): if ($price === null) continue; ?>
-        <div class="ssp-access-option">
-          <div class="ssp-access-heading"><h2><?= e($label) ?></h2><strong><?= (int) $price === 0 ? '<span class="price-free">Free</span>' : e(money((int) $price, $p['currency'])) ?></strong></div>
-          <p><?= e($desc) ?></p>
-          <?php if (!empty($owned[$key])): ?><a class="btn btn-block" href="/dashboard/library"><?= icon('check') ?> You have this. Open library</a>
-          <?php else: ?><form method="post" action="/cart/add"><?= csrf_field() ?><input type="hidden" name="item_type" value="product"><input type="hidden" name="item_id" value="<?= (int) $p['id'] ?>"><input type="hidden" name="access_type" value="<?= e($key) ?>"><input type="hidden" name="back" value="/products/<?= e($p['slug']) ?>"><button class="btn btn-primary btn-block" type="submit">Add <?= e(strtolower($label)) ?> to cart <?= icon('arrow') ?></button></form><?php endif; ?>
-        </div>
-      <?php endforeach; ?>
-    <?php else: ?>
-      <div class="ssp-physical-price"><?= $p['standard_minor'] !== null ? e(money((int) $p['standard_minor'], $p['currency'])) : '' ?></div>
-      <p class="ssp-stock-line"><?= $soldOut ? status_badge('cancelled') . ' Out of stock' : ($stock <= 5 ? '<span class="badge badge-warning">Only ' . $stock . ' left</span>' : '<span class="badge badge-success">In stock</span>') ?></p>
-      <p class="ssp-delivery-line"><?php if ((int) $p['delivery_fee_minor'] > 0): ?>Delivery: <?= e(money((int) $p['delivery_fee_minor'], $p['currency'])) ?><?php else: ?>Delivery included.<?php endif; ?></p>
-      <?php if (!$soldOut): ?><form method="post" action="/cart/add"><?= csrf_field() ?><input type="hidden" name="item_type" value="product"><input type="hidden" name="item_id" value="<?= (int) $p['id'] ?>"><input type="hidden" name="back" value="/products/<?= e($p['slug']) ?>"><?= form_field('quantity', 'Quantity', ['type' => 'number', 'value' => 1, 'min' => 1, 'max' => min(20, $stock), 'id' => 'qty']) ?><button class="btn btn-primary btn-block btn-lg" type="submit">Add to cart <?= icon('arrow') ?></button></form><?php endif; ?>
+  <?php $visibleProductSections = array_values(array_filter($productLayout, fn ($section) => $section['visible'])); ?>
+  <?php foreach ($visibleProductSections as $index => $section): $row = $index + 1; ?>
+    <?php if ($section['id'] === 'gallery'): ?>
+      <div class="ssp-product-cover" style="grid-column:1;grid-row:<?= $row ?>"><?= cover_html($p['cover_public_id'], $p['id'] + 1000, $p['name']) ?></div>
+    <?php elseif ($section['id'] === 'description'): ?>
+      <div class="ssp-product-description" style="grid-column:1;grid-row:<?= $row ?>"><h2>Made to be used.</h2><div class="prose"><?= markup($p['description']) ?></div></div>
+    <?php elseif ($section['id'] === 'purchase'): ?>
+      <aside class="ssp-purchase-card" style="grid-column:2;grid-row:<?= $row ?> / span 2">
+        <?php if ($p['status'] !== 'published'): ?>
+          <p class="muted">This resource is not published, so it cannot be bought.</p>
+        <?php elseif ($digital): ?>
+          <?php foreach (['read' => ['Read online', 'Read in your browser from your library. No file download.', $p['read_minor']], 'download' => ['Download', 'Download the file to keep on your device.', $p['download_minor']]] as $key => [$label, $desc, $price]): if ($price === null) continue; ?>
+            <div class="ssp-access-option">
+              <div class="ssp-access-heading"><h2><?= e($label) ?></h2><strong><?= (int) $price === 0 ? '<span class="price-free">Free</span>' : e(money((int) $price, $p['currency'])) ?></strong></div>
+              <p><?= e($desc) ?></p>
+              <?php if (!empty($owned[$key])): ?><a class="btn btn-block" href="/dashboard/library"><?= icon('check') ?> You have this. Open library</a>
+              <?php else: ?><form method="post" action="/cart/add"><?= csrf_field() ?><input type="hidden" name="item_type" value="product"><input type="hidden" name="item_id" value="<?= (int) $p['id'] ?>"><input type="hidden" name="access_type" value="<?= e($key) ?>"><input type="hidden" name="back" value="/products/<?= e($p['slug']) ?>"><button class="btn btn-primary btn-block" type="submit">Add <?= e(strtolower($label)) ?> to cart <?= icon('arrow') ?></button></form><?php endif; ?>
+            </div>
+          <?php endforeach; ?>
+        <?php else: ?>
+          <div class="ssp-physical-price"><?= $p['standard_minor'] !== null ? e(money((int) $p['standard_minor'], $p['currency'])) : '' ?></div>
+          <p class="ssp-stock-line"><?= $soldOut ? status_badge('cancelled') . ' Out of stock' : ($stock <= 5 ? '<span class="badge badge-warning">Only ' . $stock . ' left</span>' : '<span class="badge badge-success">In stock</span>') ?></p>
+          <p class="ssp-delivery-line"><?php if ((int) $p['delivery_fee_minor'] > 0): ?>Delivery: <?= e(money((int) $p['delivery_fee_minor'], $p['currency'])) ?><?php else: ?>Delivery included.<?php endif; ?></p>
+          <?php if (!$soldOut): ?><form method="post" action="/cart/add"><?= csrf_field() ?><input type="hidden" name="item_type" value="product"><input type="hidden" name="item_id" value="<?= (int) $p['id'] ?>"><input type="hidden" name="back" value="/products/<?= e($p['slug']) ?>"><?= form_field('quantity', 'Quantity', ['type' => 'number', 'value' => 1, 'min' => 1, 'max' => min(20, $stock), 'id' => 'qty']) ?><button class="btn btn-primary btn-block btn-lg" type="submit">Add to cart <?= icon('arrow') ?></button></form><?php endif; ?>
+        <?php endif; ?>
+        <div class="ssp-purchase-note"><?= $digital ? 'Your purchased access is available in your library.' : 'Final delivery cost and address are confirmed at checkout.' ?></div>
+      </aside>
     <?php endif; ?>
-    <div class="ssp-purchase-note"><?= $digital ? 'Your purchased access is available in your library.' : 'Final delivery cost and address are confirmed at checkout.' ?></div>
-  </aside>
+  <?php endforeach; ?>
 </div></section>
