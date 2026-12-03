@@ -360,6 +360,17 @@ T::ok($templatePage > 0, 'page can be created from a selected starting template'
 T::ok((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE page_id = ?', [$templatePage]) >= 4, 'course landing template creates its section structure');
 $admin->get("/admin/pages/{$templatePage}");
 T::contains($admin->body(), 'Build a skill that moves you forward', 'template content is editable in the visual editor');
+T::group('CMS visual builder block library coverage');
+$registeredBlocks = App\Services\BlockRegistry::types();
+T::ok(isset($registeredBlocks['stats']), 'impact statistics section is available');
+T::ok(isset($registeredBlocks['quote']), 'editorial quote section is available');
+T::ok(isset($registeredBlocks['gallery']), 'image gallery section is available');
+[$cleanStats, $statsErrors] = App\Services\BlockRegistry::sanitize('stats', ['items' => [['value' => '92%', 'label' => 'Completion rate']]]);
+T::eq($statsErrors, [], 'statistics section accepts validated content rows');
+T::eq($cleanStats['items'][0]['value'], '92%', 'statistics content is safely normalized');
+[$cleanGallery, $galleryErrors] = App\Services\BlockRegistry::sanitize('gallery', ['items' => []]);
+T::eq($galleryErrors, [], 'gallery can start empty before images are selected');
+T::eq($cleanGallery['items'], [], 'empty gallery does not invent image references');
 T::group('CMS visual builder drag ordering');
 $admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'text']);
 $admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'hero']);

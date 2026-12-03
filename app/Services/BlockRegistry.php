@@ -53,6 +53,38 @@ final class BlockRegistry
                     ]],
                 ],
             ],
+            'stats' => [
+                'label' => 'Impact statistics',
+                'fields' => [
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140],
+                    'intro' => ['label' => 'Intro', 'type' => 'textarea', 'max' => 400],
+                    'items' => ['label' => 'Statistics', 'type' => 'items', 'max_items' => 4, 'fields' => [
+                        'value' => ['label' => 'Value', 'type' => 'text', 'max' => 24, 'required' => true],
+                        'label' => ['label' => 'Label', 'type' => 'text', 'max' => 80, 'required' => true],
+                        'detail' => ['label' => 'Supporting detail', 'type' => 'text', 'max' => 120],
+                    ]],
+                ],
+            ],
+            'quote' => [
+                'label' => 'Editorial quote',
+                'fields' => [
+                    'quote' => ['label' => 'Quote', 'type' => 'textarea', 'max' => 1200, 'required' => true],
+                    'author' => ['label' => 'Attribution', 'type' => 'text', 'max' => 100],
+                    'role' => ['label' => 'Role or context', 'type' => 'text', 'max' => 120],
+                ],
+            ],
+            'gallery' => [
+                'label' => 'Image gallery',
+                'fields' => [
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140],
+                    'intro' => ['label' => 'Intro', 'type' => 'textarea', 'max' => 400],
+                    'items' => ['label' => 'Gallery images', 'type' => 'items', 'max_items' => 8, 'fields' => [
+                        'image' => ['label' => 'Image', 'type' => 'media', 'required' => true],
+                        'alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160, 'required' => true],
+                        'caption' => ['label' => 'Caption', 'type' => 'text', 'max' => 140],
+                    ]],
+                ],
+            ],
             'courses' => [
                 'label' => 'Course showcase',
                 'fields' => [
