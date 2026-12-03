@@ -448,13 +448,43 @@
     var previewStage = document.querySelector('[data-preview-stage]');
     var previewFrame = previewStage && previewStage.querySelector('iframe');
     var previewStatus = document.querySelector('[data-preview-status]');
+
+    var pageRouteMatch = (sortableList.getAttribute('data-reorder-url') || '').match(/\/admin\/pages\/(\d+)\/blocks\/reorder/);
+    var pageId = pageRouteMatch ? pageRouteMatch[1] : '';
+    document.querySelectorAll('[data-cms-block-choice]').forEach(function (choice) {
+      choice.addEventListener('dragstart', function (event) {
+        event.dataTransfer.effectAllowed = 'copy';
+        event.dataTransfer.setData('application/x-ssp-block-type', choice.getAttribute('data-block-type'));
+        event.dataTransfer.setData('text/plain', choice.getAttribute('data-block-type'));
+      });
+    });
+    var addDroppedBlock = function (type) {
+      if (!pageId || !type) return;
+      if (previewStatus) previewStatus.textContent = 'Adding section to your draft…';
+      var payload = new URLSearchParams();
+      payload.set('type', type);
+      if (reorderToken) payload.set('_csrf', reorderToken.value);
+      fetch('/admin/pages/' + pageId + '/blocks', {
+        method:'POST', credentials:'same-origin',
+        headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'},
+        body:payload
+      }).then(function (response) {
+        return response.json().then(function (data) {
+          if (!response.ok || !data.ok || !data.id) throw new Error(data.message || 'Could not add this section.');
+          window.location.assign('/admin/pages/' + pageId + '?block=' + data.id + '#block-' + data.id);
+        });
+      }).catch(function (error) {
+        if (previewStatus) previewStatus.textContent = error.message || 'Could not add this section.';
+      });
+    };
+
     var bindPreviewEditor = function () {
       if (!previewFrame || !previewFrame.contentDocument) return;
       var previewDoc = previewFrame.contentDocument;
       if (previewDoc.getElementById('ssp-preview-editor-style')) return;
       var style = previewDoc.createElement('style');
       style.id = 'ssp-preview-editor-style';
-      style.textContent = '.ssp-cms-preview-block{position:relative;cursor:pointer;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .12s ease}.ssp-cms-preview-block:hover{outline-color:#d97724}.ssp-cms-preview-block.is-selected{outline:3px solid #d97724;outline-offset:-3px}.ssp-cms-preview-block:after{content:"Select · double-click text to edit";position:absolute;z-index:20;top:8px;right:8px;padding:4px 8px;border-radius:4px;background:#172b4d;color:#fff;font:600 11px/1.2 sans-serif;opacity:0;pointer-events:none}.ssp-cms-preview-block:hover:after{opacity:1}.ssp-cms-preview-block [data-cms-editable]{cursor:text}.ssp-cms-preview-block [contenteditable=true]{outline:2px solid #d97724;outline-offset:3px;background:rgba(255,255,255,.92);color:#172b4d;min-width:1em}';
+      style.textContent = ".ssp-cms-drop-active:after{content:'Drop to add this section';position:fixed;z-index:9999;inset:auto 18px 18px;padding:14px 18px;border:2px dashed #d97724;border-radius:8px;background:#172b4d;color:#fff;text-align:center;font:700 15px/1.3 sans-serif;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.2)}" + '.ssp-cms-preview-block{position:relative;cursor:pointer;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .12s ease}.ssp-cms-preview-block:hover{outline-color:#d97724}.ssp-cms-preview-block.is-selected{outline:3px solid #d97724;outline-offset:-3px}.ssp-cms-preview-block:after{content:"Select · double-click text to edit";position:absolute;z-index:20;top:8px;right:8px;padding:4px 8px;border-radius:4px;background:#172b4d;color:#fff;font:600 11px/1.2 sans-serif;opacity:0;pointer-events:none}.ssp-cms-preview-block:hover:after{opacity:1}.ssp-cms-preview-block [data-cms-editable]{cursor:text}.ssp-cms-preview-block [contenteditable=true]{outline:2px solid #d97724;outline-offset:3px;background:rgba(255,255,255,.92);color:#172b4d;min-width:1em}';
       previewDoc.head.appendChild(style);
       previewDoc.addEventListener('dblclick', function (event) {
         var editable = event.target.closest('[data-cms-editable]');
@@ -489,6 +519,23 @@
           input.dispatchEvent(new Event('input', {bubbles:true}));
           input.dispatchEvent(new Event('change', {bubbles:true}));
         }, {once:true});
+      });
+      previewDoc.addEventListener('dragover', function (event) {
+        var types = event.dataTransfer && event.dataTransfer.types;
+        if (!types || Array.prototype.indexOf.call(types, 'application/x-ssp-block-type') < 0) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'copy';
+        previewDoc.body.classList.add('ssp-cms-drop-active');
+      });
+      previewDoc.addEventListener('dragleave', function (event) {
+        if (event.target === previewDoc.documentElement || event.target === previewDoc.body) previewDoc.body.classList.remove('ssp-cms-drop-active');
+      });
+      previewDoc.addEventListener('drop', function (event) {
+        var type = event.dataTransfer && event.dataTransfer.getData('application/x-ssp-block-type');
+        if (!type) return;
+        event.preventDefault();
+        previewDoc.body.classList.remove('ssp-cms-drop-active');
+        addDroppedBlock(type);
       });
       previewDoc.addEventListener('click', function (event) {
         var target = event.target.closest('[data-cms-block-id]');

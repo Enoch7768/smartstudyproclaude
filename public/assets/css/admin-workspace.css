@@ -175,3 +175,7 @@
 .admin-shell .ssp-admin-content .ssp-admin-media-picker-empty{grid-column:1/-1;padding:2rem;text-align:center;color:var(--admin-muted)}
 .admin-shell .ssp-admin-content .ssp-admin-media-picker-foot{padding-top:1rem;margin-top:1rem;border-top:1px solid var(--admin-line)}
 @media(max-width:560px){.admin-shell .ssp-admin-content .ssp-admin-media-picker{padding:.85rem}.admin-shell .ssp-admin-content .ssp-admin-media-picker-head{align-items:flex-start}.admin-shell .ssp-admin-content .ssp-admin-media-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:55vh}}
+
+.admin-shell .ssp-admin-content .ssp-admin-block-choice[draggable="true"]{cursor:grab;touch-action:pan-y}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice[draggable="true"]:active{cursor:grabbing}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice:focus-within{outline:2px solid var(--admin-orange);outline-offset:2px}

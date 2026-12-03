@@ -100,6 +100,9 @@ final class PageController extends Controller
             flash('error', $e->getMessage());
             return $this->redirect('/admin/pages/' . $id);
         }
+        if ($r->expectsJson()) {
+            return Response::json(['ok' => true, 'id' => $blockId, 'history' => $svc->draftHistoryState((int) $id)]);
+        }
         flash('success', 'Block added. Fill it in below.');
         return $this->redirect('/admin/pages/' . $id . '?block=' . $blockId . '#block-' . $blockId);
     }
