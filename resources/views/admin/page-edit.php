@@ -11,7 +11,13 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
     $out = '<div class="field"><label for="' . e($id) . '">' . $label . '</label>';
     switch ($f['type']) {
         case 'textarea':
-            $out .= '<textarea id="' . e($id) . '" name="' . $nm . '" rows="4">' . e($value) . '</textarea>';
+            if (!empty($f['toolbar'])) {
+                $out .= '<div class="ssp-admin-richtext" data-markdown-editor><div class="ssp-admin-richtext-toolbar" role="toolbar" aria-label="Text formatting">';
+                $out .= '<button type="button" data-markdown-wrap="**" aria-label="Bold" title="Bold"><strong>B</strong></button><button type="button" data-markdown-wrap="*" aria-label="Italic" title="Italic"><em>I</em></button><button type="button" data-markdown-link aria-label="Insert link" title="Insert link">↗</button><button type="button" data-markdown-list aria-label="Bulleted list" title="Bulleted list">☷</button>';
+                $out .= '</div><textarea id="' . e($id) . '" name="' . $nm . '" rows="8" data-richtext-input>' . e($value) . '</textarea></div>';
+            } else {
+                $out .= '<textarea id="' . e($id) . '" name="' . $nm . '" rows="4">' . e($value) . '</textarea>';
+            }
             break;
         case 'select':
             $out .= '<select id="' . e($id) . '" name="' . $nm . '">';

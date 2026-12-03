@@ -28,7 +28,7 @@ final class BlockRegistry
                 'label' => 'Text section',
                 'fields' => [
                     'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140],
-                    'body' => ['label' => 'Text', 'type' => 'textarea', 'max' => 8000, 'required' => true, 'help' => 'Blank line starts a new paragraph. Use **bold**, *italic*, [link](https://example.com) and lines starting with - for lists.'],
+                    'body' => ['label' => 'Text', 'type' => 'textarea', 'max' => 8000, 'required' => true, 'toolbar' => true, 'help' => 'Use the formatting tools or Markdown. Blank lines start paragraphs; lines starting with - create lists.'],
                 ],
             ],
             'features' => [

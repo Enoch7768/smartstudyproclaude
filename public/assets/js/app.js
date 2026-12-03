@@ -353,6 +353,54 @@
     });
   }
 
+
+  document.querySelectorAll('[data-markdown-editor]').forEach(function (editor) {
+    var textarea = editor.querySelector('[data-richtext-input]');
+    if (!textarea) return;
+    var insert = function (before, after, prefixMode) {
+      var start = textarea.selectionStart;
+      var end = textarea.selectionEnd;
+      var value = textarea.value;
+      var selected = value.slice(start, end);
+      var replacement;
+      var cursorStart;
+      var cursorEnd;
+      if (prefixMode) {
+        var lines = (selected || 'List item').split('\n');
+        replacement = lines.map(function (line) { return '- ' + line; }).join('\n');
+        cursorStart = start;
+        cursorEnd = start + replacement.length;
+      } else {
+        var content = selected || 'text';
+        replacement = before + content + after;
+        cursorStart = start + before.length;
+        cursorEnd = cursorStart + content.length;
+      }
+      textarea.setRangeText(replacement, start, end, 'select');
+      textarea.focus();
+      textarea.setSelectionRange(cursorStart, cursorEnd);
+      textarea.dispatchEvent(new Event('input', {bubbles:true}));
+    };
+    editor.querySelectorAll('[data-markdown-wrap]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var marker = button.getAttribute('data-markdown-wrap');
+        insert(marker, marker, false);
+      });
+    });
+    var link = editor.querySelector('[data-markdown-link]');
+    if (link) link.addEventListener('click', function () {
+      var start = textarea.selectionStart, end = textarea.selectionEnd;
+      var selected = textarea.value.slice(start, end) || 'link text';
+      var replacement = '[' + selected + '](https://example.com)';
+      textarea.setRangeText(replacement, start, end, 'select');
+      textarea.focus();
+      textarea.setSelectionRange(start + selected.length + 3, start + selected.length + 22);
+      textarea.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+    var list = editor.querySelector('[data-markdown-list]');
+    if (list) list.addEventListener('click', function () { insert('', '', true); });
+  });
+
   var autosaveForms = document.querySelectorAll('[data-autosave-block]');
   var autosaveTimers = new WeakMap();
   var historyButtons = document.querySelectorAll('[data-cms-history-action]');

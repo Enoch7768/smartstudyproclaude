@@ -179,3 +179,9 @@
 .admin-shell .ssp-admin-content .ssp-admin-block-choice[draggable="true"]{cursor:grab;touch-action:pan-y}
 .admin-shell .ssp-admin-content .ssp-admin-block-choice[draggable="true"]:active{cursor:grabbing}
 .admin-shell .ssp-admin-content .ssp-admin-block-choice:focus-within{outline:2px solid var(--admin-orange);outline-offset:2px}
+
+.admin-shell .ssp-admin-content .ssp-admin-richtext{display:grid;gap:.35rem}
+.admin-shell .ssp-admin-content .ssp-admin-richtext-toolbar{display:flex;align-items:center;gap:.3rem;padding:.35rem;border:1px solid var(--admin-line);border-bottom:0;border-radius:7px 7px 0 0;background:var(--admin-paper)}
+.admin-shell .ssp-admin-content .ssp-admin-richtext-toolbar button{display:grid;place-items:center;min-width:34px;height:32px;padding:0 .45rem;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--admin-ink);cursor:pointer}
+.admin-shell .ssp-admin-content .ssp-admin-richtext-toolbar button:hover,.admin-shell .ssp-admin-content .ssp-admin-richtext-toolbar button:focus-visible{border-color:var(--admin-line-strong);background:var(--admin-surface)}
+.admin-shell .ssp-admin-content .ssp-admin-richtext textarea{border-top-left-radius:0;border-top-right-radius:0}
