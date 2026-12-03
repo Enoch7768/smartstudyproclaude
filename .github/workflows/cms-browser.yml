@@ -17,6 +17,8 @@ jobs:
           node-version: '22'
       - name: Provision test database
         run: cp .env.example .env && php tools/provision.php && php tools/seed-browser-admin.php
+      - name: Check browser JavaScript syntax
+        run: node --check public/assets/js/app.js && node --check tests/browser/cms-smoke.cjs
       - name: Install Playwright
         run: npm install --prefix "$RUNNER_TEMP/ssp-playwright" --no-save playwright@1.56.1
       - name: Install Chromium

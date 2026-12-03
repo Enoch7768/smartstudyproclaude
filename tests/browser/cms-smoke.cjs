@@ -9,6 +9,8 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
   const pageErrors = [];
+  const consoleErrors = [];
+  page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
   page.on('pageerror', error => pageErrors.push(error.message));
 
   try {
@@ -33,7 +35,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     const pageId = new URL(page.url()).pathname.split('/').pop();
 
     await page.locator('[data-preview-width="tablet"]').click();
-    assert.equal(await page.locator('[data-preview-stage]').getAttribute('data-viewport'), 'tablet');
+    assert.equal(await page.locator('[data-preview-stage]').getAttribute('data-viewport'), 'tablet', 'tablet preview button should update the canvas; browser errors: ' + pageErrors.concat(consoleErrors).join(' | '));
     await page.locator('[data-preview-width="mobile"]').click();
     assert.equal(await page.locator('[data-preview-stage]').getAttribute('data-viewport'), 'mobile');
     await page.frameLocator('[data-preview-stage] iframe').locator('.preview-banner').waitFor({ timeout: 15000 });
@@ -80,7 +82,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.goto(baseUrl + '/browser-builder-qa');
     await page.getByRole('heading', { name: 'Build a skill that moves you forward' }).waitFor({ timeout: 10000 });
 
-    assert.deepEqual(pageErrors, [], 'CMS browser flow must not emit uncaught page errors');
+    assert.deepEqual(pageErrors.concat(consoleErrors), [], 'CMS browser flow must not emit browser errors');
     process.stdout.write('CMS browser acceptance passed: upload, page creation, responsive draft preview, section insertion, image search, autosave, undo/redo and publishing.\n');
   } finally {
     await browser.close();
