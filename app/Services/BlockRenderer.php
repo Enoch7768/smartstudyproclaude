@@ -28,8 +28,10 @@ final class BlockRenderer
                 if ($editable && (int) ($block['id'] ?? 0) > 0) {
                     $classes .= ' ssp-cms-preview-block';
                     $html .= '<div class="' . $classes . '" data-cms-block-id="' . (int) $block['id'] . '" data-cms-block-type="' . htmlspecialchars($type, ENT_QUOTES, 'UTF-8') . '">' . $blockHtml . '</div>';
-                } else {
+                } elseif ($background !== 'default' || $spacing !== 'standard' || $width !== 'standard' || $alignment !== 'left') {
                     $html .= '<div class="' . $classes . '">' . $blockHtml . '</div>';
+                } else {
+                    $html .= $blockHtml;
                 }
             } catch (Throwable $e) {
                 \App\Core\Logger::warning('cms.block', 'Block failed to render', ['type' => $type, 'error' => $e->getMessage()]);
