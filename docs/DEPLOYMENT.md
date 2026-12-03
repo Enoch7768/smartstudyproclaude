@@ -21,6 +21,7 @@
    If you have no terminal, run the same files once through a temporary cron job, then remove it.
 6. Open `/admin/diagnostics` (as a developer account) and confirm every health check is green.
 7. Add a daily cron job for backups: `php /path/to/tools/backup.php --keep=14`. Also copy `storage/uploads` off the server regularly; the backup tool covers the database only.
+8. Add a cron job every 15 minutes for learning and live-session reminders: `php /path/to/tools/send-reminders.php`. The script is CLI-only and records dispatch keys to prevent duplicate reminders.
 
 ## Production checklist
 
@@ -33,6 +34,7 @@
   - PayPal webhook: `https://your-domain/payments/webhook/paypal`, set `PAYPAL_WEBHOOK_ID`
 - [ ] A test purchase completed end to end with a small real amount, then reimbursed
 - [ ] Backup cron running and a restore tried once (copy a backup over `storage/database/smartstudypro.sqlite`)
+- [ ] Reminder cron running every 15 minutes; verify a test session reminder and weekly learning reminder
 - [ ] Contact email in Settings is monitored
 
 ## Updating

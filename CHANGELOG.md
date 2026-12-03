@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — Scheduled learning and live-session reminders
+
+- Added an idempotent CLI reminder dispatcher for registered live-session attendees (24-hour and one-hour reminders) and students inactive for seven days (weekly learning reminders).
+- Reminder links point to authenticated session/course pages; private meeting URLs are never copied into notification text.
+- Added a dispatch ledger, CLI-only runner, 15-minute deployment cron instructions and regression coverage.
+- Latest CI passed PHP lint, fresh migrations and all 487 automated assertions.
+
+
 ## 2026-12-03 — CMS reusable block verification
 
 - Confirmed the reusable CMS block feature with 14 regression assertions covering cross-page references, published content propagation, revision references, deletion safety and authorization.

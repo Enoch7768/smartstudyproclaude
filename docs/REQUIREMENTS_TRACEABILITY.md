@@ -3,7 +3,7 @@
 **Baseline date:** 3 December 2026  
 **Repository:** `Enoch7768/smartstudyproclaude`  
 **Branch:** `main`  
-**Baseline commit:** `2e1cb6c34bd0a157a985ea0e3cce849527fc0ea2`  
+**Baseline commit:** `75f3ec7ab168948c1e69dd5ca64121b69860558e`  
 **Specification sources:** PRD, TRD, SRS, App flow, UI/UX brief, BUILD_PLAN, implementation plan, architecture, database, security, testing, deployment, deviations and project brief.
 
 This is the working completion ledger. It separates implementation evidence from release verification. A passing automated test suite does not prove live-provider operation, visual acceptance, WCAG conformance or production deployment.
@@ -33,7 +33,7 @@ This is the working completion ledger. It separates implementation evidence from
 | Online-activity reimbursements | PRD FR-PAY-011–014; SRS FR-REF-001–007 | Only eligible online course activities enter the workflow; physical products are excluded; amount caps, review states and audit records are tested | Implemented workflow | Confirm the business policy and operator procedure for executing an approved repayment; automatic gateway refunds are not required by the PRD/SRS baseline |
 | Physical fulfilment and inventory | PRD FR-SHIP; SRS FR-FUL | Stock reservation/contention, release, sale, shipment creation, tracking/status and delivery calculations are covered | Implemented / automated coverage | Browser QA for admin shipment updates and customer order tracking; verify real delivery operations |
 | CMS and visual page builder | PRD CMS scope; SRS FR-CMS-001–010; implementation plan Phase 11 | Page CRUD, block registry, validated content, shared reusable blocks, draft/publish, preview, revisions/restore, media management and navigation settings exist and have automated coverage | Partial | Verify builder coverage across every approved public page and responsive preview behavior; complete browser publish/restore QA |
-| Notifications | PRD notification requirements; SRS FR-NOT-001–005; implementation plan Phase 10 | In-app notifications, read state, preferences and transactional events are implemented and tested; mailer integration exists | Partial / blocked verification | Verify email delivery on the target host, preference behavior, reminder scheduling and notification accuracy under failure/retry |
+| Notifications | PRD notification requirements; SRS FR-NOT-001–005; implementation plan Phase 10 | In-app notifications, read state, preferences, enrollment/payment/assessment/certificate events, weekly learning reminders and 24-hour/one-hour registered-session reminders are implemented; reminder dispatch is idempotent and CLI scheduled | Partial / blocked verification | Configure the 15-minute cron on the target host; verify email delivery, preference behavior and failure/retry behavior |
 | AI learning companion | PRD FR-AI-001–012; SRS FR-AI-001–009; implementation plan Phase 9 | Groq server integration, conversations, usage limits, usage records, course catalogue context, enrolled text-lesson retrieval, source links, error handling and safe rendering exist | Partial / blocked verification | Run live Groq sandbox tests; verify course/lesson citations in browser; audit context coverage for schedules/resources and confirm privacy disclosure against provider settings |
 | AI privacy and memory | Privacy direction agreed in project work; migrations 017–018 | Personalization and long-term memory default off; explicit user-managed learning memories, user-scoped editing/deletion and consent-gated context are tested | Implemented / automated coverage | Browser review of consent controls and data disclosure; verify privacy-policy copy with the product owner/legal reviewer |
 | Administration and reporting | PRD admin scope; SRS FR-ADM-001–012; App flow 12 | Single-admin model, CRUD surfaces, orders, payments, sessions, students, CMS, reports and audit actions are present; smoke and lifecycle tests cover key routes | Implemented / automated coverage | Browser review of operational density, destructive confirmations, exports and every admin editor |
@@ -58,8 +58,8 @@ These distinctions prevent optional enhancements from being mistaken for mandato
 ## Current verification baseline
 
 - Latest verified commit: `39373e4e50d9d39e2252fecc953b4537e7a2a7dd`
-- CI run: [47147755200](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47147755200)
-- Result: PHP lint passed, fresh database migrations passed, **479 automated assertions passed, 0 failed**.
+- CI run: [47148657295](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47148657295)
+- Result: PHP lint passed, fresh database migrations passed, **487 automated assertions passed, 0 failed**.
 - This does not replace live provider, browser, accessibility, load, backup/restore or production-host testing. Those remain explicit release gates.
 
 ## Execution order from this ledger
