@@ -56,7 +56,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     const statsChoice = page.locator('[data-cms-block-choice][data-block-type="stats"]');
     await statsChoice.waitFor({ state: 'visible' });
     await statsChoice.locator('button[type="submit"]').click();
-    await page.waitForURL(new RegExp('/admin/pages/' + pageId + '$'));
+    await page.waitForURL(url => url.pathname === '/admin/pages/' + pageId);
 
     const heroBlock = page.locator('[data-sortable-block]').first();
     await heroBlock.locator('summary').click();
