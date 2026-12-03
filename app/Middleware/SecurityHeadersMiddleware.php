@@ -11,7 +11,7 @@ final class SecurityHeadersMiddleware
 {
     public static function apply(Response $response, Request $request): Response
     {
-        $csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'self'; base-uri 'self'; form-action 'self' https://www.paypal.com https://www.sandbox.paypal.com https://secure.3gdirectpay.com; frame-ancestors 'self'";
+        $csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; media-src 'self'; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'; object-src 'self'; base-uri 'self'; form-action 'self' https://www.paypal.com https://www.sandbox.paypal.com https://secure.3gdirectpay.com; frame-ancestors 'self'";
         $defaults = [
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'SAMEORIGIN',

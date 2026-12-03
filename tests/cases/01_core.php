@@ -43,5 +43,7 @@ T::eq($r->status, 419, 'POST without CSRF token is rejected');
 $c->get('/');
 T::ok(isset($c->last->headers['Content-Security-Policy']) && isset($c->last->headers['X-Content-Type-Options']), 'security headers are set');
 T::contains($c->last->headers['Content-Security-Policy'], "script-src 'self'", 'CSP restricts scripts to self');
+T::contains($c->last->headers['Content-Security-Policy'], 'https://fonts.googleapis.com', 'CSP permits the configured Google Fonts stylesheet');
+T::contains($c->last->headers['Content-Security-Policy'], 'https://fonts.gstatic.com', 'CSP permits the configured font files');
 T::lacks($c->body(), 'onclick=', 'no inline event handlers on home');
 T::eq($c->request('DELETE', '/courses')->status, 405, 'wrong method gives 405');

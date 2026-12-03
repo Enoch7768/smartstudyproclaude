@@ -192,10 +192,11 @@
 /* Header gains a soft shadow once the page scrolls */
 (function () {
   var header = document.querySelector('[data-site-header]');
-  if (!header) return;
-  var update = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
-  update();
-  window.addEventListener('scroll', update, { passive: true });
+  if (header) {
+    var update = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
 
   var storefrontPreviewStage = document.querySelector('[data-storefront-preview-stage]');
   var storefrontPreviewFrame = storefrontPreviewStage && storefrontPreviewStage.querySelector('iframe');
