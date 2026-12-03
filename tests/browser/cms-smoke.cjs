@@ -72,7 +72,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     const searchResponse = page.waitForResponse(response => response.url().includes('/admin/media/search') && response.status() === 200);
     await page.locator('[data-media-picker-search]').fill('smartstudypro-logo');
     await searchResponse;
-    const logoChoice = page.locator('[data-media-picker-item][data-media-name="smartstudypro-logo.png"]');
+    const logoChoice = page.locator('[data-media-picker-item][data-media-name="smartstudypro-logo.png"]').first();
     await logoChoice.waitFor({ state: 'visible', timeout: 10000 });
     await logoChoice.click();
     await page.locator('[data-media-picker]').waitFor({ state: 'hidden' });
