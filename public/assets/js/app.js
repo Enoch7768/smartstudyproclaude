@@ -501,8 +501,8 @@
     if (!mediaPickerTarget) return;
     mediaPickerTarget.value = item.getAttribute('data-media-id') || '';
     var targetForm = mediaPickerTarget.closest('form');
-    var mediaFieldName = mediaPickerTarget.name === 'c[image]' ? 'image_alt' : 'alt';
-    var altField = targetForm && targetForm.elements.namedItem('c[' + mediaFieldName + ']');
+    var altFieldName = mediaPickerTarget.name === 'c[image]' ? 'c[image_alt]' : mediaPickerTarget.name.replace(/\\[image\\]$/, '[alt]');
+    var altField = targetForm && targetForm.elements.namedItem(altFieldName);
     var pickedAlt = item.getAttribute('data-media-alt') || '';
     if (altField && !altField.value.trim() && pickedAlt) altField.value = pickedAlt;
     mediaPickerTarget.dispatchEvent(new Event('change', {bubbles:true}));
@@ -819,7 +819,9 @@
         var mediaEditor = mediaBlock && document.getElementById('block-' + mediaBlock.getAttribute('data-cms-block-id'));
         var mediaForm = mediaEditor && mediaEditor.querySelector('form[data-autosave-block]');
         var mediaField = mediaTarget.getAttribute('data-cms-media-field');
-        var mediaSelect = mediaForm && mediaForm.elements.namedItem('c[' + mediaField + ']');
+        var itemIndex = mediaTarget.getAttribute('data-cms-item-index');
+        var mediaName = itemIndex === null ? 'c[' + mediaField + ']' : 'c[items][' + itemIndex + '][' + mediaField + ']';
+        var mediaSelect = mediaForm && mediaForm.elements.namedItem(mediaName);
         var mediaButton = mediaSelect && mediaEditor.querySelector('[data-media-picker-open][data-media-target="' + mediaSelect.id + '"]');
         if (!mediaButton) return;
         mediaEditor.open = true;
