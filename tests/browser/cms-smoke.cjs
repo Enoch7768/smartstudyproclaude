@@ -58,7 +58,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.frameLocator('[data-preview-stage] iframe').locator('.preview-banner').waitFor({ timeout: 15000 });
     await page.waitForFunction(() => {
       const frame = document.querySelector('[data-preview-stage] iframe');
-      return !!(frame && frame.contentDocument && frame.contentDocument.getElementById('ssp-preview-editor-style'));
+      return !!(frame && frame.contentDocument && frame.contentDocument.documentElement.getAttribute('data-cms-editor-bound') === 'true');
     }, null, { timeout: 15000 });
 
     const draftFrame = page.frameLocator('[data-preview-stage] iframe');
