@@ -45,6 +45,12 @@
   if (mobileLayout.addEventListener) mobileLayout.addEventListener('change', syncDisclosureState);
   else if (mobileLayout.addListener) mobileLayout.addListener(syncDisclosureState);
 
+  document.addEventListener('input', function (e) {
+    var range = e.target.closest('[data-range-value]');
+    if (!range) return;
+    var output = range.parentElement.querySelector('[data-range-output]');
+    if (output) output.textContent = range.value + '%';
+  });
   document.addEventListener('click', function (e) {
     var focalOption = e.target.closest('[data-position-value]');
     if (focalOption) {
