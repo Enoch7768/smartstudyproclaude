@@ -1,13 +1,13 @@
 <?php $hasFilters = !empty($filters['q']) || !empty($filters['type']) || !empty($filters['category']) || (($filters['sort'] ?? 'newest') !== 'newest'); ?>
 <section class="page-banner ssp-page-title ssp-product-index-heading"><div class="container">
   <nav class="breadcrumbs ssp-catalogue-path" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Study resources</li></ol></nav>
-  <h1><?= e($storefrontCopy['catalogue_heading']) ?></h1>
-  <p><?= e($storefrontCopy['catalogue_intro']) ?></p>
+  <h1 data-storefront-copy="catalogue_heading"><?= e($storefrontCopy['catalogue_heading']) ?></h1>
+  <p data-storefront-copy="catalogue_intro"><?= e($storefrontCopy['catalogue_intro']) ?></p>
 </div></section>
 <section class="section tight ssp-course-catalogue ssp-product-catalogue"><div class="container">
   <div class="ssp-catalogue-layout">
   <?php foreach ($catalogueLayout as $index => $section): if (!$section['visible']) continue; ?>
-    <div class="ssp-catalogue-layout-section" style="order:<?= (int) $index ?>">
+    <div class="ssp-catalogue-layout-section" data-storefront-section="<?= e($section['id']) ?>" style="order:<?= (int) $index ?>">
     <?php if ($section['id'] === 'filters'): ?>
       <form class="filters ssp-catalogue-filters" method="get" action="/products" role="search">
         <div class="ssp-filter-fields">
