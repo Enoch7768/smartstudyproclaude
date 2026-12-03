@@ -77,9 +77,19 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await textEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
     assert.equal(await contentHeading.inputValue(), 'A browser-edited learning promise');
 
-    const heroBlockId = await draftFrame.locator('.hero-m-bg').evaluate(image => image.closest('[data-cms-block-id]')?.getAttribute('data-cms-block-id') || '');
-    const heroEditorBlock = page.locator('[data-sortable-block][data-block-id="' + heroBlockId + '"]');
+    const heroEditorBlock = page.locator('[data-sortable-block][data-block-type="hero"]').first();
     if (!(await heroEditorBlock.evaluate(element => element.open))) await heroEditorBlock.locator('summary').click();
+    await heroEditorBlock.locator('[data-media-picker-open]').first().click();
+    await page.locator('[data-media-picker]').waitFor({ state: 'visible' });
+    const heroImageSearchResponse = page.waitForResponse(response => response.url().includes('/admin/media/search') && response.status() === 200);
+    await page.locator('[data-media-picker-search]').fill('smartstudypro-logo');
+    await heroImageSearchResponse;
+    await page.locator('[data-media-picker-item][data-media-name="smartstudypro-logo.png"]').first().click();
+    await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-preview-stage] iframe');
+      return !!(frame && frame.contentDocument && frame.contentDocument.querySelector('.hero-m-bg'));
+    }, null, { timeout: 15000 });
     await heroEditorBlock.locator('[data-position-value="right bottom"]').click();
     assert.equal(await heroEditorBlock.locator('[data-position-value-input]').inputValue(), 'right bottom');
     await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
