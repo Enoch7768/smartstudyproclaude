@@ -302,6 +302,12 @@
   var autosaveTimers = new WeakMap();
   var historyButtons = document.querySelectorAll('[data-cms-history-action]');
   var historyToken = document.querySelector('[data-reorder-token] [name="_csrf"]');
+  var updateHistoryControls = function (history) {
+    if (!history) return;
+    historyButtons.forEach(function (button) {
+      button.disabled = button.getAttribute('data-cms-history-action') === 'undo' ? !history.can_undo : !history.can_redo;
+    });
+  };
   historyButtons.forEach(function (button) {
     button.addEventListener('click', function () {
       var action = button.getAttribute('data-cms-history-action');
@@ -344,6 +350,7 @@
           form.removeAttribute('data-dirty');
           if (status) status.textContent = 'Saved · draft updated';
         }
+        updateHistoryControls(data.history);
         var frame = document.querySelector('[data-preview-stage] iframe');
         if (frame) frame.src = frame.src.split('?')[0] + '?v=' + Date.now();
         var previewStatus = document.querySelector('[data-preview-status]');
@@ -488,6 +495,7 @@
         return response.json();
       }).then(function (result) {
         if (!result.ok) throw new Error(result.message || 'The new order could not be saved.');
+        updateHistoryControls(result.history);
         renumberBlocks();
         if (previewFrame) previewFrame.src = previewFrame.src.split('?')[0] + '?v=' + Date.now();
         if (previewStatus) previewStatus.textContent = 'Order saved · draft preview updated';

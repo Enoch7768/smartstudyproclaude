@@ -120,7 +120,7 @@ final class PageController extends Controller
             return $this->redirect('/admin/pages/' . $id . '?block=' . $blockId . '#block-' . $blockId);
         }
         if ($r->expectsJson()) {
-            return Response::json(['ok' => true, 'saved_at' => gmdate('c')]);
+            return Response::json(['ok' => true, 'saved_at' => gmdate('c'), 'history' => $svc->draftHistoryState((int) $id)]);
         }
         flash('success', 'Block saved to the draft. Publish to make it live.');
         return $this->redirect('/admin/pages/' . $id . '?block=' . $blockId . '#block-' . $blockId);
@@ -130,7 +130,7 @@ final class PageController extends Controller
     {
         try {
             (new PageService())->reorderBlocks((int) $id, (array) $r->post('order', []));
-            return Response::json(['ok' => true]);
+            return Response::json(['ok' => true, 'history' => (new PageService())->draftHistoryState((int) $id)]);
         } catch (RuntimeException $e) {
             return Response::json(['ok' => false, 'message' => $e->getMessage()], 422);
         }
