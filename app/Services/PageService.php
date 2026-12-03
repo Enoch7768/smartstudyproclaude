@@ -141,6 +141,52 @@ final class PageService
         db()->run('DELETE FROM reusable_content_blocks WHERE id = ?', [$reusableId]);
     }
 
+    public function templates(): array
+    {
+        return [
+            'blank' => ['label' => 'Blank canvas', 'description' => 'Start with an empty page and build it section by section.', 'blocks' => []],
+            'about' => ['label' => 'About and story', 'description' => 'Introduce the mission, explain the approach and guide visitors to the next step.', 'blocks' => [
+                ['hero', ['eyebrow' => 'OUR STORY', 'heading' => 'What we believe', 'subheading' => 'Introduce the people, purpose and principles behind your work.']],
+                ['text', ['heading' => 'The story so far', 'body' => 'Share the story behind this page.']],
+                ['features', ['heading' => 'What matters here', 'intro' => 'Explain the principles that shape the experience.']],
+                ['cta', ['heading' => 'Ready to take the next step?', 'text' => 'Point visitors towards the most useful next action.', 'button_label' => 'Explore courses', 'button_url' => '/courses']],
+            ]],
+            'course' => ['label' => 'Course landing', 'description' => 'A focused course discovery page with benefits, catalogue and questions.', 'blocks' => [
+                ['hero', ['eyebrow' => 'LEARN SOMETHING NEW', 'heading' => 'Build a skill that moves you forward', 'subheading' => 'Introduce the learning outcome and who this course is for.', 'primary_label' => 'Browse courses', 'primary_url' => '/courses']],
+                ['features', ['heading' => 'What you will gain', 'intro' => 'Describe the outcomes learners can expect.']],
+                ['courses', ['heading' => 'Explore courses', 'intro' => 'Choose a course that matches your next goal.', 'count' => '3']],
+                ['faq', ['heading' => 'Before you begin']],
+                ['cta', ['heading' => 'Start learning today', 'text' => 'Choose your next learning step.', 'button_label' => 'View courses', 'button_url' => '/courses']],
+            ]],
+            'resources' => ['label' => 'Resource collection', 'description' => 'Showcase digital and physical study resources from your catalogue.', 'blocks' => [
+                ['hero', ['eyebrow' => 'STUDY RESOURCES', 'heading' => 'Tools for your next breakthrough', 'subheading' => 'Introduce the resources and how they support learning.', 'primary_label' => 'Shop resources', 'primary_url' => '/products']],
+                ['products', ['heading' => 'Featured resources', 'intro' => 'Browse resources selected for your learning journey.', 'count' => '6']],
+                ['text', ['heading' => 'Find the right format', 'body' => 'Explain how customers can choose reading access, downloads or physical delivery.']],
+                ['cta', ['heading' => 'Explore the full collection', 'button_label' => 'Shop all resources', 'button_url' => '/products']],
+            ]],
+            'faq' => ['label' => 'Help and FAQ', 'description' => 'Answer common questions and provide a direct support route.', 'blocks' => [
+                ['hero', ['eyebrow' => 'HELP CENTRE', 'heading' => 'How can we help?', 'subheading' => 'Find clear answers to common questions.']],
+                ['faq', ['heading' => 'Frequently asked questions']],
+                ['contact', ['heading' => 'Still need help?', 'intro' => 'Send the team a message and we will help you find an answer.']],
+            ]],
+            'contact' => ['label' => 'Contact page', 'description' => 'Give visitors a clear way to reach the team.', 'blocks' => [
+                ['hero', ['eyebrow' => 'GET IN TOUCH', 'heading' => 'Let’s talk about your next step', 'subheading' => 'Tell visitors how to reach the team.']],
+                ['contact', ['heading' => 'Send us a message', 'intro' => 'Share your question and the team will get back to you.']],
+            ]],
+        ];
+    }
+
+    public function applyTemplate(int $pageId, string $template): void
+    {
+        $definition = $this->templates()[$template] ?? null;
+        if (!$definition) {
+            throw new RuntimeException('Page template not found.');
+        }
+        foreach ($definition['blocks'] as [$type, $content]) {
+            $this->addBlock($pageId, $type, $content);
+        }
+    }
+
     public function listAll(): array
     {
         return db()->all('SELECT p.*, (SELECT COUNT(*) FROM page_blocks b WHERE b.page_id = p.id) AS block_count FROM pages p ORDER BY CASE page_type WHEN \'home\' THEN 0 ELSE 1 END, title');

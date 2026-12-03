@@ -332,6 +332,12 @@ T::eq((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE reusable_block_i
 $public->get('/first-page');
 T::contains($public->body(), 'Published shared update', 'deleting a reusable item preserves existing page content');
 
+T::group('CMS page starting templates');
+$admin->post('/admin/pages', ['title' => 'Course launch', 'slug' => 'course-launch', 'template' => 'course']);
+$templatePage = (int) db()->value("SELECT id FROM pages WHERE slug = 'course-launch'");
+T::ok($templatePage > 0, 'page can be created from a selected starting template');
+T::ok((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE page_id = ?', [$templatePage]) >= 4, 'course landing template creates its section structure');
+T::contains($admin->get("/admin/pages/{$templatePage}")->body(), 'Course landing', 'template page opens in the visual editor');
 T::group('CMS visual builder drag ordering');
 $admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'text']);
 $admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'hero']);

@@ -21,7 +21,8 @@ final class PageController extends Controller
     public function index(Request $r): Response
     {
         page_title('Pages');
-        return $this->view('admin/pages', ['pages' => (new PageService())->listAll()], 'admin');
+        $svc = new PageService();
+        return $this->view('admin/pages', ['pages' => $svc->listAll(), 'templates' => $svc->templates()], 'admin');
     }
 
     public function store(Request $r): Response
@@ -35,6 +36,11 @@ final class PageController extends Controller
         try {
             $slug = $svc->uniqueSlug($d['slug'] ?: Str::slug($d['title']));
             $id = $svc->create($d['title'], $slug, 'page');
+            $template = (string) $r->post('template', 'blank');
+            if (!array_key_exists($template, $svc->templates())) {
+                throw new RuntimeException('Choose a valid page template.');
+            }
+            $svc->applyTemplate($id, $template);
         } catch (RuntimeException $e) {
             return $this->fail(['slug' => $e->getMessage()], $r->post, '/admin/pages');
         }
