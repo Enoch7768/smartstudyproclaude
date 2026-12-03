@@ -1,0 +1,220 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+final class BlockRegistry
+{
+    public static function types(): array
+    {
+        $link = ['type' => 'url', 'max' => 200];
+        return [
+            'hero' => [
+                'label' => 'Hero',
+                'fields' => [
+                    'eyebrow' => ['label' => 'Small heading above title', 'type' => 'text', 'max' => 80],
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140, 'required' => true],
+                    'subheading' => ['label' => 'Supporting text', 'type' => 'textarea', 'max' => 400],
+                    'primary_label' => ['label' => 'Main button label', 'type' => 'text', 'max' => 40],
+                    'primary_url' => ['label' => 'Main button link'] + $link,
+                    'secondary_label' => ['label' => 'Second button label', 'type' => 'text', 'max' => 40],
+                    'secondary_url' => ['label' => 'Second button link'] + $link,
+                    'image' => ['label' => 'Image', 'type' => 'media'],
+                    'image_alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160],
+                ],
+            ],
+            'text' => [
+                'label' => 'Text section',
+                'fields' => [
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140],
+                    'body' => ['label' => 'Text', 'type' => 'textarea', 'max' => 8000, 'required' => true, 'help' => 'Blank line starts a new paragraph. Use **bold**, *italic*, [link](https://example.com) and lines starting with - for lists.'],
+                ],
+            ],
+            'features' => [
+                'label' => 'Feature list',
+                'fields' => [
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140],
+                    'intro' => ['label' => 'Intro', 'type' => 'textarea', 'max' => 400],
+                    'items' => ['label' => 'Features', 'type' => 'items', 'max_items' => 8, 'fields' => [
+                        'title' => ['label' => 'Title', 'type' => 'text', 'max' => 80, 'required' => true],
+                        'text' => ['label' => 'Description', 'type' => 'textarea', 'max' => 300],
+                    ]],
+                ],
+            ],
+            'formats' => [
+                'label' => 'Learning formats',
+                'fields' => [
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140],
+                    'intro' => ['label' => 'Intro', 'type' => 'textarea', 'max' => 400],
+                    'items' => ['label' => 'Formats', 'type' => 'items', 'max_items' => 6, 'fields' => [
+                        'title' => ['label' => 'Format name', 'type' => 'text', 'max' => 60, 'required' => true],
+                        'text' => ['label' => 'Description', 'type' => 'textarea', 'max' => 300],
+                    ]],
+                ],
+            ],
+            'courses' => [
+                'label' => 'Course showcase',
+                'fields' => [
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140],
+                    'intro' => ['label' => 'Intro', 'type' => 'textarea', 'max' => 400],
+                    'count' => ['label' => 'Number of courses', 'type' => 'int', 'min' => 1, 'max' => 12, 'default' => 3],
+                    'category' => ['label' => 'Only this category (optional)', 'type' => 'text', 'max' => 80],
+                ],
+            ],
+            'products' => [
+                'label' => 'Product showcase',
+                'fields' => [
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140],
+                    'intro' => ['label' => 'Intro', 'type' => 'textarea', 'max' => 400],
+                    'count' => ['label' => 'Number of products', 'type' => 'int', 'min' => 1, 'max' => 12, 'default' => 3],
+                    'kind' => ['label' => 'Product kind', 'type' => 'select', 'options' => ['any' => 'Digital and physical', 'digital' => 'Digital only', 'physical' => 'Physical only'], 'default' => 'any'],
+                ],
+            ],
+            'faq' => [
+                'label' => 'Questions and answers',
+                'fields' => [
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140],
+                    'items' => ['label' => 'Questions', 'type' => 'items', 'max_items' => 30, 'fields' => [
+                        'question' => ['label' => 'Question', 'type' => 'text', 'max' => 200, 'required' => true],
+                        'answer' => ['label' => 'Answer', 'type' => 'textarea', 'max' => 1500, 'required' => true],
+                    ]],
+                ],
+            ],
+            'testimonials' => [
+                'label' => 'Student feedback',
+                'fields' => [
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140],
+                    'items' => ['label' => 'Feedback (only real, permitted quotes)', 'type' => 'items', 'max_items' => 6, 'fields' => [
+                        'quote' => ['label' => 'Quote', 'type' => 'textarea', 'max' => 400, 'required' => true],
+                        'name' => ['label' => 'Name', 'type' => 'text', 'max' => 80, 'required' => true],
+                        'role' => ['label' => 'Role or course', 'type' => 'text', 'max' => 80],
+                    ]],
+                ],
+            ],
+            'cta' => [
+                'label' => 'Call to action',
+                'fields' => [
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140, 'required' => true],
+                    'text' => ['label' => 'Supporting text', 'type' => 'textarea', 'max' => 300],
+                    'button_label' => ['label' => 'Button label', 'type' => 'text', 'max' => 40, 'required' => true],
+                    'button_url' => ['label' => 'Button link', 'required' => true] + $link,
+                ],
+            ],
+            'image' => [
+                'label' => 'Image',
+                'fields' => [
+                    'image' => ['label' => 'Image', 'type' => 'media', 'required' => true],
+                    'alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160, 'required' => true],
+                    'caption' => ['label' => 'Caption', 'type' => 'text', 'max' => 200],
+                ],
+            ],
+            'contact' => [
+                'label' => 'Contact form',
+                'fields' => [
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140],
+                    'intro' => ['label' => 'Intro', 'type' => 'textarea', 'max' => 400],
+                ],
+            ],
+        ];
+    }
+
+    public static function exists(string $type): bool
+    {
+        return isset(self::types()[$type]);
+    }
+
+    public static function defaults(string $type): array
+    {
+        $out = [];
+        foreach (self::types()[$type]['fields'] ?? [] as $name => $field) {
+            $out[$name] = $field['type'] === 'items' ? [] : ($field['default'] ?? '');
+        }
+        return $out;
+    }
+
+    public static function sanitize(string $type, array $input): array
+    {
+        $schema = self::types()[$type]['fields'] ?? null;
+        if ($schema === null) {
+            return [[], ['_type' => 'Unknown block type.']];
+        }
+        return self::sanitizeFields($schema, $input);
+    }
+
+    private static function sanitizeFields(array $schema, array $input): array
+    {
+        $clean = [];
+        $errors = [];
+        foreach ($schema as $name => $field) {
+            $raw = $input[$name] ?? null;
+            if ($field['type'] === 'items') {
+                $rows = [];
+                foreach (is_array($raw) ? $raw : [] as $row) {
+                    if (!is_array($row)) {
+                        continue;
+                    }
+                    $filled = array_filter($row, fn ($v) => is_string($v) && trim($v) !== '');
+                    if (!$filled) {
+                        continue;
+                    }
+                    [$cleanRow, $rowErrors] = self::sanitizeFields($field['fields'], $row);
+                    if ($rowErrors) {
+                        $errors[$name] = $field['label'] . ': ' . reset($rowErrors);
+                        continue;
+                    }
+                    $rows[] = $cleanRow;
+                }
+                if (count($rows) > ($field['max_items'] ?? 10)) {
+                    $errors[$name] = $field['label'] . ' allows at most ' . ($field['max_items'] ?? 10) . ' entries.';
+                }
+                $clean[$name] = $rows;
+                continue;
+            }
+            $value = is_string($raw) ? trim($raw) : '';
+            $label = $field['label'];
+            if ($value === '') {
+                if (!empty($field['required'])) {
+                    $errors[$name] = $label . ' is required.';
+                }
+                $clean[$name] = $field['type'] === 'int' ? ($field['default'] ?? 0) : '';
+                continue;
+            }
+            switch ($field['type']) {
+                case 'text':
+                case 'textarea':
+                    if (mb_strlen($value) > ($field['max'] ?? 255)) {
+                        $errors[$name] = $label . ' is too long (maximum ' . $field['max'] . ' characters).';
+                    }
+                    $clean[$name] = $field['type'] === 'text' ? preg_replace('/\s+/', ' ', $value) : str_replace("\r\n", "\n", $value);
+                    break;
+                case 'url':
+                    if (!SettingsService::validNavUrl($value) || mb_strlen($value) > ($field['max'] ?? 200)) {
+                        $errors[$name] = $label . ' must be a site path like /courses or a full https:// address.';
+                    }
+                    $clean[$name] = $value;
+                    break;
+                case 'int':
+                    if (filter_var($value, FILTER_VALIDATE_INT) === false || (int) $value < ($field['min'] ?? 0) || (int) $value > ($field['max'] ?? 1000)) {
+                        $errors[$name] = $label . ' must be between ' . ($field['min'] ?? 0) . ' and ' . ($field['max'] ?? 1000) . '.';
+                    }
+                    $clean[$name] = (int) $value;
+                    break;
+                case 'select':
+                    if (!isset($field['options'][$value])) {
+                        $errors[$name] = 'Choose a valid option for ' . strtolower($label) . '.';
+                    }
+                    $clean[$name] = $value;
+                    break;
+                case 'media':
+                    $media = (new MediaService())->findByPublicId($value);
+                    if (!$media || $media['visibility'] !== 'public' || $media['media_category'] !== 'images') {
+                        $errors[$name] = $label . ' must be a public image from the media library.';
+                    }
+                    $clean[$name] = $value;
+                    break;
+            }
+        }
+        return [$clean, $errors];
+    }
+}

@@ -1,0 +1,213 @@
+<?php
+
+use App\Services\MediaService;
+use App\Services\PaymentService;
+use App\Services\ReimbursementService;
+use App\Services\OrderService;
+
+function buy_all(Client $c, string $provider = 'demo', array $extra = []): void
+{
+    $c->post('/checkout', $extra + ['billing_name' => 'B', 'billing_email' => 'buyer@example.com', 'provider' => $provider]);
+    if (str_contains($c->loc(), '/payments/demo/')) {
+        $ref = basename($c->loc());
+        $c->get($c->loc());
+        $c->post('/payments/demo/' . $ref, ['outcome' => 'successful']);
+        $c->follow();
+    }
+}
+
+$ship = ['ship_name' => 'R', 'ship_phone' => '+256700000000', 'ship_line1' => 'Plot 1', 'ship_city' => 'Kampala', 'ship_country' => 'Uganda'];
+
+T::group('Physical products: stock, delivery, fulfilment');
+T::fresh();
+make_user('boss@example.com', 'Boss', 'admin');
+$uid = make_user('buyer@example.com', 'Buyer');
+$c = new Client();
+$c->login('buyer@example.com');
+$book = make_product('Printed Guide', 'physical', ['standard' => 30000], 'UGX', 5, 5000);
+$c->post('/cart/add', ['item_type' => 'product', 'item_id' => $book, 'quantity' => 3]);
+$c->get('/cart');
+T::contains($c->body(), 'UGX 90,000', 'quantity multiplies the server price');
+T::contains($c->body(), 'UGX 5,000', 'delivery fee shown');
+$c->post('/cart/add', ['item_type' => 'product', 'item_id' => $book, 'quantity' => 9]);
+T::contains($c->flashText(), 'left in stock', 'cannot add more than the stock');
+$c->post('/checkout', ['billing_name' => 'B', 'billing_email' => 'buyer@example.com', 'provider' => 'demo']);
+$c->follow();
+T::eq((int) db()->value('SELECT COUNT(*) FROM orders'), 0, 'physical items require delivery details');
+buy_all($c, 'demo', $ship);
+$order = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+T::eq((int) $order['total_minor'], 95000, 'total includes delivery');
+T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$book]), 0, 'after payment the reservation is converted');
+T::eq((int) db()->value('SELECT quantity_available FROM product_inventory WHERE product_id = ?', [$book]), 2, 'stock decremented once on payment');
+T::eq((int) db()->value('SELECT COUNT(*) FROM shipments WHERE order_id = ?', [$order['id']]), 1, 'shipment created for physical items');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$order['id']]), 'processing', 'order is processing until shipped');
+T::eq((int) db()->value('SELECT COUNT(*) FROM inventory_movements WHERE order_id = ? AND movement_type = ?', [$order['id'], 'sale']), 1, 'sale movement logged');
+
+$admin = new Client();
+$admin->login('boss@example.com');
+$admin->post('/admin/orders/' . $order['public_id'] . '/shipment', ['status' => 'dispatched']);
+$admin->follow();
+T::ok(db()->value('SELECT status FROM shipments WHERE order_id = ?', [$order['id']]) === 'pending', 'dispatch without tracking is refused');
+$admin->post('/admin/orders/' . $order['public_id'] . '/shipment', ['status' => 'dispatched', 'tracking_number' => 'TRK1', 'carrier' => 'Post']);
+T::eq(db()->value('SELECT status FROM shipments WHERE order_id = ?', [$order['id']]), 'dispatched', 'admin can dispatch with tracking');
+$admin->post('/admin/orders/' . $order['public_id'] . '/shipment', ['status' => 'pending']);
+T::eq(db()->value('SELECT status FROM shipments WHERE order_id = ?', [$order['id']]), 'dispatched', 'shipments cannot move backwards');
+$admin->post('/admin/orders/' . $order['public_id'] . '/shipment', ['status' => 'delivered']);
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$order['id']]), 'fulfilled', 'delivery completes the order');
+$c->get('/dashboard/orders/' . $order['public_id']);
+T::contains($c->body(), 'TRK1', 'student sees tracking');
+
+T::group('Physical products: reservation, contention, cancellation');
+T::fresh();
+make_user('boss@example.com', 'Boss', 'admin');
+$a = make_user('a@example.com');
+$b = make_user('b@example.com');
+$ca = new Client();
+$ca->login('a@example.com');
+$cb = new Client();
+$cb->login('b@example.com');
+$last = make_product('Last Copy', 'physical', ['standard' => 10000], 'UGX', 1, 0);
+$ca->post('/cart/add', ['item_type' => 'product', 'item_id' => $last]);
+$cb->post('/cart/add', ['item_type' => 'product', 'item_id' => $last]);
+$ca->post('/checkout', $ship + ['billing_name' => 'A', 'billing_email' => 'a@example.com', 'provider' => 'demo']);
+T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$last]), 1, 'checkout reserves stock');
+$cb->post('/checkout', $ship + ['billing_name' => 'B', 'billing_email' => 'b@example.com', 'provider' => 'demo']);
+$cb->follow();
+T::eq((int) db()->value('SELECT COUNT(*) FROM orders WHERE user_id = ?', [$b]), 0, 'second buyer cannot oversell the last unit');
+T::contains($cb->body(), 'stock', 'second buyer is told about stock');
+$orderA = db()->one('SELECT * FROM orders WHERE user_id = ?', [$a]);
+$ca->post('/orders/' . $orderA['public_id'] . '/cancel');
+T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$last]), 0, 'cancelling releases the reservation');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$orderA['id']]), 'cancelled', 'order cancelled');
+$cb->get('/cart');
+$cb->post('/checkout', $ship + ['billing_name' => 'B', 'billing_email' => 'b@example.com', 'provider' => 'demo']);
+T::eq((int) db()->value('SELECT COUNT(*) FROM orders WHERE user_id = ?', [$b]), 1, 'released stock can be bought by the next buyer');
+db()->run("UPDATE orders SET created_at = datetime('now', '-3 hours') WHERE user_id = ?", [$b]);
+db()->run("UPDATE payments SET updated_at = datetime('now', '-3 hours')");
+T::eq((new OrderService())->expireStale(), 1, 'stale unpaid orders expire');
+T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$last]), 0, 'expiry releases held stock');
+$checks = (int) db()->value('SELECT COUNT(*) FROM product_inventory WHERE quantity_reserved > quantity_available OR quantity_reserved < 0 OR quantity_available < 0');
+T::eq($checks, 0, 'inventory invariants hold');
+
+T::group('Digital products: read vs download entitlements');
+T::fresh();
+make_user('boss@example.com', 'Boss', 'admin');
+$uid = make_user('reader@example.com');
+make_user('stranger@example.com');
+$pid = make_product('Study Guide', 'digital', ['read' => 5000, 'download' => 12000]);
+$media = new MediaService();
+$tmp = T::$tmp . '/guide.pdf';
+pdf_file($tmp);
+$m = $media->storeFromPath($tmp, 'guide.pdf', 'private', 1);
+db()->insert('product_files', ['product_id' => $pid, 'media_file_id' => $m['id'], 'access_type' => 'both', 'created_at' => App\Support\Clock::nowUtc()]);
+$fileId = (int) db()->value('SELECT id FROM product_files WHERE product_id = ?', [$pid]);
+$slug = db()->value('SELECT slug FROM products WHERE id = ?', [$pid]);
+$c = new Client();
+$c->login('reader@example.com');
+T::eq($c->get("/dashboard/library/{$slug}/file/{$fileId}")->status, 403, 'no entitlement, no file');
+T::eq($c->get("/dashboard/library/{$slug}/download/{$fileId}")->status, 403, 'no entitlement, no download');
+$c->post('/cart/add', ['item_type' => 'product', 'item_id' => $pid, 'access_type' => 'read']);
+buy_all($c);
+T::eq((int) db()->value("SELECT COUNT(*) FROM digital_entitlements WHERE user_id = ? AND access_type = 'read' AND status = 'active'", [$uid]), 1, 'read entitlement granted after payment');
+T::eq((int) db()->value("SELECT COUNT(*) FROM digital_entitlements WHERE access_type = 'download'"), 0, 'buying read access does not grant download');
+$r = $c->get("/dashboard/library/{$slug}/file/{$fileId}");
+T::eq($r->status, 200, 'reader can stream the file');
+T::contains($r->headers['Content-Disposition'], 'inline', 'read access is served inline');
+T::eq($c->get("/dashboard/library/{$slug}/download/{$fileId}")->status, 403, 'read-only buyer cannot download');
+T::eq($c->get("/dashboard/library/{$slug}/read")->status, 200, 'reader page renders');
+$c->post('/cart/add', ['item_type' => 'product', 'item_id' => $pid, 'access_type' => 'read']);
+$c->follow();
+T::contains($c->body(), 'already have', 'cannot buy the same access twice');
+$c->post('/cart/add', ['item_type' => 'product', 'item_id' => $pid, 'access_type' => 'download']);
+buy_all($c);
+$r = $c->get("/dashboard/library/{$slug}/download/{$fileId}");
+T::eq($r->status, 200, 'download buyer can download');
+T::contains($r->headers['Content-Disposition'], 'attachment', 'download is an attachment');
+T::eq($r->headers['X-Content-Type-Options'], 'nosniff', 'file responses are nosniff');
+$s = new Client();
+$s->login('stranger@example.com');
+T::eq($s->get("/dashboard/library/{$slug}/file/{$fileId}")->status, 403, 'other users cannot stream it');
+T::eq((new Client())->get('/media/' . $m['public_id'])->status, 404, 'private media is not served from the public route');
+$rng = $c->request('GET', "/dashboard/library/{$slug}/file/{$fileId}", [], ['Range' => 'bytes=0-9']);
+T::eq($rng->status, 206, 'range requests are honoured');
+
+T::group('Media upload safety');
+T::fresh();
+$media = new MediaService();
+$dir = T::$tmp;
+file_put_contents("$dir/shell.php", '<?php echo 1;');
+file_put_contents("$dir/fake.png", 'this is not an image');
+file_put_contents("$dir/ok.png", tiny_png());
+file_put_contents("$dir/fake.pdf", "<?php system('id');");
+file_put_contents("$dir/empty.txt", '');
+$try = function (string $path, string $name, ?array $cats = null) use ($media) {
+    try {
+        $media->storeFromPath($path, $name, 'public', null, null, $cats);
+        return 'accepted';
+    } catch (RuntimeException $e) {
+        return 'rejected';
+    }
+};
+T::eq($try("$dir/shell.php", 'shell.php'), 'rejected', '.php upload rejected');
+T::eq($try("$dir/shell.php", 'shell.png'), 'rejected', 'PHP code renamed to .png rejected by content check');
+T::eq($try("$dir/fake.png", 'x.png'), 'rejected', 'non-image with image extension rejected');
+T::eq($try("$dir/fake.pdf", 'x.pdf'), 'rejected', 'script posing as PDF rejected');
+T::eq($try("$dir/ok.png", 'pic.png'), 'accepted', 'genuine PNG accepted');
+T::eq($try("$dir/ok.png", 'pic.phtml'), 'rejected', '.phtml rejected');
+T::eq($try("$dir/ok.png", 'pic.png.php'), 'rejected', 'double extension ending in .php rejected');
+T::eq($try("$dir/empty.txt", 'e.txt'), 'rejected', 'empty file rejected');
+T::eq($try("$dir/ok.png", 'pic.png', ['documents']), 'rejected', 'category restrictions enforced');
+$row = db()->one('SELECT * FROM media_files ORDER BY id DESC LIMIT 1');
+T::ok(!str_contains($row['stored_name'], 'pic'), 'stored name is random, not user supplied');
+T::ok(str_starts_with($media->path($row), realpath(T::$tmp . '/storage')), 'files live in the private storage directory');
+$bad = ['id' => 0, 'storage_path' => '../../etc/passwd'];
+$blocked = false;
+try {
+    $media->path($bad);
+} catch (RuntimeException $e) {
+    $blocked = true;
+}
+T::ok($blocked, 'path traversal in storage_path is blocked');
+$r = (new Client())->get('/media/' . $row['public_id']);
+T::eq($r->status, 200, 'public images are served');
+T::eq($r->headers['Content-Type'], 'image/png', 'content type comes from the validated type');
+
+T::group('Reimbursements');
+T::fresh();
+make_user('boss@example.com', 'Boss', 'admin');
+$uid = make_user('buyer@example.com');
+$c = new Client();
+$c->login('buyer@example.com');
+$course = make_course('Online Course', 'app', 40000);
+$phys = make_product('Workbook', 'physical', ['standard' => 10000], 'UGX', 5, 0);
+$c->post('/cart/add', ['item_type' => 'course', 'item_id' => $course]);
+$c->post('/cart/add', ['item_type' => 'product', 'item_id' => $phys]);
+buy_all($c, 'demo', $ship);
+$order = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+$courseItem = db()->one("SELECT * FROM order_items WHERE order_id = ? AND item_type = 'course'", [$order['id']]);
+$physItem = db()->one("SELECT * FROM order_items WHERE order_id = ? AND item_type = 'product'", [$order['id']]);
+$svc = new ReimbursementService();
+T::ok($svc->eligibility((int) $courseItem['id'])['eligible'], 'paid online course is eligible');
+$e = $svc->eligibility((int) $physItem['id']);
+T::ok(!$e['eligible'] && str_contains($e['reason'], 'Physical'), 'physical products are excluded');
+$admin = new Client();
+$admin->login('boss@example.com');
+$admin->post('/admin/orders/' . $order['public_id'] . '/reimbursements', ['order_item_id' => $physItem['id'], 'amount' => '100', 'reason' => 'Try physical']);
+T::eq((int) db()->value('SELECT COUNT(*) FROM reimbursements'), 0, 'cannot create a reimbursement for a physical item via the UI');
+$admin->post('/admin/orders/' . $order['public_id'] . '/reimbursements', ['order_item_id' => $courseItem['id'], 'amount' => '50000', 'reason' => 'Too much']);
+T::eq((int) db()->value('SELECT COUNT(*) FROM reimbursements'), 0, 'amount above the paid price rejected');
+$admin->post('/admin/orders/' . $order['public_id'] . '/reimbursements', ['order_item_id' => $courseItem['id'], 'amount' => '30000', 'reason' => 'Partial request']);
+T::eq((int) db()->value('SELECT COUNT(*) FROM reimbursements'), 1, 'valid partial reimbursement recorded');
+T::eq($svc->eligibility((int) $courseItem['id'])['remaining'], 10000, 'remaining amount accounts for open requests');
+$admin->post('/admin/orders/' . $order['public_id'] . '/reimbursements', ['order_item_id' => $courseItem['id'], 'amount' => '20000', 'reason' => 'Second request']);
+T::eq((int) db()->value('SELECT COUNT(*) FROM reimbursements'), 1, 'cumulative reimbursements cannot exceed the paid amount');
+$rid = (int) db()->value('SELECT id FROM reimbursements');
+$admin->post("/admin/reimbursements/{$rid}/transition", ['to' => 'completed']);
+T::eq(db()->value('SELECT status FROM reimbursements WHERE id = ?', [$rid]), 'pending', 'cannot skip approval');
+$admin->post("/admin/reimbursements/{$rid}/transition", ['to' => 'approved']);
+$admin->post("/admin/reimbursements/{$rid}/transition", ['to' => 'completed']);
+T::eq(db()->value('SELECT status FROM reimbursements WHERE id = ?', [$rid]), 'completed', 'approved request can be completed');
+T::ok((int) db()->value("SELECT COUNT(*) FROM admin_audit_logs WHERE action LIKE 'reimbursement.%'") >= 3, 'reimbursement actions are audited');
+$student = new Client();
+$student->login('buyer@example.com');
+T::eq($student->post("/admin/reimbursements/{$rid}/transition", ['to' => 'rejected'])->status, 403, 'students cannot change reimbursements');

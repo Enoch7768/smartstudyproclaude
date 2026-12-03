@@ -1,0 +1,15 @@
+<?php $img = !empty($c['image']) ? $media->findByPublicId($c['image']) : null; $heroImage = $img && $img['visibility'] === 'public' ? '/media/' . $img['public_id'] : asset('images/smartbase-home-hero.jpg'); ?>
+<section class="hero-m">
+  <img class="hero-m-bg" src="<?= e($heroImage) ?>" alt="<?= e((string) ($c['image_alt'] ?? '')) ?>" fetchpriority="high">
+  <div class="container hero-m-inner">
+    <div class="hero-m-copy">
+      <?php if (!empty($c['eyebrow'])): ?><span class="hero-m-badge"><?= e($c['eyebrow']) ?></span><?php endif; ?>
+      <h1><?= e($c['heading']) ?></h1>
+      <?php if (!empty($c['subheading'])): ?><p class="hero-m-lead"><?= e($c['subheading']) ?></p><?php endif; ?>
+      <div class="hero-m-actions">
+        <?php if (!empty($c['primary_label']) && !empty($c['primary_url'])): ?><a class="btn btn-primary btn-lg" href="<?= e($c['primary_url']) ?>"><?= e($c['primary_label']) ?> <?= icon('arrow') ?></a><?php endif; ?>
+        <?php if (!empty($c['secondary_label']) && !empty($c['secondary_url'])): ?><a class="btn btn-lg btn-on-dark" href="<?= e($c['secondary_url']) ?>"><?= e($c['secondary_label']) ?></a><?php endif; ?>
+      </div>
+    </div>
+  </div>
+</section>

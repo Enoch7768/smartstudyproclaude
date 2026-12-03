@@ -1,0 +1,5 @@
+<div class="page-head ssp-admin-page-head"><h1>Live sessions</h1><a class="btn btn-primary" href="/admin/sessions/new">Schedule a session</a></div>
+<?php if (!$rows): ?><?php component('empty', ['title' => 'No sessions scheduled', 'text' => 'Schedule Zoom, Google Meet, in-person or other sessions for your courses.', 'icon' => 'calendar', 'action_url' => '/admin/sessions/new', 'action_label' => 'Schedule a session']); ?>
+<?php else: ?><div class="table-wrap ssp-admin-table"><table class="table"><thead><tr><th>Session</th><th>Course</th><th>When</th><th>Where</th><th>Status</th><th class="right">Registered</th></tr></thead><tbody>
+<?php foreach ($rows as $s): ?><tr><td><a href="/admin/sessions/<?= (int) $s['id'] ?>"><strong><?= e($s['title']) ?></strong></a></td><td><?= e($s['course_title']) ?></td><td><?= e(local_time($s['starts_at'], 'j M Y, H:i')) ?></td><td><?= e(\App\Services\LiveSessionService::PLATFORMS[$s['platform']]) ?></td><td><?= status_badge($s['status']) ?></td><td class="num"><?= (int) $s['registered'] ?><?= $s['capacity'] ? ' / ' . (int) $s['capacity'] : '' ?></td></tr><?php endforeach; ?>
+</tbody></table></div><?php endif; ?>

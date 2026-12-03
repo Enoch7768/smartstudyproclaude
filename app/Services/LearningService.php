@@ -1,0 +1,245 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Core\Database;
+use App\Support\Clock;
+use DateTimeImmutable;
+use DateTimeZone;
+
+final class LearningService
+{
+    public function __construct(private CourseService $courses = new CourseService())
+    {
+    }
+
+    public function enrollments(int $userId): array
+    {
+        return db()->all(
+            "SELECT e.*, c.title, c.slug, c.delivery_type, c.category, c.cover_media_id, c.id AS course_id_ref,
+                    COALESCE(cp.progress_percent, 0) AS progress_percent, COALESCE(cp.completed_lessons, 0) AS completed_lessons, COALESCE(cp.total_lessons, 0) AS total_lessons,
+                    cp.last_lesson_id, cp.last_accessed_at,
+                    (SELECT public_id FROM media_files m WHERE m.id = c.cover_media_id AND m.visibility = 'public') AS cover_public_id
+             FROM enrollments e JOIN courses c ON c.id = e.course_id LEFT JOIN course_progress cp ON cp.enrollment_id = e.id
+             WHERE e.user_id = ? AND e.status IN ('active','completed') ORDER BY COALESCE(cp.last_accessed_at, e.enrolled_at) DESC",
+            [$userId]
+        );
+    }
+
+    public function canAccessLesson(?array $user, array $course, array $lesson, ?array $enrollment): bool
+    {
+        if ($user && $user['role'] === 'admin') {
+            return true;
+        }
+        if ($enrollment) {
+            return true;
+        }
+        return $user !== null && (int) $lesson['is_preview'] === 1;
+    }
+
+    public function start(int $enrollmentId, int $lessonId): void
+    {
+        $now = Clock::nowUtc();
+        db()->run(
+            "INSERT INTO lesson_progress (enrollment_id, lesson_id, status, started_at, updated_at) VALUES (?,?, 'started', ?, ?) ON CONFLICT(enrollment_id, lesson_id) DO UPDATE SET updated_at = excluded.updated_at",
+            [$enrollmentId, $lessonId, $now, $now]
+        );
+        db()->run(
+            'INSERT INTO course_progress (enrollment_id, last_lesson_id, last_accessed_at, updated_at) VALUES (?,?,?,?) ON CONFLICT(enrollment_id) DO UPDATE SET last_lesson_id = excluded.last_lesson_id, last_accessed_at = excluded.last_accessed_at, updated_at = excluded.updated_at',
+            [$enrollmentId, $lessonId, $now, $now]
+        );
+    }
+
+    public function completeLesson(int $enrollmentId, int $lessonId): array
+    {
+        return db()->transaction(function (Database $db) use ($enrollmentId, $lessonId) {
+            $enrollment = $db->one('SELECT * FROM enrollments WHERE id = ?', [$enrollmentId]);
+            $valid = $enrollment && $db->value('SELECT 1 FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE l.id = ? AND s.course_id = ?', [$lessonId, $enrollment['course_id']]);
+            if (!$valid) {
+                return ['ok' => false];
+            }
+            $now = Clock::nowUtc();
+            $db->run(
+                "INSERT INTO lesson_progress (enrollment_id, lesson_id, status, started_at, completed_at, updated_at) VALUES (?,?, 'completed', ?, ?, ?)
+                 ON CONFLICT(enrollment_id, lesson_id) DO UPDATE SET status = 'completed', completed_at = COALESCE(lesson_progress.completed_at, excluded.completed_at), updated_at = excluded.updated_at",
+                [$enrollmentId, $lessonId, $now, $now, $now]
+            );
+            return ['ok' => true] + $this->recalc($db, $enrollmentId);
+        });
+    }
+
+    public function uncompleteLesson(int $enrollmentId, int $lessonId): void
+    {
+        db()->transaction(function (Database $db) use ($enrollmentId, $lessonId) {
+            $lesson = $db->one('SELECT content_type FROM lessons WHERE id = ?', [$lessonId]);
+            if (!$lesson || $lesson['content_type'] === 'assessment') {
+                return;
+            }
+            $db->run("UPDATE lesson_progress SET status = 'started', completed_at = NULL, updated_at = ? WHERE enrollment_id = ? AND lesson_id = ?", [Clock::nowUtc(), $enrollmentId, $lessonId]);
+            $this->recalc($db, $enrollmentId);
+        });
+    }
+
+    public function recalc(Database $db, int $enrollmentId): array
+    {
+        $enrollment = $db->one('SELECT * FROM enrollments WHERE id = ?', [$enrollmentId]);
+        $courseId = (int) $enrollment['course_id'];
+        $total = (int) $db->value("SELECT COUNT(*) FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? AND l.status = 'published'", [$courseId]);
+        $done = (int) $db->value(
+            "SELECT COUNT(*) FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id JOIN course_sections s ON s.id = l.section_id
+             WHERE lp.enrollment_id = ? AND lp.status = 'completed' AND s.course_id = ? AND l.status = 'published'",
+            [$enrollmentId, $courseId]
+        );
+        $percent = $total > 0 ? (int) floor($done * 100 / $total) : 0;
+        $now = Clock::nowUtc();
+        $db->run(
+            'INSERT INTO course_progress (enrollment_id, completed_lessons, total_lessons, progress_percent, updated_at) VALUES (?,?,?,?,?)
+             ON CONFLICT(enrollment_id) DO UPDATE SET completed_lessons = excluded.completed_lessons, total_lessons = excluded.total_lessons, progress_percent = excluded.progress_percent, updated_at = excluded.updated_at',
+            [$enrollmentId, $done, $total, $percent, $now]
+        );
+        $complete = $this->completionMet($db, $enrollment, $total, $done);
+        $certificate = null;
+        if ($complete && $enrollment['status'] === 'active') {
+            $db->update('enrollments', ['status' => 'completed', 'completed_at' => $now, 'updated_at' => $now], 'id = ?', [$enrollmentId]);
+            $certificate = (new CertificateService())->issue($db, $enrollmentId);
+        } elseif (!$complete && $enrollment['status'] === 'completed') {
+            $db->update('enrollments', ['status' => 'active', 'completed_at' => null, 'updated_at' => $now], 'id = ?', [$enrollmentId]);
+        }
+        return ['percent' => $percent, 'done' => $done, 'total' => $total, 'completed' => $complete, 'certificate' => $certificate];
+    }
+
+    private function completionMet(Database $db, array $enrollment, int $totalLessons, int $doneLessons): bool
+    {
+        $course = $db->one('SELECT delivery_type FROM courses WHERE id = ?', [$enrollment['course_id']]);
+        if ($totalLessons === 0 || $doneLessons < $totalLessons) {
+            return false;
+        }
+        $required = $db->all("SELECT id FROM assessments WHERE course_id = ? AND status = 'published'", [$enrollment['course_id']]);
+        foreach ($required as $a) {
+            $passed = $db->value('SELECT 1 FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND passed = 1', [$a['id'], $enrollment['user_id']]);
+            if (!$passed) {
+                return false;
+            }
+        }
+        return $course !== null;
+    }
+
+    public function progressMap(int $enrollmentId): array
+    {
+        $map = [];
+        foreach (db()->all('SELECT lesson_id, status FROM lesson_progress WHERE enrollment_id = ?', [$enrollmentId]) as $row) {
+            $map[(int) $row['lesson_id']] = $row['status'];
+        }
+        return $map;
+    }
+
+    public function nextLesson(int $enrollmentId, array $lessons): ?array
+    {
+        $map = $this->progressMap($enrollmentId);
+        foreach ($lessons as $lesson) {
+            if (($map[(int) $lesson['id']] ?? '') !== 'completed') {
+                return $lesson;
+            }
+        }
+        return $lessons[0] ?? null;
+    }
+
+    public function toggleBookmark(int $userId, int $lessonId): bool
+    {
+        $existing = db()->one('SELECT id FROM bookmarks WHERE user_id = ? AND lesson_id = ?', [$userId, $lessonId]);
+        if ($existing) {
+            db()->run('DELETE FROM bookmarks WHERE id = ?', [$existing['id']]);
+            return false;
+        }
+        db()->insert('bookmarks', ['user_id' => $userId, 'lesson_id' => $lessonId, 'created_at' => Clock::nowUtc()]);
+        return true;
+    }
+
+    public function bookmarkedIds(int $userId): array
+    {
+        return array_map('intval', array_column(db()->all('SELECT lesson_id FROM bookmarks WHERE user_id = ? AND lesson_id IS NOT NULL', [$userId]), 'lesson_id'));
+    }
+
+    public function bookmarks(int $userId): array
+    {
+        return db()->all(
+            "SELECT b.id, b.created_at, b.note, l.title AS lesson_title, l.slug AS lesson_slug, c.title AS course_title, c.slug AS course_slug
+             FROM bookmarks b JOIN lessons l ON l.id = b.lesson_id JOIN course_sections s ON s.id = l.section_id JOIN courses c ON c.id = s.course_id
+             JOIN enrollments e ON e.course_id = c.id AND e.user_id = b.user_id AND e.status IN ('active','completed')
+             WHERE b.user_id = ? ORDER BY b.id DESC",
+            [$userId]
+        );
+    }
+
+    public function history(int $userId, int $limit = 10): array
+    {
+        return db()->all(
+            "SELECT lp.status, lp.updated_at, lp.completed_at, l.title AS lesson_title, l.slug AS lesson_slug, c.title AS course_title, c.slug AS course_slug
+             FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id
+             WHERE e.user_id = ? ORDER BY lp.updated_at DESC LIMIT ?",
+            [$userId, $limit]
+        );
+    }
+
+    public function activeDays(int $userId): array
+    {
+        $tz = new DateTimeZone((string) config('app.timezone', 'UTC'));
+        $days = [];
+        foreach (db()->all("SELECT lp.updated_at FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id WHERE e.user_id = ? AND lp.updated_at > datetime('now', '-120 days')", [$userId]) as $row) {
+            $days[(new DateTimeImmutable($row['updated_at'], new DateTimeZone('UTC')))->setTimezone($tz)->format('Y-m-d')] = true;
+        }
+        return $days;
+    }
+
+    public function streak(int $userId): int
+    {
+        $days = $this->activeDays($userId);
+        $tz = new DateTimeZone((string) config('app.timezone', 'UTC'));
+        $cursor = new DateTimeImmutable(Clock::nowUtc(), new DateTimeZone('UTC'));
+        $cursor = $cursor->setTimezone($tz);
+        if (!isset($days[$cursor->format('Y-m-d')])) {
+            $cursor = $cursor->modify('-1 day');
+        }
+        $streak = 0;
+        while (isset($days[$cursor->format('Y-m-d')])) {
+            $streak++;
+            $cursor = $cursor->modify('-1 day');
+        }
+        return $streak;
+    }
+
+    public function weeklyGoal(int $userId): array
+    {
+        $target = (int) (db()->value('SELECT weekly_lessons_target FROM learning_goals WHERE user_id = ?', [$userId]) ?? 3);
+        $done = (int) db()->value(
+            "SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id WHERE e.user_id = ? AND lp.status = 'completed' AND lp.completed_at > datetime('now', '-7 days')",
+            [$userId]
+        );
+        return ['target' => $target, 'done' => $done, 'percent' => min(100, (int) floor($done * 100 / max(1, $target)))];
+    }
+
+    public function setGoal(int $userId, int $target): void
+    {
+        db()->run(
+            'INSERT INTO learning_goals (user_id, weekly_lessons_target, updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET weekly_lessons_target = excluded.weekly_lessons_target, updated_at = excluded.updated_at',
+            [$userId, $target, Clock::nowUtc()]
+        );
+    }
+
+    public function achievements(int $userId): array
+    {
+        $lessons = (int) db()->value("SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id WHERE e.user_id = ? AND lp.status = 'completed'", [$userId]);
+        $courses = (int) db()->value("SELECT COUNT(*) FROM enrollments WHERE user_id = ? AND status = 'completed'", [$userId]);
+        $passed = (int) db()->value('SELECT COUNT(*) FROM assessment_attempts WHERE user_id = ? AND passed = 1', [$userId]);
+        $streak = $this->streak($userId);
+        return [
+            ['title' => 'First lesson done', 'earned' => $lessons >= 1, 'hint' => 'Complete one lesson'],
+            ['title' => 'Ten lessons', 'earned' => $lessons >= 10, 'hint' => 'Complete ten lessons (' . min($lessons, 10) . '/10)'],
+            ['title' => 'Quiz passed', 'earned' => $passed >= 1, 'hint' => 'Pass an assessment'],
+            ['title' => 'Course finished', 'earned' => $courses >= 1, 'hint' => 'Complete a whole course'],
+            ['title' => 'Three-day streak', 'earned' => $streak >= 3, 'hint' => 'Learn three days in a row'],
+        ];
+    }
+}

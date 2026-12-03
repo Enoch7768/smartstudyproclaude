@@ -1,0 +1,220 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Core\Database;
+use App\Core\Logger;
+use App\Core\RateLimiter;
+use App\Core\Session;
+use App\Support\Clock;
+use App\Support\Str;
+
+final class Auth
+{
+    private ?array $user = null;
+    private bool $loaded = false;
+    private static ?string $dummyHash = null;
+
+    public function __construct(private Database $db, private Session $session, private RateLimiter $limiter)
+    {
+    }
+
+    private static function dummyHash(): string
+    {
+        return self::$dummyHash ??= password_hash(bin2hex(random_bytes(8)), PASSWORD_BCRYPT, ['cost' => 12]);
+    }
+
+    public function user(): ?array
+    {
+        if ($this->loaded) {
+            return $this->user;
+        }
+        $this->loaded = true;
+        $uid = $this->session->get('uid');
+        $token = $this->session->get('auth_token');
+        if (!$uid || !is_string($token)) {
+            return null;
+        }
+        $now = time();
+        $idle = ((int) config('app.session.idle_minutes', 120)) * 60;
+        $absolute = ((int) config('app.session.absolute_hours', 12)) * 3600;
+        if ($now - (int) $this->session->get('last_activity', 0) > $idle || $now - (int) $this->session->get('login_at', 0) > $absolute) {
+            $this->logout();
+            $this->session->flash('expired', true);
+            return null;
+        }
+        $row = $this->db->one(
+            'SELECT u.* FROM user_sessions s JOIN users u ON u.id = s.user_id WHERE s.session_token_hash = ? AND s.expires_at > ? AND u.id = ?',
+            [hash('sha256', $token), Clock::nowUtc(), (int) $uid]
+        );
+        if (!$row || $row['status'] !== 'active') {
+            $this->logout();
+            return null;
+        }
+        unset($row['password_hash']);
+        $this->session->put('last_activity', $now);
+        return $this->user = $row;
+    }
+
+    public function id(): ?int
+    {
+        $user = $this->user();
+        return $user ? (int) $user['id'] : null;
+    }
+
+    public function isAdmin(): bool
+    {
+        $user = $this->user();
+        return $user !== null && $user['role'] === 'admin';
+    }
+
+    public function isDeveloper(): bool
+    {
+        $user = $this->user();
+        if ($user === null) {
+            return false;
+        }
+        return in_array(strtolower((string) $user['email']), (array) config('app.developer_emails', []), true);
+    }
+
+    public function attempt(string $email, string $password, string $ip): array
+    {
+        $email = strtolower(trim($email));
+        $accountKey = 'login:account:' . $email;
+        $ipKey = 'login:ip:' . $ip;
+        $window = 900;
+        if ($this->limiter->count($accountKey, $window) >= 5 || $this->limiter->count($ipKey, $window) >= 20) {
+            return ['ok' => false, 'reason' => 'throttled', 'retry_after' => max($this->limiter->retryAfter($accountKey, $window), $this->limiter->retryAfter($ipKey, $window))];
+        }
+        $row = $this->db->one('SELECT * FROM users WHERE email = ?', [$email]);
+        $valid = password_verify($password, $row['password_hash'] ?? self::dummyHash());
+        if (!$row || !$valid) {
+            $this->limiter->hit($accountKey, $window);
+            $this->limiter->hit($ipKey, $window);
+            Logger::info('auth.failed', 'Failed sign-in attempt', ['ip' => $ip]);
+            return ['ok' => false, 'reason' => 'invalid'];
+        }
+        if ($row['status'] !== 'active') {
+            return ['ok' => false, 'reason' => 'inactive'];
+        }
+        $this->limiter->clear($accountKey);
+        if (password_needs_rehash($row['password_hash'], PASSWORD_BCRYPT, ['cost' => 12])) {
+            $this->db->update('users', ['password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12])], 'id = ?', [$row['id']]);
+        }
+        $this->login($row);
+        return ['ok' => true, 'user' => $row];
+    }
+
+    public function login(array $user): void
+    {
+        $this->session->regenerate();
+        $token = Str::token(32);
+        $absolute = ((int) config('app.session.absolute_hours', 12)) * 60;
+        $this->db->insert('user_sessions', [
+            'user_id' => $user['id'],
+            'session_token_hash' => hash('sha256', $token),
+            'expires_at' => Clock::plusMinutes($absolute),
+            'last_activity_at' => Clock::nowUtc(),
+            'created_at' => Clock::nowUtc(),
+        ]);
+        $this->db->run('DELETE FROM user_sessions WHERE expires_at < ?', [Clock::nowUtc()]);
+        $this->db->update('users', ['last_login_at' => Clock::nowUtc()], 'id = ?', [$user['id']]);
+        $this->session->put('uid', (int) $user['id']);
+        $this->session->put('auth_token', $token);
+        $this->session->put('login_at', time());
+        $this->session->put('last_activity', time());
+        $this->session->put('_csrf', Str::token(32));
+        $this->loaded = false;
+        $this->user = null;
+    }
+
+    public function logout(): void
+    {
+        $token = $this->session->get('auth_token');
+        if (is_string($token)) {
+            $this->db->run('DELETE FROM user_sessions WHERE session_token_hash = ?', [hash('sha256', $token)]);
+        }
+        $this->session->forget('uid');
+        $this->session->forget('auth_token');
+        $this->session->forget('login_at');
+        $this->session->forget('last_activity');
+        $this->session->forget('cart_key');
+        $this->session->put('_csrf', Str::token(32));
+        $this->session->regenerate();
+        $this->user = null;
+        $this->loaded = true;
+    }
+
+    public function revokeAllSessions(int $userId): void
+    {
+        $this->db->run('DELETE FROM user_sessions WHERE user_id = ?', [$userId]);
+    }
+
+    public function register(array $data): int
+    {
+        $now = Clock::nowUtc();
+        $id = $this->db->insert('users', [
+            'public_id' => Str::publicId(),
+            'name' => $data['name'],
+            'email' => strtolower($data['email']),
+            'password_hash' => password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]),
+            'phone' => $data['phone'] ?? null,
+            'role' => 'student',
+            'status' => 'active',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $this->db->insert('user_profiles', ['user_id' => $id, 'created_at' => $now, 'updated_at' => $now]);
+        $this->db->insert('notification_preferences', ['user_id' => $id, 'updated_at' => $now]);
+        return $id;
+    }
+
+    public function emailTaken(string $email, ?int $exceptId = null): bool
+    {
+        $sql = 'SELECT 1 FROM users WHERE email = ?' . ($exceptId ? ' AND id != ?' : '');
+        return (bool) $this->db->value($sql, $exceptId ? [strtolower($email), $exceptId] : [strtolower($email)]);
+    }
+
+    public function requestPasswordReset(string $email): ?string
+    {
+        $user = $this->db->one('SELECT id, name, email, status FROM users WHERE email = ?', [strtolower(trim($email))]);
+        if (!$user || $user['status'] !== 'active') {
+            return null;
+        }
+        $this->db->run('UPDATE password_resets SET used_at = ? WHERE user_id = ? AND used_at IS NULL', [Clock::nowUtc(), $user['id']]);
+        $token = Str::token(32);
+        $this->db->insert('password_resets', [
+            'user_id' => $user['id'],
+            'token_hash' => hash('sha256', $token),
+            'expires_at' => Clock::plusMinutes(60),
+            'created_at' => Clock::nowUtc(),
+        ]);
+        $link = abs_url('/reset-password/' . $token);
+        app('mailer')->send($user['email'], 'Reset your ' . config('app.name') . ' password', "Hello {$user['name']},\n\nUse this link within 60 minutes to choose a new password:\n{$link}\n\nIf you did not ask for this, you can ignore this message.");
+        return $token;
+    }
+
+    public function validResetToken(string $token): ?array
+    {
+        return $this->db->one(
+            'SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?',
+            [hash('sha256', $token), Clock::nowUtc()]
+        );
+    }
+
+    public function resetPassword(string $token, string $password): bool
+    {
+        $reset = $this->validResetToken($token);
+        if (!$reset) {
+            return false;
+        }
+        $this->db->transaction(function (Database $db) use ($reset, $password) {
+            $db->update('users', ['password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]), 'updated_at' => Clock::nowUtc()], 'id = ?', [$reset['user_id']]);
+            $db->update('password_resets', ['used_at' => Clock::nowUtc()], 'id = ?', [$reset['id']]);
+            $db->run('DELETE FROM user_sessions WHERE user_id = ?', [$reset['user_id']]);
+        });
+        return true;
+    }
+}

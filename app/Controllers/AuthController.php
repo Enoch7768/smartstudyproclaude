@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Controller;
+use App\Core\Request;
+use App\Core\Response;
+use App\Core\Validator;
+use App\Services\AuditService;
+use App\Services\CartService;
+use App\Services\NotificationService;
+
+final class AuthController extends Controller
+{
+    public function showLogin(Request $r): Response
+    {
+        if (auth()->user()) {
+            return $this->redirect(auth()->isAdmin() ? '/admin' : '/dashboard');
+        }
+        page_title('Sign in');
+        \App\Core\View::set('noindex', true);
+        return $this->view('auth/login', ['expired' => session()->flashed('expired', false)], 'auth');
+    }
+
+    public function login(Request $r): Response
+    {
+        $v = Validator::make($r->post, ['email' => 'required|email', 'password' => 'required']);
+        if ($v->fails()) {
+            return $this->fail($v->errors(), $r->post, '/login');
+        }
+        $guestKey = session()->get('cart_key');
+        $res = auth()->attempt($v->data()['email'], (string) $r->post('password'), $r->ip());
+        if (!$res['ok']) {
+            $msg = match ($res['reason']) {
+                'throttled' => 'Too many sign-in attempts. Try again in ' . max(1, (int) ceil(($res['retry_after'] ?? 60) / 60)) . ' minutes.',
+                'inactive' => 'This account is not active. Please contact support.',
+                default => 'The email or password is incorrect.',
+            };
+            $status = $res['reason'] === 'throttled' ? 429 : 302;
+            $resp = $this->fail(['email' => $msg], ['email' => $r->post('email')], '/login');
+            return $resp;
+        }
+        (new CartService())->mergeGuestCart(is_string($guestKey) ? $guestKey : null, (int) $res['user']['id']);
+        AuditService::activity('auth.login', 'user', (int) $res['user']['id'], [], (int) $res['user']['id']);
+        $intended = session()->get('intended');
+        session()->forget('intended');
+        if ($res['user']['role'] === 'admin') {
+            return $this->redirect(is_string($intended) && str_starts_with($intended, '/admin') ? safe_next($intended) : '/admin');
+        }
+        return $this->redirect(safe_next(is_string($intended) ? $intended : '/dashboard'));
+    }
+
+    public function logout(Request $r): Response
+    {
+        auth()->logout();
+        flash('success', 'You have been signed out.');
+        return $this->redirect('/');
+    }
+
+    public function showRegister(Request $r): Response
+    {
+        if (auth()->user()) {
+            return $this->redirect('/dashboard');
+        }
+        page_title('Create your account');
+        return $this->view('auth/register', [], 'auth');
+    }
+
+    public function register(Request $r): Response
+    {
+        $v = Validator::make($r->post, [
+            'name' => 'required|min:2|max:100',
+            'email' => 'required|email|max:190',
+            'phone' => 'nullable|phone',
+            'password' => 'required|min:8|max:200|confirmed',
+            'terms' => 'required|in:1',
+        ], ['terms' => 'Accepting the terms']);
+        $errors = $v->errors();
+        if (!isset($errors['email']) && auth()->emailTaken((string) $r->post('email'))) {
+            $errors['email'] = 'An account with this email already exists. Try signing in instead.';
+        }
+        if ($errors) {
+            return $this->fail($errors, $r->post, '/register');
+        }
+        $guestKey = session()->get('cart_key');
+        $d = $v->data();
+        $id = auth()->register($d);
+        $user = db()->one('SELECT * FROM users WHERE id = ?', [$id]);
+        auth()->login($user);
+        (new CartService())->mergeGuestCart(is_string($guestKey) ? $guestKey : null, $id);
+        (new NotificationService())->notify($id, 'account', 'Welcome to ' . config('app.name'), 'Your account is ready. Browse courses to start learning.', '/courses');
+        AuditService::activity('auth.register', 'user', $id, [], $id);
+        flash('success', 'Welcome! Your account is ready.');
+        $intended = session()->get('intended');
+        session()->forget('intended');
+        return $this->redirect(safe_next(is_string($intended) ? $intended : '/dashboard'));
+    }
+
+    public function showForgot(Request $r): Response
+    {
+        page_title('Reset your password');
+        return $this->view('auth/forgot', [], 'auth');
+    }
+
+    public function forgot(Request $r): Response
+    {
+        $v = Validator::make($r->post, ['email' => 'required|email']);
+        if ($v->fails()) {
+            return $this->fail($v->errors(), $r->post, '/forgot-password');
+        }
+        auth()->requestPasswordReset($v->data()['email']);
+        flash('success', 'If that email has an account, a reset link is on its way. It works for 60 minutes.');
+        return $this->redirect('/login');
+    }
+
+    public function showReset(Request $r, string $token): Response
+    {
+        if (!auth()->validResetToken($token)) {
+            flash('error', 'That reset link is invalid or has expired. Request a new one.');
+            return $this->redirect('/forgot-password');
+        }
+        page_title('Choose a new password');
+        return $this->view('auth/reset', ['token' => $token], 'auth');
+    }
+
+    public function reset(Request $r, string $token): Response
+    {
+        $v = Validator::make($r->post, ['password' => 'required|min:8|max:200|confirmed']);
+        if ($v->fails()) {
+            return $this->fail($v->errors(), $r->post, '/reset-password/' . $token);
+        }
+        if (!auth()->resetPassword($token, $v->data()['password'])) {
+            flash('error', 'That reset link is invalid or has expired. Request a new one.');
+            return $this->redirect('/forgot-password');
+        }
+        flash('success', 'Password updated. Sign in with your new password.');
+        return $this->redirect('/login');
+    }
+}

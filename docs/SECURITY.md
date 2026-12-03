@@ -1,0 +1,27 @@
+# Security notes
+
+## Implemented and tested
+
+- Passwords: bcrypt (cost 12), rehash on login when needed, minimum 8 characters.
+- Sessions: HttpOnly, SameSite=Lax, Secure when `APP_URL` is https, strict mode, ID regenerated on login and logout. A random 256-bit token is also stored server-side (hash only), so sessions can be revoked: logout, password change, password reset and suspension all end them. Idle (default 2 h) and absolute (12 h) timeouts.
+- CSRF: every state-changing request needs a token (form field or `X-CSRF-Token`). Payment webhooks are exempt and authenticated by provider signature instead.
+- Login: generic error messages, constant-time-ish handling of unknown accounts, per-account and per-IP lockout (5 and 20 failures per 15 minutes), throttles on registration, password reset, cart, checkout, uploads and AI.
+- Authorisation: server-side on every route. Guests, students, the administrator and developers are checked by middleware, and resource ownership (orders, payments, attempts, certificates) is checked in controllers. The database permits exactly one administrator.
+- Money: integer minor units only. Prices are resolved on the server at checkout. Payments are only trusted after the provider confirms them through its API, with amount and currency matched to the order. Provider events are de-duplicated. The demo gateway is forced off when `APP_ENV=production`.
+- Files: allow-listed extensions, content sniffing (`finfo`), image decoding check, random stored names, stored outside the web root, served only through controllers that check entitlement, `nosniff`, no execution. Path traversal is blocked.
+- Output: all output is escaped; CMS and lesson text pass through a small safe markup renderer (no raw HTML, only http(s) or site-relative links).
+- Headers: CSP (scripts from self only, no inline scripts or handlers), X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS on https.
+- SQL: PDO prepared statements throughout, with typed binding.
+- Logs: structured, secrets redacted (passwords, tokens, keys, bearer values). Errors show a support reference, never a stack trace in production.
+- Certificates: public verification shows a masked name only.
+
+## Known limits and decisions
+
+- `style-src` allows `'unsafe-inline'` because progress bars and generated covers use inline style attributes. Scripts remain locked to the site's own files.
+- "Read online" uses the browser's PDF viewer. This stops casual copying of the file but it is not DRM; a determined user can still save what they can view.
+- Email goes through PHP `mail()` or a log folder. There is no SMTP client, so deliverability depends on your host. Email address verification is not enforced at sign-up.
+- No two-factor authentication and no CAPTCHA (a honeypot and rate limits protect the contact form).
+- Rate limits and sessions are stored locally (SQLite and files), which suits a single server.
+- Completing a reimbursement records the decision; it does not move money through PayPal or DPO.
+- The PayPal, DPO, Groq, Zoom and Google integrations were written from the providers' documentation and could not be run against the live services here. Test each in its sandbox before launch.
+- Starter privacy policy and terms are placeholders and are not legal advice.

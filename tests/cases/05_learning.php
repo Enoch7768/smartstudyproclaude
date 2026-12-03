@@ -1,0 +1,181 @@
+<?php
+
+use App\Services\AssessmentService;
+use App\Services\CertificateService;
+use App\Services\FulfilmentService;
+use App\Services\LearningService;
+use App\Support\Clock;
+
+function enrol_user(int $uid, int $courseId): int
+{
+    return (int) db()->transaction(fn ($d) => (new FulfilmentService())->enrol($d, $uid, $courseId, null, 'Course'));
+}
+
+function make_quiz(int $courseId, int $passing = 60, ?int $max = null, ?int $limit = null, string $status = 'published'): int
+{
+    $now = Clock::nowUtc();
+    $aid = db()->insert('assessments', ['course_id' => $courseId, 'title' => 'Quiz', 'passing_score' => $passing, 'max_attempts' => $max, 'time_limit_minutes' => $limit, 'status' => $status, 'created_at' => $now, 'updated_at' => $now]);
+    $svc = new AssessmentService();
+    $svc->saveQuestion($aid, null, ['question_type' => 'single_choice', 'question_text' => 'Capital of Uganda?', 'options_text' => "Nairobi\n*Kampala\nDodoma", 'points' => 2, 'explanation' => 'Kampala is the capital.', 'tf_answer' => null]);
+    $svc->saveQuestion($aid, null, ['question_type' => 'multiple_choice', 'question_text' => 'Pick primes', 'options_text' => "*2\n*3\n4\n9", 'points' => 2, 'explanation' => null, 'tf_answer' => null]);
+    $svc->saveQuestion($aid, null, ['question_type' => 'true_false', 'question_text' => 'Water is wet', 'options_text' => '', 'points' => 1, 'explanation' => null, 'tf_answer' => 'true']);
+    return $aid;
+}
+
+T::group('Learning: access, progress, completion');
+T::fresh();
+make_user('boss@example.com', 'Boss', 'admin');
+$uid = make_user('stu@example.com', 'Student One');
+make_user('out@example.com', 'Outsider');
+$course = make_course('Biology 101', 'app', 0, 'UGX', 'published', 3);
+$slug = db()->value('SELECT slug FROM courses WHERE id = ?', [$course]);
+$eid = enrol_user($uid, $course);
+$c = new Client();
+$c->login('stu@example.com');
+$out = new Client();
+$out->login('out@example.com');
+$out->get("/learn/{$slug}/lesson-1");
+T::eq($out->loc(), "/courses/{$slug}", 'non-enrolled student is redirected to the course page');
+T::eq($out->get("/learn/{$slug}")->status, 302, 'course root redirects non-enrolled students');
+T::eq($c->get("/learn/{$slug}")->status, 302, 'enrolled student is sent to a lesson');
+T::eq($c->loc(), "/learn/{$slug}/lesson-1", 'resumes at the first incomplete lesson');
+T::eq($c->get("/learn/{$slug}/lesson-1")->status, 200, 'lesson page renders');
+T::contains($c->body(), 'photosynthesis', 'lesson content shown');
+T::eq($c->get("/learn/{$slug}/nope")->status, 404, 'unknown lesson 404');
+$c->post("/learn/{$slug}/lesson-1/complete", ['go_next' => '1']);
+T::eq($c->loc(), "/learn/{$slug}/lesson-2", 'completing continues to the next lesson');
+T::eq((int) db()->value('SELECT progress_percent FROM course_progress WHERE enrollment_id = ?', [$eid]), 33, 'progress recalculated on the server (1/3)');
+$c->post("/learn/{$slug}/lesson-1/complete", ['go_next' => '1']);
+T::eq((int) db()->value('SELECT completed_lessons FROM course_progress WHERE enrollment_id = ?', [$eid]), 1, 'completing twice does not double count');
+$c->get("/learn/{$slug}");
+T::eq($c->loc(), "/learn/{$slug}/lesson-2", 'resume skips completed lessons');
+$c->post("/learn/{$slug}/lesson-1/complete", ['undo' => '1']);
+T::eq((int) db()->value('SELECT progress_percent FROM course_progress WHERE enrollment_id = ?', [$eid]), 0, 'undo recalculates progress');
+$out->post("/learn/{$slug}/lesson-1/complete", []);
+T::eq($out->last->status, 403, 'non-enrolled user cannot mark progress');
+$c->post("/learn/{$slug}/lesson-2/bookmark");
+T::eq((int) db()->value('SELECT COUNT(*) FROM bookmarks WHERE user_id = ?', [$uid]), 1, 'bookmark saved');
+$c->post("/learn/{$slug}/lesson-2/bookmark");
+T::eq((int) db()->value('SELECT COUNT(*) FROM bookmarks WHERE user_id = ?', [$uid]), 0, 'bookmark toggles off');
+
+db()->run("UPDATE lessons SET is_preview = 1 WHERE slug = 'lesson-3'");
+T::eq($out->get("/learn/{$slug}/lesson-3")->status, 200, 'preview lessons open for signed-in non-enrolled users');
+T::eq($out->get("/learn/{$slug}/lesson-2")->status, 302, 'non-preview lessons stay locked');
+T::eq((new Client())->get("/learn/{$slug}/lesson-3")->status, 302, 'guests must sign in even for previews');
+
+T::group('Learning: completion issues exactly one certificate');
+foreach ([1, 2, 3] as $n) {
+    $c->post("/learn/{$slug}/lesson-{$n}/complete", []);
+}
+T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$eid]), 'completed', 'enrolment marked completed at 100%');
+T::eq((int) db()->value('SELECT COUNT(*) FROM certificates WHERE user_id = ?', [$uid]), 1, 'certificate issued');
+$c->post("/learn/{$slug}/lesson-3/complete", []);
+T::eq((int) db()->value('SELECT COUNT(*) FROM certificates WHERE user_id = ?', [$uid]), 1, 'certificate issuance is idempotent');
+$cert = db()->one('SELECT * FROM certificates WHERE user_id = ?', [$uid]);
+T::eq($c->get('/dashboard/certificates/' . $cert['public_id'])->status, 200, 'owner can view certificate');
+T::contains($c->body(), 'Student One', 'certificate shows the student name');
+T::eq($out->get('/dashboard/certificates/' . $cert['public_id'])->status, 404, "others cannot view someone's certificate");
+$pub = new Client();
+$pub->get('/verify/' . $cert['certificate_number']);
+T::eq($pub->last->status, 200, 'public verification works without sign-in');
+T::contains($pub->body(), 'Student O.', 'verification masks the holder name');
+T::lacks($pub->body(), 'Student One', 'verification does not expose the full name');
+T::lacks($pub->body(), 'stu@example.com', 'verification does not expose email');
+T::eq((new Client())->get('/verify/SSP-2026-NOPE0000')->status, 404, 'unknown certificate 404');
+$admin = new Client();
+$admin->login('boss@example.com');
+$admin->post('/admin/certificates/' . $cert['id'] . '/revoke');
+$pub->get('/verify/' . $cert['certificate_number']);
+T::contains($pub->body(), 'revoked', 'revoked certificates verify as revoked');
+
+T::group('Learning: new lesson published after completion reopens the course');
+db()->run("INSERT INTO lessons (section_id, title, slug, content_type, content, position, status, created_at, updated_at) SELECT id, 'Lesson 4', 'lesson-4', 'text', 'more', 4, 'published', datetime('now'), datetime('now') FROM course_sections WHERE course_id = ?", [$course]);
+(new LearningService())->recalc(db(), $eid);
+T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$eid]), 'active', 'adding a lesson moves a completed enrolment back to active');
+T::eq((int) db()->value('SELECT COUNT(*) FROM certificates WHERE enrollment_id = ?', [$eid]), 1, 'an issued certificate is kept');
+
+T::group('Assessments: server-side grading');
+T::fresh();
+$uid = make_user('stu@example.com', 'Student One');
+$course = make_course('Quiz Course', 'app', 0, 'UGX', 'published', 1);
+$slug = db()->value('SELECT slug FROM courses WHERE id = ?', [$course]);
+$eid = enrol_user($uid, $course);
+$aid = make_quiz($course, 60, 2);
+$c = new Client();
+$c->login('stu@example.com');
+$qs = db()->all('SELECT * FROM assessment_questions WHERE assessment_id = ? ORDER BY id', [$aid]);
+$opts = fn ($q) => json_decode($q['options_json'] ?? '[]', true);
+$c->post("/dashboard/assessments/{$aid}/start");
+T::contains($c->loc(), '/dashboard/attempts/', 'starting creates an attempt');
+$attemptUrl = $c->loc();
+$c->get($attemptUrl);
+T::eq($c->last->status, 200, 'attempt page renders');
+T::contains($c->body(), 'Kampala', 'questions and options shown');
+T::lacks($c->body(), 'correct', 'page does not mark correct answers');
+T::lacks($c->body(), 'Kampala is the capital', 'explanations are hidden before submitting');
+T::lacks($c->body(), 'correct_answer', 'answer key is not in the page');
+$attemptId = (int) basename($attemptUrl);
+$c->post("/dashboard/attempts/{$attemptId}/submit", ['q' => [$qs[0]['id'] => 'a', $qs[1]['id'] => ['a', 'b'], $qs[2]['id'] => 'false']]);
+$att = db()->one('SELECT * FROM assessment_attempts WHERE id = ?', [$attemptId]);
+T::eq((int) $att['score'], 40, 'score computed on the server: only the multiple-choice answer was right (2 of 5 points)');
+T::eq((int) $att['passed'], 0, 'below pass mark is not a pass');
+T::eq($att['status'], 'graded', 'attempt graded');
+$c->get("/dashboard/attempts/{$attemptId}/result");
+T::eq($c->last->status, 200, 'result page renders');
+T::lacks($c->body(), 'is-correct', 'correct answers stay hidden while attempts remain');
+T::contains($c->body(), 'Correct answers are shown once you pass', 'student is told why');
+$c->post("/dashboard/attempts/{$attemptId}/submit", ['q' => [$qs[0]['id'] => 'b', $qs[1]['id'] => ['a', 'b'], $qs[2]['id'] => 'true']]);
+T::eq((int) db()->value('SELECT score FROM assessment_attempts WHERE id = ?', [$attemptId]), 40, 'a graded attempt cannot be re-submitted to change the score');
+
+$c->post("/dashboard/assessments/{$aid}/start");
+$second = (int) basename($c->loc());
+T::ok($second !== $attemptId, 'retake creates a new attempt');
+$c->post("/dashboard/attempts/{$second}/submit", ['q' => [$qs[0]['id'] => 'b', $qs[1]['id'] => ['a', 'b'], $qs[2]['id'] => 'true']]);
+$att2 = db()->one('SELECT * FROM assessment_attempts WHERE id = ?', [$second]);
+T::eq((int) $att2['score'], 100, 'all correct scores 100');
+T::eq((int) $att2['passed'], 1, 'passing recorded');
+$c->get("/dashboard/attempts/{$second}/result");
+T::contains($c->body(), 'is-correct', 'correct answers revealed after passing');
+T::contains($c->body(), 'Kampala is the capital', 'explanations revealed after passing');
+$c->post("/dashboard/assessments/{$aid}/start");
+$c->follow();
+T::contains($c->body(), 'used all', 'maximum attempts enforced');
+T::eq((int) db()->value('SELECT COUNT(*) FROM assessment_attempts WHERE user_id = ?', [$uid]), 2, 'no third attempt created');
+T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$eid]), 'active', 'passing the quiz alone does not complete the course (lesson still open)');
+$c->post("/learn/{$slug}/lesson-1/complete", []);
+T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$eid]), 'completed', 'course completes once all lessons and required assessments are done');
+
+T::group('Assessments: time limits, tampering, ownership');
+T::fresh();
+$uid = make_user('stu@example.com', 'Student');
+$other = make_user('other@example.com', 'Other');
+$course = make_course('Timed Course', 'app', 0, 'UGX', 'published', 1);
+enrol_user($uid, $course);
+$aid = make_quiz($course, 50, null, 10);
+$qs = db()->all('SELECT * FROM assessment_questions WHERE assessment_id = ? ORDER BY id', [$aid]);
+$c = new Client();
+$c->login('stu@example.com');
+$c->post("/dashboard/assessments/{$aid}/start");
+$aid1 = (int) basename($c->loc());
+db()->run("UPDATE assessment_attempts SET started_at = datetime('now', '-30 minutes') WHERE id = ?", [$aid1]);
+$c->post("/dashboard/attempts/{$aid1}/submit", ['q' => [$qs[0]['id'] => 'b', $qs[1]['id'] => ['a', 'b'], $qs[2]['id'] => 'true']]);
+$row = db()->one('SELECT * FROM assessment_attempts WHERE id = ?', [$aid1]);
+T::eq($row['status'], 'expired', 'submissions after the time limit are expired');
+T::eq((int) $row['score'], 0, 'late answers score zero');
+$c->post("/dashboard/assessments/{$aid}/start");
+$aid2 = (int) basename($c->loc());
+db()->run("UPDATE assessment_attempts SET started_at = datetime('now', '-30 minutes') WHERE id = ?", [$aid2]);
+$c->get("/dashboard/attempts/{$aid2}");
+T::contains($c->loc(), '/result', 'opening an overdue attempt closes it');
+$c->post("/dashboard/assessments/{$aid}/start");
+$aid3 = (int) basename($c->loc());
+$o = new Client();
+$o->login('other@example.com');
+T::eq($o->get("/dashboard/attempts/{$aid3}")->status, 404, "cannot open someone else's attempt");
+T::eq($o->post("/dashboard/attempts/{$aid3}/submit", ['q' => []])->status, 404, "cannot submit someone else's attempt");
+T::eq($o->post("/dashboard/assessments/{$aid}/start")->status, 403, 'non-enrolled student cannot start the assessment');
+$c->post("/dashboard/attempts/{$aid3}/submit", ['q' => [$qs[0]['id'] => 'zzz', $qs[1]['id'] => ['a', 'zzz', 'b'], 999999 => 'a', $qs[2]['id'] => 'true']]);
+T::eq((int) db()->value('SELECT score FROM assessment_attempts WHERE id = ?', [$aid3]), 60, 'unknown option ids and question ids are ignored safely');
+$draft = make_quiz($course, 50, null, null, 'draft');
+$c->post("/dashboard/assessments/{$draft}/start");
+T::ok(!str_contains($c->loc(), '/attempts/'), 'draft assessments cannot be started');
