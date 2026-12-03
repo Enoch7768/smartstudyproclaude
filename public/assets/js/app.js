@@ -202,6 +202,7 @@
   var autosaveDirty = false;
   var saveBlockForm = function (form) {
     var status = form.querySelector('[data-autosave-status]');
+    var saveVersion = Number(form.dataset.saveVersion || 0);
     if (autosaveTimers.has(form)) {
       window.clearTimeout(autosaveTimers.get(form));
       autosaveTimers.delete(form);
@@ -215,8 +216,10 @@
     }).then(function (response) {
       return response.json().then(function (data) {
         if (!response.ok || !data.ok) throw new Error((data.errors || []).join(' ') || 'Could not save this section.');
-        autosaveDirty = false;
-        if (status) status.textContent = 'Saved · draft updated';
+        if (Number(form.dataset.saveVersion || 0) === saveVersion) {
+          form.removeAttribute('data-dirty');
+          if (status) status.textContent = 'Saved · draft updated';
+        }
         var frame = document.querySelector('[data-preview-stage] iframe');
         if (frame) frame.src = frame.src.split('?')[0] + '?v=' + Date.now();
         var previewStatus = document.querySelector('[data-preview-status]');
@@ -230,7 +233,8 @@
   };
   autosaveForms.forEach(function (form) {
     var schedule = function () {
-      autosaveDirty = true;
+      form.dataset.saveVersion = String(Number(form.dataset.saveVersion || 0) + 1);
+      form.setAttribute('data-dirty', 'true');
       var status = form.querySelector('[data-autosave-status]');
       if (status) status.textContent = 'Unsaved changes…';
       if (autosaveTimers.has(form)) window.clearTimeout(autosaveTimers.get(form));
@@ -246,7 +250,7 @@
     });
   });
   window.addEventListener('beforeunload', function (event) {
-    if (!autosaveDirty) return;
+    if (!document.querySelector('[data-autosave-block][data-dirty="true"]')) return;
     event.preventDefault();
     event.returnValue = '';
   });
