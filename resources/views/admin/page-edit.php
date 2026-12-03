@@ -50,6 +50,10 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
         case 'int':
             $out .= '<input id="' . e($id) . '" type="number" name="' . $nm . '" value="' . e($value) . '" min="' . (int) ($f['min'] ?? 0) . '" max="' . (int) ($f['max'] ?? 1000) . '">';
             break;
+        case 'range':
+            $out .= '<div class="ssp-admin-range-field"><input id="' . e($id) . '" type="range" name="' . $nm . '" value="' . e($value) . '" min="' . (int) ($f['min'] ?? 0) . '" max="' . (int) ($f['max'] ?? 1000) . '" step="' . (int) ($f['step'] ?? 1) . '" data-range-value><output for="' . e($id) . '" data-range-output>' . e($value) . '%</output></div>';
+            break;
+
         default:
             $out .= '<input id="' . e($id) . '" type="text" name="' . $nm . '" value="' . e($value) . '" maxlength="' . (int) ($f['max'] ?? 255) . '">';
     }
