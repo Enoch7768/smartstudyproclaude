@@ -27,7 +27,7 @@
 .admin-shell .ssp-admin-content .field input,.admin-shell .ssp-admin-content .field select,.admin-shell .ssp-admin-content .field textarea,
 .admin-shell .ssp-admin-content input.input,.admin-shell .ssp-admin-content select.input{border:1px solid var(--admin-line-strong);border-radius:var(--r-2);background:var(--admin-surface);color:var(--admin-ink);box-shadow:none}
 .admin-shell .ssp-admin-content .field input:focus,.admin-shell .ssp-admin-content .field select:focus,.admin-shell .ssp-admin-content .field textarea:focus,
-.admin-shell .ssp-admin-content input.input:focus,.admin-shell .ssp-admin-content select.input:focus{border-color:var(--admin-navy);outline:2px solid color-mix(in srgb,var(--admin-navy) 18%,transparent);outline-offset:1px}
+.admin-shell .ssp-admin-content input.input:focus,.admin-shell .ssp-admin-content select.input:focus,.admin-shell .ssp-admin-content textarea.input:focus{border-color:var(--focus);outline:2px solid color-mix(in srgb,var(--focus) 24%,transparent);outline-offset:1px}
 .admin-shell .ssp-admin-content .field .help,.admin-shell .ssp-admin-content .help{color:var(--admin-muted);font-size:.84rem;line-height:1.55}
 .admin-shell .ssp-admin-content .btn{border-radius:var(--r-2);box-shadow:none;font-weight:650}
 .admin-shell .ssp-admin-content .btn-primary{background:var(--admin-navy);border-color:var(--admin-navy);color:var(--on-primary)}
@@ -266,3 +266,59 @@
 .ssp-admin-position-option.is-active{border-color:var(--accent);background:var(--accent-soft)}
 .ssp-admin-position-option.is-active span{background:var(--accent);transform:scale(1.35)}
 .ssp-admin-position-option:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+
+/* Phase 1 visual foundation: consistent admin controls in both themes. */
+.admin-shell .ssp-admin-content {
+  --admin-focus-ring: color-mix(in srgb,var(--focus) 24%,transparent);
+}
+.admin-shell .ssp-admin-content .field input,
+.admin-shell .ssp-admin-content .field select,
+.admin-shell .ssp-admin-content .field textarea,
+.admin-shell .ssp-admin-content input.input,
+.admin-shell .ssp-admin-content select.input,
+.admin-shell .ssp-admin-content textarea.input {
+  color: var(--admin-ink);
+  background-color: var(--admin-surface);
+  accent-color: var(--admin-navy);
+}
+.admin-shell .ssp-admin-content .field input::placeholder,
+.admin-shell .ssp-admin-content .field textarea::placeholder,
+.admin-shell .ssp-admin-content input.input::placeholder,
+.admin-shell .ssp-admin-content textarea.input::placeholder {
+  color: var(--admin-muted);
+  opacity: 1;
+}
+.admin-shell .ssp-admin-content select option {
+  color: var(--admin-ink);
+  background: var(--admin-surface);
+}
+.admin-shell .ssp-admin-content .field input:focus,
+.admin-shell .ssp-admin-content .field select:focus,
+.admin-shell .ssp-admin-content .field textarea:focus,
+.admin-shell .ssp-admin-content input.input:focus,
+.admin-shell .ssp-admin-content select.input:focus,
+.admin-shell .ssp-admin-content textarea.input:focus {
+  border-color: var(--focus);
+  outline: 2px solid var(--admin-focus-ring);
+  outline-offset: 1px;
+}
+.admin-shell .ssp-admin-content :is(input,select,textarea,button):disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+.admin-shell .ssp-admin-content .table-wrap {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.admin-shell .ssp-admin-content .table-wrap:focus-within {
+  outline: 1px solid color-mix(in srgb,var(--focus) 45%,transparent);
+  outline-offset: 2px;
+}
+.admin-shell .ssp-admin-content .card,
+.admin-shell .ssp-admin-content .ssp-admin-form,
+.admin-shell .ssp-admin-content .ssp-admin-builder-panel,
+.admin-shell .ssp-admin-content .ssp-admin-builder-block {
+  color: var(--admin-ink);
+}
