@@ -34,6 +34,7 @@ final class DiagnosticsController extends Controller
         \App\Core\View::set('noindex', true);
         return $this->view('admin/diagnostics', [
             'checks' => $this->checks(), 'logs' => $logs, 'ref' => $ref, 'level' => $level,
+            'requestSummaries' => db()->all('SELECT request_id, method, route, response_status, duration_ms, content_type, created_at FROM request_summaries ORDER BY id DESC LIMIT 50'),
             'failedPayments' => db()->all("SELECT p.public_id, p.provider, p.status, p.failure_reason, p.created_at, o.order_number FROM payments p JOIN orders o ON o.id = p.order_id WHERE p.status IN ('failed','pending') ORDER BY p.id DESC LIMIT 10"),
             'aiErrors' => (int) db()->value("SELECT COUNT(*) FROM ai_usage WHERE status = 'error' AND created_at >= datetime('now','-1 day')"),
             'env' => ['PHP' => PHP_VERSION, 'Environment' => config('app.env'), 'Debug' => config('app.debug') ? 'on' : 'off', 'Timezone' => config('app.timezone'), 'Mail driver' => config('app.mail.driver'), 'Server' => PHP_SAPI],
