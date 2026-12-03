@@ -9,7 +9,7 @@ final class BlockRegistry
     public static function types(): array
     {
         $link = ['type' => 'url', 'max' => 200];
-        return [
+        $types = [
             'hero' => [
                 'label' => 'Hero',
                 'fields' => [
@@ -162,6 +162,17 @@ final class BlockRegistry
                 ],
             ],
         ];
+        $layoutFields = [
+            'section_background' => ['label' => 'Section background', 'type' => 'select', 'options' => ['default' => 'Theme default', 'soft' => 'Soft surface', 'surface' => 'Clean surface'], 'default' => 'default'],
+            'section_spacing' => ['label' => 'Section spacing', 'type' => 'select', 'options' => ['compact' => 'Compact', 'standard' => 'Standard', 'spacious' => 'Spacious'], 'default' => 'standard'],
+            'section_width' => ['label' => 'Content width', 'type' => 'select', 'options' => ['narrow' => 'Narrow', 'standard' => 'Standard', 'wide' => 'Wide', 'full' => 'Full width'], 'default' => 'standard'],
+            'section_alignment' => ['label' => 'Section alignment', 'type' => 'select', 'options' => ['left' => 'Left', 'center' => 'Centre', 'right' => 'Right'], 'default' => 'left'],
+        ];
+        foreach ($types as &$definition) {
+            $definition['fields'] = $definition['fields'] + $layoutFields;
+        }
+        unset($definition);
+        return $types;
     }
 
     public static function exists(string $type): bool
