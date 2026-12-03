@@ -552,6 +552,8 @@ Deliverables:
 - Certificate generation.
 - Certificate verification mechanism.
 
+**Implementation update — 3 December 2026:** In-app history, unread state and preferences are implemented. Enrollment, payment, assessment-result and certificate-availability notifications are connected. The scheduled dispatcher now sends weekly learning reminders and 24-hour/one-hour reminders to registered live-session attendees. It is run through `tools/send-reminders.php`, with an every-15-minute cron entry documented in DEPLOYMENT.md. Dispatch records prevent duplicate reminders. Target-host cron and email delivery still require operational verification.
+
 **Exit criteria:**
 
 - Notifications are associated with the correct users.
@@ -602,6 +604,8 @@ It must not provide editing access to:
 - System-controlled functionality that must not be changed through content editing.
 
 The page builder must use controlled components and validated content structures. It must not execute arbitrary PHP or unrestricted JavaScript.
+
+**Implementation update — 3 December 2026:** The CMS now includes a reusable-block library. Administrators can save an existing block, insert it on other pages and edit shared content once; published pages resolve the latest shared content. Removing a library item detaches references while preserving their latest content. The shared-block workflow is covered by regression tests. Full browser verification across all approved public templates remains part of Phase 13.
 
 Deliverables:
 
