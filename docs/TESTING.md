@@ -4,7 +4,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 
 ## Result of the last run
 
-628 checks, 0 failures (2026-12-03; CI run [47166093840](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47166093840), commit `57f32b138b208a8871d5af5f93cc908f73fab185`).
+658 checks, 0 failures (2026-12-03; CI run [47179269989](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47179269989), commit `b9882c7ee51a0b5e827dbc8a1c48c10ca46772e4`).
 
 | Group | Checks | What it covers |
 | --- | ---: | --- |
@@ -42,8 +42,13 @@ Also done by hand against the running server: HTML structure and accessibility s
 | Item | Status |
 | --- | --- |
 | PayPal, DPO, Groq, Zoom, Google Meet against the real services | Blocked: needs merchant/provider sandbox credentials. DPO callback parsing is tested, but live callback delivery and provider-side verification are not |
-| Real browsers (layout at phone, tablet, desktop widths; dark mode appearance; keyboard focus order; screen readers) | Not run: no browser was available in the build environment |
-| File upload and replacement through the browser form | Service validation, safe replacement and stable-reference behavior are tested; real multipart browser upload remains unverified |
+| Full visual accessibility review (dark mode appearance, screen-reader output, keyboard-only authoring, real-device behavior and all templates) | Partial: Chromium CMS acceptance covers the core page-builder flow, responsive editor layout, canvas text/image editing, media upload/search, autosave, undo/redo and publishing [run 47179269993](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47179269993); full manual and assistive-technology review remains |
+| File upload and replacement through the browser form | Chromium acceptance now verifies multipart bulk upload and replacement while preserving stable media references; broader file-type, large-file and private-download device checks remain |
 | Load and concurrency | Not run beyond the single-unit contention test |
 | Email delivery with `MAIL_DRIVER=mail` | Not run |
 | Hosting on cPanel / Apache with `.htaccess` | Not run (tested on PHP's built-in server) |
+
+
+## Browser acceptance
+
+The Chromium Playwright workflow (`.github/workflows/cms-browser.yml`) runs against the PHP application and a provisioned database. The latest passing run [47179269993](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47179269993) verifies bulk image upload and stable-reference replacement, page creation from a starter template, desktop/mobile editor layout, tablet/mobile preview sizing, inline canvas text editing, visible canvas image replacement through the searchable media picker, autosave, section insertion, undo/redo, drag reorder, publication and public rendering. This is a targeted acceptance path, not a substitute for manual review of every template, browser engine, screen reader or production hosting environment.
