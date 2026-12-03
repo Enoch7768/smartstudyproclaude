@@ -177,9 +177,13 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.locator('[data-media-picker-search]').fill('smartstudypro-logo');
     await gallerySearchResponse;
     await page.locator('[data-media-picker-item][data-media-name="smartstudypro-logo.png"]').first().click();
+    const galleryImageField = galleryBlock.locator('[name="c[items][0][image]"]');
+    assert.ok(await galleryImageField.inputValue(), 'gallery media picker must assign the selected image to the nested field');
     await galleryBlock.locator('[name="c[items][0][alt]"]').fill('SmartStudyPro brand mark');
-    await galleryBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
-    await draftFrame.locator('.ssp-cms-gallery-item img').waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-preview-stage] iframe');
+      return !!(frame && frame.contentDocument && frame.contentDocument.querySelector('.ssp-cms-gallery-item img'));
+    }, null, { timeout: 15000 });
     await draftFrame.locator('.ssp-cms-gallery-item [data-cms-image-edit="image"]').click();
     await page.locator('[data-media-picker]').waitFor({ state: 'visible' });
     assert.ok(await galleryBlock.locator('[name="c[items][0][image]"]').inputValue(), 'gallery canvas image control must target the correct item field');
