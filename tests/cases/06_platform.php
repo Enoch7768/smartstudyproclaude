@@ -376,6 +376,14 @@ T::contains($admin->body(), 'data-media-picker-search', 'visual image library su
 T::contains($admin->body(), 'data-media-picker-open', 'CMS image fields can open the visual image library');
 T::contains($admin->body(), 'data-media-picker-close', 'visual image library provides an accessible close control');
 T::contains($admin->body(), 'Upload images', 'visual image library links directly to image uploads');
+T::contains($admin->body(), 'data-cms-block-choice', 'section library entries can be dragged onto the visual canvas');
+$addFromCanvas = $admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'faq'], ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest']);
+T::eq($addFromCanvas->status, 200, 'visual canvas can add a section through its JSON endpoint');
+$addedCanvasBlock = json_decode($addFromCanvas->body, true);
+T::ok(!empty($addedCanvasBlock['id']), 'canvas section insertion returns the created block identity');
+T::eq((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE id = ? AND page_id = ?', [(int) ($addedCanvasBlock['id'] ?? 0), $firstPage]), 1, 'canvas section insertion persists the new block');
+$invalidCanvasBlock = $admin->post("/admin/pages/{$firstPage}/blocks", ['type' => 'not-a-real-block'], ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest']);
+T::eq($invalidCanvasBlock->status, 422, 'canvas section insertion rejects unknown block types as JSON');
 $autoSave = $admin->post("/admin/pages/{$firstPage}/blocks/{$builderIds[0]}", ['c' => ['heading' => 'Autosaved headline', 'body' => 'Saved without a full page reload']], ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest']);
 T::eq($autoSave->status, 200, 'autosave endpoint accepts valid block content as JSON');
 T::eq(json_decode($autoSave->body, true)['ok'] ?? false, true, 'autosave endpoint confirms the draft save');

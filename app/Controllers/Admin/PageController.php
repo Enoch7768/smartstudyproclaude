@@ -97,6 +97,9 @@ final class PageController extends Controller
         try {
             $blockId = $svc->addBlock((int) $id, (string) $r->post('type'));
         } catch (RuntimeException $e) {
+            if ($r->expectsJson()) {
+                return Response::json(['ok' => false, 'message' => $e->getMessage()], 422);
+            }
             flash('error', $e->getMessage());
             return $this->redirect('/admin/pages/' . $id);
         }
