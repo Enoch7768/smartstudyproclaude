@@ -41,20 +41,39 @@ final class MediaController extends Controller
 
     public function upload(Request $r): Response
     {
-        $file = $r->file('file');
-        $vis = $r->post('visibility') === 'private' ? 'private' : 'public';
-        if (!$file) {
-            flash('error', 'Choose a file to upload.');
+        $files = $r->fileList('files');
+        if (!$files) {
+            $single = $r->file('file');
+            if ($single) $files = [$single];
+        }
+        if (!$files) {
+            flash('error', 'Choose one or more files to upload.');
             return $this->redirect('/admin/media');
         }
-        try {
-            $m = (new MediaService())->fromUpload($file, $vis, (int) auth()->id(), trim((string) $r->post('alt_text')) ?: null);
-        } catch (RuntimeException $e) {
-            flash('error', $e->getMessage());
+        if (count($files) > 20) {
+            flash('error', 'Upload up to 20 files at a time.');
             return $this->redirect('/admin/media');
         }
-        AuditService::admin('media.upload', 'media', (int) $m['id'], null, ['name' => $m['original_name'], 'visibility' => $vis]);
-        flash('success', 'Uploaded ' . $m['original_name'] . '.');
+        $visibility = $r->post('visibility') === 'private' ? 'private' : 'public';
+        $service = new MediaService();
+        $uploaded = 0;
+        $errors = [];
+        foreach ($files as $file) {
+            try {
+                $media = $service->fromUpload($file, $visibility, (int) auth()->id(), null);
+                AuditService::admin('media.upload', 'media', (int) $media['id'], null, ['name' => $media['original_name'], 'visibility' => $visibility]);
+                $uploaded++;
+            } catch (RuntimeException $e) {
+                $name = trim((string) ($file['name'] ?? 'File'));
+                $errors[] = $name . ': ' . $e->getMessage();
+            }
+        }
+        if ($uploaded > 0) {
+            flash('success', 'Uploaded ' . $uploaded . ' file' . ($uploaded === 1 ? '' : 's') . '.');
+        }
+        if ($errors) {
+            flash('error', implode(' ', array_slice($errors, 0, 3)) . (count($errors) > 3 ? ' More files were rejected.' : ''));
+        }
         return $this->redirect('/admin/media');
     }
 

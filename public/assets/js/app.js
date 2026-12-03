@@ -410,6 +410,44 @@
     });
   });
 
+
+  var mediaUploadInput = document.querySelector('[data-media-upload-input]');
+  var mediaUploadDropzone = document.querySelector('[data-media-upload-dropzone]');
+  var mediaUploadSelection = document.querySelector('[data-media-upload-selection]');
+  var showUploadSelection = function (files) {
+    if (!mediaUploadSelection) return;
+    var names = Array.prototype.map.call(files || [], function (file) { return file.name; });
+    mediaUploadSelection.textContent = names.length ? names.length + ' selected · ' + names.slice(0, 3).join(', ') + (names.length > 3 ? '…' : '') : 'No files selected';
+  };
+  if (mediaUploadInput) mediaUploadInput.addEventListener('change', function () {
+    showUploadSelection(mediaUploadInput.files);
+    if (mediaUploadInput.files.length > 20) {
+      mediaUploadSelection.textContent = 'Select no more than 20 files.';
+      mediaUploadInput.setCustomValidity('Upload up to 20 files at a time.');
+    } else mediaUploadInput.setCustomValidity('');
+  });
+  if (mediaUploadDropzone && mediaUploadInput) {
+    ['dragenter', 'dragover'].forEach(function (name) {
+      mediaUploadDropzone.addEventListener(name, function (event) {
+        event.preventDefault();
+        mediaUploadDropzone.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (name) {
+      mediaUploadDropzone.addEventListener(name, function (event) {
+        event.preventDefault();
+        mediaUploadDropzone.classList.remove('is-dragover');
+      });
+    });
+    mediaUploadDropzone.addEventListener('drop', function (event) {
+      if (!event.dataTransfer || !event.dataTransfer.files) return;
+      try {
+        mediaUploadInput.files = event.dataTransfer.files;
+        mediaUploadInput.dispatchEvent(new Event('change', {bubbles:true}));
+      } catch (error) {}
+    });
+  }
+
   document.querySelectorAll('[data-media-select]').forEach(function (select) {
     select.addEventListener('change', function () {
       var wrap = select.parentElement.querySelector('[data-media-preview-wrap]');

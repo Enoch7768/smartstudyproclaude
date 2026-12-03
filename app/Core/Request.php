@@ -125,6 +125,31 @@ final class Request
         return is_array($data) ? $data : [];
     }
 
+    public function fileList(string $key): array
+    {
+        $input = $this->files[$key] ?? null;
+        if (!is_array($input) || !isset($input['error'])) {
+            return [];
+        }
+        if (!is_array($input['error'])) {
+            return ($input['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE ? [] : [$input];
+        }
+        $files = [];
+        foreach ($input['error'] as $index => $error) {
+            if ((int) $error === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $files[] = [
+                'name' => $input['name'][$index] ?? '',
+                'type' => $input['type'][$index] ?? '',
+                'tmp_name' => $input['tmp_name'][$index] ?? '',
+                'error' => (int) $error,
+                'size' => (int) ($input['size'][$index] ?? 0),
+            ];
+        }
+        return $files;
+    }
+
     public function file(string $key): ?array
     {
         $file = $this->files[$key] ?? null;

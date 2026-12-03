@@ -162,6 +162,12 @@ try {
 }
 T::ok($purchaseLocked, 'storefront layout cannot hide the purchase panel');
 
+T::group('Media upload field normalization');
+$multiFiles = App\Core\Request::make('POST', '/admin/media', [], [], ['files' => ['name' => ['one.png', 'two.png', 'empty.png'], 'type' => ['image/png', 'image/png', ''], 'tmp_name' => ['/tmp/one.png', '/tmp/two.png', ''], 'error' => [UPLOAD_ERR_OK, UPLOAD_ERR_OK, UPLOAD_ERR_NO_FILE], 'size' => [100, 200, 0]]])->fileList('files');
+T::eq(count($multiFiles), 2, 'multiple upload fields normalize successful files and skip empty slots');
+T::eq($multiFiles[1]['name'], 'two.png', 'multiple upload normalization preserves each filename');
+$singleFiles = App\Core\Request::make('POST', '/admin/media', [], [], ['file' => ['name' => 'one.png', 'type' => 'image/png', 'tmp_name' => '/tmp/one.png', 'error' => UPLOAD_ERR_OK, 'size' => 100]])->fileList('file');
+T::eq(count($singleFiles), 1, 'single upload fields remain supported');
 T::group('Media upload safety');
 T::fresh();
 $media = new MediaService();
