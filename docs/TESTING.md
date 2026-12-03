@@ -4,7 +4,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 
 ## Result of the last run
 
-658 checks, 0 failures (2026-12-03; CI run [47179269989](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47179269989), commit `b9882c7ee51a0b5e827dbc8a1c48c10ca46772e4`).
+691 checks, 0 failures (2026-12-03; CI run [47186743695](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47186743695), commit `7a96702a9b4f2e7eeba56ed1390037d8c01ca736`).
 
 | Group | Checks | What it covers |
 | --- | ---: | --- |
@@ -51,4 +51,4 @@ Also done by hand against the running server: HTML structure and accessibility s
 
 ## Browser acceptance
 
-The Chromium Playwright workflow (`.github/workflows/cms-browser.yml`) runs against the PHP application and a provisioned database. The latest passing run [47179269993](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47179269993) verifies bulk image upload and stable-reference replacement, page creation from a starter template, desktop/mobile editor layout, tablet/mobile preview sizing, inline canvas text editing, visible canvas image replacement through the searchable media picker, autosave, section insertion, undo/redo, drag reorder, publication and public rendering. This is a targeted acceptance path, not a substitute for manual review of every template, browser engine, screen reader or production hosting environment.
+The Chromium Playwright workflow (`.github/workflows/cms-browser.yml`) runs against the PHP application and a provisioned database. The latest passing browser run currently recorded in this ledger is [47179269993](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47179269993); it verifies bulk image upload and stable-reference replacement, page creation from a starter template, desktop/mobile editor layout, tablet/mobile preview sizing, inline canvas text editing, visible canvas image replacement through the searchable media picker, autosave, section insertion, undo/redo, drag reorder, publication and public rendering. Since that run, browser coverage has been expanded for gallery-item media targeting, focal point/zoom, shared section design settings and unsaved storefront preview; those newer assertions still need a passing browser run. This is a targeted acceptance path, not a substitute for manual review of every template, browser engine, screen reader or production hosting environment.
