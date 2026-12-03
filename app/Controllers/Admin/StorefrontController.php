@@ -9,6 +9,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Services\AuditService;
 use App\Services\StorefrontLayoutService;
+use App\Services\ProductService;
 use RuntimeException;
 
 final class StorefrontController extends Controller
@@ -21,6 +22,7 @@ final class StorefrontController extends Controller
             'catalogueLayout' => $svc->get('catalogue'),
             'productLayout' => $svc->get('product'),
             'copy' => $svc->copy(),
+            'productPreviewUrl' => ($preview = (new ProductService())->catalogue([], 1, 1)['items'][0] ?? null) ? '/products/' . $preview['slug'] : null,
         ], 'admin');
     }
 

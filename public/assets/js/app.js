@@ -197,6 +197,36 @@
   update();
   window.addEventListener('scroll', update, { passive: true });
 
+  var storefrontPreviewStage = document.querySelector('[data-storefront-preview-stage]');
+  var storefrontPreviewFrame = storefrontPreviewStage && storefrontPreviewStage.querySelector('iframe');
+  var storefrontPreviewUrl = '/products';
+  document.querySelectorAll('[data-storefront-preview-page]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      storefrontPreviewUrl = button.getAttribute('data-storefront-preview-page');
+      document.querySelectorAll('[data-storefront-preview-page]').forEach(function (item) {
+        var active = item === button;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (storefrontPreviewFrame) storefrontPreviewFrame.src = storefrontPreviewUrl;
+    });
+  });
+  document.querySelectorAll('[data-storefront-preview-width]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      if (!storefrontPreviewStage) return;
+      storefrontPreviewStage.setAttribute('data-viewport', button.getAttribute('data-storefront-preview-width'));
+      document.querySelectorAll('[data-storefront-preview-width]').forEach(function (item) {
+        var active = item === button;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    });
+  });
+  var storefrontRefresh = document.querySelector('[data-storefront-preview-refresh]');
+  if (storefrontRefresh && storefrontPreviewFrame) storefrontRefresh.addEventListener('click', function () {
+    storefrontPreviewFrame.src = storefrontPreviewUrl.split('?')[0] + '?v=' + Date.now();
+  });
+
   document.querySelectorAll('[data-layout-editor]').forEach(function (editor) {
     var list = editor.querySelector('[data-layout-list]');
     if (!list) return;
