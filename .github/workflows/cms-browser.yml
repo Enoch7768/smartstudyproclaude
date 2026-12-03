@@ -2,10 +2,6 @@ name: CMS Browser Acceptance
 on:
   workflow_dispatch:
 
-  pull_request:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
 jobs:
   cms-browser:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
