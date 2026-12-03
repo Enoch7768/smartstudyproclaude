@@ -400,6 +400,13 @@ $reorder = $admin->post("/admin/pages/{$firstPage}/blocks/reorder", ['order' => 
 T::eq($reorder->status, 200, 'administrator can save a drag-and-drop block order');
 T::eq(json_decode($reorder->body, true)['ok'] ?? false, true, 'reorder endpoint confirms successful persistence');
 T::eq(array_map('intval', array_column(db()->all('SELECT id FROM page_blocks WHERE page_id = ? ORDER BY position, id', [$firstPage]), 'id')), $reversedIds, 'new block order is persisted exactly');
+$duplicateSourceContent = (string) db()->value('SELECT content_json FROM page_blocks WHERE id = ?', [$builderIds[0]]);
+$admin->post("/admin/pages/{$firstPage}/blocks/{$builderIds[0]}/duplicate");
+$duplicatedBlockId = (int) db()->value('SELECT MAX(id) FROM page_blocks WHERE page_id = ?', [$firstPage]);
+T::ok($duplicatedBlockId > max($builderIds), 'administrator can duplicate a content section');
+T::eq((string) db()->value('SELECT content_json FROM page_blocks WHERE id = ?', [$duplicatedBlockId]), $duplicateSourceContent, 'duplicated section starts with the source content');
+T::eq((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE id = ? AND reusable_block_id IS NULL', [$duplicatedBlockId]), 1, 'duplicated shared content becomes an independent editable block');
+T::contains($admin->body(), 'Duplicate', 'page editor exposes a duplicate section action');
 $invalidOrder = $admin->post("/admin/pages/{$firstPage}/blocks/reorder", ['order' => [$reversedIds[0]]], ['Accept' => 'application/json']);
 T::eq($invalidOrder->status, 422, 'partial reorder payload is rejected');
 $duplicateOrder = $admin->post("/admin/pages/{$firstPage}/blocks/reorder", ['order' => [$reversedIds[0], $reversedIds[0], $reversedIds[2]]], ['Accept' => 'application/json']);

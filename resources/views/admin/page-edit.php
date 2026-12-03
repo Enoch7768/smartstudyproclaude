@@ -92,6 +92,7 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
           <?php if (!empty($b['reusable_block_id'])): ?><p class="help">This block is shared. Content edits update every page that uses it.</p><?php endif; ?>
         </form>
         <div class="actions" style="margin-top:1rem;border-top:1px dashed var(--line-strong);padding-top:1rem">
+          <form method="post" action="/admin/pages/<?= $pid ?>/blocks/<?= (int) $b['id'] ?>/duplicate"><?= csrf_field() ?><button class="btn btn-sm" type="submit" data-no-loading>Duplicate</button></form>
           <form method="post" action="/admin/pages/<?= $pid ?>/blocks/<?= (int) $b['id'] ?>/move"><?= csrf_field() ?><input type="hidden" name="dir" value="up"><button class="btn btn-sm" type="submit" data-no-loading<?= $i === 0 ? ' disabled' : '' ?>>Move up</button></form>
           <form method="post" action="/admin/pages/<?= $pid ?>/blocks/<?= (int) $b['id'] ?>/move"><?= csrf_field() ?><input type="hidden" name="dir" value="down"><button class="btn btn-sm" type="submit" data-no-loading<?= $i === count($blocks) - 1 ? ' disabled' : '' ?>>Move down</button></form>
           <form method="post" action="/admin/pages/<?= $pid ?>/blocks/<?= (int) $b['id'] ?>/delete" data-confirm="Remove this block from the draft?"><?= csrf_field() ?><button class="btn btn-sm btn-danger" type="submit" data-no-loading>Remove</button></form>

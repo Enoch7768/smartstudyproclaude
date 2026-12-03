@@ -158,6 +158,17 @@ final class PageController extends Controller
         return Response::json(['ok' => $ok, 'history' => $svc->draftHistoryState((int) $id)], $ok ? 200 : 409);
     }
 
+    public function duplicateBlock(Request $r, string $id, string $blockId): Response
+    {
+        try {
+            $newId = (new PageService())->duplicateBlock((int) $id, (int) $blockId);
+        } catch (RuntimeException $e) {
+            $this->notFound();
+        }
+        flash('success', 'Section duplicated. Edit the copy independently.');
+        return $this->redirect('/admin/pages/' . $id . '?block=' . $newId . '#block-' . $newId);
+    }
+
     public function moveBlock(Request $r, string $id, string $blockId): Response
     {
         (new PageService())->moveBlock((int) $id, (int) $blockId, (string) $r->post('dir') === 'up' ? 'up' : 'down');

@@ -93,6 +93,7 @@ return function (Router $r): void {
         $r->post('/pages/{id}/undo', [PageController::class, 'undoDraft']);
         $r->post('/pages/{id}/redo', [PageController::class, 'redoDraft']);
         $r->post('/pages/{id}/blocks/{blockId}', [PageController::class, 'saveBlock']);
+        $r->post('/pages/{id}/blocks/{blockId}/duplicate', [PageController::class, 'duplicateBlock']);
         $r->post('/pages/{id}/blocks/{blockId}/move', [PageController::class, 'moveBlock']);
         $r->post('/pages/{id}/blocks/{blockId}/delete', [PageController::class, 'deleteBlock']);
         $r->post('/pages/{id}/blocks/{blockId}/reuse', [PageController::class, 'saveReusable']);

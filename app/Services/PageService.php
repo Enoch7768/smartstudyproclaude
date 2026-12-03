@@ -308,6 +308,29 @@ final class PageService
         $this->finishDraftChange($pageId);
     }
 
+    public function duplicateBlock(int $pageId, int $blockId): int
+    {
+        $block = db()->one('SELECT pb.*, COALESCE(r.content_json, pb.content_json) AS effective_content_json FROM page_blocks pb LEFT JOIN reusable_content_blocks r ON r.id = pb.reusable_block_id WHERE pb.id = ? AND pb.page_id = ?', [$blockId, $pageId]);
+        if (!$block) {
+            throw new RuntimeException('Block not found.');
+        }
+        $this->beginDraftChange($pageId);
+        $position = (int) db()->value('SELECT COALESCE(MAX(position), -1) + 1 FROM page_blocks WHERE page_id = ?', [$pageId]);
+        $now = Clock::nowUtc();
+        $newId = db()->insert('page_blocks', [
+            'page_id' => $pageId,
+            'block_type' => $block['block_type'],
+            'content_json' => $block['effective_content_json'],
+            'position' => $position,
+            'reusable_block_id' => null,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $this->touch($pageId);
+        $this->finishDraftChange($pageId);
+        return $newId;
+    }
+
     public function moveBlock(int $pageId, int $blockId, string $direction): void
     {
         $blocks = db()->all('SELECT id FROM page_blocks WHERE page_id = ? ORDER BY position, id', [$pageId]);
