@@ -16,7 +16,8 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
         case 'select':
             $out .= '<select id="' . e($id) . '" name="' . $nm . '">';
             foreach ($f['options'] as $k => $l) {
-                $out .= '<option value="' . e($k) . '"' . ((string) $k === (string) $value ? ' selected' : '') . '>' . e($l) . '</option>';
+                $optionAlt = $mediaLookup[(string) $k]['alt_text'] ?? '';
+                $out .= '<option value="' . e($k) . '" data-alt="' . e($optionAlt) . '"' . ((string) $k === (string) $value ? ' selected' : '') . '>' . e($l) . '</option>';
             }
             $out .= '</select>';
             break;

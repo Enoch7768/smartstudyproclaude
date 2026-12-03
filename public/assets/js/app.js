@@ -197,6 +197,25 @@
   update();
   window.addEventListener('scroll', update, { passive: true });
 
+  document.querySelectorAll('[data-media-select]').forEach(function (select) {
+    select.addEventListener('change', function () {
+      var wrap = select.parentElement.querySelector('[data-media-preview-wrap]');
+      var image = wrap && wrap.querySelector('[data-media-preview]');
+      var name = wrap && wrap.querySelector('[data-media-preview-name]');
+      var option = select.options[select.selectedIndex];
+      if (!wrap || !image) return;
+      if (!select.value) {
+        wrap.hidden = true;
+        image.removeAttribute('src');
+        return;
+      }
+      image.src = '/media/' + encodeURIComponent(select.value);
+      image.alt = option ? option.getAttribute('data-alt') || '' : '';
+      if (name) name.textContent = option ? option.textContent : '';
+      wrap.hidden = false;
+    });
+  });
+
   var autosaveForms = document.querySelectorAll('[data-autosave-block]');
   var autosaveTimers = new WeakMap();
   var autosaveDirty = false;
