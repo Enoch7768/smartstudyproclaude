@@ -23,6 +23,7 @@ final class BlockRegistry
                     'image' => ['label' => 'Image', 'type' => 'media'],
                     'image_alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160],
                     'image_position' => ['label' => 'Image focal point', 'type' => 'position', 'default' => 'center'],
+                    'image_zoom' => ['label' => 'Image zoom', 'type' => 'range', 'min' => 100, 'max' => 180, 'step' => 5, 'default' => 100],
                     'image_fit' => ['label' => 'Image fit', 'type' => 'select', 'options' => ['cover' => 'Fill frame', 'contain' => 'Show entire image'], 'default' => 'cover'],
                     'content_alignment' => ['label' => 'Content alignment', 'type' => 'select', 'options' => ['left' => 'Left', 'center' => 'Centre', 'right' => 'Right'], 'default' => 'left'],
                     'content_width' => ['label' => 'Text width', 'type' => 'select', 'options' => ['compact' => 'Compact', 'standard' => 'Standard', 'wide' => 'Wide'], 'default' => 'standard'],
@@ -89,6 +90,7 @@ final class BlockRegistry
                         'alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160, 'required' => true],
                         'caption' => ['label' => 'Caption', 'type' => 'text', 'max' => 140],
                         'position' => ['label' => 'Image focal point', 'type' => 'position', 'default' => 'center'],
+                        'zoom' => ['label' => 'Image zoom', 'type' => 'range', 'min' => 100, 'max' => 180, 'step' => 5, 'default' => 100],
                         'fit' => ['label' => 'Image fit', 'type' => 'select', 'options' => ['cover' => 'Fill frame', 'contain' => 'Show entire image'], 'default' => 'cover'],
                     ]],
                 ],
@@ -148,6 +150,7 @@ final class BlockRegistry
                     'alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160, 'required' => true],
                     'caption' => ['label' => 'Caption', 'type' => 'text', 'max' => 200],
                     'image_position' => ['label' => 'Image focal point', 'type' => 'position', 'default' => 'center'],
+                    'image_zoom' => ['label' => 'Image zoom', 'type' => 'range', 'min' => 100, 'max' => 180, 'step' => 5, 'default' => 100],
                     'image_fit' => ['label' => 'Image fit', 'type' => 'select', 'options' => ['cover' => 'Fill frame', 'contain' => 'Show entire image'], 'default' => 'cover'],
                 ],
             ],
@@ -219,7 +222,7 @@ final class BlockRegistry
                 if (!empty($field['required'])) {
                     $errors[$name] = $label . ' is required.';
                 }
-                $clean[$name] = in_array($field['type'], ['int', 'position'], true) ? ($field['default'] ?? ($field['type'] === 'position' ? 'center' : 0)) : '';
+                $clean[$name] = in_array($field['type'], ['int', 'position', 'range'], true) ? ($field['default'] ?? ($field['type'] === 'position' ? 'center' : 0)) : '';
                 continue;
             }
             switch ($field['type']) {
@@ -237,6 +240,7 @@ final class BlockRegistry
                     $clean[$name] = $value;
                     break;
                 case 'int':
+                case 'range':
                     if (filter_var($value, FILTER_VALIDATE_INT) === false || (int) $value < ($field['min'] ?? 0) || (int) $value > ($field['max'] ?? 1000)) {
                         $errors[$name] = $label . ' must be between ' . ($field['min'] ?? 0) . ' and ' . ($field['max'] ?? 1000) . '.';
                     }
