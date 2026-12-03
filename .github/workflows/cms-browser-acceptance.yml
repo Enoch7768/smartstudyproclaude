@@ -1,5 +1,7 @@
 name: CMS Browser Acceptance v2
 on:
+  push:
+  pull_request:
   workflow_dispatch:
 
 jobs:
