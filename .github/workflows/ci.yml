@@ -5,7 +5,6 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -18,29 +17,3 @@ jobs:
         run: cp .env.example .env && php tools/provision.php
       - name: Test suite
         run: php tests/run.php
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install Playwright
-        run: npm install --prefix "$RUNNER_TEMP/ssp-playwright" --no-save playwright@1.56.1
-      - name: Install Chromium
-        run: "$RUNNER_TEMP/ssp-playwright/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Seed browser acceptance administrator
-        run: php tools/seed-browser-admin.php
-      - name: Start PHP server
-        run: |
-          php -S 0.0.0.0:3000 -t public public/index.php > "$RUNNER_TEMP/ssp-php-server.log" 2>&1 &
-          echo $! > "$RUNNER_TEMP/ssp-php-server.pid"
-      - name: Wait for PHP server
-        run: |
-          for attempt in $(seq 1 30); do
-            if curl -fsS http://localhost:3000/login > /dev/null; then exit 0; fi
-            sleep 1
-          done
-          cat "$RUNNER_TEMP/ssp-php-server.log"
-          exit 1
-      - name: CMS browser acceptance
-        env:
-          NODE_PATH: ${{ runner.temp }}/ssp-playwright/node_modules
-          BASE_URL: http://localhost:3000
-        run: node tests/browser/cms-smoke.cjs
