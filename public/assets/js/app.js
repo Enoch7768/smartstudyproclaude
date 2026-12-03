@@ -940,7 +940,7 @@
           input.dispatchEvent(new Event('input', {bubbles:true}));
           input.dispatchEvent(new Event('change', {bubbles:true}));
         }, {once:true});
-      });
+      }, true);
       previewDoc.addEventListener('dragover', function (event) {
         var types = event.dataTransfer && event.dataTransfer.types;
         if (!types || Array.prototype.indexOf.call(types, 'application/x-ssp-block-type') < 0) return;
@@ -974,7 +974,8 @@
         var field = editorBlock.querySelector('input:not([type=hidden]),textarea,select');
         if (field) field.focus({preventScroll:true});
         if (previewStatus) previewStatus.textContent = 'Section selected · edit its fields below';
-      });
+      }, true);
+      previewDoc.documentElement.setAttribute('data-cms-editor-bound', 'true');
     };
     if (previewFrame) {
       previewFrame.addEventListener('load', bindPreviewEditor);
