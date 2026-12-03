@@ -220,6 +220,7 @@
     };
     var render = function () {
       list.textContent = '';
+      add.disabled = items.length >= 10;
       items.forEach(function (item, index) {
         var row = document.createElement('div');
         row.className = 'ssp-admin-nav-item';
@@ -246,7 +247,7 @@
       });
       serialize();
     };
-    add.addEventListener('click', function () { items.push({label:'',url:''}); render(); var fields=list.querySelectorAll('input'); if(fields.length) fields[fields.length-2].focus(); });
+    add.addEventListener('click', function () { if (items.length >= 10) return; items.push({label:'',url:''}); render(); var fields=list.querySelectorAll('input'); if(fields.length) fields[fields.length-2].focus(); });
     list.addEventListener('dragstart', function (event) {
       var row = event.target.closest('[data-nav-index]');
       if (!row || !event.target.closest('.ssp-admin-nav-handle')) { event.preventDefault(); return; }
@@ -267,10 +268,13 @@
       var item = items.splice(draggedIndex,1)[0];
       if (destination > draggedIndex) destination--;
       items.splice(destination,0,item);
+      var draggedRow = list.querySelector('[data-nav-index="' + draggedIndex + '"]');
+      list.insertBefore(draggedRow, insertAfter ? row.nextSibling : row);
       draggedIndex = destination;
-      render();
+      Array.prototype.forEach.call(list.children, function (node, index) { node.dataset.navIndex = String(index); });
+      serialize();
     });
-    list.addEventListener('dragend', function () { draggedIndex = null; serialize(); });
+    list.addEventListener('dragend', function () { draggedIndex = null; render(); });
     editor.closest('form').addEventListener('submit', serialize);
     render();
   });
