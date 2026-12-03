@@ -11,6 +11,7 @@ use App\Controllers\Admin\ProductController;
 use App\Controllers\Admin\ReportController;
 use App\Controllers\Admin\SessionController;
 use App\Controllers\Admin\SettingsController;
+use App\Controllers\Admin\StorefrontController;
 use App\Controllers\Admin\UserController;
 use App\Core\Router;
 
@@ -108,6 +109,8 @@ return function (Router $r): void {
         $r->post('/media/{id}/delete', [MediaController::class, 'delete']);
 
         $r->get('/reports', [ReportController::class, 'index']);
+        $r->get('/storefront', [StorefrontController::class, 'edit']);
+        $r->post('/storefront', [StorefrontController::class, 'save']);
         $r->get('/storefront', [StorefrontController::class, 'edit']);
         $r->post('/storefront', [StorefrontController::class, 'save']);
         $r->get('/settings', [SettingsController::class, 'edit']);
