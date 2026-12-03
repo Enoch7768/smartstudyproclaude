@@ -99,6 +99,15 @@ T::eq($validZoom['image_zoom'], 125, 'hero image zoom is stored as a bounded int
 T::ok(isset($invalidZoomErrors['image_zoom']), 'image zoom cannot exceed the safe scale limit');
 [$steppedZoom, $steppedZoomErrors] = \App\Services\BlockRegistry::sanitize('hero', ['heading' => 'A clear promise', 'image_zoom' => '122']);
 T::ok(isset($steppedZoomErrors['image_zoom']), 'image zoom must respect the declared slider step');
+$layoutFieldNames = ['section_background', 'section_spacing', 'section_width', 'section_alignment'];
+foreach (\\App\\Services\\BlockRegistry::types() as $layoutType => $layoutDefinition) {
+    T::ok(count(array_intersect($layoutFieldNames, array_keys($layoutDefinition['fields']))) === count($layoutFieldNames), $layoutType . ' exposes shared section design controls');
+}
+[$sectionDesign, $sectionDesignErrors] = \\App\\Services\\BlockRegistry::sanitize('text', ['body' => 'A considered section.', 'section_background' => 'soft', 'section_spacing' => 'spacious', 'section_width' => 'wide', 'section_alignment' => 'center']);
+T::eq($sectionDesignErrors, [], 'shared section design controls accept valid values');
+T::eq(array_intersect_key($sectionDesign, array_flip($layoutFieldNames)), ['section_background' => 'soft', 'section_spacing' => 'spacious', 'section_width' => 'wide', 'section_alignment' => 'center'], 'shared section design controls persist as a validated layout');
+[$invalidSectionDesign, $invalidSectionDesignErrors] = \\App\\Services\\BlockRegistry::sanitize('text', ['body' => 'A considered section.', 'section_background' => 'url(javascript:alert(1))']);
+T::ok(isset($invalidSectionDesignErrors['section_background']), 'section design controls reject arbitrary CSS');
 T::fresh();
 make_user('boss@example.com', 'Boss', 'admin');
 $admin = new Client();
