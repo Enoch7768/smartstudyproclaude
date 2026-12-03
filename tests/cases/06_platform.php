@@ -355,6 +355,7 @@ T::contains($admin->body(), 'data-preview-width="mobile"', 'page editor includes
 $admin->get("/admin/pages/{$firstPage}/preview");
 T::eq($admin->last->status, 200, 'draft preview is available to the administrator');
 T::contains($admin->body(), 'data-cms-block-id=', 'draft canvas marks individual sections for click-to-edit selection');
+T::contains($admin->body(), 'data-cms-editable', 'draft canvas exposes supported inline text-edit targets');
 $admin->get("/admin/pages/{$firstPage}");
 T::contains($admin->body(), 'data-autosave-block', 'block editor enables background autosave');
 T::contains($admin->body(), 'ssp-admin-block-library-grid', 'page editor presents a visual section library');
