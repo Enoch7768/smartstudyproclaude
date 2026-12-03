@@ -621,7 +621,7 @@ It must not provide editing access to:
 
 The page builder must use controlled components and validated content structures. It must not execute arbitrary PHP or unrestricted JavaScript.
 
-**Implementation update — 3 December 2026:** The CMS now includes a reusable-block library. Administrators can save an existing block, insert it on other pages and edit shared content once; published pages resolve the latest shared content. Removing a library item detaches references while preserving their latest content. The shared-block workflow is covered by regression tests. Full browser verification across all approved public templates remains part of Phase 13.
+**Implementation update — 3 December 2026:** The CMS now includes a reusable-block library. Administrators can save an existing block, insert it on other pages and edit shared content once; published pages resolve the latest shared content. Removing a library item detaches references while preserving their latest content. The shared-block workflow is covered by regression tests. **3 December 2026:** Secure drag-and-drop ordering and embedded desktop/tablet/mobile draft preview are now implemented; 13 focused regression assertions pass. Inline live editing, media thumbnails/picker, autosave/undo-redo and full browser verification remain open.
 
 Deliverables:
 

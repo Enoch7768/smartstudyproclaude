@@ -1,10 +1,18 @@
 # Changelog
 
+## 2026-12-03 — CMS drag-and-drop and responsive preview verified
+
+- Fixed route precedence for the full-order endpoint and validated exact block permutations server-side.
+- Added draggable section handles, asynchronous order persistence, and embedded draft preview with desktop/tablet/mobile viewport widths.
+- Kept keyboard-accessible move-up/move-down controls and restricted changes to authenticated administrators.
+- CI passed PHP lint, fresh migrations and all 550 assertions; 13 new CMS builder assertions pass.
+
+
 ## 2026-12-03 — CMS priority raised to P0
 
 - Product owner explicitly elevated the visual CMS/page builder to release-critical priority, overriding its former P1 schedule.
 - PRD, SRS, implementation plan and traceability now require a polished visual canvas, drag-and-drop composition, responsive preview, visual media library and safe publishing workflow.
-- Initial implementation adds validated server-side full-order persistence, visual drag handles, and embedded desktop/tablet/mobile draft preview. Full live-editing and media workflows remain planned acceptance gates.
+- Initial implementation adds validated server-side full-order persistence, visual drag handles, and embedded desktop/tablet/mobile draft preview. The first slice now passes 13 focused CMS builder regression assertions. Inline live editing, visual media picker, autosave/undo-redo and full browser acceptance remain open.
 
 
 ## 2026-12-03 — Light/dark theme contrast corrections

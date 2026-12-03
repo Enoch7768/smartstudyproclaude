@@ -4,7 +4,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 
 ## Result of the last run
 
-525 checks, 0 failures (2026-12-03; CI run [47151003169](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47151003169), commit `4e512d2fe57b57c2656ef3547da57aa5f60cd57d`).
+550 checks, 0 failures (2026-12-03; CI run [47154226745](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47154226745), commit `5d720849a09e77c32ebd37fa0d982ff3aa83f33e`).
 
 | Group | Checks | What it covers |
 | --- | ---: | --- |
@@ -30,7 +30,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 | Safe diagnostics summaries | 11 | request IDs, route-template capture, response status, duration, content type and query/body privacy |
 | Safe diagnostics export | 6 | developer-only JSON export, structured summaries, redacted logs, no query/body leakage and student denial |
 | Theme contrast | 21 | light/dark text and control contrast, focus indicators, theme-aware admin button text and accessible focus states |
-| CMS visual builder | pending CI | secure full-order persistence, invalid/duplicate order rejection, admin-only access, drag handles and embedded responsive draft preview |
+| CMS visual builder | 13 | secure full-order persistence, invalid/duplicate order rejection, admin-only access, drag handles, embedded draft preview and tablet/mobile viewport controls |
 
 Also done by hand against the running server: HTML structure and accessibility scan (one h1, labels, alt text, unique ids, no inline scripts or handlers) on public, student and admin pages; probes for exposed files and path traversal; cookie flags and response headers.
 
