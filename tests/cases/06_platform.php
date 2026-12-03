@@ -365,8 +365,8 @@ T::contains($admin->body(), 'data-cms-block-id=', 'draft canvas marks individual
 T::contains($admin->body(), 'data-cms-editable', 'draft canvas exposes supported inline text-edit targets');
 $admin->get("/admin/pages/{$firstPage}");
 T::contains($admin->body(), 'data-autosave-block', 'block editor enables background autosave');
-T::contains($admin->body(), 'data-cms-undo', 'visual builder exposes undo control');
-T::contains($admin->body(), 'data-cms-redo', 'visual builder exposes redo control');
+T::contains($admin->body(), 'data-cms-history-action="undo"', 'visual builder exposes persistent undo control');
+T::contains($admin->body(), 'data-cms-history-action="redo"', 'visual builder exposes persistent redo control');
 T::contains($admin->body(), 'ssp-admin-block-library-grid', 'page editor presents a visual section library');
 T::contains($admin->body(), 'Add a section', 'section library is clearly labelled');
 T::contains($admin->body(), 'data-media-select', 'CMS image fields expose the visual media picker');
