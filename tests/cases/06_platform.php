@@ -337,6 +337,8 @@ T::group('Storefront visual layout editor');
 $admin->get('/admin/storefront');
 T::contains($admin->body(), 'Product listing page', 'administrator can open the storefront layout editor');
 T::contains($admin->body(), 'data-layout-editor', 'storefront sections are presented as reorderable controls');
+T::contains($admin->body(), 'data-storefront-preview-stage', 'storefront editor embeds a live preview');
+T::contains($admin->body(), 'data-storefront-preview-width="mobile"', 'storefront preview supports mobile viewport sizing');
 $admin->post('/admin/storefront', [
     'catalogue_order' => ['results', 'filters'],
     'catalogue_visible' => ['results'],
