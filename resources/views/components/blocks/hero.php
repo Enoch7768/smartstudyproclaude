@@ -1,6 +1,6 @@
 <?php $img = !empty($c['image']) ? $media->findByPublicId($c['image']) : null; $heroImage = $img && $img['visibility'] === 'public' ? '/media/' . $img['public_id'] : asset('images/smartbase-home-hero.jpg'); ?>
 <section class="hero-m">
-  <img class="hero-m-bg" src="<?= e($heroImage) ?>" alt="<?= e((string) ($c['image_alt'] ?? '')) ?>" fetchpriority="high">
+  <img class="hero-m-bg" src="<?= e($heroImage) ?>" alt="<?= e((string) ($c['image_alt'] ?? '')) ?>" style="object-position:<?= e($c['image_position'] ?? 'center') ?>;object-fit:<?= e($c['image_fit'] ?? 'cover') ?>" fetchpriority="high">
   <div class="container hero-m-inner">
     <div class="hero-m-copy">
       <?php if (!empty($c['eyebrow'])): ?><span class="hero-m-badge" data-cms-editable data-cms-field="eyebrow"><?= e($c['eyebrow']) ?></span><?php endif; ?>

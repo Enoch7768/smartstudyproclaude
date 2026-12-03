@@ -22,6 +22,8 @@ final class BlockRegistry
                     'secondary_url' => ['label' => 'Second button link'] + $link,
                     'image' => ['label' => 'Image', 'type' => 'media'],
                     'image_alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160],
+                    'image_position' => ['label' => 'Image focal position', 'type' => 'select', 'options' => ['center' => 'Center', 'top' => 'Top', 'bottom' => 'Bottom', 'left' => 'Left', 'right' => 'Right'], 'default' => 'center'],
+                    'image_fit' => ['label' => 'Image fit', 'type' => 'select', 'options' => ['cover' => 'Fill frame', 'contain' => 'Show entire image'], 'default' => 'cover'],
                 ],
             ],
             'text' => [
@@ -139,6 +141,8 @@ final class BlockRegistry
                     'image' => ['label' => 'Image', 'type' => 'media', 'required' => true],
                     'alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160, 'required' => true],
                     'caption' => ['label' => 'Caption', 'type' => 'text', 'max' => 200],
+                    'image_position' => ['label' => 'Image focal position', 'type' => 'select', 'options' => ['center' => 'Center', 'top' => 'Top', 'bottom' => 'Bottom', 'left' => 'Left', 'right' => 'Right'], 'default' => 'center'],
+                    'image_fit' => ['label' => 'Image fit', 'type' => 'select', 'options' => ['cover' => 'Fill frame', 'contain' => 'Show entire image'], 'default' => 'cover'],
                 ],
             ],
             'contact' => [
