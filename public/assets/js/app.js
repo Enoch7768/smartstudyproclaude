@@ -300,14 +300,30 @@
 
   var autosaveForms = document.querySelectorAll('[data-autosave-block]');
   var autosaveTimers = new WeakMap();
-  var cmsHistory = {undo: [], redo: [], last: null, applying: false};
-  var captureCmsEditorState = null;
-  var updateCmsHistoryButtons = function () {
-    var undo = document.querySelector('[data-cms-undo]');
-    var redo = document.querySelector('[data-cms-redo]');
-    if (undo) undo.disabled = cmsHistory.undo.length === 0;
-    if (redo) redo.disabled = cmsHistory.redo.length === 0;
-  };
+  var historyButtons = document.querySelectorAll('[data-cms-history-action]');
+  var historyToken = document.querySelector('[data-reorder-token] [name="_csrf"]');
+  historyButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var action = button.getAttribute('data-cms-history-action');
+      button.disabled = true;
+      var payload = new URLSearchParams();
+      if (historyToken) payload.set('_csrf', historyToken.value);
+      fetch(button.getAttribute('data-cms-history-url') + '/' + action, {
+        method:'POST', credentials:'same-origin',
+        headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'},
+        body:payload
+      }).then(function (response) {
+        return response.json().then(function (data) {
+          if (!response.ok || !data.ok) throw new Error('No more draft changes are available in that direction.');
+          window.location.reload();
+        });
+      }).catch(function (error) {
+        button.disabled = false;
+        var status = document.querySelector('[data-preview-status]');
+        if (status) status.textContent = error.message;
+      });
+    });
+  });
   var saveBlockForm = function (form) {
     var status = form.querySelector('[data-autosave-status]');
     var saveVersion = Number(form.dataset.saveVersion || 0);
@@ -341,17 +357,10 @@
   };
   autosaveForms.forEach(function (form) {
     var schedule = function () {
-      if (!cmsHistory.applying && !form.hasAttribute('data-dirty') && cmsHistory.last && captureCmsEditorState) {
-        cmsHistory.undo.push(cmsHistory.last);
-        if (cmsHistory.undo.length > 50) cmsHistory.undo.shift();
-        cmsHistory.redo = [];
-      }
       form.dataset.saveVersion = String(Number(form.dataset.saveVersion || 0) + 1);
       form.setAttribute('data-dirty', 'true');
       var status = form.querySelector('[data-autosave-status]');
       if (status) status.textContent = 'Unsaved changes…';
-      if (captureCmsEditorState) cmsHistory.last = captureCmsEditorState();
-      updateCmsHistoryButtons();
       if (autosaveTimers.has(form)) window.clearTimeout(autosaveTimers.get(form));
       autosaveTimers.set(form, window.setTimeout(function () {
         saveBlockForm(form).catch(function () {});
@@ -440,72 +449,6 @@
       previewFrame.addEventListener('load', bindPreviewEditor);
       try { if (previewFrame.contentDocument && previewFrame.contentDocument.readyState === 'complete') bindPreviewEditor(); } catch (error) {}
     }
-    captureCmsEditorState = function () {
-      return {
-        order: Array.prototype.map.call(sortableList.querySelectorAll('[data-sortable-block]'), function (block) { return block.getAttribute('data-block-id'); }),
-        forms: Array.prototype.map.call(autosaveForms, function (form) {
-          return {id: form.closest('[data-sortable-block]').getAttribute('data-block-id'), values: Array.prototype.filter.call(form.elements, function (field) { return field.name; }).map(function (field) { return {name: field.name, value: field.value}; })};
-        })
-      };
-    };
-    var persistCmsOrder = function () {
-      var params = new URLSearchParams();
-      Array.prototype.forEach.call(sortableList.querySelectorAll('[data-sortable-block]'), function (block) { params.append('order[]', block.getAttribute('data-block-id')); });
-      if (reorderToken) params.set('_csrf', reorderToken.value);
-      return fetch(sortableList.getAttribute('data-reorder-url'), {method:'POST',credentials:'same-origin',headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded;charset=UTF-8','X-CSRF-Token':reorderToken ? reorderToken.value : ''},body:params.toString()}).then(function (response) {
-        if (!response.ok) throw new Error('The new order could not be saved.');
-        return response.json();
-      }).then(function (result) { if (!result.ok) throw new Error(result.message || 'The new order could not be saved.'); return result; });
-    };
-    var applyCmsEditorState = function (state) {
-      cmsHistory.applying = true;
-      state.forms.forEach(function (saved) {
-        var block = sortableList.querySelector('[data-block-id="' + saved.id + '"]');
-        var form = block && block.querySelector('[data-autosave-block]');
-        if (!form) return;
-        saved.values.forEach(function (entry) {
-          var field = form.elements.namedItem(entry.name);
-          if (field && 'value' in field) field.value = entry.value;
-        });
-        form.dataset.saveVersion = String(Number(form.dataset.saveVersion || 0) + 1);
-        form.setAttribute('data-dirty', 'true');
-      });
-      var insertPoint = sortableList.querySelector('.ssp-admin-block-library');
-      state.order.forEach(function (id) {
-        var block = sortableList.querySelector('[data-block-id="' + id + '"]');
-        if (block) sortableList.insertBefore(block, insertPoint);
-      });
-      var saves = Array.prototype.map.call(autosaveForms, function (form) { return saveBlockForm(form).catch(function () { return null; }); });
-      Promise.all(saves).then(function () {
-        return persistCmsOrder();
-      }).then(function () {
-        renumberBlocks();
-        if (previewFrame) previewFrame.src = previewFrame.src.split('?')[0] + '?v=' + Date.now();
-        if (previewStatus) previewStatus.textContent = 'Draft history state restored';
-      }).catch(function () {
-        if (previewStatus) previewStatus.textContent = 'Could not restore every change. Review the sections and try again.';
-      }).finally(function () {
-        cmsHistory.applying = false;
-        cmsHistory.last = captureCmsEditorState();
-        updateCmsHistoryButtons();
-      });
-    };
-    var undoButton = document.querySelector('[data-cms-undo]');
-    var redoButton = document.querySelector('[data-cms-redo]');
-    if (undoButton) undoButton.addEventListener('click', function () {
-      if (!cmsHistory.undo.length) return;
-      cmsHistory.redo.push(captureCmsEditorState());
-      applyCmsEditorState(cmsHistory.undo.pop());
-      updateCmsHistoryButtons();
-    });
-    if (redoButton) redoButton.addEventListener('click', function () {
-      if (!cmsHistory.redo.length) return;
-      cmsHistory.undo.push(captureCmsEditorState());
-      applyCmsEditorState(cmsHistory.redo.pop());
-      updateCmsHistoryButtons();
-    });
-    cmsHistory.last = captureCmsEditorState();
-    updateCmsHistoryButtons();
     var renumberBlocks = function () {
       sortableList.querySelectorAll('[data-sortable-block]').forEach(function (block, index) {
         var title = block.querySelector('.ssp-admin-block-title');
@@ -531,13 +474,6 @@
     sortableList.addEventListener('drop', function (event) {
       if (!draggedBlock) return;
       event.preventDefault();
-      if (cmsHistory.last) {
-        cmsHistory.undo.push(cmsHistory.last);
-        if (cmsHistory.undo.length > 50) cmsHistory.undo.shift();
-        cmsHistory.redo = [];
-      }
-      cmsHistory.last = captureCmsEditorState();
-      updateCmsHistoryButtons();
       var order = Array.prototype.map.call(sortableList.querySelectorAll('[data-sortable-block]'), function (block) { return block.getAttribute('data-block-id'); });
       var params = new URLSearchParams();
       order.forEach(function (id) { params.append('order[]', id); });
