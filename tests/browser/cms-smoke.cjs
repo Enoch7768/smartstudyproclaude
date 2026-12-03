@@ -56,6 +56,10 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.locator('[data-preview-width="mobile"]').click();
     assert.equal(await page.locator('[data-preview-stage]').getAttribute('data-viewport'), 'mobile');
     await page.frameLocator('[data-preview-stage] iframe').locator('.preview-banner').waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-preview-stage] iframe');
+      return !!(frame && frame.contentDocument && frame.contentDocument.getElementById('ssp-preview-editor-style'));
+    }, null, { timeout: 15000 });
 
     const draftFrame = page.frameLocator('[data-preview-stage] iframe');
     await draftFrame.locator('[data-cms-editable][data-cms-field="heading"]').first().dblclick();
