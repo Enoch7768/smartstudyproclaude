@@ -433,6 +433,8 @@ T::contains($admin->body(), 'data-block-category-filter="commerce"', 'section li
 T::contains($admin->body(), 'data-preview-type="gallery"', 'section library provides visual block previews');
 T::contains($admin->body(), 'data-media-select', 'CMS image fields expose the visual media picker');
 T::contains($admin->body(), 'data-media-preview', 'CMS image fields show a selected media preview');
+T::contains($admin->body(), 'data-media-picker-open', 'CMS image fields open the visual media picker');
+T::contains($admin->body(), 'data-media-picker-search', 'media picker supports searching image assets');
 T::contains($admin->body(), 'data-media-picker', 'CMS includes a dedicated visual image library dialog');
 T::contains($admin->body(), 'data-media-picker-search', 'visual image library supports filename and description search');
 T::contains($admin->body(), 'data-media-picker-open', 'CMS image fields can open the visual image library');
