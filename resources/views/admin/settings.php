@@ -8,8 +8,8 @@
   <?= form_field('contact_phone', 'Phone', ['value' => $phone]) ?>
   <?= form_field('contact_address', 'Address', ['value' => $address]) ?>
   <?= form_field('ai_daily_token_limit', 'AI daily token limit per student', ['type' => 'number', 'min' => 0, 'value' => $aiLimit, 'help' => 'Leave empty to use the server default.']) ?>
-  <?= form_field('nav_main', 'Main navigation (one link per line: Label | /path)', ['type' => 'textarea', 'rows' => 6, 'value' => $navMain]) ?>
-  <?= form_field('nav_footer', 'Footer links', ['type' => 'textarea', 'rows' => 5, 'value' => $navFooter]) ?>
+  <section class="ssp-admin-nav-editor" data-nav-editor><div class="ssp-admin-nav-editor-head"><div><label for="nav-main-source">Main navigation</label><p class="help">Drag links to reorder them. Use the arrow buttons for keyboard access.</p></div><button class="btn btn-sm" type="button" data-nav-add>Add link</button></div><textarea id="nav-main-source" name="nav_main" rows="6" data-nav-source><?= e($navMain) ?></textarea><div class="ssp-admin-nav-items" data-nav-items></div></section>
+  <section class="ssp-admin-nav-editor" data-nav-editor><div class="ssp-admin-nav-editor-head"><div><label for="nav-footer-source">Footer links</label><p class="help">Keep legal and support links easy to find.</p></div><button class="btn btn-sm" type="button" data-nav-add>Add link</button></div><textarea id="nav-footer-source" name="nav_footer" rows="5" data-nav-source><?= e($navFooter) ?></textarea><div class="ssp-admin-nav-items" data-nav-items></div></section>
   <button class="btn btn-primary" type="submit">Save settings</button>
 </form>
 <div class="card ssp-admin-panel"><h3>Integrations</h3><p class="small muted">Secrets live in the server's .env file and are never shown here.</p>

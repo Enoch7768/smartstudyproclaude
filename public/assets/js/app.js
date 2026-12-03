@@ -197,6 +197,84 @@
   update();
   window.addEventListener('scroll', update, { passive: true });
 
+  document.querySelectorAll('[data-nav-editor]').forEach(function (editor) {
+    var source = editor.querySelector('[data-nav-source]');
+    var list = editor.querySelector('[data-nav-items]');
+    var add = editor.querySelector('[data-nav-add]');
+    if (!source || !list || !add) return;
+    var items = source.value.split(/\r?\n/).map(function (line) {
+      var parts = line.split('|');
+      return {label:(parts.shift() || '').trim(), url:parts.join('|').trim()};
+    }).filter(function (item) { return item.label || item.url; });
+    var draggedIndex = null;
+    editor.classList.add('is-enhanced');
+    source.hidden = true;
+    var serialize = function () {
+      source.value = items.filter(function (item) { return item.label || item.url; }).map(function (item) { return item.label + ' | ' + item.url; }).join('\n');
+    };
+    var move = function (from, to) {
+      if (to < 0 || to >= items.length || from === to) return;
+      var item = items.splice(from, 1)[0];
+      items.splice(to, 0, item);
+      render();
+    };
+    var render = function () {
+      list.textContent = '';
+      items.forEach(function (item, index) {
+        var row = document.createElement('div');
+        row.className = 'ssp-admin-nav-item';
+        row.draggable = true;
+        row.dataset.navIndex = String(index);
+        var handle = document.createElement('span');
+        handle.className = 'ssp-admin-nav-handle';
+        handle.textContent = '⠿';
+        handle.setAttribute('aria-hidden', 'true');
+        var label = document.createElement('input');
+        label.type = 'text'; label.maxLength = 40; label.value = item.label; label.placeholder = 'Link label'; label.setAttribute('aria-label', 'Navigation label ' + (index + 1));
+        label.addEventListener('input', function () { item.label = label.value; serialize(); });
+        var url = document.createElement('input');
+        url.type = 'text'; url.maxLength = 220; url.value = item.url; url.placeholder = '/page or https://…'; url.setAttribute('aria-label', 'Navigation URL ' + (index + 1));
+        url.addEventListener('input', function () { item.url = url.value; serialize(); });
+        var actions = document.createElement('div');
+        actions.className = 'ssp-admin-nav-actions';
+        [['↑','Move up',function(){move(index,index-1);} ],['↓','Move down',function(){move(index,index+1);} ],['×','Remove link',function(){items.splice(index,1);render();serialize();}]].forEach(function (entry) {
+          var button = document.createElement('button');
+          button.type = 'button'; button.className = 'btn btn-sm'; button.textContent = entry[0]; button.title = entry[1]; button.setAttribute('aria-label', entry[1] + ' ' + (index + 1)); button.disabled = (entry[0] === '↑' && index === 0) || (entry[0] === '↓' && index === items.length - 1); button.addEventListener('click', entry[2]); actions.appendChild(button);
+        });
+        row.append(handle,label,url,actions);
+        list.appendChild(row);
+      });
+      serialize();
+    };
+    add.addEventListener('click', function () { items.push({label:'',url:''}); render(); var fields=list.querySelectorAll('input'); if(fields.length) fields[fields.length-2].focus(); });
+    list.addEventListener('dragstart', function (event) {
+      var row = event.target.closest('[data-nav-index]');
+      if (!row || !event.target.closest('.ssp-admin-nav-handle')) { event.preventDefault(); return; }
+      draggedIndex = Number(row.dataset.navIndex);
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', String(draggedIndex));
+    });
+    list.addEventListener('dragover', function (event) {
+      if (draggedIndex === null) return;
+      var row = event.target.closest('[data-nav-index]');
+      if (!row) return;
+      event.preventDefault();
+      var targetIndex = Number(row.dataset.navIndex);
+      if (targetIndex === draggedIndex) return;
+      var rect = row.getBoundingClientRect();
+      var insertAfter = event.clientY > rect.top + rect.height / 2;
+      var destination = targetIndex + (insertAfter ? 1 : 0);
+      var item = items.splice(draggedIndex,1)[0];
+      if (destination > draggedIndex) destination--;
+      items.splice(destination,0,item);
+      draggedIndex = destination;
+      render();
+    });
+    list.addEventListener('dragend', function () { draggedIndex = null; serialize(); });
+    editor.closest('form').addEventListener('submit', serialize);
+    render();
+  });
+
   document.querySelectorAll('[data-media-select]').forEach(function (select) {
     select.addEventListener('change', function () {
       var wrap = select.parentElement.querySelector('[data-media-preview-wrap]');
