@@ -167,6 +167,14 @@ final class BlockRegistry
             'section_spacing' => ['label' => 'Section spacing', 'type' => 'select', 'options' => ['compact' => 'Compact', 'standard' => 'Standard', 'spacious' => 'Spacious'], 'default' => 'standard'],
             'section_width' => ['label' => 'Content width', 'type' => 'select', 'options' => ['narrow' => 'Narrow', 'standard' => 'Standard', 'wide' => 'Wide', 'full' => 'Full width'], 'default' => 'standard'],
             'section_alignment' => ['label' => 'Section alignment', 'type' => 'select', 'options' => ['left' => 'Left', 'center' => 'Centre', 'right' => 'Right'], 'default' => 'left'],
+            'tablet_section_width' => ['label' => 'Tablet · content width', 'type' => 'select', 'options' => ['inherit' => 'Use desktop', 'narrow' => 'Narrow', 'standard' => 'Standard', 'wide' => 'Wide', 'full' => 'Full width'], 'default' => 'inherit'],
+            'tablet_section_spacing' => ['label' => 'Tablet · section spacing', 'type' => 'select', 'options' => ['inherit' => 'Use desktop', 'compact' => 'Compact', 'standard' => 'Standard', 'spacious' => 'Spacious'], 'default' => 'inherit'],
+            'tablet_section_alignment' => ['label' => 'Tablet · alignment', 'type' => 'select', 'options' => ['inherit' => 'Use desktop', 'left' => 'Left', 'center' => 'Centre', 'right' => 'Right'], 'default' => 'inherit'],
+            'tablet_section_visibility' => ['label' => 'Tablet · visibility', 'type' => 'select', 'options' => ['show' => 'Show section', 'hide' => 'Hide section'], 'default' => 'show'],
+            'mobile_section_width' => ['label' => 'Mobile · content width', 'type' => 'select', 'options' => ['inherit' => 'Use desktop', 'narrow' => 'Narrow', 'standard' => 'Standard', 'wide' => 'Wide', 'full' => 'Full width'], 'default' => 'inherit'],
+            'mobile_section_spacing' => ['label' => 'Mobile · section spacing', 'type' => 'select', 'options' => ['inherit' => 'Use desktop', 'compact' => 'Compact', 'standard' => 'Standard', 'spacious' => 'Spacious'], 'default' => 'inherit'],
+            'mobile_section_alignment' => ['label' => 'Mobile · alignment', 'type' => 'select', 'options' => ['inherit' => 'Use desktop', 'left' => 'Left', 'center' => 'Centre', 'right' => 'Right'], 'default' => 'inherit'],
+            'mobile_section_visibility' => ['label' => 'Mobile · visibility', 'type' => 'select', 'options' => ['show' => 'Show section', 'hide' => 'Hide section'], 'default' => 'show'],
         ];
         foreach ($types as &$definition) {
             $definition['fields'] = $definition['fields'] + $layoutFields;
