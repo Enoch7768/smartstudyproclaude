@@ -59,6 +59,18 @@ final class ProductService
         return array_column(db()->all("SELECT DISTINCT category FROM products WHERE category IS NOT NULL AND category != '' AND status = 'published' ORDER BY category"), 'category');
     }
 
+    public function related(int $productId, string $category = '', int $limit = 4): array
+    {
+        $where = ["p.status = 'published'", 'p.id != :id'];
+        $params = [':cur' => config('app.currency'), ':id' => $productId];
+        if ($category !== '') {
+            $where[] = 'p.category = :category';
+            $params[':category'] = $category;
+        }
+        $limit = min(8, max(1, $limit));
+        return db()->all($this->base() . ' WHERE ' . implode(' AND ', $where) . ' ORDER BY COALESCE(p.published_at, p.created_at) DESC, p.id DESC LIMIT ' . $limit, $params);
+    }
+
     public function findBySlug(string $slug, bool $publishedOnly = true): ?array
     {
         return db()->one($this->base() . ' WHERE p.slug = :s' . ($publishedOnly ? " AND p.status = 'published'" : ''), [':cur' => config('app.currency'), ':s' => $slug]);

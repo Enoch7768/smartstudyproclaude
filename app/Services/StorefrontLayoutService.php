@@ -18,6 +18,7 @@ final class StorefrontLayoutService
             'gallery' => 'Product image',
             'description' => 'Product description',
             'purchase' => 'Purchase and access panel',
+            'related' => 'Related resources',
         ],
     ];
 

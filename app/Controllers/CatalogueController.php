@@ -75,6 +75,6 @@ final class CatalogueController extends Controller
         }
         page_title($p['name']);
         View::set('description', \App\Support\Str::excerpt((string) $p['short_description'], 155));
-        return $this->view('public/product', ['p' => $p, 'owned' => $owned, 'productLayout' => (new StorefrontLayoutService())->get('product'), 'storefrontCopy' => (new StorefrontLayoutService())->copy()]);
+        return $this->view('public/product', ['p' => $p, 'owned' => $owned, 'productLayout' => (new StorefrontLayoutService())->get('product'), 'storefrontCopy' => (new StorefrontLayoutService())->copy(), 'relatedProducts' => $svc->related((int) $p['id'], (string) ($p['category'] ?? ''), 4)]);
     }
 }
