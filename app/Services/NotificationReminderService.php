@@ -30,7 +30,7 @@ final class NotificationReminderService
             $time = $this->sessionTime($session['starts_at'], $session['timezone']);
             if ($this->notifyOnce(
                 (int) $session['user_id'],
-                'session:' . (int) $session['id'] . ':24h',
+                'session:' . (int) $session['id'] . ':' . hash('sha256', $session['starts_at']) . ':24h',
                 'session',
                 'Tomorrow: ' . $session['title'],
                 'Your ' . $session['course_title'] . ' session starts tomorrow at ' . $time . '. Open My Sessions for the details.',
@@ -54,7 +54,7 @@ final class NotificationReminderService
             $time = $this->sessionTime($session['starts_at'], $session['timezone']);
             if ($this->notifyOnce(
                 (int) $session['user_id'],
-                'session:' . (int) $session['id'] . ':1h',
+                'session:' . (int) $session['id'] . ':' . hash('sha256', $session['starts_at']) . ':1h',
                 'session',
                 'Starting soon: ' . $session['title'],
                 'Your ' . $session['course_title'] . ' session starts at ' . $time . '. Open My Sessions to join.',
