@@ -1,7 +1,9 @@
 <?php
 $pid = (int) $page['id'];
-$mediaOptions = ['' => 'None'] + array_column(db()->all("SELECT public_id, original_name FROM media_files WHERE visibility = 'public' AND media_category = 'images' ORDER BY id DESC LIMIT 100"), 'original_name', 'public_id');
-$renderField = function (string $name, array $f, mixed $value, string $prefix, int $bid) use ($mediaOptions) {
+$mediaRows = db()->all("SELECT public_id, original_name, alt_text FROM media_files WHERE visibility = 'public' AND media_category = 'images' ORDER BY id DESC LIMIT 200");
+$mediaOptions = ['' => 'None'] + array_column($mediaRows, 'original_name', 'public_id');
+$mediaLookup = array_column($mediaRows, null, 'public_id');
+$renderField = function (string $name, array $f, mixed $value, string $prefix, int $bid) use ($mediaOptions, $mediaLookup) {
     $id = 'b' . $bid . '-' . preg_replace('/[^a-z0-9]+/i', '-', $prefix . $name);
     $label = e($f['label']) . (!empty($f['required']) ? ' <span class="req">*</span>' : '');
     $help = !empty($f['help']) ? '<p class="help">' . e($f['help']) . '</p>' : '';
@@ -19,11 +21,14 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
             $out .= '</select>';
             break;
         case 'media':
-            $out .= '<select id="' . e($id) . '" name="' . $nm . '">';
+            $selectedMedia = $mediaLookup[(string) $value] ?? null;
+            $out .= '<div class="ssp-admin-media-field"><select id="' . e($id) . '" name="' . $nm . '" data-media-select>';
             foreach ($mediaOptions as $k => $l) {
                 $out .= '<option value="' . e($k) . '"' . ((string) $k === (string) $value ? ' selected' : '') . '>' . e($l) . '</option>';
             }
-            $out .= '</select>';
+            $out .= '</select><div class="ssp-admin-media-field-preview" data-media-preview-wrap' . ($selectedMedia ? '' : ' hidden') . '>';
+            $out .= '<img data-media-preview src="' . ($selectedMedia ? '/media/' . e($selectedMedia['public_id']) : '') . '" alt="' . e($selectedMedia['alt_text'] ?? '') . '" loading="lazy">';
+            $out .= '<span class="small muted" data-media-preview-name>' . e($selectedMedia['original_name'] ?? '') . '</span></div></div>';
             break;
         case 'int':
             $out .= '<input id="' . e($id) . '" type="number" name="' . $nm . '" value="' . e($value) . '" min="' . (int) ($f['min'] ?? 0) . '" max="' . (int) ($f['max'] ?? 1000) . '">';
