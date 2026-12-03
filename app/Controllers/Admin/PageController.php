@@ -242,7 +242,7 @@ final class PageController extends Controller
         }
         page_title('Preview: ' . $page['title']);
         View::set('noindex', true);
-        $html = View::render('public/page', ['title' => $page['title'], 'blocks' => $svc->draftForRender((int) $page['id']), 'isHome' => $page['page_type'] === 'home'], 'public');
+        $html = View::render('public/page', ['title' => $page['title'], 'blocks' => $svc->draftForRender((int) $page['id']), 'isHome' => $page['page_type'] === 'home', 'isPreview' => true], 'public');
         $banner = '<div class="preview-banner" role="status">Draft preview. Visitors cannot see this. <a href="/admin/pages/' . (int) $page['id'] . '" style="color:inherit">Back to editor</a></div>';
         return Response::html(preg_replace('/<body\\b[^>]*>/', '$0' . $banner, $html, 1) ?? $html);
     }

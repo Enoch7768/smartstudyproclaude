@@ -123,3 +123,6 @@
 .admin-shell .ssp-admin-content .ssp-admin-media-field-preview[hidden]{display:none}
 .admin-shell .ssp-admin-content .ssp-admin-media-field-preview img{width:72px;height:54px;flex:none;object-fit:cover;border-radius:4px;background:var(--admin-surface)}
 .admin-shell .ssp-admin-content .ssp-admin-media-field-preview span{overflow-wrap:anywhere}
+
+.admin-shell .ssp-admin-content .ssp-admin-builder-block.is-canvas-selected{border-color:var(--admin-orange);box-shadow:0 0 0 2px color-mix(in srgb,var(--admin-orange) 24%,transparent)}
+.admin-shell .ssp-admin-content .ssp-admin-preview-stage iframe{color-scheme:light}

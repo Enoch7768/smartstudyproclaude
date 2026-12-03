@@ -281,6 +281,35 @@
     var previewStage = document.querySelector('[data-preview-stage]');
     var previewFrame = previewStage && previewStage.querySelector('iframe');
     var previewStatus = document.querySelector('[data-preview-status]');
+    var bindPreviewEditor = function () {
+      if (!previewFrame || !previewFrame.contentDocument) return;
+      var previewDoc = previewFrame.contentDocument;
+      if (previewDoc.getElementById('ssp-preview-editor-style')) return;
+      var style = previewDoc.createElement('style');
+      style.id = 'ssp-preview-editor-style';
+      style.textContent = '.ssp-cms-preview-block{position:relative;cursor:pointer;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .12s ease}.ssp-cms-preview-block:hover{outline-color:#d97724}.ssp-cms-preview-block.is-selected{outline:3px solid #d97724;outline-offset:-3px}.ssp-cms-preview-block:after{content:"Select to edit";position:absolute;z-index:20;top:8px;right:8px;padding:4px 8px;border-radius:4px;background:#172b4d;color:#fff;font:600 11px/1.2 sans-serif;opacity:0;pointer-events:none}.ssp-cms-preview-block:hover:after{opacity:1}';
+      previewDoc.head.appendChild(style);
+      previewDoc.addEventListener('click', function (event) {
+        var target = event.target.closest('[data-cms-block-id]');
+        if (!target) return;
+        event.preventDefault();
+        previewDoc.querySelectorAll('.ssp-cms-preview-block.is-selected').forEach(function (node) { node.classList.remove('is-selected'); });
+        target.classList.add('is-selected');
+        var editorBlock = document.getElementById('block-' + target.getAttribute('data-cms-block-id'));
+        if (!editorBlock) return;
+        document.querySelectorAll('[data-sortable-block]').forEach(function (node) { node.classList.remove('is-canvas-selected'); });
+        editorBlock.classList.add('is-canvas-selected');
+        editorBlock.open = true;
+        editorBlock.scrollIntoView({behavior:'smooth', block:'center'});
+        var field = editorBlock.querySelector('input:not([type=hidden]),textarea,select');
+        if (field) field.focus({preventScroll:true});
+        if (previewStatus) previewStatus.textContent = 'Section selected · edit its fields below';
+      });
+    };
+    if (previewFrame) {
+      previewFrame.addEventListener('load', bindPreviewEditor);
+      try { if (previewFrame.contentDocument && previewFrame.contentDocument.readyState === 'complete') bindPreviewEditor(); } catch (error) {}
+    }
     var renumberBlocks = function () {
       sortableList.querySelectorAll('[data-sortable-block]').forEach(function (block, index) {
         var title = block.querySelector('.ssp-admin-block-title');

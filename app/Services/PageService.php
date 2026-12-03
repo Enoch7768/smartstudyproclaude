@@ -72,6 +72,7 @@ final class PageService
     public function draftForRender(int $pageId): array
     {
         return array_map(fn ($b) => [
+            'id' => (int) $b['id'],
             'type' => $b['block_type'],
             'content' => $b['content'],
             'reusable_id' => $b['reusable_block_id'] ? (int) $b['reusable_block_id'] : null,
