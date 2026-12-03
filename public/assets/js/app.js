@@ -197,6 +197,60 @@
   update();
   window.addEventListener('scroll', update, { passive: true });
 
+  var autosaveForms = document.querySelectorAll('[data-autosave-block]');
+  var autosaveTimers = new WeakMap();
+  var autosaveDirty = false;
+  var saveBlockForm = function (form) {
+    var status = form.querySelector('[data-autosave-status]');
+    if (autosaveTimers.has(form)) {
+      window.clearTimeout(autosaveTimers.get(form));
+      autosaveTimers.delete(form);
+    }
+    if (status) status.textContent = 'Saving changes…';
+    var payload = new URLSearchParams(new FormData(form));
+    return fetch(form.action, {
+      method: 'POST', credentials: 'same-origin',
+      headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
+      body: payload
+    }).then(function (response) {
+      return response.json().then(function (data) {
+        if (!response.ok || !data.ok) throw new Error((data.errors || []).join(' ') || 'Could not save this section.');
+        autosaveDirty = false;
+        if (status) status.textContent = 'Saved · draft updated';
+        var frame = document.querySelector('[data-preview-stage] iframe');
+        if (frame) frame.src = frame.src.split('?')[0] + '?v=' + Date.now();
+        var previewStatus = document.querySelector('[data-preview-status]');
+        if (previewStatus) previewStatus.textContent = 'Draft preview updated';
+        return data;
+      });
+    }).catch(function (error) {
+      if (status) status.textContent = error.message || 'Save failed. Retry your changes.';
+      throw error;
+    });
+  };
+  autosaveForms.forEach(function (form) {
+    var schedule = function () {
+      autosaveDirty = true;
+      var status = form.querySelector('[data-autosave-status]');
+      if (status) status.textContent = 'Unsaved changes…';
+      if (autosaveTimers.has(form)) window.clearTimeout(autosaveTimers.get(form));
+      autosaveTimers.set(form, window.setTimeout(function () {
+        saveBlockForm(form).catch(function () {});
+      }, 850));
+    };
+    form.addEventListener('input', schedule);
+    form.addEventListener('change', schedule);
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      saveBlockForm(form).catch(function () {});
+    });
+  });
+  window.addEventListener('beforeunload', function (event) {
+    if (!autosaveDirty) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
+
   var sortableList = document.querySelector('[data-sortable-list]');
   if (sortableList) {
     var draggedBlock = null;

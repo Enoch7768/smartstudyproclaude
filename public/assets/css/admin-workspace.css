@@ -90,3 +90,17 @@
 .admin-shell .ssp-admin-content .ssp-admin-builder-block>summary .tag{margin-left:auto}
 .admin-shell .ssp-admin-content .ssp-admin-builder-block>summary:after{margin-left:.5rem}
 @media(max-width:650px){.admin-shell .ssp-admin-content .ssp-admin-preview-toolbar{align-items:flex-start;flex-direction:column}.admin-shell .ssp-admin-content .ssp-admin-preview-toolbar .actions{width:100%;flex-wrap:wrap}.admin-shell .ssp-admin-content .ssp-admin-preview-stage{min-height:340px;padding:.5rem}.admin-shell .ssp-admin-content .ssp-admin-preview-stage iframe{height:500px}}
+
+.admin-shell .ssp-admin-content .ssp-admin-autosave-status{margin:0;padding:.15rem 0;color:var(--admin-muted);font-size:.78rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-library{margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-block-library-head{margin-bottom:.9rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-library-head h3{margin:.2rem 0;font:650 1.2rem/1.2 Outfit,sans-serif;letter-spacing:-.03em}
+.admin-shell .ssp-admin-content .ssp-admin-block-library-head p{margin:0;color:var(--admin-muted);font-size:.84rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice{display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:center;gap:.25rem .65rem;min-width:0;padding:.85rem;border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-surface)}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-icon{display:grid;place-items:center;grid-row:span 2;width:34px;height:34px;border:1px solid var(--admin-line);border-radius:8px;color:var(--admin-navy);font-size:.8rem;font-weight:800}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice strong{color:var(--admin-ink);font-size:.84rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice p{grid-column:2;margin:0;color:var(--admin-muted);font-size:.75rem;line-height:1.45}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice .btn{grid-column:2;justify-self:start;margin-top:.35rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice:hover{border-color:var(--admin-navy)}
+@media(max-width:560px){.admin-shell .ssp-admin-content .ssp-admin-block-library-grid{grid-template-columns:1fr}}

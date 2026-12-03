@@ -52,7 +52,7 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
     <details class="builder-block ssp-admin-builder-block" draggable="true" data-sortable-block data-block-id="<?= (int) $b['id'] ?>" id="block-<?= (int) $b['id'] ?>"<?= $openBlock === (int) $b['id'] ? ' open' : '' ?>>
       <summary><span class="ssp-admin-drag-handle" draggable="true" title="Drag to reorder" aria-hidden="true">⠿</span><span class="ssp-admin-block-title"><?= $i + 1 ?>. <?= e($schema['label']) ?></span><span class="tag"><?= e($b['block_type']) ?></span><?= !empty($b['reusable_block_id']) ? '<span class="tag">SHARED</span>' : '' ?></summary>
       <div class="builder-body ssp-admin-builder-body">
-        <form method="post" action="/admin/pages/<?= $pid ?>/blocks/<?= (int) $b['id'] ?>" novalidate><?= csrf_field() ?>
+        <form method="post" action="/admin/pages/<?= $pid ?>/blocks/<?= (int) $b['id'] ?>" data-autosave-block novalidate><?= csrf_field() ?><p class="ssp-admin-autosave-status small muted" data-autosave-status aria-live="polite">Changes save automatically</p>
           <?php foreach ($schema['fields'] as $name => $f): ?>
             <?php if ($f['type'] === 'items'): $rows = $b['content'][$name] ?? []; $rows = array_merge($rows, array_fill(0, max(2, 3 - count($rows)), [])); ?>
               <fieldset style="border:0;padding:0;margin:0 0 1rem"><legend class="label"><?= e($f['label']) ?> <span class="small muted">(leave a row empty to skip it, up to <?= (int) $f['max_items'] ?>)</span></legend>
@@ -74,9 +74,13 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
       </div>
     </details>
   <?php endforeach; ?>
-  <form class="card row ssp-admin-add-block" method="post" action="/admin/pages/<?= $pid ?>/blocks"><?= csrf_field() ?>
-    <div class="field grow" style="margin:0"><label for="new-block">Add a block</label><select id="new-block" name="type"><?php foreach ($types as $k => $t): ?><option value="<?= e($k) ?>"><?= e($t['label']) ?></option><?php endforeach; ?></select></div>
-    <button class="btn btn-primary" type="submit">Add block</button></form>
+  <section class="ssp-admin-block-library" aria-labelledby="ssp-block-library-title">
+    <div class="ssp-admin-block-library-head"><div><span class="ssp-admin-kicker">BUILD YOUR PAGE</span><h3 id="ssp-block-library-title">Add a section</h3><p>Choose a ready-made section, then edit its content on the canvas.</p></div></div>
+    <div class="ssp-admin-block-library-grid">
+    <?php $blockDescriptions = ['hero' => 'A strong opening with a headline, image and calls to action.', 'text' => 'Editorial copy, stories and rich page content.', 'image' => 'A full-width image with accessible alt text and caption.', 'features' => 'A structured list of benefits or key points.', 'formats' => 'Showcase learning formats and delivery options.', 'courses' => 'Feature published courses from your catalogue.', 'products' => 'Highlight products from your store.', 'faq' => 'Answer common questions in an expandable list.', 'testimonials' => 'Display real student feedback and quotes.', 'cta' => 'A focused action panel that moves visitors forward.', 'contact' => 'A contact section with the platform contact form.']; ?>
+    <?php foreach ($types as $k => $t): ?><form method="post" action="/admin/pages/<?= $pid ?>/blocks" class="ssp-admin-block-choice"><?= csrf_field() ?><input type="hidden" name="type" value="<?= e($k) ?>"><span class="ssp-admin-block-choice-icon" aria-hidden="true"><?= e(strtoupper(substr($t['label'], 0, 1))) ?></span><strong><?= e($t['label']) ?></strong><p><?= e($blockDescriptions[$k] ?? 'A flexible section for your page.') ?></p><button class="btn btn-sm" type="submit">Add section</button></form><?php endforeach; ?>
+    </div>
+</section>
 </div>
 <aside class="stack ssp-admin-page-builder-aside">
   <form class="card" method="post" action="/admin/pages/<?= $pid ?>" novalidate><?= csrf_field() ?><h3>Page details</h3>

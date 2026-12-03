@@ -107,8 +107,14 @@ final class PageController extends Controller
             $this->notFound();
         }
         if ($errors) {
+            if ($r->expectsJson()) {
+                return Response::json(['ok' => false, 'errors' => $errors], 422);
+            }
             flash('error', implode(' ', $errors));
             return $this->redirect('/admin/pages/' . $id . '?block=' . $blockId . '#block-' . $blockId);
+        }
+        if ($r->expectsJson()) {
+            return Response::json(['ok' => true, 'saved_at' => gmdate('c')]);
         }
         flash('success', 'Block saved to the draft. Publish to make it live.');
         return $this->redirect('/admin/pages/' . $id . '?block=' . $blockId . '#block-' . $blockId);

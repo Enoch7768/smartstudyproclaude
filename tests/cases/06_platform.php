@@ -354,6 +354,16 @@ T::contains($admin->body(), 'data-preview-width="tablet"', 'page editor includes
 T::contains($admin->body(), 'data-preview-width="mobile"', 'page editor includes responsive mobile preview');
 $admin->get("/admin/pages/{$firstPage}/preview");
 T::eq($admin->last->status, 200, 'draft preview is available to the administrator');
+T::contains($admin->body(), 'data-autosave-block', 'block editor enables background autosave');
+T::contains($admin->body(), 'ssp-admin-block-library-grid', 'page editor presents a visual section library');
+T::contains($admin->body(), 'Add a section', 'section library is clearly labelled');
+$autoSave = $admin->post("/admin/pages/{$firstPage}/blocks/{$builderIds[0]}", ['c' => ['heading' => 'Autosaved headline', 'body' => 'Saved without a full page reload']], ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest']);
+T::eq($autoSave->status, 200, 'autosave endpoint accepts valid block content as JSON');
+T::eq(json_decode($autoSave->body, true)['ok'] ?? false, true, 'autosave endpoint confirms the draft save');
+T::contains((string) db()->value('SELECT content_json FROM page_blocks WHERE id = ?', [$builderIds[0]]), 'Autosaved headline', 'autosaved content is persisted');
+$invalidAutoSave = $admin->post("/admin/pages/{$firstPage}/blocks/{$builderIds[0]}", ['c' => ['heading' => str_repeat('x', 200), 'body' => 'invalid']], ['Accept' => 'application/json']);
+T::eq($invalidAutoSave->status, 422, 'autosave returns validation errors without redirecting');
+
 $student = new Client();
 make_user('student@example.com', 'Student');
 $student->login('student@example.com');
