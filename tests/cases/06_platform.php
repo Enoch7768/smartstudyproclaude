@@ -375,7 +375,7 @@ $autoSave = $admin->post("/admin/pages/{$firstPage}/blocks/{$builderIds[0]}", ['
 T::eq($autoSave->status, 200, 'autosave endpoint accepts valid block content as JSON');
 T::eq(json_decode($autoSave->body, true)['ok'] ?? false, true, 'autosave endpoint confirms the draft save');
 T::contains((string) db()->value('SELECT content_json FROM page_blocks WHERE id = ?', [$builderIds[0]]), 'Autosaved headline', 'autosaved content is persisted');
-T::ok((new App\\Services\\PageService())->draftHistoryState($firstPage)['can_undo'], 'saved edits create a durable undo point');
+T::ok((new App\Services\PageService())->draftHistoryState($firstPage)['can_undo'], 'saved edits create a durable undo point');
 $undoDraft = $admin->post("/admin/pages/{$firstPage}/undo", [], ['Accept' => 'application/json']);
 T::eq($undoDraft->status, 200, 'administrator can undo a saved draft change');
 T::eq((int) db()->value("SELECT COUNT(*) FROM page_blocks WHERE page_id = ? AND content_json LIKE '%Autosaved headline%'", [$firstPage]), 0, 'undo restores the previous saved block content');
