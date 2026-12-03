@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — CMS visual editing and media workflow expanded
+
+- Added a visual section palette and background autosave for block content, with server-side validation and an unsaved-change guard.
+- Added a searchable image library with thumbnails and editable alt text; image fields now show selected-image previews.
+- Added click-to-select from the draft canvas and double-click inline editing for supported text fields; changes flow through the validated autosave path.
+- Expanded regression coverage for media library, autosave and inline editing. CI passed PHP lint, fresh migrations and all 566 assertions (run [47157601723](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47157601723)).
+
+
 ## 2026-12-03 — CMS drag-and-drop and responsive preview verified
 
 - Fixed route precedence for the full-order endpoint and validated exact block permutations server-side.

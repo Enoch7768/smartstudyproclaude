@@ -4,7 +4,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 
 ## Result of the last run
 
-550 checks, 0 failures (2026-12-03; CI run [47154226745](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47154226745), commit `5d720849a09e77c32ebd37fa0d982ff3aa83f33e`).
+566 checks, 0 failures (2026-12-03; CI run [47157601723](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47157601723), commit `d6d993380a13f00ac04b536a615fac108bb2f079`).
 
 | Group | Checks | What it covers |
 | --- | ---: | --- |
@@ -14,7 +14,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 | DPO callbacks | 10 | successful-result parsing, token/reference extraction, idempotency, invalid results, missing references, malformed and oversized XML |
 | Physical products | 24 | stock reservation, contention, cancellation, delivery and fulfilment |
 | Digital products | 15 | read/download entitlements, authorized delivery and revocation |
-| Media uploads | 14 | upload validation and private-file safety |
+| Media uploads | 19 | upload validation, private-file safety, visual thumbnail library, search and alt-text updates |
 | Reimbursements | 11 | online-only eligibility, amount limits, status transitions and auditability |
 | Learning and certificates | 32 | access rules, progress, resume, bookmarks, previews, completion, certificate issuance and verification |
 | Assessments | 30 | server-side grading, attempts, time limits, ownership and tampering |
@@ -30,7 +30,7 @@ Run everything: `php tests/run.php` (filter by file name: `php tests/run.php aut
 | Safe diagnostics summaries | 11 | request IDs, route-template capture, response status, duration, content type and query/body privacy |
 | Safe diagnostics export | 6 | developer-only JSON export, structured summaries, redacted logs, no query/body leakage and student denial |
 | Theme contrast | 21 | light/dark text and control contrast, focus indicators, theme-aware admin button text and accessible focus states |
-| CMS visual builder | 13 | secure full-order persistence, invalid/duplicate order rejection, admin-only access, drag handles, embedded draft preview and tablet/mobile viewport controls |
+| CMS visual builder | 24 | secure drag ordering, admin-only access, responsive draft canvas, section palette, autosave validation/persistence, visual image fields and inline-edit targets |
 
 Also done by hand against the running server: HTML structure and accessibility scan (one h1, labels, alt text, unique ids, no inline scripts or handlers) on public, student and admin pages; probes for exposed files and path traversal; cookie flags and response headers.
 
