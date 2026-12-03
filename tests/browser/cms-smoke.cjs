@@ -137,6 +137,12 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     const primaryLabelBlockId = await primaryLabel.evaluate(element => element.closest('[data-cms-block-id]')?.getAttribute('data-cms-block-id') || '');
     const primaryLabelEditorBlock = page.locator('[data-sortable-block][data-block-id="' + primaryLabelBlockId + '"]');
     assert.equal(await primaryLabelEditorBlock.count(), 1, 'canvas button text must map to its own editor block');
+    assert.equal(await primaryLabelEditorBlock.locator('[name="c[primary_label]"]').count(), 1, 'button label must have a matching editable form field');
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('[data-preview-stage] iframe');
+      const label = frame && frame.contentDocument && frame.contentDocument.querySelector('[data-cms-field="primary_label"]');
+      return !!label && label.getAttribute('data-cms-inline-ready') === 'true';
+    }, null, { timeout: 15000 });
     await primaryLabel.dblclick();
     assert.equal(await primaryLabel.evaluate(element => element.isContentEditable), true, 'button labels support inline editing');
     await primaryLabel.fill('Explore learning');
