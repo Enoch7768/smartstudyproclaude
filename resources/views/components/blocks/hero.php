@@ -1,5 +1,11 @@
 <?php $img = !empty($c['image']) ? $media->findByPublicId($c['image']) : null; $heroImage = $img && $img['visibility'] === 'public' ? '/media/' . $img['public_id'] : asset('images/smartbase-home-hero.jpg'); ?>
-<section class="hero-m">
+<?php
+$heroAlignment = in_array($c['content_alignment'] ?? 'left', ['left', 'center', 'right'], true) ? $c['content_alignment'] : 'left';
+$heroWidth = in_array($c['content_width'] ?? 'standard', ['compact', 'standard', 'wide'], true) ? $c['content_width'] : 'standard';
+$heroHeight = in_array($c['hero_height'] ?? 'standard', ['compact', 'standard', 'tall'], true) ? $c['hero_height'] : 'standard';
+$heroOverlay = in_array($c['overlay_strength'] ?? 'strong', ['strong', 'balanced', 'soft'], true) ? $c['overlay_strength'] : 'strong';
+?>
+<section class="hero-m is-align-<?= e($heroAlignment) ?> is-width-<?= e($heroWidth) ?> is-height-<?= e($heroHeight) ?> is-overlay-<?= e($heroOverlay) ?>">
   <img class="hero-m-bg" data-cms-media-field="image" title="Double-click to change image" src="<?= e($heroImage) ?>" alt="<?= e((string) ($c['image_alt'] ?? '')) ?>" style="object-position:<?= e($c['image_position'] ?? 'center') ?>;object-fit:<?= e($c['image_fit'] ?? 'cover') ?>" fetchpriority="high">
   <div class="container hero-m-inner">
     <div class="hero-m-copy">

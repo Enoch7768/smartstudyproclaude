@@ -379,6 +379,16 @@ T::ok(isset($registeredBlocks['gallery']), 'image gallery section is available')
 [$heroImageSettings, $heroImageErrors] = App\Services\BlockRegistry::sanitize('hero', ['heading' => 'A better way to learn', 'image_position' => 'top', 'image_fit' => 'contain']);
 T::eq($heroImageErrors, [], 'hero image focal and fit controls accept supported values');
 T::eq($heroImageSettings['image_position'], 'top', 'hero image focal position is persisted');
+[$heroLayout, $heroLayoutErrors] = App\Services\BlockRegistry::sanitize('hero', ['heading' => 'Build your future', 'content_alignment' => 'center', 'content_width' => 'wide', 'hero_height' => 'tall', 'overlay_strength' => 'balanced']);
+T::eq($heroLayoutErrors, [], 'hero layout controls accept supported visual settings');
+T::eq($heroLayout['content_alignment'], 'center', 'hero content alignment is stored');
+T::eq($heroLayout['content_width'], 'wide', 'hero text width is stored');
+T::eq($heroLayout['hero_height'], 'tall', 'hero height is stored');
+T::eq($heroLayout['overlay_strength'], 'balanced', 'hero overlay strength is stored');
+[$invalidHeroLayout, $invalidHeroLayoutErrors] = App\Services\BlockRegistry::sanitize('hero', ['heading' => 'Unsafe', 'content_alignment' => 'position:fixed', 'content_width' => '100vw', 'hero_height' => '999vh', 'overlay_strength' => 'url(javascript:1)']);
+T::ok(isset($invalidHeroLayoutErrors['content_alignment'], $invalidHeroLayoutErrors['content_width'], $invalidHeroLayoutErrors['hero_height'], $invalidHeroLayoutErrors['overlay_strength']), 'hero visual settings reject arbitrary CSS and unlisted values');
+$heroLayoutHtml = App\Services\BlockRenderer::render([['id' => 93, 'type' => 'hero', 'content' => ['heading' => 'Build your future', 'content_alignment' => 'center', 'content_width' => 'wide', 'hero_height' => 'tall', 'overlay_strength' => 'balanced']]], true);
+T::contains($heroLayoutHtml, 'is-align-center is-width-wide is-height-tall is-overlay-balanced', 'hero preview renders validated layout classes');
 [$invalidImageSettings, $invalidImageErrors] = App\Services\BlockRegistry::sanitize('image', ['image_position' => 'arbitrary-css', 'image_fit' => 'javascript']);
 T::ok(isset($invalidImageErrors['image_position']) && isset($invalidImageErrors['image_fit']), 'image controls reject arbitrary style values');
 [$cleanStats, $statsErrors] = App\Services\BlockRegistry::sanitize('stats', ['items' => [['value' => '92%', 'label' => 'Completion']]]);

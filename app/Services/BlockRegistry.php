@@ -24,6 +24,10 @@ final class BlockRegistry
                     'image_alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160],
                     'image_position' => ['label' => 'Image focal point', 'type' => 'position', 'default' => 'center'],
                     'image_fit' => ['label' => 'Image fit', 'type' => 'select', 'options' => ['cover' => 'Fill frame', 'contain' => 'Show entire image'], 'default' => 'cover'],
+                    'content_alignment' => ['label' => 'Content alignment', 'type' => 'select', 'options' => ['left' => 'Left', 'center' => 'Centre', 'right' => 'Right'], 'default' => 'left'],
+                    'content_width' => ['label' => 'Text width', 'type' => 'select', 'options' => ['compact' => 'Compact', 'standard' => 'Standard', 'wide' => 'Wide'], 'default' => 'standard'],
+                    'hero_height' => ['label' => 'Hero height', 'type' => 'select', 'options' => ['compact' => 'Compact', 'standard' => 'Standard', 'tall' => 'Tall'], 'default' => 'standard'],
+                    'overlay_strength' => ['label' => 'Image overlay', 'type' => 'select', 'options' => ['strong' => 'Strong contrast', 'balanced' => 'Balanced', 'soft' => 'Soft'], 'default' => 'strong'],
                 ],
             ],
             'text' => [
