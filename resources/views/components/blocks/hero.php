@@ -13,7 +13,7 @@ $heroOverlay = in_array($c['overlay_strength'] ?? 'strong', ['strong', 'balanced
       <h1 data-cms-editable data-cms-field="heading"><?= e($c['heading']) ?></h1>
       <?php if (!empty($c['subheading'])): ?><p class="hero-m-lead" data-cms-editable data-cms-field="subheading"><?= e($c['subheading']) ?></p><?php endif; ?>
       <div class="hero-m-actions">
-        <?php if (!empty($c['primary_label']) && !empty($c['primary_url'])): ?><a class="btn btn-primary btn-lg" href="<?= e($c['primary_url']) ?>"><span data-cms-editable data-cms-field="primary_label"><?= e($c['primary_label']) ?></span> <?= icon('arrow') ?></a><?php endif; ?>
+        <?php if (!empty($c['primary_label']) && !empty($c['primary_url'])): ?><a class="btn btn-primary btn-lg" href="<?= e($c['primary_url']) ?>"><span ><?= e($c['primary_label']) ?></span> <?= icon('arrow') ?></a><?php endif; ?>
         <?php if (!empty($c['secondary_label']) && !empty($c['secondary_url'])): ?><a class="btn btn-lg btn-on-dark" href="<?= e($c['secondary_url']) ?>"><span data-cms-editable data-cms-field="secondary_label"><?= e($c['secondary_label']) ?></span></a><?php endif; ?>
       </div>
     </div>
