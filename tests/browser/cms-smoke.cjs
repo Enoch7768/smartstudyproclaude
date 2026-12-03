@@ -45,6 +45,11 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.locator('form[action="/admin/pages"] button[type="submit"]').click();
     await page.waitForURL(/\/admin\/pages\/\d+$/);
     const pageId = new URL(page.url()).pathname.split('/').pop();
+    assert.equal(await page.locator('.ssp-admin-page-builder-aside [data-preview-stage]').count(), 1, 'the live canvas should sit beside the block editor');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.locator('.ssp-admin-page-builder-aside').evaluate(element => getComputedStyle(element).order), '-1', 'mobile layout should prioritize the preview canvas');
+    await page.setViewportSize({ width: 1440, height: 960 });
 
     await page.locator('[data-preview-width="tablet"]').click();
     assert.equal(await page.locator('[data-preview-stage]').getAttribute('data-viewport'), 'tablet', 'tablet preview button should update the canvas; browser errors: ' + pageErrors.concat(consoleErrors).join(' | '));
