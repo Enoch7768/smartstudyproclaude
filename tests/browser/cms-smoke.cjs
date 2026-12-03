@@ -158,6 +158,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.getByRole('heading', { name: 'A browser-edited learning promise' }).waitFor({ timeout: 10000 });
 
     await page.goto(baseUrl + '/admin/storefront');
+    await page.locator('[data-storefront-preview-stage]').scrollIntoViewIfNeeded();
     const storefrontFrame = page.frameLocator('[data-storefront-preview-stage] iframe');
     await storefrontFrame.locator('[data-storefront-section="results"]').waitFor({ timeout: 15000 });
     await page.locator('[data-storefront-copy-input="catalogue_heading"]').fill('Unsaved catalogue preview headline');
