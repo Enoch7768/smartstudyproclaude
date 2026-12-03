@@ -623,6 +623,13 @@
         var input = form.elements.namedItem(name);
         if (!input || !('value' in input)) return;
         event.preventDefault();
+        if (editable.hasAttribute('data-cms-richtext')) {
+          editorBlock.open = true;
+          editorBlock.scrollIntoView({behavior:'smooth', block:'center'});
+          input.focus({preventScroll:true});
+          if (previewStatus) previewStatus.textContent = 'Rich text selected · use the formatting toolbar below';
+          return;
+        }
         editable.dataset.originalText = editable.innerText;
         editable.setAttribute('contenteditable', 'true');
         editable.setAttribute('spellcheck', 'true');

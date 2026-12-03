@@ -382,6 +382,7 @@ $admin->get("/admin/pages/{$firstPage}/preview");
 T::eq($admin->last->status, 200, 'draft preview is available to the administrator');
 T::contains($admin->body(), 'data-cms-block-id=', 'draft canvas marks individual sections for click-to-edit selection');
 T::contains($admin->body(), 'data-cms-editable', 'draft canvas exposes supported inline text-edit targets');
+T::contains($admin->body(), 'data-cms-richtext', 'rich text preview routes editing through the formatting toolbar without flattening markup');
 T::contains($admin->body(), 'data-markdown-editor', 'text blocks include a rich-text formatting toolbar');
 T::contains($admin->body(), 'data-markdown-wrap="**"', 'rich-text toolbar supports bold formatting');
 T::contains($admin->body(), 'data-markdown-link', 'rich-text toolbar supports links');
