@@ -531,3 +531,15 @@ a:hover { color: var(--accent); }
 .question { border-width: 1px; border-radius: 16px; }
 .choice { border-width: 1px; }
 .lesson-media,.lesson-frame { border: 1px solid var(--line); border-radius: 12px; }
+
+
+.ssp-cms-block-layout{width:100%;min-width:0}
+.ssp-cms-layout-bg-soft>.section{background:var(--surface-2);color:var(--ink)}
+.ssp-cms-layout-bg-surface>.section{background:var(--surface);color:var(--ink)}
+.ssp-cms-layout-spacing-compact>.section{padding-block:clamp(2rem,4vw,3rem)}
+.ssp-cms-layout-spacing-spacious>.section{padding-block:clamp(5rem,8vw,7rem)}
+.ssp-cms-layout-width-narrow>.section>.container{max-width:min(calc(100% - 2rem),760px)}
+.ssp-cms-layout-width-wide>.section>.container{max-width:min(calc(100% - 2rem),1440px)}
+.ssp-cms-layout-width-full>.section>.container{width:100%;max-width:none;padding-inline:0}
+.ssp-cms-layout-align-center>.section{text-align:center}
+.ssp-cms-layout-align-right>.section{text-align:right}
