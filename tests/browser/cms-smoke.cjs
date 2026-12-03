@@ -58,7 +58,9 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await statsChoice.locator('button[type="submit"]').click();
     await page.waitForURL(new RegExp('/admin/pages/' + pageId + '$'));
 
-    await page.locator('[data-media-picker-open]').first().click();
+    const heroBlock = page.locator('[data-sortable-block]').first();
+    await heroBlock.locator('summary').click();
+    await heroBlock.locator('[data-media-picker-open]').click();
     await page.locator('[data-media-picker]').waitFor({ state: 'visible' });
     const searchResponse = page.waitForResponse(response => response.url().includes('/admin/media/search') && response.status() === 200);
     await page.locator('[data-media-picker-search]').fill('smartstudypro-logo');
