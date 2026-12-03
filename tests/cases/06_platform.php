@@ -97,6 +97,8 @@ T::eq($validZoomErrors, [], 'hero image zoom accepts a supported scale');
 T::eq($validZoom['image_zoom'], 125, 'hero image zoom is stored as a bounded integer');
 [$invalidZoom, $invalidZoomErrors] = \App\Services\BlockRegistry::sanitize('hero', ['heading' => 'A clear promise', 'image_zoom' => '999']);
 T::ok(isset($invalidZoomErrors['image_zoom']), 'image zoom cannot exceed the safe scale limit');
+[$steppedZoom, $steppedZoomErrors] = \App\Services\BlockRegistry::sanitize('hero', ['heading' => 'A clear promise', 'image_zoom' => '122']);
+T::ok(isset($steppedZoomErrors['image_zoom']), 'image zoom must respect the declared slider step');
 T::fresh();
 make_user('boss@example.com', 'Boss', 'admin');
 $admin = new Client();
