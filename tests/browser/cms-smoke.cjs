@@ -126,7 +126,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await page.waitForFunction(() => {
       const frame = document.querySelector('[data-preview-stage] iframe');
       const block = frame && frame.contentDocument && frame.contentDocument.querySelector('[data-cms-block-type="hero"]');
-      return !!block && getComputedStyle(block).display !== 'none';
+      return !!block && frame.contentDocument.documentElement.clientWidth > 650 && getComputedStyle(block).display !== 'none';
     }, null, { timeout: 15000 });
 
     const primaryLabel = draftFrame.locator('[data-cms-editable][data-cms-field="primary_label"]');
