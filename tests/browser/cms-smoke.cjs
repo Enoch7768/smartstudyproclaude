@@ -79,6 +79,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
 
     const heroBlockId = await draftFrame.locator('.hero-m-bg').evaluate(image => image.closest('[data-cms-block-id]')?.getAttribute('data-cms-block-id') || '');
     const heroEditorBlock = page.locator('[data-sortable-block][data-block-id="' + heroBlockId + '"]');
+    await heroEditorBlock.locator('summary').click();
     await heroEditorBlock.locator('[data-position-value="right bottom"]').click();
     assert.equal(await heroEditorBlock.locator('[data-position-value-input]').inputValue(), 'right bottom');
     await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
@@ -96,7 +97,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await primaryLabel.dblclick();
     await primaryLabel.fill('Explore learning');
     await page.locator('[data-preview-status]').click();
-    await page.locator('[data-autosave-status]').first().filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
+    await heroEditorBlock.locator('[data-autosave-status]').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
     assert.equal(await draftFrame.locator('.hero-m-actions a').first().innerText(), 'Explore learning');
 
     await page.locator('[data-block-search]').fill('statistics');
@@ -105,7 +106,6 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
     await statsChoice.locator('button[type="submit"]').click();
     await page.waitForURL(url => url.pathname === '/admin/pages/' + pageId);
 
-    const heroBlock = page.locator('[data-sortable-block]').first();
     await draftFrame.locator('[data-cms-image-edit="image"]').click();
     await page.locator('[data-media-picker]').waitFor({ state: 'visible' });
     const searchResponse = page.waitForResponse(response => response.url().includes('/admin/media/search') && response.status() === 200);
