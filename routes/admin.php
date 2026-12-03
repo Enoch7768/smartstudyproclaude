@@ -104,6 +104,7 @@ return function (Router $r): void {
         $r->post('/pages/{id}/delete', [PageController::class, 'delete']);
 
         $r->get('/media', [MediaController::class, 'index']);
+        $r->get('/media/search', [MediaController::class, 'searchImages']);
         $r->post('/media', [MediaController::class, 'upload'], ['throttle:upload,60,600']);
         $r->post('/media/{id}/replace', [MediaController::class, 'replace'], ['throttle:upload,60,600']);
         $r->post('/media/{id}/alt', [MediaController::class, 'updateAltText']);

@@ -59,7 +59,7 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
 <button class="btn btn-sm" type="button" data-cms-history-action="undo" data-cms-history-url="/admin/pages/<?= $pid ?>"<?= empty($draftHistory['can_undo']) ? ' disabled' : '' ?> title="Undo last edit">Undo</button><button class="btn btn-sm" type="button" data-cms-history-action="redo" data-cms-history-url="/admin/pages/<?= $pid ?>"<?= empty($draftHistory['can_redo']) ? ' disabled' : '' ?> title="Redo last undone edit">Redo</button><button class="btn btn-sm is-active" type="button" data-preview-width="desktop" aria-pressed="true">Desktop</button><button class="btn btn-sm" type="button" data-preview-width="tablet" aria-pressed="false">Tablet</button><button class="btn btn-sm" type="button" data-preview-width="mobile" aria-pressed="false">Mobile</button><button class="btn btn-sm" type="button" data-preview-refresh aria-label="Refresh preview">↻</button>
 </div></div><div class="ssp-admin-preview-stage" data-preview-stage data-viewport="desktop"><iframe src="/admin/pages/<?= $pid ?>/preview" title="Live draft preview of <?= e($page['title']) ?>" loading="lazy"></iframe></div></section>
 <form hidden data-reorder-token><?= csrf_field() ?></form>
-<dialog class="ssp-admin-media-picker" id="ssp-media-picker" data-media-picker aria-labelledby="ssp-media-picker-title">
+<dialog class="ssp-admin-media-picker" id="ssp-media-picker" data-media-picker data-media-picker-url="/admin/media/search" aria-labelledby="ssp-media-picker-title">
   <div class="ssp-admin-media-picker-head"><div><span class="ssp-admin-kicker">SMARTSTUDYPRO ASSETS</span><h2 id="ssp-media-picker-title">Choose an image</h2><p class="small muted">Select a public image for this section. Your page draft will update automatically.</p></div><button class="btn btn-sm" type="button" data-media-picker-close aria-label="Close image library">Close</button></div>
   <label class="field ssp-admin-media-picker-search"><span>Search images</span><input type="search" data-media-picker-search placeholder="Search by filename or description" autocomplete="off"></label>
   <div class="ssp-admin-media-picker-grid" data-media-picker-grid>
@@ -69,7 +69,7 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
     </button><?php endforeach; ?>
     <?php if (!$mediaRows): ?><p class="ssp-admin-media-picker-empty">No public images yet. Upload an image to the media library, then return here.</p><?php endif; ?>
   </div>
-  <div class="ssp-admin-media-picker-foot"><span class="small muted" data-media-picker-count><?= count($mediaRows) ?> images available</span><a class="btn btn-primary btn-sm" href="/admin/media?category=images" target="_blank" rel="noopener">Upload images</a></div>
+  <div class="ssp-admin-media-picker-foot"><span class="small muted" data-media-picker-count><?= count($mediaRows) ?> images available</span><button class="btn btn-sm" type="button" data-media-picker-more hidden>Load more</button><a class="btn btn-primary btn-sm" href="/admin/media?category=images" target="_blank" rel="noopener">Upload images</a></div>
 </dialog>
 
   <?php if (!$blocks): ?><?php component('empty', ['title' => 'This page has no blocks yet', 'text' => 'Add a block below to start building.', 'icon' => 'file']); ?><?php endif; ?>

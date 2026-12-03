@@ -470,30 +470,112 @@
 
   var mediaPicker = document.querySelector('[data-media-picker]');
   var mediaPickerSearch = mediaPicker && mediaPicker.querySelector('[data-media-picker-search]');
-  var mediaPickerItems = mediaPicker ? Array.prototype.slice.call(mediaPicker.querySelectorAll('[data-media-picker-item]')) : [];
+  var mediaPickerGrid = mediaPicker && mediaPicker.querySelector('[data-media-picker-grid]');
   var mediaPickerTarget = null;
   var mediaPickerTrigger = null;
   var mediaPickerCount = mediaPicker && mediaPicker.querySelector('[data-media-picker-count]');
-  var updateMediaPickerFilter = function () {
-    if (!mediaPickerSearch) return;
-    var query = mediaPickerSearch.value.trim().toLocaleLowerCase();
-    var visible = 0;
-    mediaPickerItems.forEach(function (item) {
-      var haystack = (item.getAttribute('data-media-name') + ' ' + item.getAttribute('data-media-alt')).toLocaleLowerCase();
-      var match = !query || haystack.indexOf(query) !== -1;
-      item.hidden = !match;
-      if (match) visible++;
+  var mediaPickerMore = mediaPicker && mediaPicker.querySelector('[data-media-picker-more]');
+  var mediaPickerOffset = 0;
+  var mediaPickerTotal = 0;
+  var mediaPickerSearchTimer = null;
+  var mediaPickerLoading = false;
+  var mediaPickerRequest = 0;
+  var chooseMediaPickerItem = function (item) {
+    if (!mediaPickerTarget) return;
+    mediaPickerTarget.value = item.getAttribute('data-media-id') || '';
+    mediaPickerTarget.dispatchEvent(new Event('change', {bubbles:true}));
+    mediaPickerTarget.dispatchEvent(new Event('input', {bubbles:true}));
+    mediaPicker.close();
+    if (mediaPickerTrigger) mediaPickerTrigger.focus();
+    mediaPickerTarget = null;
+  };
+  var bindMediaPickerItem = function (item) {
+    item.addEventListener('click', function () { chooseMediaPickerItem(item); });
+  };
+  if (mediaPickerGrid) {
+    mediaPickerGrid.querySelectorAll('[data-media-picker-item]').forEach(bindMediaPickerItem);
+  }
+  var renderMediaPickerItem = function (asset) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'ssp-admin-media-picker-item';
+    button.setAttribute('data-media-picker-item', '');
+    button.setAttribute('data-media-id', asset.public_id);
+    button.setAttribute('data-media-name', asset.original_name || '');
+    button.setAttribute('data-media-alt', asset.alt_text || '');
+    button.setAttribute('aria-label', 'Choose ' + (asset.original_name || 'image'));
+    var thumb = document.createElement('span');
+    thumb.className = 'ssp-admin-media-picker-thumb';
+    var image = document.createElement('img');
+    image.src = '/media/' + encodeURIComponent(asset.public_id);
+    image.alt = '';
+    image.loading = 'lazy';
+    thumb.appendChild(image);
+    var name = document.createElement('strong');
+    name.textContent = asset.original_name || 'Untitled image';
+    var description = document.createElement('span');
+    description.className = 'small muted';
+    description.textContent = asset.alt_text || 'No image description';
+    button.appendChild(thumb);
+    button.appendChild(name);
+    button.appendChild(description);
+    bindMediaPickerItem(button);
+    return button;
+  };
+  var loadMediaPicker = function (reset) {
+    if (!mediaPicker || !mediaPickerGrid || mediaPickerLoading) return;
+    var request = ++mediaPickerRequest;
+    var offset = reset ? 0 : mediaPickerOffset;
+    var query = mediaPickerSearch ? mediaPickerSearch.value.trim() : '';
+    mediaPickerLoading = true;
+    if (mediaPickerMore) mediaPickerMore.disabled = true;
+    var url = mediaPicker.getAttribute('data-media-picker-url') + '?q=' + encodeURIComponent(query) + '&offset=' + offset;
+    fetch(url, {credentials:'same-origin', headers:{'Accept':'application/json'}}).then(function (response) {
+      if (!response.ok) throw new Error('Could not load the image library.');
+      return response.json();
+    }).then(function (data) {
+      if (request !== mediaPickerRequest) return;
+      if (reset) {
+        mediaPickerGrid.querySelectorAll('[data-media-picker-item]:not(.ssp-admin-media-picker-none)').forEach(function (item) { item.remove(); });
+        mediaPickerOffset = 0;
+      }
+      (data.items || []).forEach(function (asset) { mediaPickerGrid.appendChild(renderMediaPickerItem(asset)); });
+      mediaPickerOffset = data.next_offset === null ? (offset + (data.items || []).length) : data.next_offset;
+      mediaPickerTotal = Number(data.total || 0);
+      if (mediaPickerMore) {
+        mediaPickerMore.hidden = data.next_offset === null;
+        mediaPickerMore.disabled = false;
+      }
+      var shown = mediaPickerGrid.querySelectorAll('[data-media-picker-item]:not(.ssp-admin-media-picker-none)').length;
+      if (mediaPickerCount) mediaPickerCount.textContent = 'Showing ' + shown + ' of ' + mediaPickerTotal + ' images';
+      var empty = mediaPickerGrid.querySelector('[data-media-picker-empty]');
+      if (!data.items || !data.items.length) {
+        if (!empty) {
+          empty = document.createElement('p');
+          empty.className = 'ssp-admin-media-picker-empty';
+          empty.setAttribute('data-media-picker-empty', '');
+          mediaPickerGrid.appendChild(empty);
+        }
+        empty.textContent = query ? 'No images match this search.' : 'No public images yet. Upload an image to begin.';
+      } else if (empty) empty.remove();
+    }).catch(function () {
+      if (mediaPickerCount) mediaPickerCount.textContent = 'Could not refresh the image library. Showing available results.';
+    }).finally(function () {
+      if (request === mediaPickerRequest) {
+        mediaPickerLoading = false;
+        if (mediaPickerMore) mediaPickerMore.disabled = false;
+      }
     });
-    if (mediaPickerCount) mediaPickerCount.textContent = visible + ' image' + (visible === 1 ? '' : 's') + ' shown';
   };
   document.querySelectorAll('[data-media-picker-open]').forEach(function (button) {
     button.addEventListener('click', function () {
       mediaPickerTarget = document.getElementById(button.getAttribute('data-media-target'));
       mediaPickerTrigger = button;
       if (!mediaPicker || !mediaPickerTarget) return;
-      if (mediaPickerSearch) { mediaPickerSearch.value = ''; updateMediaPickerFilter(); }
+      if (mediaPickerSearch) mediaPickerSearch.value = '';
       if (typeof mediaPicker.showModal === 'function') mediaPicker.showModal();
       else mediaPicker.setAttribute('open', '');
+      loadMediaPicker(true);
       if (mediaPickerSearch) mediaPickerSearch.focus();
     });
   });
@@ -501,18 +583,11 @@
     mediaPicker.querySelectorAll('[data-media-picker-close]').forEach(function (button) {
       button.addEventListener('click', function () { mediaPicker.close(); });
     });
-    if (mediaPickerSearch) mediaPickerSearch.addEventListener('input', updateMediaPickerFilter);
-    mediaPickerItems.forEach(function (item) {
-      item.addEventListener('click', function () {
-        if (!mediaPickerTarget) return;
-        mediaPickerTarget.value = item.getAttribute('data-media-id') || '';
-        mediaPickerTarget.dispatchEvent(new Event('change', {bubbles:true}));
-        mediaPickerTarget.dispatchEvent(new Event('input', {bubbles:true}));
-        mediaPicker.close();
-        if (mediaPickerTrigger) mediaPickerTrigger.focus();
-        mediaPickerTarget = null;
-      });
+    if (mediaPickerSearch) mediaPickerSearch.addEventListener('input', function () {
+      window.clearTimeout(mediaPickerSearchTimer);
+      mediaPickerSearchTimer = window.setTimeout(function () { loadMediaPicker(true); }, 220);
     });
+    if (mediaPickerMore) mediaPickerMore.addEventListener('click', function () { loadMediaPicker(false); });
     mediaPicker.addEventListener('click', function (event) {
       if (event.target === mediaPicker) mediaPicker.close();
     });
@@ -521,7 +596,6 @@
       mediaPickerTarget = null;
     });
   }
-
 
   document.querySelectorAll('[data-markdown-editor]').forEach(function (editor) {
     var textarea = editor.querySelector('[data-richtext-input]');

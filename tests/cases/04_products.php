@@ -221,6 +221,11 @@ $mediaAdmin->post('/admin/media/' . $row['id'] . '/alt', ['alt_text' => 'A small
 T::eq(db()->value('SELECT alt_text FROM media_files WHERE id = ?', [$row['id']]), 'A small blue study icon', 'administrator can update image alt text');
 $mediaAdmin->get('/admin/media?category=images&q=blue+study');
 T::contains($mediaAdmin->body(), 'pic.png', 'media search matches image descriptions');
+$mediaSearch = $mediaAdmin->get('/admin/media/search?q=blue+study');
+T::eq($mediaSearch->status, 200, 'CMS image picker search endpoint is administrator accessible');
+$mediaSearchData = json_decode($mediaSearch->body, true);
+T::eq($mediaSearchData['items'][0]['public_id'] ?? '', $row['public_id'], 'image picker search returns matching public media references');
+T::eq($mediaSearchData['total'] ?? 0, 1, 'image picker search reports total matching images');
 $mediaAdmin->post('/admin/media/' . $row['id'] . '/alt', ['alt_text' => str_repeat('x', 161)]);
 T::eq(db()->value('SELECT alt_text FROM media_files WHERE id = ?', [$row['id']]), 'A small blue study icon', 'overlong alt text is rejected');
 $mediaAdmin->get('/admin/media?category=images');
