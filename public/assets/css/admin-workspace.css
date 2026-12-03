@@ -266,3 +266,8 @@
 .ssp-admin-position-option.is-active{border-color:var(--accent);background:var(--accent-soft)}
 .ssp-admin-position-option.is-active span{background:var(--accent);transform:scale(1.35)}
 .ssp-admin-position-option:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+
+.ssp-admin-range-field{display:flex;align-items:center;gap:12px;max-width:360px}
+.ssp-admin-range-field input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.ssp-admin-range-field output{min-width:3.5rem;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);color:var(--ink);font:650 .82rem/1.2 var(--font-mono);text-align:center}
