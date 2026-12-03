@@ -1048,3 +1048,32 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .9; }
   .admin-shell .ssp-admin-attention > a,
   .admin-shell .ssp-admin-workbench a { transition: none; }
 }
+
+
+/* Admin workspace uses light/dark surfaces, so do not inherit white-on-navy sidebar text. */
+.admin-shell .ssp-admin-sidebar .side-nav a {
+  color: var(--muted);
+}
+.admin-shell .ssp-admin-sidebar .side-nav a:hover {
+  background: var(--line);
+  color: var(--heading);
+}
+.admin-shell .ssp-admin-sidebar .side-nav a.is-active,
+.admin-shell .ssp-admin-sidebar .side-nav a[aria-current="page"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+  box-shadow: inset 2px 0 var(--accent);
+}
+.admin-shell .ssp-admin-sidebar .side-label {
+  color: var(--muted);
+}
+.admin-shell .ssp-admin-sidebar form .btn {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--muted);
+}
+.admin-shell .ssp-admin-sidebar form .btn:hover {
+  border-color: var(--heading);
+  background: var(--heading);
+  color: #fff;
+}
