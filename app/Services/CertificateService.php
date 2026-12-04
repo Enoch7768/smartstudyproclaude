@@ -21,7 +21,7 @@ final class CertificateService
             return null;
         }
         do {
-            $number = 'SSP-' . gmdate('Y') . '-' . strtoupper(bin2hex(random_bytes(4)));
+            $number = 'SSP-' . gmdate('Y') . '-' . strtoupper(bin2hex(random_bytes(8)));
         } while ($db->value('SELECT 1 FROM certificates WHERE certificate_number = ?', [$number]));
         $now = Clock::nowUtc();
         $id = $db->insert('certificates', [
