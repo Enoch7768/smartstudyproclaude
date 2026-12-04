@@ -38,7 +38,7 @@ final class CertificateController extends Controller
     {
         $n = strtoupper(trim((string) $r->post('number')));
         if ($n === '' || !preg_match('/^SSP-[0-9A-Z-]{6,30}$/', $n)) {
-            flash('error', 'Enter a certificate number like SSP-2026-ABCD1234.');
+            flash('error', 'Enter a certificate number like SSP-2026-4F8A2C91D7B3E6A0.');
             return $this->redirect('/verify');
         }
         return $this->redirect('/verify/' . rawurlencode($n));
