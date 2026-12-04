@@ -14,7 +14,7 @@
       <?php elseif ($result['signature_valid'] === false): ?>
         <?= status_badge('failed') ?> <strong>The signature check failed. This certificate may have been altered.</strong>
       <?php else: ?>
-        <?= status_badge('warning') ?> <strong>This is a legacy certificate without a digital signature.</strong>
+        <span class="badge badge-warning">Legacy record</span> <strong>This certificate predates digital signing.</strong>
       <?php endif; ?>
       <dl class="kv" style="margin-top:1rem"><dt>Certificate</dt><dd class="code"><?= e($result['number']) ?></dd><dt>Course</dt><dd><?= e($result['course']) ?></dd><dt>Holder</dt><dd><?= e($result['holder']) ?></dd><dt>Issued</dt><dd><?= e(local_time($result['issued_at'], 'j F Y')) ?></dd></dl>
     </div>
