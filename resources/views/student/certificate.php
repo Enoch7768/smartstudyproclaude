@@ -31,7 +31,7 @@
       <div class="cert-meta-block" style="text-align:right"><span class="cert-meta-label">Credential number</span><span class="cert-meta-value"><?= e($cert['certificate_number']) ?></span></div>
     </div>
     <p class="cert-verify">Verify this credential at <a href="<?= e(abs_url('/verify/' . $cert['certificate_number'])) ?>"><?= e(abs_url('/verify/' . $cert['certificate_number'])) ?></a></p>
-    <p class="cert-issuer-line">SMARTSTUDYPRO <span>✦</span> LEARN · GROW · ACHIEVE</p>
+    <p class="cert-issuer-line">SMARTSTUDYPRO <span>✦</span> DIGITAL LEARNING · ACHIEVEMENT RECORD</p>
     <?php if ($cert['revoked_at']): ?><p class="cert-revoked">This certificate has been revoked</p><?php endif; ?>
   </footer>
 </article>
