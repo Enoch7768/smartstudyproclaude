@@ -72,6 +72,14 @@ T::eq((int) db()->value('SELECT COUNT(*) FROM certificates WHERE user_id = ?', [
 $c->post("/learn/{$slug}/lesson-3/complete", []);
 T::eq((int) db()->value('SELECT COUNT(*) FROM certificates WHERE user_id = ?', [$uid]), 1, 'certificate issuance is idempotent');
 $cert = db()->one('SELECT * FROM certificates WHERE user_id = ?', [$uid]);
+T::ok(!empty($cert['signature']), 'new certificate receives a detached digital signature');
+T::eq($cert['signature_key_id'], 'ssp-test-ed25519', 'certificate records its signing key identifier');
+$proof = (new CertificateService())->verify($cert['certificate_number']);
+T::eq($proof['signature_valid'], true, 'certificate signature verifies against the trusted public key');
+db()->update('certificates', ['course_title_snapshot' => 'Altered Course'], 'id = ?', [$cert['id']]);
+$tampered = (new CertificateService())->verify($cert['certificate_number']);
+T::eq($tampered['signature_valid'], false, 'changing signed certificate data invalidates its signature');
+db()->update('certificates', ['course_title_snapshot' => 'Biology 101'], 'id = ?', [$cert['id']]);
 T::eq($c->get('/dashboard/certificates/' . $cert['public_id'])->status, 200, 'owner can view certificate');
 T::contains($c->body(), 'Student One', 'certificate shows the student name');
 T::eq($out->get('/dashboard/certificates/' . $cert['public_id'])->status, 404, "others cannot view someone's certificate");
