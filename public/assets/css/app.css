@@ -625,3 +625,17 @@ a:hover { color: var(--accent); }
   .ssp-cms-layout-mobile-align-center>.section{text-align:center}
   .ssp-cms-layout-mobile-align-right>.section{text-align:right}
 }
+
+.credential-check { max-width:780px; margin:2rem auto; padding:clamp(1.4rem,4vw,2.5rem); border:1px solid var(--line); border-top:4px solid var(--primary); background:var(--surface); box-shadow:var(--shadow-2); }
+.credential-check-head { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; padding-bottom:1.2rem; border-bottom:1px solid var(--line); }
+.credential-check-mark { display:grid; place-items:center; width:54px; height:54px; flex:none; border:1px solid #c8a66b; border-radius:50%; color:#0c086b; background:#fffefa; }
+.credential-check-mark svg { width:28px; height:28px; }
+.credential-check-status { display:inline-flex; align-items:center; gap:.5rem; font-weight:800; letter-spacing:.03em; }
+.credential-check-status:before { content:""; width:9px; height:9px; border-radius:50%; background:currentColor; }
+.credential-check-status.valid { color:#167044; }
+.credential-check-status.revoked { color:#b42318; }
+.credential-check-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin:1.5rem 0 0; }
+.credential-check-details div { min-width:0; padding:.9rem; background:var(--surface-2); border:1px solid var(--line); }
+.credential-check-details dt { color:var(--muted); font-size:.72rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+.credential-check-details dd { margin:.3rem 0 0; color:var(--ink); font-weight:700; overflow-wrap:anywhere; }
+@media(max-width:560px) { .credential-check-head { flex-direction:column; } .credential-check-details { grid-template-columns:1fr; } }
