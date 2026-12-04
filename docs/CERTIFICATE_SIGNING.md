@@ -1,6 +1,6 @@
 # SmartStudyPro certificate signing
 
-New certificates are sealed with Ed25519 signatures using PHP Sodium. The signed payload binds the issuer, issuer URL, certificate number, recipient name, course title and exact UTC issue timestamp. The private key signs; the public-key registry verifies. The private key is never stored in the database or repository.
+New certificates are sealed with Ed25519 signatures using PHP Sodium. The signed payload binds the issuer identity, certificate number, recipient name, course title and exact UTC issue timestamp. The private key signs; the public-key registry verifies. The private key is never stored in the database or repository.
 
 ## Generate the production keypair
 
