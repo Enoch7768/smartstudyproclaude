@@ -1,4 +1,5 @@
 <section class="section"><div class="narrow">
+  <div class="credential-check-brand"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro"><span>Official credential registry</span></div>
   <span class="eyebrow">Credential registry</span>
   <h1>Verify a certificate</h1>
   <p class="muted">Confirm that a SmartStudyPro learning achievement was issued by us and remains valid.</p>
