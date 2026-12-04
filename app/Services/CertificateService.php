@@ -106,8 +106,7 @@ final class CertificateService
     {
         return [
             'credential_version' => 1,
-            'issuer' => (string) config('app.name', 'SmartStudyPro'),
-            'issuer_url' => (string) config('app.url', ''),
+            'issuer' => 'SmartStudyPro',
             'certificate_number' => $number,
             'recipient' => $holder,
             'course' => $course,
