@@ -40,7 +40,7 @@
 .ssp-course-detail .prose h2{color:var(--heading)}
 .ssp-course-outcomes .checklist{display:grid;gap:0;padding:0;border-top:1px solid var(--line);list-style:none}
 .ssp-course-outcomes .checklist li{display:flex;align-items:flex-start;gap:13px;padding:13px 0;border-bottom:1px solid var(--line);color:var(--ink)}
-.ssp-course-outcomes .checklist li svg{flex:0 0 18px;color:var(--accent)}
+.ssp-course-outcomes .checklist li svg{flex:0 0 18px;color:var(--accent-text)}
 .ssp-course-requirements ul{padding-left:1.1rem;color:var(--muted);line-height:1.9}
 .ssp-course-detail .curriculum{overflow:hidden;border:0;border-top:1px solid var(--line-strong);border-radius:var(--r-2)}
 .ssp-course-detail .curriculum details{border-bottom:1px solid var(--line)}
@@ -186,7 +186,7 @@
 .ssp-admin-attention>a:hover{padding-inline:12px;background:var(--surface-2)}
 .ssp-admin-attention>a strong{color:var(--accent-text);font:650 1.5rem/1 var(--font-display);font-variant-numeric:tabular-nums}
 .ssp-admin-attention>a span{font-size:.8rem}
-.ssp-admin-attention>a>.icon{color:var(--accent)}
+.ssp-admin-attention>a>.icon{color:var(--accent-text)}
 .ssp-admin-overview>.ssp-admin-section-label{display:flex;justify-content:space-between;margin-bottom:13px;color:var(--muted)}
 .ssp-admin-ledger{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line-strong)}
 .ssp-admin-ledger>div{display:flex;min-width:0;flex-direction:column;gap:8px;padding:17px 18px;border-right:1px solid var(--line)}
@@ -201,7 +201,7 @@
 .ssp-admin-workbench a:hover{background:var(--surface-2)}
 .ssp-admin-workbench a>span{color:var(--accent-text);font:650 .84rem var(--font-nav);font-variant-numeric:tabular-nums}
 .ssp-admin-workbench a strong{font-size:.84rem}
-.ssp-admin-workbench a>.icon{color:var(--accent)}
+.ssp-admin-workbench a>.icon{color:var(--accent-text)}
 .ssp-admin-operations{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:32px 48px;align-items:start}
 .ssp-admin-operation{min-width:0}
 .ssp-admin-operation>header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px;padding-bottom:11px;border-bottom:1px solid var(--line-strong)}
@@ -398,7 +398,7 @@
 .ssp-admin-content .ssp-admin-row-status{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:6px}
 .ssp-admin-content .ssp-admin-row-status>strong{color:var(--ink);font-size:.84rem;font-variant-numeric:tabular-nums}
 .ssp-admin-content .ssp-admin-row-status>small{color:var(--muted);font-size:.84rem}
-.ssp-admin-content .ssp-admin-row-open{display:grid;place-items:center;width:27px;height:27px;border:1px solid transparent;color:var(--accent);font-size:1rem;text-decoration:none}
+.ssp-admin-content .ssp-admin-row-open{display:grid;place-items:center;width:27px;height:27px;border:1px solid transparent;color:var(--accent-text);font-size:1rem;text-decoration:none}
 .ssp-admin-content .ssp-admin-row-open:hover{border-color:var(--accent-text);background:var(--accent);color:var(--on-accent)}
 .ssp-admin-content .ssp-admin-publishing-note{display:flex;align-items:flex-start;gap:15px;margin:0 0 25px;padding:15px 0;border-bottom:1px solid var(--line)}
 .ssp-admin-content .ssp-admin-note-mark{display:grid;flex:none;place-items:center;width:34px;height:34px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--primary)}
@@ -469,11 +469,11 @@
 .ssp-student-content .ssp-learning-focus-copy p{margin:0 0 22px;color:var(--muted);font-size:.82rem}
 .ssp-student-content .ssp-focus-link{display:inline-flex;align-items:center;gap:12px;min-height:40px;padding:0 14px;background:var(--primary);color:#fff;font-size:.84rem;font-weight:750;text-decoration:none;transition:background .16s}
 .ssp-student-content .ssp-focus-link:hover{background:var(--primary-hover)}
-.ssp-student-content .ssp-focus-link span{color:var(--accent);font-size:1.05rem;transition:transform .16s}
+.ssp-student-content .ssp-focus-link span{color:var(--accent-text);font-size:1.05rem;transition:transform .16s}
 .ssp-student-content .ssp-focus-link:hover span{transform:translate(2px,-2px)}
 .ssp-student-content .ssp-focus-progress{display:flex;flex-direction:column;justify-content:center;padding-left:25px;border-left:1px solid var(--line)}
 .ssp-student-content .ssp-focus-progress strong{margin:0 0 10px;color:var(--ink);font:650 clamp(3rem,5vw,4.5rem)/.9 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.ssp-student-content .ssp-focus-progress strong small{color:var(--accent);font-size:.45em}
+.ssp-student-content .ssp-focus-progress strong small{color:var(--accent-text);font-size:.45em}
 .ssp-student-content .ssp-focus-progress .progress{height:4px;background:var(--surface-3)}
 .ssp-student-content .ssp-focus-progress .progress>span{background:var(--accent)}
 .ssp-student-content .ssp-focus-caption{display:block;margin-top:11px;color:var(--muted);font-size:.84rem;line-height:1.5}
@@ -492,13 +492,13 @@
 .ssp-student-content .ssp-learning-metric .week-dots i.on{background:var(--accent)}
 .ssp-student-content .ssp-metric-link{margin-top:auto;color:var(--primary);font-size:.84rem;font-weight:700;text-decoration:none}
 .ssp-student-content .ssp-metric-link:hover{text-decoration:underline;text-underline-offset:3px}
-.ssp-student-content .ssp-metric-link span{padding-left:4px;color:var(--accent)}
+.ssp-student-content .ssp-metric-link span{padding-left:4px;color:var(--accent-text)}
 .ssp-student-content .ssp-learning-content-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:clamp(28px,5vw,68px);align-items:start}
 .ssp-student-content .ssp-learning-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:17px}
 .ssp-student-content .ssp-learning-section-head h2{margin:6px 0 0;color:var(--ink);font:700 clamp(1.45rem,2.5vw,2rem)/1.08 var(--font-display);letter-spacing:-.02em}
 .ssp-student-content .ssp-learning-section-head>a,.ssp-student-content .ssp-text-link{color:var(--primary);font-size:.84rem;font-weight:750;text-decoration:none;white-space:nowrap}
 .ssp-student-content .ssp-learning-section-head>a:hover,.ssp-student-content .ssp-text-link:hover{text-decoration:underline;text-underline-offset:3px}
-.ssp-student-content .ssp-learning-section-head>a span,.ssp-student-content .ssp-text-link span{padding-left:5px;color:var(--accent)}
+.ssp-student-content .ssp-learning-section-head>a span,.ssp-student-content .ssp-text-link span{padding-left:5px;color:var(--accent-text)}
 .ssp-student-content .ssp-enrollment-list,.ssp-student-content .ssp-session-list,.ssp-student-content .ssp-activity-list{border-top:1px solid var(--line-strong)}
 .ssp-student-content .ssp-enrollment-row{display:grid;grid-template-columns:30px minmax(0,1fr) 24px;gap:14px;align-items:start;padding:19px 0;border-bottom:1px solid var(--line)}
 .ssp-student-content .ssp-enrollment-mark{padding-top:4px;color:var(--accent-text);font:650 .84rem/1.2 var(--font-nav);font-variant-numeric:tabular-nums}
@@ -511,7 +511,7 @@
 .ssp-student-content .ssp-enrollment-progress .progress{flex:1;height:3px;background:var(--surface-3)}
 .ssp-student-content .ssp-enrollment-progress .progress>span{background:var(--accent)}
 .ssp-student-content .ssp-enrollment-progress>span{color:var(--muted);font:650 .84rem var(--font-nav);font-variant-numeric:tabular-nums}
-.ssp-student-content .ssp-enrollment-arrow{padding-top:1px;color:var(--accent);font-size:1.1rem;text-decoration:none}
+.ssp-student-content .ssp-enrollment-arrow{padding-top:1px;color:var(--accent-text);font-size:1.1rem;text-decoration:none}
 .ssp-student-content .ssp-enrollment-arrow:hover{color:var(--primary)}
 .ssp-student-content .ssp-learning-side-content{display:grid;gap:34px}
 .ssp-student-content .ssp-session-row{display:grid;grid-template-columns:43px minmax(0,1fr);gap:13px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -532,7 +532,7 @@
 .ssp-student-content .ssp-achievement-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line-strong)}
 .ssp-student-content .ssp-achievement-item{display:flex;align-items:center;gap:11px;min-width:0;padding:15px 14px;border-right:1px solid var(--line)}
 .ssp-student-content .ssp-achievement-item:first-child{padding-left:0}.ssp-student-content .ssp-achievement-item:last-child{border:0}
-.ssp-student-content .ssp-achievement-item>.icon{flex:none;color:var(--accent)}
+.ssp-student-content .ssp-achievement-item>.icon{flex:none;color:var(--accent-text)}
 .ssp-student-content .ssp-achievement-item strong,.ssp-student-content .ssp-achievement-item span{display:block}
 .ssp-student-content .ssp-achievement-item strong{color:var(--ink);font-size:.84rem}
 .ssp-student-content .ssp-achievement-item span{margin-top:3px;color:var(--muted);font-size:.84rem;line-height:1.4}

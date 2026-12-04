@@ -1,19 +1,29 @@
 <?php
 $user = current_user();
-$links = [
-    ['/admin', 'Dashboard', 'grid', true],
-    ['/admin/courses', 'Courses', 'book', false],
-    ['/admin/sessions', 'Live sessions', 'calendar', false],
-    ['/admin/products', 'Products', 'package', false],
-    ['/admin/orders', 'Orders', 'cart', false],
-    ['/admin/payments', 'Payments', 'card', false],
-    ['/admin/reimbursements', 'Reimbursements', 'activity', false],
-    ['/admin/users', 'Students', 'users', false],
-    ['/admin/pages', 'Pages', 'file', false],
-    ['/admin/storefront', 'Storefront', 'layout', false],
-    ['/admin/media', 'Media', 'image', false],
-    ['/admin/reports', 'Reports', 'chart', false],
-    ['/admin/settings', 'Settings', 'tool', false],
+$navGroups = [
+    'Overview' => [
+        ['/admin', 'Dashboard', 'grid', true],
+    ],
+    'Learning' => [
+        ['/admin/courses', 'Courses', 'book', false],
+        ['/admin/sessions', 'Live sessions', 'calendar', false],
+        ['/admin/users', 'Students', 'users', false],
+    ],
+    'Commerce' => [
+        ['/admin/products', 'Products', 'package', false],
+        ['/admin/orders', 'Orders', 'cart', false],
+        ['/admin/payments', 'Payments', 'card', false],
+        ['/admin/reimbursements', 'Reimbursements', 'activity', false],
+    ],
+    'Content & Insights' => [
+        ['/admin/pages', 'Pages', 'file', false],
+        ['/admin/storefront', 'Storefront', 'layout', false],
+        ['/admin/media', 'Media', 'image', false],
+        ['/admin/reports', 'Reports', 'chart', false],
+    ],
+    'Configuration' => [
+        ['/admin/settings', 'Settings', 'tool', false],
+    ],
 ];
 ?>
 <!doctype html>
@@ -29,11 +39,14 @@ $links = [
   <aside class="sidebar ssp-admin-sidebar" id="app-sidebar" aria-label="Administration navigation">
     <div class="row between"><a class="brand" href="/admin"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="176" height="52"></a><span class="admin-tag">ADMIN</span></div>
     <nav aria-label="Administration navigation">
-      <ul class="side-nav">
-        <?php foreach ($links as [$href, $label, $ic, $exact]): ?>
-          <li><a href="<?= e($href) ?>"<?= is_active($href, $exact) ?>><?= icon($ic) ?> <?= e($label) ?></a></li>
-        <?php endforeach; ?>
-      </ul>
+      <?php foreach ($navGroups as $groupLabel => $groupLinks): ?>
+        <div class="side-label"><?= e($groupLabel) ?></div>
+        <ul class="side-nav">
+          <?php foreach ($groupLinks as [$href, $label, $ic, $exact]): ?>
+            <li><a href="<?= e($href) ?>"<?= is_active($href, $exact) ?>><?= icon($ic) ?> <?= e($label) ?></a></li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endforeach; ?>
       <div class="side-label">System</div>
       <ul class="side-nav">
         <li><a href="/" target="_blank" rel="noopener"><?= icon('home') ?> View site</a></li>
@@ -46,8 +59,14 @@ $links = [
   <div class="app-main">
     <header class="app-top ssp-admin-top">
       <button type="button" class="icon-btn sidebar-toggle" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Open menu"><?= icon('menu') ?></button>
-      <span class="grow small muted"><?= e($user['name']) ?> · Administrator</span>
-      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch colour theme"><span class="theme-moon"><?= icon('moon') ?></span><span class="theme-sun"><?= icon('sun') ?></span></button>
+      <div class="ssp-console-bar-left">
+        <span class="ssp-console-badge">CONSOLE</span>
+        <span class="ssp-console-env"><?= e(strtoupper((string) config('app.env', 'production'))) ?></span>
+      </div>
+      <div class="ssp-console-bar-right">
+        <span class="ssp-console-user"><?= e($user['name']) ?> · <strong>Admin</strong></span>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch colour theme"><span class="theme-moon"><?= icon('moon') ?></span><span class="theme-sun"><?= icon('sun') ?></span></button>
+      </div>
     </header>
     <main id="main" class="app-content ssp-admin-content"><?= $content ?></main>
   </div>
