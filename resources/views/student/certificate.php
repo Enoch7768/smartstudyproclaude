@@ -3,6 +3,9 @@
   <a class="btn" href="/dashboard/certificates">My certificates</a>
 </div>
 <article class="cert" aria-label="SmartStudyPro certificate of achievement">
+  <?php if (!empty($cert['signature_payload']) && !empty($cert['signature']) && !empty($cert['signature_key_id'])): ?>
+    <script type="application/json" id="ssp-credential-proof"><?= json_encode(['type' => 'Ed25519', 'key_id' => $cert['signature_key_id'], 'payload' => $cert['signature_payload'], 'signature' => $cert['signature']], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>
+  <?php endif; ?>
   <div class="cert-crest" aria-hidden="true"><svg viewBox="0 0 320 360" fill="none"><path d="M160 12 282 58V164c0 82-50 145-122 184C88 309 38 246 38 164V58L160 12Z" stroke="currentColor" stroke-width="7"/><path d="M160 42 254 77V163c0 65-37 116-94 151-57-35-94-86-94-151V77l94-35Z" stroke="currentColor" stroke-width="2"/><path d="M86 157c25-12 49-9 74 7 25-16 49-19 74-7v61c-25-12-49-9-74 7-25-16-49-19-74-7v-61Z" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/><path d="M160 164v61M160 94l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3 11-24Z" fill="currentColor"/></svg></div>
   <header>
     <div class="cert-brandline">
