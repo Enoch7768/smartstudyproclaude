@@ -679,3 +679,6 @@ a:hover { color: var(--accent); }
   .cert-brand-ribbon { margin-bottom:4mm; }
   .cert-crest { width:70mm; }
 }
+
+.credential-check-status.invalid { color:#a12622; background:#fff0ee; border-color:#e8b4ae; }
+.credential-check-status.legacy { color:#75551a; background:#fff8e7; border-color:#e8d5a5; }
