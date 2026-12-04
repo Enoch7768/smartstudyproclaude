@@ -1,16 +1,26 @@
 <section class="section"><div class="narrow">
-  <span class="eyebrow">Certificate check</span>
+  <span class="eyebrow">Credential registry</span>
   <h1>Verify a certificate</h1>
-  <form method="post" action="/verify" class="row" style="align-items:flex-end;margin-bottom:2rem"><?= csrf_field() ?>
-    <div class="field grow" style="margin:0"><label for="number">Certificate number</label><input id="number" name="number" value="<?= e($number) ?>" placeholder="SSP-2026-ABCD1234" autocomplete="off"></div>
-    <button class="btn btn-primary" type="submit">Verify</button>
+  <p class="muted">Confirm that a SmartStudyPro learning achievement was issued by us and remains valid.</p>
+  <form method="post" action="/verify" class="row" style="align-items:flex-end;margin:1.5rem 0 2rem"><?= csrf_field() ?>
+    <div class="field grow" style="margin:0"><label for="number">Certificate number</label><input id="number" name="number" value="<?= e($number) ?>" placeholder="SSP-2026-ABCD1234" autocomplete="off" spellcheck="false" autocapitalize="characters"></div>
+    <button class="btn btn-primary" type="submit">Check credential</button>
   </form>
   <?php if ($searched && $result): ?>
-    <div class="card" style="border-color:<?= $result['revoked'] ? 'var(--danger)' : 'var(--success)' ?>">
-      <?= $result['revoked'] ? status_badge('failed') . ' <strong>This certificate has been revoked.</strong>' : status_badge('successful') . ' <strong>This certificate is valid.</strong>' ?>
-      <dl class="kv" style="margin-top:1rem"><dt>Certificate</dt><dd class="code"><?= e($result['number']) ?></dd><dt>Course</dt><dd><?= e($result['course']) ?></dd><dt>Holder</dt><dd><?= e($result['holder']) ?></dd><dt>Issued</dt><dd><?= e(local_time($result['issued_at'], 'j F Y')) ?></dd></dl>
-    </div>
+    <section class="credential-check" aria-live="polite">
+      <header class="credential-check-head">
+        <div><span class="eyebrow">SmartStudyPro · Credential record</span><h2 style="margin:.35rem 0 0"><?= $result['revoked'] ? 'Credential revoked' : 'Credential verified' ?></h2></div>
+        <div class="credential-check-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 4 29 9.2 36.2 8.5 38 15.5 44 20 41 26.5 43 33.5 36.2 36.2 32.5 42.5 25.5 40.5 19 44 14.5 38 7.5 36 8 28.8 4 23 9 17.5 9 10.5 16.2 9.5 24 4Z" stroke="currentColor" stroke-width="1.5"/><path d="m15 24 6 6 12-13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </header>
+      <p class="credential-check-status <?= $result['revoked'] ? 'revoked' : 'valid' ?>" style="margin:1.2rem 0 0"><?= $result['revoked'] ? 'This certificate is no longer valid' : 'This certificate is valid and active' ?></p>
+      <dl class="credential-check-details">
+        <div><dt>Certificate number</dt><dd class="code"><?= e($result['number']) ?></dd></div>
+        <div><dt>Issue date</dt><dd><?= e(local_time($result['issued_at'], 'j F Y')) ?></dd></div>
+        <div><dt>Programme completed</dt><dd><?= e($result['course']) ?></dd></div>
+        <div><dt>Certificate holder</dt><dd><?= e($result['holder']) ?></dd></div>
+      </dl>
+    </section>
   <?php elseif ($searched): ?>
-    <div class="alert alert-error"><?= icon('alert') ?><div><strong>No certificate found</strong>Check the number and try again.</div></div>
+    <div class="alert alert-error" role="alert"><?= icon('alert') ?><div><strong>No matching certificate</strong>Check the certificate number and try again.</div></div>
   <?php endif; ?>
 </div></section>
