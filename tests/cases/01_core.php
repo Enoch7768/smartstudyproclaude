@@ -34,7 +34,7 @@ T::ok(isset($errors['_type']), 'unknown block type rejected');
 T::fresh();
 $c = new Client();
 T::eq($c->get('/')->status, 200, 'home page renders');
-T::contains($c->body(), 'Learning Today, Leading Tomorrow', 'home page content comes from CMS seed');
+T::contains($c->body(), 'Build understanding. Put ideas into action.', 'home page content comes from CMS seed');
 T::eq($c->get('/does-not-exist')->status, 404, 'unknown route 404');
 T::eq($c->get('/about')->status, 200, 'CMS page /about renders');
 T::eq($c->get('/home')->status, 404, '/home is not a public alias of the homepage');
