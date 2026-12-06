@@ -17,6 +17,9 @@ final class BaseSeeder
                 SettingsService::set($key, $value);
             }
         }
+        if (SettingsService::get('site_tagline') === 'Learn at your pace. Build real skills.') {
+            SettingsService::set('site_tagline', 'Academic support. Practical learning. Student progress.');
+        }
         $pages = new PageService();
         foreach (self::pages() as $slug => $def) {
             $existingId = db()->value('SELECT id FROM pages WHERE slug = ?', [$slug]);
@@ -34,7 +37,28 @@ final class BaseSeeder
             $pages->publish($id, null);
             $created[] = $slug;
         }
+        self::removeDefaultFormatsPage($pages);
         return $created;
+    }
+
+    private static function removeDefaultFormatsPage(PageService $pages): void
+    {
+        $page = db()->one("SELECT * FROM pages WHERE slug = 'learning-formats' AND page_type = 'page' AND status = 'published'");
+        if (!$page || (int) db()->value('SELECT COUNT(*) FROM page_revisions WHERE page_id = ?', [(int) $page['id']]) !== 1) {
+            return;
+        }
+        $snapshot = $pages->publishedContent($page);
+        $blocks = $snapshot['blocks'] ?? [];
+        if (count($blocks) !== 2 || ($blocks[0]['type'] ?? '') !== 'formats' || ($blocks[0]['content']['heading'] ?? '') !== 'Choose how you learn' || ($blocks[1]['type'] ?? '') !== 'text' || ($blocks[1]['content']['heading'] ?? '') !== 'Good to know') {
+            return;
+        }
+        $draft = $pages->draftForRender((int) $page['id']);
+        foreach ($draft as $index => $block) {
+            if (!empty($block['reusable_id']) || ($block['type'] ?? '') !== ($blocks[$index]['type'] ?? '') || ($block['content'] ?? []) !== ($blocks[$index]['content'] ?? [])) {
+                return;
+            }
+        }
+        $pages->delete((int) $page['id']);
     }
 
     private static function refreshDefaultPage(PageService $pages, string $slug, int $pageId, array $definition): bool
@@ -125,15 +149,6 @@ final class BaseSeeder
                 ]]],
                 ['text', ['heading' => 'Who we aim to support', 'body' => 'SmartStudyPro is designed around the needs of students who want help understanding school subjects, completing academic work responsibly, preparing for assessments, exploring science and technology projects or developing practical digital skills. Parents and guardians looking for structured learning support can also use our courses and contact channels to understand what is available.\n\nThe programmes and products offered may vary over time. Each course and product page provides the current description, format, requirements and any applicable price or delivery details so that students and families can make informed choices.']],
                 ['cta', ['heading' => 'Let’s make the next step clearer', 'text' => 'Explore the programmes and learning materials available through SmartStudyPro, or get in touch with a question about what may be suitable.', 'button_label' => 'Explore Courses', 'button_url' => '/courses']],
-            ]],
-            'learning-formats' => ['title' => 'Learning formats', 'type' => 'page', 'description' => 'How self-paced, live online, in-person and hybrid courses work.', 'blocks' => [
-                ['formats', ['heading' => 'Choose how you learn', 'intro' => 'Each course page shows its format clearly before you buy.', 'items' => [
-                    ['title' => 'Self-paced (app)', 'text' => 'Lessons, quizzes and resources available any time. Your progress and bookmarks are saved.'],
-                    ['title' => 'Live online', 'text' => 'Scheduled sessions on Zoom or Google Meet. Join links are shared after you enrol.'],
-                    ['title' => 'In person', 'text' => 'Classes at a physical venue. The place and time are listed on the course page.'],
-                    ['title' => 'Hybrid', 'text' => 'App lessons plus live or in-person sessions in the same course.'],
-                ]]],
-                ['text', ['heading' => 'Good to know', 'body' => "- Online courses can be eligible for reimbursement in line with our policy.\n- Physical products and in-person courses follow the terms shown at checkout.\n- You can always see your sessions and progress from your dashboard."]],
             ]],
             'faq' => ['title' => 'Frequently asked questions', 'type' => 'page', 'description' => 'Answers to common questions.', 'blocks' => [
                 ['faq', ['heading' => 'Questions students ask', 'items' => [
