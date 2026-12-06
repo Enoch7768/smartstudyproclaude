@@ -57,6 +57,11 @@ T::contains($c->body(), 'Get In Touch', 'Contact banner uses the reference title
 T::contains($c->body(), 'Send Us A Message', 'Contact form panel uses the reference heading');
 T::contains($c->body(), 'name="website"', 'Contact honeypot is preserved');
 
+$coursesPage = $c->get('/courses');
+T::contains($c->body(), 'Browse guided programmes in subject learning', 'course catalogue explains the programmes it contains');
+$productsPage = $c->get('/products');
+T::contains($c->body(), 'All categories', 'product filters use product categories');
+
 foreach (['/courses' => 'Our Courses', '/products' => 'Products', '/cart' => 'Shopping Cart'] as $path => $heading) {
     $c->get($path);
     T::contains($c->body(), 'ssp-page-title-center', $path . ' uses the centred page banner');
