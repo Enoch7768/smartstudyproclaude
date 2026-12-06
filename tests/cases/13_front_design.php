@@ -48,8 +48,8 @@ T::contains($c->body(), 'The principles behind our work', 'About page explains i
 
 T::eq($c->get('/learning-formats')->status, 404, 'learning formats are presented on the homepage, not as a separate page');
 $verification = $c->get('/verify');
-T::lacks($verification->body(), 'Ed25519', 'public certificate verification hides signing implementation details');
-T::lacks($verification->body(), 'Cryptographic signature', 'public certificate verification uses plain language');
+T::lacks($c->body(), 'Ed25519', 'public certificate verification hides signing implementation details');
+T::lacks($c->body(), 'Cryptographic signature', 'public certificate verification uses plain language');
 
 $contact = $c->get('/contact');
 T::eq($contact->status, 200, 'Contact page renders');
