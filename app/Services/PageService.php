@@ -154,10 +154,11 @@ final class PageService
         return [
             'blank' => ['label' => 'Blank canvas', 'description' => 'Start with an empty page and build it section by section.', 'blocks' => []],
             'about' => ['label' => 'About and story', 'description' => 'Introduce the mission, explain the approach and guide visitors to the next step.', 'blocks' => [
-                ['hero', ['eyebrow' => 'OUR STORY', 'heading' => 'What we believe', 'subheading' => 'Introduce the people, purpose and principles behind your work.']],
-                ['text', ['heading' => 'The story so far', 'body' => 'Share the story behind this page.']],
-                ['features', ['heading' => 'What matters here', 'intro' => 'Explain the principles that shape the experience.']],
-                ['cta', ['heading' => 'Ready to take the next step?', 'text' => 'Point visitors towards the most useful next action.', 'button_label' => 'Explore courses', 'button_url' => '/courses']],
+                ['hero', ['eyebrow' => 'ABOUT SMARTSTUDYPRO', 'heading' => 'Helping students move from questions to understanding', 'subheading' => 'Introduce the company’s purpose, educational approach and commitment to student progress.']],
+                ['text', ['heading' => 'Why we exist', 'body' => 'Explain the learning needs SmartStudyPro aims to address and the kind of support students can expect.']],
+                ['text', ['heading' => 'Our mission and vision', 'body' => 'Describe the learning outcomes and future you are working towards.']],
+                ['features', ['heading' => 'The principles behind our work', 'intro' => 'Show the values that guide academic support, practical learning and student development.']],
+                ['cta', ['heading' => 'Explore what is available', 'text' => 'Help visitors find a suitable course or contact the team with a question.', 'button_label' => 'Explore Courses', 'button_url' => '/courses']],
             ]],
             'course' => ['label' => 'Course landing', 'description' => 'A focused course discovery page with benefits, catalogue and questions.', 'blocks' => [
                 ['hero', ['eyebrow' => 'LEARN SOMETHING NEW', 'heading' => 'Build a skill that moves you forward', 'subheading' => 'Introduce the learning outcome and who this course is for.', 'primary_label' => 'Browse courses', 'primary_url' => '/courses']],
@@ -166,11 +167,11 @@ final class PageService
                 ['faq', ['heading' => 'Before you begin']],
                 ['cta', ['heading' => 'Start learning today', 'text' => 'Choose your next learning step.', 'button_label' => 'View courses', 'button_url' => '/courses']],
             ]],
-            'resources' => ['label' => 'Resource collection', 'description' => 'Showcase digital and physical study resources from your catalogue.', 'blocks' => [
-                ['hero', ['eyebrow' => 'STUDY RESOURCES', 'heading' => 'Tools for your next breakthrough', 'subheading' => 'Introduce the resources and how they support learning.', 'primary_label' => 'Shop resources', 'primary_url' => '/products']],
-                ['products', ['heading' => 'Featured resources', 'intro' => 'Browse resources selected for your learning journey.', 'count' => '6']],
-                ['text', ['heading' => 'Find the right format', 'body' => 'Explain how customers can choose reading access, downloads or physical delivery.']],
-                ['cta', ['heading' => 'Explore the full collection', 'button_label' => 'Shop all resources', 'button_url' => '/products']],
+            'resources' => ['label' => 'Products landing', 'description' => 'Showcase educational products and explain how they support learning.', 'blocks' => [
+                ['hero', ['eyebrow' => 'EDUCATIONAL PRODUCTS', 'heading' => 'Useful materials for learning and practice', 'subheading' => 'Introduce the books, guides and learning materials available in the product catalogue.', 'primary_label' => 'Browse Products', 'primary_url' => '/products']],
+                ['products', ['heading' => 'Explore Products', 'intro' => 'Browse educational products currently available.', 'count' => '6']],
+                ['text', ['heading' => 'Choose the access that suits you', 'body' => 'Explain whether each product is available to read online, download or receive as a physical item.']],
+                ['cta', ['heading' => 'Explore the product catalogue', 'button_label' => 'Browse Products', 'button_url' => '/products']],
             ]],
             'faq' => ['label' => 'Help and FAQ', 'description' => 'Answer common questions and provide a direct support route.', 'blocks' => [
                 ['hero', ['eyebrow' => 'HELP CENTRE', 'heading' => 'How can we help?', 'subheading' => 'Find clear answers to common questions.']],
@@ -254,6 +255,35 @@ final class PageService
         $this->touch($pageId);
         $this->finishDraftChange($pageId);
         return $id;
+    }
+
+    public function replaceBlocks(int $pageId, array $blocks): void
+    {
+        if (!$this->find($pageId)) {
+            throw new RuntimeException('Page not found.');
+        }
+        foreach ($blocks as $block) {
+            if (!isset($block[0], $block[1]) || !BlockRegistry::exists((string) $block[0]) || !is_array($block[1])) {
+                throw new RuntimeException('The replacement page content is invalid.');
+            }
+        }
+        $this->beginDraftChange($pageId);
+        $now = Clock::nowUtc();
+        db()->transaction(function (Database $db) use ($pageId, $blocks, $now) {
+            $db->run('DELETE FROM page_blocks WHERE page_id = ?', [$pageId]);
+            foreach ($blocks as $position => [$type, $content]) {
+                $db->insert('page_blocks', [
+                    'page_id' => $pageId,
+                    'block_type' => (string) $type,
+                    'content_json' => json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'position' => $position,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+        });
+        $this->touch($pageId);
+        $this->finishDraftChange($pageId);
     }
 
     public function updateBlock(int $pageId, int $blockId, array $input): array
