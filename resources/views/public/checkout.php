@@ -1,5 +1,9 @@
-<section class="section tight ssp-commerce-page ssp-checkout-page"><div class="container ssp-commerce-container">
-  <header class="ssp-commerce-heading"><span class="ssp-commerce-kicker">Almost there</span><h1>Secure checkout</h1><p>Confirm your details and review your order before payment.</p></header>
+<section class="section tight page-banner ssp-page-title ssp-page-title-center"><div class="container">
+  <nav class="breadcrumbs ssp-catalogue-path" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Checkout</li></ol></nav>
+  <h1>Secure Checkout</h1>
+  <p>Confirm your details and review your order before payment</p>
+</div></section>
+<section class="section ssp-commerce-page ssp-checkout-page"><div class="container ssp-commerce-container">
   <?php if ($totals['has_errors']): ?><div class="alert alert-warning"><?= icon('alert') ?><div>Some items are unavailable. <a href="/cart">Review your cart</a>.</div></div><?php endif; ?>
   <form method="post" action="/checkout" class="detail-grid ssp-checkout-grid" novalidate>
     <?= csrf_field() ?>

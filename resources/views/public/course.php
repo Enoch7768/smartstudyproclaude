@@ -1,5 +1,5 @@
 <?php $free = (int) $course['effective_minor'] === 0; $isAdmin = auth()->isAdmin(); ?>
-<section class="section tight ssp-page-title ssp-course-heading"><div class="container">
+<section class="section tight page-banner ssp-page-title ssp-page-title-center ssp-course-heading"><div class="container">
   <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/courses">Courses</a></li><li aria-current="page"><?= e($course['title']) ?></li></ol></nav>
   <div class="ssp-course-detail-kicker"><span><?= e(delivery_label($course['delivery_type'])) ?></span><?php if ($course['category']): ?><span><?= e($course['category']) ?></span><?php endif; ?><?php if ($course['course_level']): ?><span><?= e(\App\Services\CourseService::LEVELS[$course['course_level']]) ?></span><?php endif; ?><?php if ($course['status'] !== 'published'): ?><?= status_badge($course['status']) ?><?php endif; ?></div>
   <h1><?= e($course['title']) ?></h1>

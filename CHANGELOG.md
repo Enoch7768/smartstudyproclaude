@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-06 — Front-facing pages rebuilt to mirror the original SmartStudyPro site
+
+- Added `ssp-front.css` and `front.js`: navy/orange palette, Outfit and Plus Jakarta Sans, white header, navy page banners, three-column footer, scroll-to-top, light and dark themes.
+- New shared `site-header` and `site-footer` components. The header has a centred menu, theme, cart and account icons and an Explore Courses button. The footer has contact details, Quick Navigation, Core Educational Offerings (`config/app.php`) and social buttons that appear only when `SOCIAL_*` values are set in `.env`.
+- Sign-in, registration and password pages keep their original split-screen layout.
+- New CMS **About** block (text, key points, button and image) and a hero accent. Fresh installs seed the reference home page (hero, About, Explore Popular Courses) and About/Contact pages. Existing databases keep their own content.
+- Inner pages (About, Courses, Products, course and product detail, Cart, Checkout, Contact) use a centred banner with breadcrumb. The contact block shows location, phone and email cards beside the form.
+- Fixed: `hero.php` no longer fails (and silently disappears) when a hero block has no layout options stored.
+- Fixed: hero headline, footer headings and call-to-action headings were dark on dark navy.
+- Declared the `sodium` and `simplexml` PHP extensions in the README and CI; the DPO gateway and certificate signing need them.
+- Default main menu is now Home, About Us, Courses, Products, Contact.
+
 ## 2026-12-03 — Visual CMS editing and media workflow expanded
 
 - Added a searchable image-library dialog with thumbnails, filename/description search, preview, clear-selection and upload/manage entry points.

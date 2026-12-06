@@ -250,7 +250,7 @@ const logoPath = path.resolve(__dirname, '../../public/assets/images/smartstudyp
       return !!heading && heading.textContent === 'Unsaved product detail heading';
     }, null, { timeout: 10000 });
     await page.goto(baseUrl + '/products');
-    await page.getByRole('heading', { name: 'Books and materials for your next lesson' }).waitFor({ timeout: 10000 });
+    await page.getByRole('heading', { name: 'Products & Learning Resources' }).waitFor({ timeout: 10000 });
     await page.locator('.ssp-catalogue-filters').waitFor({ state: 'visible' });
 
     assert.deepEqual(pageErrors.concat(consoleErrors), [], 'CMS browser flow must not emit browser errors');

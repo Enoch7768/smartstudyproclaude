@@ -15,7 +15,7 @@ Students take courses (in the app, live online, in person or hybrid), sit assess
 
 ## Requirements
 
-PHP 8.2 or newer with `pdo_sqlite`, `mbstring`, `curl`, `fileinfo`, `openssl` and `iconv`. Nothing else.
+PHP 8.2 or newer with `pdo_sqlite`, `mbstring`, `curl`, `fileinfo`, `openssl`, `iconv`, `sodium` (certificate signing) and `simplexml` (DPO payments). Nothing else.
 
 ## Quick start (local)
 

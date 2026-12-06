@@ -1,8 +1,8 @@
 <?php $hasFilters = !empty($filters['q']) || !empty($filters['delivery']) || !empty($filters['category']) || !empty($filters['level']) || !empty($filters['price']); ?>
-<section class="page-banner ssp-page-title ssp-catalogue-heading"><div class="container">
+<section class="page-banner ssp-page-title ssp-page-title-center ssp-catalogue-heading"><div class="container">
   <nav class="breadcrumbs ssp-catalogue-path" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Courses</li></ol></nav>
-  <h1>Choose how you want to learn</h1>
-  <p>Self-paced app courses, scheduled online classes and in-person training. Compare the format, outline and price before you enrol.</p>
+  <h1>Our Courses</h1>
+  <p>Quality educational programs tailored for academic excellence and practical skill creation.</p>
 </div></section>
 <section class="section tight ssp-course-catalogue"><div class="container">
   <form class="filters ssp-catalogue-filters" method="get" action="/courses" role="search">

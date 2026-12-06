@@ -1,6 +1,6 @@
 <?php $digital = $p['product_type'] === 'digital'; $stock = (int) ($p['stock'] ?? 0); $soldOut = !$digital && $stock < 1; ?>
-<section class="section tight ssp-page-title ssp-product-heading"><div class="container">
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/products">Study resources</a></li><li aria-current="page"><?= e($p['name']) ?></li></ol></nav>
+<section class="section tight page-banner ssp-page-title ssp-page-title-center ssp-product-heading"><div class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/products">Products</a></li><li aria-current="page"><?= e($p['name']) ?></li></ol></nav>
   <div class="ssp-product-detail-kicker"><span><?= $digital ? 'DIGITAL EDITION' : 'PHYSICAL ITEM' ?></span><?php if ($p['category']): ?><span><?= e($p['category']) ?></span><?php endif; ?><?php if ($p['status'] !== 'published'): ?><?= status_badge($p['status']) ?><?php endif; ?></div>
   <h1><?= e($p['name']) ?></h1>
   <p class="lead muted read"><?= e((string) $p['short_description']) ?></p>

@@ -25,7 +25,7 @@ final class StorefrontLayoutService
     public function copy(): array
     {
         $defaults = [
-            'catalogue_heading' => 'Books and materials for your next lesson',
+            'catalogue_heading' => 'Products & Learning Resources',
             'catalogue_intro' => 'Digital guides, books and course materials. Read online, download a file or order a physical copy for delivery.',
             'product_description_heading' => 'Made to be used.',
         ];

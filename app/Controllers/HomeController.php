@@ -43,7 +43,7 @@ final class HomeController extends Controller
         if (!empty($content['seo_description'])) {
             View::set('description', $content['seo_description']);
         }
-        return $this->view('public/page', ['title' => $content['title'], 'blocks' => $blocks, 'isHome' => $page['page_type'] === 'home']);
+        return $this->view('public/page', ['title' => $content['title'], 'description' => (string) ($content['seo_description'] ?? ''), 'blocks' => $blocks, 'isHome' => $page['page_type'] === 'home']);
     }
 
     public function contact(Request $r): Response

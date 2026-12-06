@@ -1,6 +1,6 @@
 <?php $hasFilters = !empty($filters['q']) || !empty($filters['type']) || !empty($filters['category']) || (($filters['sort'] ?? 'newest') !== 'newest'); ?>
-<section class="page-banner ssp-page-title ssp-product-index-heading"><div class="container">
-  <nav class="breadcrumbs ssp-catalogue-path" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Study resources</li></ol></nav>
+<section class="page-banner ssp-page-title ssp-page-title-center ssp-product-index-heading"><div class="container">
+  <nav class="breadcrumbs ssp-catalogue-path" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Products</li></ol></nav>
   <h1 data-storefront-copy="catalogue_heading"><?= e($storefrontCopy['catalogue_heading']) ?></h1>
   <p data-storefront-copy="catalogue_intro"><?= e($storefrontCopy['catalogue_intro']) ?></p>
 </div></section>

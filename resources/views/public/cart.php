@@ -1,5 +1,9 @@
-<section class="section tight ssp-commerce-page ssp-cart-page"><div class="container ssp-commerce-container">
-  <header class="ssp-commerce-heading"><span class="ssp-commerce-kicker">Your selections</span><h1>Your cart</h1><p>Review your learning and study resources before you continue.</p></header>
+<section class="section tight page-banner ssp-page-title ssp-page-title-center"><div class="container">
+  <nav class="breadcrumbs ssp-catalogue-path" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Cart</li></ol></nav>
+  <h1>Shopping Cart</h1>
+  <p>Review your selected learning packages and complete your enrollment</p>
+</div></section>
+<section class="section ssp-commerce-page ssp-cart-page"><div class="container ssp-commerce-container">
   <?php if (!$lines): ?>
     <?php component('empty', ['title' => 'Your cart is empty', 'text' => 'Find a course or a study resource and add it here.', 'icon' => 'cart', 'action_url' => '/courses', 'action_label' => 'Browse courses']); ?>
   <?php else: ?>

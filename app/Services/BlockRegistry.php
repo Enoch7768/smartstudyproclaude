@@ -31,6 +31,24 @@ final class BlockRegistry
                     'overlay_strength' => ['label' => 'Image overlay', 'type' => 'select', 'options' => ['strong' => 'Strong contrast', 'balanced' => 'Balanced', 'soft' => 'Soft'], 'default' => 'strong'],
                 ],
             ],
+            'about' => [
+                'label' => 'About (text and image)',
+                'fields' => [
+                    'eyebrow' => ['label' => 'Small heading above title', 'type' => 'text', 'max' => 80],
+                    'heading' => ['label' => 'Heading', 'type' => 'text', 'max' => 140, 'required' => true],
+                    'intro' => ['label' => 'Intro', 'type' => 'textarea', 'max' => 500],
+                    'items' => ['label' => 'Key points', 'type' => 'items', 'max_items' => 6, 'fields' => [
+                        'title' => ['label' => 'Title', 'type' => 'text', 'max' => 80, 'required' => true],
+                        'text' => ['label' => 'Description', 'type' => 'textarea', 'max' => 240],
+                    ]],
+                    'button_label' => ['label' => 'Button label', 'type' => 'text', 'max' => 40],
+                    'button_url' => ['label' => 'Button link'] + $link,
+                    'image' => ['label' => 'Image', 'type' => 'media'],
+                    'image_alt' => ['label' => 'Image description', 'type' => 'text', 'max' => 160],
+                    'image_position' => ['label' => 'Image focal point', 'type' => 'position', 'default' => 'center'],
+                    'image_side' => ['label' => 'Image side', 'type' => 'select', 'options' => ['right' => 'Right', 'left' => 'Left'], 'default' => 'right'],
+                ],
+            ],
             'text' => [
                 'label' => 'Text section',
                 'fields' => [

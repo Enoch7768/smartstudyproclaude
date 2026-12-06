@@ -14,6 +14,19 @@ return [
         'idle_minutes' => (int) env('SESSION_IDLE_MINUTES', 120),
         'absolute_hours' => (int) env('SESSION_ABSOLUTE_HOURS', 12),
     ],
+    'footer_offerings' => [
+        'Private & Customized Tutoring',
+        'Holiday Package & Guided Learning',
+        'Homework & Assignment Support',
+        'Science Project & STEM Innovation',
+        'Applied Computer & ICT Lessons',
+    ],
+    'social' => [
+        'x' => (string) env('SOCIAL_X', ''),
+        'facebook' => (string) env('SOCIAL_FACEBOOK', ''),
+        'instagram' => (string) env('SOCIAL_INSTAGRAM', ''),
+        'linkedin' => (string) env('SOCIAL_LINKEDIN', ''),
+    ],
     'mail' => [
         'driver' => env('MAIL_DRIVER', 'log'),
         'from' => env('MAIL_FROM', 'no-reply@smartstudypro.local'),
