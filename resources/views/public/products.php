@@ -16,12 +16,12 @@
           <div class="field"><label for="category">Subject</label><select id="category" name="category"><option value="">All subjects</option><?php foreach ($categories as $cat): ?><option<?= $filters['category'] === $cat ? ' selected' : '' ?>><?= e($cat) ?></option><?php endforeach; ?></select></div>
           <div class="field"><label for="sort">Order</label><select id="sort" name="sort"><?php foreach (['newest' => 'Recently added', 'price_asc' => 'Price: low to high', 'price_desc' => 'Price: high to low', 'name' => 'Name A–Z'] as $k => $l): ?><option value="<?= e($k) ?>"<?= $filters['sort'] === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
         </div>
-        <div class="ssp-filter-actions"><button class="btn btn-primary" type="submit" data-no-loading>Search resources</button><?php if ($hasFilters): ?><a class="ssp-clear-filters" href="/products">Reset search</a><?php endif; ?></div>
+        <div class="ssp-filter-actions"><button class="btn btn-primary" type="submit" data-no-loading>Search products</button><?php if ($hasFilters): ?><a class="ssp-clear-filters" href="/products">Reset search</a><?php endif; ?></div>
       </form>
     <?php elseif ($section['id'] === 'results'): ?>
-      <div class="ssp-results-bar"><p class="muted small" aria-live="polite"><strong><?= (int) $res['total'] ?></strong> resource<?= $res['total'] === 1 ? '' : 's' ?> found</p></div>
+      <div class="ssp-results-bar"><p class="muted small" aria-live="polite"><strong><?= (int) $res['total'] ?></strong> product<?= $res['total'] === 1 ? '' : 's' ?> found</p></div>
       <?php if ($res['items']): ?><div class="grid cols-3"><?php foreach ($res['items'] as $p) { component('product-card', ['p' => $p]); } ?></div><?= pagination_html($res['page'], $res['pages'], $filters, '/products') ?>
-      <?php else: ?><?php component('empty', ['title' => 'No resources found here', 'text' => 'Try another search or broaden your filters.', 'icon' => 'package', 'action_url' => '/products', 'action_label' => 'Reset search']); ?><?php endif; ?>
+      <?php else: ?><?php component('empty', ['title' => 'No products found', 'text' => 'Try another search or broaden your filters.', 'icon' => 'package', 'action_url' => '/products', 'action_label' => 'Reset search']); ?><?php endif; ?>
     <?php endif; ?>
     </div>
   <?php endforeach; ?>
