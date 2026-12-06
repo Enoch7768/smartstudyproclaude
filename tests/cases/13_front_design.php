@@ -21,7 +21,7 @@ $c = new Client();
 $home = $c->get('/');
 T::eq($home->status, 200, 'home renders with the reference layout');
 $body = $c->body();
-T::contains($body, 'Learning Today, Leading Tomorrow', 'home hero uses the reference headline');
+T::contains($body, 'Build understanding. Put ideas into action.', 'home hero explains the company purpose');
 T::contains($body, 'ssp-pixels', 'hero carries the three-square accent');
 T::contains($body, 'ssp-about-grid', 'home has the About split section');
 T::contains($body, 'Explore Popular Courses', 'home lists popular courses');
@@ -40,7 +40,9 @@ foreach (['Home', 'About Us', 'Courses', 'Products', 'Contact'] as $label) {
 $about = $c->get('/about');
 T::eq($about->status, 200, 'About page renders');
 T::contains($c->body(), 'About SmartStudyPro', 'About page banner uses the reference title');
-T::contains($c->body(), 'Expert &amp; Dedicated Instructors', 'About page lists the key points');
+T::contains($c->body(), 'Why SmartStudyPro exists', 'About page explains the company purpose');
+T::contains($c->body(), 'Our mission and vision', 'About page explains its mission and vision');
+T::contains($c->body(), 'The principles behind our work', 'About page explains its learning principles');
 
 $contact = $c->get('/contact');
 T::eq($contact->status, 200, 'Contact page renders');
