@@ -31,7 +31,17 @@ final class StorefrontLayoutService
         ];
         $stored = db()->value('SELECT setting_value FROM site_settings WHERE setting_key = ?', ['storefront_copy']);
         $decoded = is_string($stored) ? json_decode($stored, true) : null;
-        return is_array($decoded) ? array_merge($defaults, array_intersect_key($decoded, $defaults)) : $defaults;
+        if (!is_array($decoded)) {
+            return $defaults;
+        }
+        $copy = array_merge($defaults, array_intersect_key($decoded, $defaults));
+        if (($copy['catalogue_heading'] ?? '') === 'Products & Learning Resources') {
+            $copy['catalogue_heading'] = 'Products';
+        }
+        if (($copy['catalogue_intro'] ?? '') === 'Digital guides, books and course materials. Read online, download a file or order a physical copy for delivery.') {
+            $copy['catalogue_intro'] = $defaults['catalogue_intro'];
+        }
+        return $copy;
     }
 
     public function saveCopy(array $input): void
