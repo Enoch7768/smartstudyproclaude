@@ -46,6 +46,10 @@ T::contains($c->body(), 'Why SmartStudyPro exists', 'About page explains the com
 T::contains($c->body(), 'Our mission and vision', 'About page explains its mission and vision');
 T::contains($c->body(), 'The principles behind our work', 'About page explains its learning principles');
 
+$verification = $c->get('/verify');
+T::lacks($verification->body(), 'Ed25519', 'public certificate verification hides signing implementation details');
+T::lacks($verification->body(), 'Cryptographic signature', 'public certificate verification uses plain language');
+
 $contact = $c->get('/contact');
 T::eq($contact->status, 200, 'Contact page renders');
 T::contains($c->body(), 'Get In Touch', 'Contact banner uses the reference title');
