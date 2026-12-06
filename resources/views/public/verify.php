@@ -5,7 +5,7 @@
   <p class="muted">Confirm that a SmartStudyPro learning achievement was issued by us and remains valid.</p>
   <form method="post" action="/verify" class="row" style="align-items:flex-end;margin:1.5rem 0 2rem"><?= csrf_field() ?>
     <div class="field grow" style="margin:0"><label for="number">Certificate number</label><input id="number" name="number" value="<?= e($number) ?>" placeholder="SSP-2026-4F8A2C91D7B3E6A0" autocomplete="off" spellcheck="false" autocapitalize="characters"></div>
-    <button class="btn btn-primary" type="submit">Check credential</button>
+    <button class="btn btn-primary" type="submit">Check certificate</button>
   </form>
   <?php if ($searched && $result): ?>
     <section class="credential-check" aria-live="polite">
