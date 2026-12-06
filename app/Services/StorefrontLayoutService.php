@@ -25,8 +25,8 @@ final class StorefrontLayoutService
     public function copy(): array
     {
         $defaults = [
-            'catalogue_heading' => 'Products & Learning Resources',
-            'catalogue_intro' => 'Digital guides, books and course materials. Read online, download a file or order a physical copy for delivery.',
+            'catalogue_heading' => 'Products',
+            'catalogue_intro' => 'Explore educational books, study guides and digital learning materials. Each product page explains the available access or delivery options.',
             'product_description_heading' => 'Made to be used.',
         ];
         $stored = db()->value('SELECT setting_value FROM site_settings WHERE setting_key = ?', ['storefront_copy']);
