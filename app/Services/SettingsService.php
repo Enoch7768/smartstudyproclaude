@@ -11,7 +11,7 @@ final class SettingsService
     private static ?array $cache = null;
 
     public const DEFAULTS = [
-        'site_tagline' => ['Learn at your pace. Build real skills.', 'string', 1],
+        'site_tagline' => ['Academic support. Practical learning. Student progress.', 'string', 1],
         'contact_email' => ['hello@smartstudypro.local', 'string', 1],
         'contact_phone' => ['', 'string', 1],
         'contact_address' => ['', 'string', 1],
