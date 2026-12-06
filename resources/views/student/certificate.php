@@ -11,9 +11,9 @@
     <div class="cert-brandline">
       <img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="190" height="48">
       <span class="cert-brand-divider" aria-hidden="true"></span>
-      <span class="cert-brand-caption">Digital learning<br>Achievement registry</span>
+      <span class="cert-brand-caption">Learning &amp; student<br>achievement</span>
     </div>
-    <div class="cert-brand-ribbon">SmartStudyPro Signature Credential</div>
+    <div class="cert-brand-ribbon">SmartStudyPro Certificate</div>
     <p class="cert-kicker">A record of learning and achievement</p>
     <h1 class="cert-title">Certificate of Achievement</h1>
     <div class="cert-rule" aria-hidden="true"><span>✦</span></div>
@@ -33,8 +33,8 @@
       </div>
       <div class="cert-meta-block" style="text-align:right"><span class="cert-meta-label">Credential number</span><span class="cert-meta-value"><?= e($cert['certificate_number']) ?></span></div>
     </div>
-    <p class="cert-verify">Verify this credential at <a href="<?= e(abs_url('/verify/' . $cert['certificate_number'])) ?>"><?= e(abs_url('/verify/' . $cert['certificate_number'])) ?></a></p>
-    <p class="cert-issuer-line">SMARTSTUDYPRO <span>✦</span> DIGITAL LEARNING · ACHIEVEMENT RECORD</p>
+    <p class="cert-verify">Check certificate authenticity at <a href="<?= e(abs_url('/verify/' . $cert['certificate_number'])) ?>"><?= e(abs_url('/verify/' . $cert['certificate_number'])) ?></a></p>
+    <p class="cert-issuer-line">SMARTSTUDYPRO <span>✦</span> LEARNING · ACHIEVEMENT</p>
     <?php if ($cert['revoked_at']): ?><p class="cert-revoked">This certificate has been revoked</p><?php endif; ?>
   </footer>
 </article>
