@@ -5,6 +5,7 @@ $root = dirname(__DIR__, 2);
 $mentor = (string) file_get_contents($root . '/public/assets/css/mentor.css');
 $brand = (string) file_get_contents($root . '/public/assets/css/brand.css');
 $admin = (string) file_get_contents($root . '/public/assets/css/admin-workspace.css');
+$operations = (string) file_get_contents($root . '/public/assets/css/admin-operations.css');
 $states = (string) file_get_contents($root . '/public/assets/css/interface-states.css');
 preg_match('/:root,\s*\.ssp-public-site\s*\{([^}]*)\}/', $mentor, $lightMatch);
 preg_match('/:root\[data-theme="dark"\],\s*:root\[data-theme="dark"\]\s*\.ssp-public-site\s*\{([^}]*)\}/', $mentor, $darkMatch);
@@ -53,9 +54,9 @@ T::ok(str_contains($admin, 'summary:focus-visible{outline:2px solid var(--focus)
 T::ok(str_contains($brand, 'border-color:var(--focus)'), 'authentication form focus borders use the accessible focus token');
 T::ok(str_contains($mentor, 'border-color: var(--focus)'), 'shared form focus borders use the accessible focus token');
 
-T::ok(str_contains($admin, 'color: var(--ink);') && str_contains($admin, 'background-color: var(--bg);'), 'admin workspace text and canvas use semantic theme tokens');
-T::ok(str_contains($admin, 'background-color: var(--surface);') && str_contains($admin, 'border-color: var(--line-strong);'), 'admin panels remain distinct from the page canvas in both themes');
-T::ok(str_contains($admin, 'opacity: 1;'), 'admin helper text does not lose contrast through opacity');
+T::ok(str_contains($operations, 'color: var(--ink);') && str_contains($operations, 'background-color: var(--bg);'), 'admin workspace text and canvas use semantic theme tokens');
+T::ok(str_contains($operations, 'background-color: var(--surface);') && str_contains($operations, 'border-color: var(--line-strong);'), 'admin panels remain distinct from the page canvas in both themes');
+T::ok(str_contains($operations, 'opacity: 1;'), 'admin helper text does not lose contrast through opacity');
 T::ok($contrast($token($light, 'muted'), $token($light, 'surface-2')) >= 4.5, 'light admin helper text meets WCAG AA on the admin paper surface');
 T::ok($contrast($token($dark, 'muted'), $token($dark, 'surface-2')) >= 4.5, 'dark admin helper text meets WCAG AA on the admin paper surface');
 T::ok(str_contains($states, 'max-height: min(70vh, 32rem)'), 'notification rail is constrained to a compact viewport-safe area');
