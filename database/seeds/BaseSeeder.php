@@ -19,7 +19,11 @@ final class BaseSeeder
         }
         $pages = new PageService();
         foreach (self::pages() as $slug => $def) {
-            if (db()->value('SELECT 1 FROM pages WHERE slug = ?', [$slug])) {
+            $existingId = db()->value('SELECT id FROM pages WHERE slug = ?', [$slug]);
+            if ($existingId !== null) {
+                if (in_array($slug, ['home', 'about'], true) && self::refreshDefaultPage($pages, $slug, (int) $existingId, $def)) {
+                    $created[] = $slug . ' (refreshed)';
+                }
                 continue;
             }
             $id = $pages->create($def['title'], $slug, $def['type']);
@@ -33,41 +37,94 @@ final class BaseSeeder
         return $created;
     }
 
+    private static function refreshDefaultPage(PageService $pages, string $slug, int $pageId, array $definition): bool
+    {
+        $page = $pages->find($pageId);
+        if (!$page || $page['status'] !== 'published') {
+            return false;
+        }
+        if ((int) db()->value('SELECT COUNT(*) FROM page_revisions WHERE page_id = ?', [$pageId]) !== 1) {
+            return false;
+        }
+        $snapshot = $pages->publishedContent($page);
+        $blocks = $snapshot['blocks'] ?? [];
+        $expected = $slug === 'home'
+            ? ['count' => 7, 'type' => 'hero', 'heading' => 'Learning Today, Leading Tomorrow', 'marker' => 'Empowering Education Through Smart & Flexible Learning']
+            : ['count' => 2, 'type' => 'about', 'heading' => 'About Us', 'marker' => 'See what is available'];
+        if (count($blocks) !== $expected['count'] || ($blocks[0]['type'] ?? '') !== $expected['type']) {
+            return false;
+        }
+        if (($blocks[0]['content']['heading'] ?? '') !== $expected['heading']) {
+            return false;
+        }
+        $markerBlock = $slug === 'home' ? ($blocks[1] ?? []) : ($blocks[1] ?? []);
+        $marker = $slug === 'home'
+            ? ($markerBlock['content']['heading'] ?? '')
+            : ($markerBlock['content']['heading'] ?? '');
+        if ($marker !== $expected['marker']) {
+            return false;
+        }
+        $draft = $pages->draftForRender($pageId);
+        if (count($draft) !== count($blocks)) {
+            return false;
+        }
+        foreach ($draft as $index => $block) {
+            if (!empty($block['reusable_id']) || ($block['type'] ?? '') !== ($blocks[$index]['type'] ?? '') || ($block['content'] ?? []) !== ($blocks[$index]['content'] ?? [])) {
+                return false;
+            }
+        }
+        $pages->replaceBlocks($pageId, $definition['blocks']);
+        $pages->updateMeta($pageId, ['seo_description' => $definition['description']]);
+        $pages->publish($pageId, null);
+        return true;
+    }
+
     private static function pages(): array
     {
         return [
-            'home' => ['title' => 'Home', 'type' => 'home', 'description' => 'Courses you can take in the app, online with live teachers, or in person, plus study resources to go with them.', 'blocks' => [
-                ['hero', ['eyebrow' => 'Study Made Simple, Success Made Sure', 'heading' => 'Learning Today, Leading Tomorrow', 'subheading' => 'Empowering students with innovative learning solutions, professional tutoring, and academic excellence in Uganda.', 'primary_label' => 'Start Learning Today', 'primary_url' => '/courses', 'secondary_label' => 'Discover SmartStudyPro', 'secondary_url' => '/about', 'image' => '', 'image_alt' => '']],
-                ['about', ['eyebrow' => 'About SmartStudyPro', 'heading' => 'Empowering Education Through Smart & Flexible Learning', 'intro' => 'SmartStudyPro is a complete online educational platform engineered to simplify learning, resource access, and academic booking across Uganda.', 'items' => [
-                    ['title' => 'Distraction-Free Platform', 'text' => 'Clean, intuitive layout structured specifically to keep students focused on academic success.'],
-                    ['title' => 'Unified Learning Ecosystem', 'text' => 'Seamless access to course content, holiday guidance packages, and specialized ICT lessons.'],
-                    ['title' => 'Reliable & Secured Infrastructure', 'text' => 'Built on modern, fast web standards to ensure student data safety and fast dynamic loading.'],
-                ], 'button_label' => 'Read More About Us', 'button_url' => '/about', 'image' => '', 'image_alt' => 'A student learning on a laptop', 'image_side' => 'right']],
-                ['courses', ['heading' => 'Explore Popular Courses', 'intro' => 'Explore structured learning programs designed to boost academic growth.', 'count' => 3, 'category' => '', 'section_background' => 'soft']],
-                ['formats', ['heading' => 'Four ways to learn', 'intro' => 'Every course tells you up front how it is delivered, so there are no surprises.', 'items' => [
-                    ['title' => 'Self-paced', 'text' => 'Work through lessons in the app whenever suits you. Your progress is saved.'],
-                    ['title' => 'Live online', 'text' => 'Join scheduled sessions with your teacher from wherever you are.'],
-                    ['title' => 'In person', 'text' => 'Attend classes at a physical venue with the details shared up front.'],
-                    ['title' => 'Hybrid', 'text' => 'A mix of app lessons and live or in-person sessions in one course.'],
+            'home' => ['title' => 'Home', 'type' => 'home', 'description' => 'SmartStudyPro helps students build understanding, strengthen skills and turn learning into practical progress through guided courses and educational products.', 'blocks' => [
+                ['hero', ['eyebrow' => 'ACADEMIC SUPPORT · PRACTICAL LEARNING', 'heading' => 'Build understanding. Put ideas into action.', 'subheading' => 'SmartStudyPro helps students make progress through guided academic support, practical learning programmes and educational products that strengthen understanding, confidence and useful skills.', 'primary_label' => 'Explore Courses', 'primary_url' => '/courses', 'secondary_label' => 'About SmartStudyPro', 'secondary_url' => '/about', 'image' => '', 'image_alt' => '']],
+                ['about', ['eyebrow' => 'ABOUT SMARTSTUDYPRO', 'heading' => 'Education support that starts with understanding', 'intro' => 'Schoolwork can be challenging, and learning does not always happen in one way. SmartStudyPro brings academic guidance, structured learning and practical activities together to help students work through difficult topics, build confidence and develop skills they can use beyond the classroom.', 'items' => [
+                    ['title' => 'Understand the work', 'text' => 'Get clear explanations, guided practice and support that helps make difficult subjects easier to approach.'],
+                    ['title' => 'Learn by doing', 'text' => 'Explore science, technology and project-based activities that connect classroom ideas with practical problem-solving.'],
+                    ['title' => 'Build useful skills', 'text' => 'Develop academic, digital and practical skills through programmes designed around real learning goals.'],
+                ], 'button_label' => 'About SmartStudyPro', 'button_url' => '/about', 'image' => '', 'image_alt' => 'A student working through a learning activity', 'image_side' => 'right']],
+                ['courses', ['heading' => 'Explore Courses', 'intro' => 'Find guided programmes for academic growth, subject support, practical projects and skills development.', 'count' => 3, 'category' => '', 'section_background' => 'soft']],
+                ['formats', ['heading' => 'Learning that fits the work', 'intro' => 'Different subjects and goals call for different ways of learning. Each course explains how its sessions and materials are delivered before you enrol.', 'items' => [
+                    ['title' => 'Self-paced online', 'text' => 'Work through available lessons and activities in your own time, with your progress saved.'],
+                    ['title' => 'Live online', 'text' => 'Take part in scheduled online sessions and ask questions as you work through a topic.'],
+                    ['title' => 'In person', 'text' => 'Join face-to-face learning or practical activities where a programme offers an in-person option.'],
+                    ['title' => 'Blended learning', 'text' => 'Combine independent study with scheduled online or in-person guidance when a course is designed that way.'],
                 ]]],
-                ['features', ['heading' => 'Built around how students actually study', 'intro' => 'Everything stays in one account.', 'items' => [
-                    ['title' => 'Pick up where you left off', 'text' => 'Resume exactly where you stopped, on any device.'],
-                    ['title' => 'Check your understanding', 'text' => 'Short assessments are graded for you, with explanations.'],
-                    ['title' => 'Earn a certificate', 'text' => 'Finish a course and get a certificate anyone can verify online.'],
-                    ['title' => 'Ask the AI companion', 'text' => 'Get explanations grounded in the lessons you are enrolled in.'],
-                    ['title' => 'Books and guides', 'text' => 'Read online, download, or get a printed copy delivered.'],
-                    ['title' => 'Pay your way', 'text' => 'Secure checkout with the payment methods available for your currency.'],
+                ['features', ['heading' => 'What you can work on', 'intro' => 'Our courses bring together different forms of academic and practical support. Availability and delivery details are shown on each programme.', 'items' => [
+                    ['title' => 'Homework and assignments', 'text' => 'Work through questions, understand instructions and improve the way you approach academic tasks.'],
+                    ['title' => 'Subject tutoring', 'text' => 'Strengthen understanding through focused explanations, examples and guided practice.'],
+                    ['title' => 'Exam preparation', 'text' => 'Review important topics, practise questions and identify areas that need more attention.'],
+                    ['title' => 'Science and STEM projects', 'text' => 'Explore project ideas, experiments and practical problem-solving with appropriate guidance.'],
+                    ['title' => 'ICT and digital skills', 'text' => 'Build confidence using computers and digital tools through structured practical learning.'],
+                    ['title' => 'Guided learning programmes', 'text' => 'Use planned learning activities and holiday programmes to keep building knowledge and skills.'],
                 ]]],
-                ['products', ['heading' => 'Study resources', 'intro' => 'Books and guides to support your courses.', 'count' => 3, 'kind' => 'any']],
-                ['cta', ['heading' => 'Ready to begin?', 'text' => 'Create a free account and start with any free course today.', 'button_label' => 'Create your account', 'button_url' => '/register']],
+                ['products', ['heading' => 'Educational Products', 'intro' => 'Explore books, study guides and other learning materials that support independent study and classroom learning.', 'count' => 3, 'kind' => 'any']],
+                ['cta', ['heading' => 'Find the right next step', 'text' => 'Explore the courses and educational products currently available, or contact SmartStudyPro if you need help choosing where to begin.', 'button_label' => 'Browse Courses', 'button_url' => '/courses']],
             ]],
-            'about' => ['title' => 'About SmartStudyPro', 'type' => 'page', 'description' => 'Study Made Simple, Success Made Sure', 'blocks' => [
-                ['about', ['eyebrow' => 'Our Purpose & Vision', 'heading' => 'About Us', 'intro' => 'SmartStudyPro is dedicated to providing high-quality educational resources, personalized tutoring, and modern learning solutions across Uganda.', 'items' => [
-                    ['title' => 'Expert & Dedicated Instructors', 'text' => 'Professional educators providing targeted guidance across multiple disciplines.'],
-                    ['title' => 'Tailored Academic Packages', 'text' => 'Customized learning solutions built around individual student schedules and needs.'],
-                    ['title' => 'Innovative STEM & ICT Guidance', 'text' => 'Hands-on assistance for modern science projects and digital computer literacy.'],
-                ], 'button_label' => 'Browse Our Courses', 'button_url' => '/courses', 'image' => '', 'image_alt' => 'A student learning on a laptop', 'image_side' => 'right']],
-                ['cta', ['heading' => 'See what is available', 'text' => 'Browse the catalogue and find your first course.', 'button_label' => 'Explore courses', 'button_url' => '/courses']],
+            'about' => ['title' => 'About SmartStudyPro', 'type' => 'page', 'description' => 'Learn about SmartStudyPro, an education and student-support company focused on understanding, practical learning and student development.', 'blocks' => [
+                ['hero', ['eyebrow' => 'ABOUT SMARTSTUDYPRO', 'heading' => 'Helping students move from questions to understanding', 'subheading' => 'We bring academic guidance, practical learning and educational products together to support students as they learn, create and grow.']],
+                ['about', ['eyebrow' => 'OUR PURPOSE', 'heading' => 'Education support for the work students do every day', 'intro' => 'SmartStudyPro is an education and student-support company focused on helping learners make sense of their studies and develop skills through guided learning. We recognise that students need more than access to information: they need clear explanations, thoughtful guidance, opportunities to practise and room to explore their own ideas.', 'items' => [
+                    ['title' => 'Academic understanding', 'text' => 'We help learners approach difficult topics, homework and assignments with guidance that supports understanding rather than simply copying answers.'],
+                    ['title' => 'Practical learning', 'text' => 'We encourage students to connect what they study with projects, experiments, technology and real problems they can investigate.'],
+                    ['title' => 'Progress at different stages', 'text' => 'We aim to make useful learning support accessible to students with different goals, strengths and starting points.'],
+                ], 'button_label' => 'Explore Courses', 'button_url' => '/courses', 'image' => '', 'image_alt' => 'Students learning and working together', 'image_side' => 'right']],
+                ['text', ['heading' => 'Why SmartStudyPro exists', 'body' => 'Students can understand a topic in class and still need help when they meet a new question on their own. Others have ideas for a science project but are unsure how to plan, test or explain them. Some need more practice with a subject, while others want to build confidence with computers and digital tools.\n\nSmartStudyPro exists to respond to these everyday learning needs with guidance that is practical, respectful and focused on progress. Our role is to help students take the next step: clarify what they are learning, practise what they have understood and apply their knowledge with greater confidence.']],
+                ['text', ['heading' => 'Our mission and vision', 'body' => 'Our mission is to support students as they build sound academic understanding, develop useful skills and explore ideas through guided and practical learning.\n\nOur vision is to contribute to a learning culture in which students feel able to ask questions, think independently, create, experiment and keep improving. We want learning to be more than completing a task; it should help students become more capable of tackling the next one.']],
+                ['features', ['heading' => 'The principles behind our work', 'intro' => 'These principles guide how we think about learning support and the programmes we make available.', 'items' => [
+                    ['title' => 'Understanding before answers', 'text' => 'We value explanations and guided thinking that help students understand how to approach a problem.'],
+                    ['title' => 'Learning through practice', 'text' => 'Practice, feedback and reflection help turn new information into knowledge students can use.'],
+                    ['title' => 'Curiosity and innovation', 'text' => 'Questions, experiments and original ideas deserve room to develop through careful exploration.'],
+                    ['title' => 'Practical relevance', 'text' => 'We connect learning with useful skills, everyday situations and appropriate real-world applications.'],
+                    ['title' => 'Respect for every learner', 'text' => 'Students should be supported with patience, clarity and encouragement as they progress.'],
+                ]]],
+                ['text', ['heading' => 'Who we aim to support', 'body' => 'SmartStudyPro is designed around the needs of students who want help understanding school subjects, completing academic work responsibly, preparing for assessments, exploring science and technology projects or developing practical digital skills. Parents and guardians looking for structured learning support can also use our courses and contact channels to understand what is available.\n\nThe programmes and products offered may vary over time. Each course and product page provides the current description, format, requirements and any applicable price or delivery details so that students and families can make informed choices.']],
+                ['cta', ['heading' => 'Let’s make the next step clearer', 'text' => 'Explore the programmes and learning materials available through SmartStudyPro, or get in touch with a question about what may be suitable.', 'button_label' => 'Explore Courses', 'button_url' => '/courses']],
             ]],
             'learning-formats' => ['title' => 'Learning formats', 'type' => 'page', 'description' => 'How self-paced, live online, in-person and hybrid courses work.', 'blocks' => [
                 ['formats', ['heading' => 'Choose how you learn', 'intro' => 'Each course page shows its format clearly before you buy.', 'items' => [
