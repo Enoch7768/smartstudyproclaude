@@ -53,6 +53,9 @@ final class BaseSeeder
             return;
         }
         $draft = $pages->draftForRender((int) $page['id']);
+        if (count($draft) !== count($blocks)) {
+            return;
+        }
         foreach ($draft as $index => $block) {
             if (!empty($block['reusable_id']) || ($block['type'] ?? '') !== ($blocks[$index]['type'] ?? '') || ($block['content'] ?? []) !== ($blocks[$index]['content'] ?? [])) {
                 return;
