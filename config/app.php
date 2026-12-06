@@ -15,11 +15,11 @@ return [
         'absolute_hours' => (int) env('SESSION_ABSOLUTE_HOURS', 12),
     ],
     'footer_offerings' => [
-        'Private & Customized Tutoring',
-        'Holiday Package & Guided Learning',
-        'Homework & Assignment Support',
-        'Science Project & STEM Innovation',
-        'Applied Computer & ICT Lessons',
+        'Subject tutoring and academic guidance',
+        'Homework and assignment support',
+        'Science projects and STEM learning',
+        'ICT and practical digital skills',
+        'Exam preparation and guided learning',
     ],
     'social' => [
         'x' => (string) env('SOCIAL_X', ''),
