@@ -24,7 +24,9 @@ $body = $c->body();
 T::contains($body, 'Build understanding. Put ideas into action.', 'home hero explains the company purpose');
 T::contains($body, 'ssp-pixels', 'hero carries the three-square accent');
 T::contains($body, 'ssp-about-grid', 'home has the About split section');
-T::contains($body, 'Explore Popular Courses', 'home lists popular courses');
+T::contains($body, 'Explore Courses', 'home introduces the course catalogue');
+T::contains($body, 'Learning that fits the work', 'home explains course delivery formats');
+T::contains($body, 'Educational Products', 'home introduces the product catalogue');
 T::contains($body, 'Explore Courses', 'header has the Explore Courses call to action');
 T::contains($body, 'aria-label="Cart, 0 items"', 'header shows the cart icon');
 T::contains($body, 'Quick Navigation', 'footer has the Quick Navigation column');
@@ -50,7 +52,7 @@ T::contains($c->body(), 'Get In Touch', 'Contact banner uses the reference title
 T::contains($c->body(), 'Send Us A Message', 'Contact form panel uses the reference heading');
 T::contains($c->body(), 'name="website"', 'Contact honeypot is preserved');
 
-foreach (['/courses' => 'Our Courses', '/products' => 'Products &amp; Learning Resources', '/cart' => 'Shopping Cart'] as $path => $heading) {
+foreach (['/courses' => 'Our Courses', '/products' => 'Products', '/cart' => 'Shopping Cart'] as $path => $heading) {
     $c->get($path);
     T::contains($c->body(), 'ssp-page-title-center', $path . ' uses the centred page banner');
     T::contains($c->body(), $heading, $path . ' heading matches the reference');
