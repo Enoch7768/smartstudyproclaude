@@ -303,3 +303,35 @@
   .admin-shell .ssp-admin-content .ssp-admin-page-builder-layout{grid-template-columns:1fr}
   .admin-shell .ssp-admin-content .ssp-admin-page-builder-aside{position:static;max-height:none}
 }
+
+
+/* Keep every admin content surface legible in both theme modes. */
+.admin-shell .ssp-admin-content {
+  color: var(--ink);
+  background-color: var(--bg);
+}
+.admin-shell .ssp-admin-content :where(.muted, .small, .help, .field .help, .ssp-admin-kicker, .ssp-admin-fact-label) {
+  color: var(--muted);
+  opacity: 1;
+}
+.admin-shell .ssp-admin-content :where(.card, .ssp-admin-form, .ssp-admin-panel, .ssp-admin-builder-panel, .ssp-admin-builder-block, .table-wrap, .ssp-admin-page-builder-aside > .card) {
+  color: var(--ink);
+  background-color: var(--surface);
+  border-color: var(--line-strong);
+}
+.admin-shell .ssp-admin-content :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  color: var(--ink);
+  background-color: var(--surface);
+  border-color: var(--line-strong);
+}
+.admin-shell .ssp-admin-content :where(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.admin-shell .ssp-admin-content .table thead th {
+  color: var(--heading);
+  background-color: var(--surface-2);
+}
+.admin-shell .ssp-admin-content .table tbody td {
+  color: var(--ink);
+}
