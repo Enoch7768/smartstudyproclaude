@@ -2,7 +2,7 @@
 <section class="page-banner ssp-page-title ssp-page-title-center ssp-catalogue-heading"><div class="container">
   <nav class="breadcrumbs ssp-catalogue-path" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Courses</li></ol></nav>
   <h1>Our Courses</h1>
-  <p>Quality educational programs tailored for academic excellence and practical skill creation.</p>
+  <p>Browse guided programmes in subject learning, academic support, science and STEM projects, ICT and practical skills. Each course explains its learning goals and delivery format.</p>
 </div></section>
 <section class="section tight ssp-course-catalogue"><div class="container">
   <form class="filters ssp-catalogue-filters" method="get" action="/courses" role="search">
