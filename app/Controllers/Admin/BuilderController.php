@@ -9,6 +9,8 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Services\AuditService;
 use App\Services\Builder\BuilderDocumentService;
+use App\Services\Builder\DocumentRenderer;
+use App\Services\Builder\DocumentSchema;
 use App\Services\PageService;
 use RuntimeException;
 
@@ -61,9 +63,9 @@ final class BuilderController extends Controller
         if (!is_array($document)) {
             return Response::json(['ok' => false, 'message' => 'A page document is required.'], 422);
         }
-        $errors = \\App\\Services\\Builder\\DocumentSchema::validate($document);
+        $errors = DocumentSchema::validate($document);
         if ($errors) return Response::json(['ok' => false, 'message' => implode(' ', $errors)], 422);
-        $artifacts = \\App\\Services\\Builder\\DocumentRenderer::renderArtifacts($document, true);
+        $artifacts = DocumentRenderer::renderArtifacts($document, true);
         return Response::json($artifacts);
     }
 
