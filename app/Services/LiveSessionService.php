@@ -107,7 +107,7 @@ final class LiveSessionService
     private function notifyEnrolled(int $courseId, string $title, string $message): void
     {
         $notes = new NotificationService();
-        foreach (db()->all("SELECT user_id FROM enrollments WHERE course_id = ? AND status IN ('active','completed')", [$courseId]) as $row) {
+        foreach (db()->all("SELECT user_id FROM enrollments WHERE course_id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)", [$courseId, Clock::nowUtc()]) as $row) {
             $notes->notify((int) $row['user_id'], 'session', $title, $message, '/dashboard/sessions');
         }
     }
@@ -119,12 +119,12 @@ final class LiveSessionService
                     (SELECT status FROM live_session_attendees a WHERE a.live_session_id = ls.id AND a.user_id = :u) AS my_status,
                     (SELECT COUNT(*) FROM live_session_attendees a WHERE a.live_session_id = ls.id AND a.status IN ('registered','attended')) AS taken
              FROM live_sessions ls JOIN courses c ON c.id = ls.course_id
-             WHERE ls.course_id IN (SELECT course_id FROM enrollments WHERE user_id = :u AND status IN ('active','completed')) AND ls.status != 'cancelled' AND ls.ends_at > datetime('now', '-1 day')
+             WHERE ls.course_id IN (SELECT course_id FROM enrollments WHERE user_id = :u AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > datetime('now'))) AND ls.status != 'cancelled' AND ls.ends_at > datetime('now', '-1 day')
              ORDER BY ls.starts_at",
             [':u' => $userId]
         );
         foreach ($rows as &$r) {
-            $r['can_see_link'] = $r['platform'] !== 'physical' && !empty($r['meeting_url']);
+            $r['can_see_link'] = in_array($r['my_status'], ['registered', 'attended'], true) && $r['platform'] !== 'physical' && !empty($r['meeting_url']);
             if (!$r['can_see_link']) {
                 $r['meeting_url'] = null;
             }
@@ -139,7 +139,7 @@ final class LiveSessionService
             if (!$s || $s['ends_at'] <= Clock::nowUtc()) {
                 throw new RuntimeException('This session is not open for registration.');
             }
-            if (!$db->value("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ? AND status IN ('active','completed')", [$userId, $s['course_id']])) {
+            if (!$db->value("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)", [$userId, $s['course_id'], Clock::nowUtc()])) {
                 throw new RuntimeException('Enrol in the course to register for its sessions.');
             }
             $existing = $db->one('SELECT * FROM live_session_attendees WHERE live_session_id = ? AND user_id = ?', [$sessionId, $userId]);
