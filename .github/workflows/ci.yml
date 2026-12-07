@@ -14,7 +14,7 @@ jobs:
       - name: Lint
         run: find . -name '*.php' -not -path './storage/*' -print0 | xargs -0 -n1 php -l > /dev/null
       - name: Lint JavaScript
-        run: node --check public/assets/js/app.js && node --check tests/browser/cms-smoke.cjs
+        run: find public/assets/js -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Migrate a fresh database
         run: cp .env.example .env && php tools/provision.php
       - name: Test suite
