@@ -149,7 +149,7 @@ final class DocumentRenderer
                 $primary = !empty($props['primary']) && $menuId === 'nav_main';
                 $navClass = $menuId === 'nav_main' ? 'ssp-nav-main' : 'ssp-nav-footer';
                 $itemsMarkup = '<ul class="' . ($primary ? 'nav-links' : 'ssp-builder-nav-list') . '"' . ($primary ? ' id="primary-nav"' : '') . '>';
-                foreach (\App\Services\SettingsService::nav($menuId) as $item) {
+                foreach ($menuItems as $item) {
                     $href = (string) ($item['url'] ?? '');
                     $label = trim((string) ($item['label'] ?? ''));
                     if ($label === '' || !\App\Services\SettingsService::validNavUrl($href)) continue;
