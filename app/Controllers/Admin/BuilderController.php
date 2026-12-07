@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers\Admin;
+
+use App\Core\Controller;
+use App\Core\Request;
+use App\Core\Response;
+use App\Services\AuditService;
+use App\Services\Builder\BuilderDocumentService;
+use RuntimeException;
+
+final class BuilderController extends Controller
+{
+    public function document(Request $request, string $id): Response
+    {
+        try {
+            return Response::json((new BuilderDocumentService())->get((int) $id));
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+        }
+    }
+
+    public function saveDocument(Request $request, string $id): Response
+    {
+        $payload = $request->post;
+        if ($request->isJson()) {
+            $payload = $request->json();
+        }
+        $document = $payload['document'] ?? null;
+        $baseRevision = filter_var($payload['base_revision'] ?? null, FILTER_VALIDATE_INT);
+        if (!is_array($document) || $baseRevision === false || $baseRevision === null) {
+            return Response::json(['ok' => false, 'message' => 'A document and base_revision are required.'], 422);
+        }
+        try {
+            $saved = (new BuilderDocumentService())->save((int) $id, (int) $baseRevision, $document, auth()->id());
+            AuditService::admin('builder.document.save', 'page', (int) $id, null, [
+                'revision' => $saved['revision'],
+                'checksum' => $saved['checksum'],
+            ]);
+            return Response::json(['ok' => true] + $saved);
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+        }
+    }
+
+    public function history(Request $request, string $id): Response
+    {
+        try {
+            return Response::json(['revisions' => (new BuilderDocumentService())->history((int) $id)]);
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+        }
+    }
+
+    private function status(RuntimeException $error): int
+    {
+        return in_array($error->getCode(), [404, 409, 422], true) ? $error->getCode() : 500;
+    }
+}
