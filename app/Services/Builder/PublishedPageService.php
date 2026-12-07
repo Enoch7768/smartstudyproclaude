@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\\Services\\Builder;
+namespace App\Services\Builder;
 
-use App\\Services\\BlockRenderer;
+use App\Services\BlockRenderer;
 use RuntimeException;
 
 final class PublishedPageService
