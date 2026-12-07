@@ -3,6 +3,7 @@
 use App\Controllers\Admin\AssessmentController;
 use App\Controllers\Admin\BuilderController;
 use App\Controllers\Admin\CourseController;
+use App\Controllers\Admin\CollectionController;
 use App\Controllers\Admin\DashboardController;
 use App\Controllers\Admin\FormSubmissionController;
 use App\Controllers\Admin\DiagnosticsController;
@@ -131,6 +132,17 @@ return function (Router $r): void {
 
         $r->get('/reports', [ReportController::class, 'index']);
         $r->get('/storefront', [StorefrontController::class, 'edit']);
+        $r->get('/collections', [CollectionController::class, 'index']);
+        $r->get('/collections/new', [CollectionController::class, 'create']);
+        $r->post('/collections', [CollectionController::class, 'store']);
+        $r->get('/collections/{id}/entries/new', [CollectionController::class, 'newEntry']);
+        $r->post('/collections/{id}/entries', [CollectionController::class, 'storeEntry']);
+        $r->get('/collections/{id}/entries/{entryId}', [CollectionController::class, 'editEntry']);
+        $r->post('/collections/{id}/entries/{entryId}', [CollectionController::class, 'updateEntry']);
+        $r->post('/collections/{id}/entries/{entryId}/delete', [CollectionController::class, 'deleteEntry']);
+        $r->get('/collections/{id}', [CollectionController::class, 'edit']);
+        $r->post('/collections/{id}', [CollectionController::class, 'update']);
+        $r->post('/collections/{id}/delete', [CollectionController::class, 'delete']);
         $r->get('/form-submissions', [FormSubmissionController::class, 'index']);
         $r->post('/form-submissions/{id}/read', [FormSubmissionController::class, 'read']);
         $r->post('/form-submissions/{id}/delete', [FormSubmissionController::class, 'delete']);
