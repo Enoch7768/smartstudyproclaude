@@ -33,6 +33,9 @@ T::eq(DocumentSchema::validate($visualDesign), [], 'visual design choices are ac
 $unsafe = $document;
 $unsafe['nodes'][0]['style']['desktop']['width'] = 'url(javascript:alert(1))';
 T::ok(DocumentSchema::validate($unsafe) !== [], 'unsafe resize values are rejected by the document schema');
+$freePosition = $document;
+$freePosition['nodes'][0]['style']['desktop'] = ['position' => 'relative', 'left' => 48, 'top' => 24];
+T::eq(DocumentSchema::validate($freePosition), [], 'free canvas positioning is accepted by the page schema');
 $unknown = $document;
 $unknown['nodes'][0]['style']['desktop']['position'] = 'fixed';
 T::ok(DocumentSchema::validate($unknown) !== [], 'unsupported positioning styles cannot be persisted');
