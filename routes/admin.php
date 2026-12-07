@@ -1,6 +1,7 @@
 <?php
 
 use App\Controllers\Admin\AssessmentController;
+use App\Controllers\Admin\BuilderController;
 use App\Controllers\Admin\CourseController;
 use App\Controllers\Admin\DashboardController;
 use App\Controllers\Admin\DiagnosticsController;
