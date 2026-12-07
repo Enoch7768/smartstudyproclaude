@@ -95,6 +95,7 @@ final class ContentCollectionService
             $value = $values[$id] ?? '';
             if (($field['type'] ?? '') === 'boolean') {
                 $value = in_array($value, [true, 1, '1', 'on', 'true'], true);
+                if (!empty($field['required']) && !$value) throw new RuntimeException($field['label'] . ' must be enabled.');
             } else {
                 if (!is_scalar($value)) throw new RuntimeException('A collection field contains an invalid value.');
                 $value = trim((string) $value);
