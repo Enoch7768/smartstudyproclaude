@@ -71,3 +71,16 @@ These distinctions prevent optional enhancements from being mistaken for mandato
 5. Perform browser-based visual, responsive, keyboard, screen-reader and WCAG 2.2 AA verification without changing the approved page compositions.
 6. Run backup/restore, performance/concurrency and target-host deployment exercises.
 7. Update this ledger after each batch and do not mark release-ready until every mandatory acceptance item is verified.
+
+
+---
+
+## 2026-12-07 implementation update
+
+**Updated repository head:** `d805de74351d4ad6abed90f9be1288811ca0472a`.
+
+The latest successful full suite before the browser-smoke cleanup was **898 passed, 0 failed** on `93272dd`. The current head removes the retired browser CMS smoke script and changes CI to lint all shipped JavaScript files; its own CI result remains the verification gate.
+
+Implemented follow-up work includes canonical visual-page editing/publishing and revision restoration, global theme integration, dynamic menu/form/catalogue builder elements, assessment history protection, live-session registration/expiry checks, POST-only notification reads, Sodium-safe certificate verification, strict numeric money validation, historical media-reference protection, published course/product sitemap entries, hardened PHP development routing and atomic AI usage reservations.
+
+The CMS browser-acceptance workflow remains intentionally retired. The visual builder's PHP schema/service/API checks remain; manual browser, responsive, keyboard, screen-reader and production-provider checks are still required. Global header/footer and course/product template composition are not yet full visual-builder surfaces, so CMS parity must remain **Partial**, not complete.

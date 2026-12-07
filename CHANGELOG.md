@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Repository hardening and builder integration — 7 December 2026
+- Unified visual page editing, publication and revision restoration while preserving an import path for unconverted legacy pages.
+- Connected global theme controls to the public site and added live navigation, CSRF-protected contact forms, data-driven course/product repeaters and product-grid layout controls.
+- Protected assessment history and attempt limits; restricted live-session links to registered students with current enrollment; changed notification reads to CSRF-protected POST.
+- Added Sodium-aware certificate verification, expanded diagnostics, stricter money parsing, historical media-reference checks and course/product sitemap entries.
+- Hardened the PHP built-in-server router and added atomic AI daily-token reservations.
+- Retired the legacy CMS browser smoke script; CI now syntax-checks every shipped JavaScript asset.
+
 ### Wix-style visual editor expansion
 - Added free-position canvas dragging with responsive relative offsets while retaining sibling reordering and nesting.
 - Added direct rich-text formatting for bold, italic, underline and safe links, with server-side allowlist sanitization before publishing.

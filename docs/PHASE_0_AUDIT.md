@@ -155,3 +155,29 @@ No later CMS browser acceptance run was visible in the latest Actions history in
 **Repository understanding and baseline assessment: complete.** The current architecture and major feature boundaries are understood, the existing implementation has been inventoried, the main automated baseline is recorded, and the outstanding risks are prioritized.
 
 **Phase 1 may begin.** Start with documentation/CI hygiene and the failing/unverified CMS browser acceptance path. Do not begin a broad redesign or backend rewrite.
+
+
+---
+
+## 2026-12-07 implementation follow-up
+
+This section supersedes the historical test-count and CMS browser-acceptance statements above for the current implementation.
+
+**Current implementation baseline at this addendum:** `d805de74351d4ad6abed90f9be1288811ca0472a`.
+
+### Completed since the historical snapshot
+
+- Routed the primary page-management flow into the visual builder and retained the legacy editor only as a migration path for pages that have not yet been imported.
+- Unified visual-document publication and revision restoration; restores create a new visual document revision and restore page/SEO metadata.
+- Connected the theme panel to the global theme record and applied the theme to public site chrome and builder content.
+- Made navigation elements use saved site menus; added working product/course collections and configurable product grids; added CSRF to builder contact forms.
+- Kept dynamic forms, menus and collections live at render time rather than freezing session tokens or changing catalogue data into published snapshots.
+- Protected assessment history, serialized attempt creation, restricted session join links to registered students with valid enrollments, and moved notification read actions to CSRF-protected POST.
+- Added Sodium-safe certificate verification, diagnostics for Sodium/SimpleXML, strict decimal validation, historical media-reference checks, course/product sitemap entries, safer built-in-server routing and atomic AI token reservations.
+- Removed the retired CMS browser smoke script and updated CI to syntax-check every shipped JavaScript file.
+
+### Current verification boundary
+
+The last successful full application suite reported **898 passed, 0 failed** on `93272dd`. The current head changes the CI JavaScript lint scope and deletes only the retired browser smoke script; wait for its own CI run before recording the new head as green.
+
+The visual builder is materially stronger but is not yet Wix/Shopify parity. Global header/footer composition and course/product template composition still need a dedicated visual-editing implementation. Real browser/device, assistive-technology and live-provider verification also remain open.
