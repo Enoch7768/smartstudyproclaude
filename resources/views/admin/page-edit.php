@@ -61,7 +61,7 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
 };
 ?>
 <div class="page-head ssp-admin-page-head ssp-admin-editor-head"><div><a class="small" href="/admin/pages"><?= icon('back') ?> Pages</a><h1><?= e($page['title']) ?></h1><p class="muted" style="margin:0">Address: <span class="code"><?= $page['page_type'] === 'home' ? '/' : '/' . e($page['slug']) ?></span></p></div>
-<div class="actions"><?= status_badge($page['status']) ?><?php if ($unpublishedChanges): ?><span class="badge badge-warning">Unpublished changes</span><?php endif; ?><a class="btn btn-sm" href="/admin/pages/<?= $pid ?>/preview" target="_blank">Preview draft</a>
+<div class="actions"><?= status_badge($page['status']) ?><?php if ($unpublishedChanges): ?><span class="badge badge-warning">Unpublished changes</span><?php endif; ?><a class="btn btn-sm" href="/admin/builder/pages/<?= $pid ?>">Open visual editor</a><a class="btn btn-sm" href="/admin/pages/<?= $pid ?>/preview" target="_blank">Preview draft</a>
 <form method="post" action="/admin/pages/<?= $pid ?>/publish"><?= csrf_field() ?><button class="btn btn-primary btn-sm" type="submit">Publish</button></form>
 <?php if ($page['status'] === 'published' && $page['page_type'] !== 'home'): ?><form method="post" action="/admin/pages/<?= $pid ?>/unpublish" data-confirm="Unpublish this page?"><?= csrf_field() ?><button class="btn btn-sm" type="submit" data-no-loading>Unpublish</button></form><?php endif; ?></div></div>
 <?php component('form-errors'); ?>
