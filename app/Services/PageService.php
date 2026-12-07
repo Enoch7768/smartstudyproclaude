@@ -395,34 +395,31 @@ final class PageService
     public function publish(int $pageId, ?int $userId): int
     {
         $page = $this->find($pageId);
-        if (!$page) {
-            throw new RuntimeException('Page not found.');
+        if (!$page) throw new RuntimeException('Page not found.');
+        $builderRow = db()->one('SELECT document_json FROM page_builder_documents WHERE page_id = ?', [$pageId]);
+        $document = $builderRow ? json_decode($builderRow['document_json'], true) : null;
+        $blocks = [];
+        if (is_array($document)) {
+            $errors = \\App\\Services\\Builder\\DocumentSchema::validate($document);
+            if ($errors || empty($document['nodes'])) throw new RuntimeException($errors ? implode(' ', $errors) : 'Add at least one section before publishing.');
+        } else {
+            $blocks = $this->draftForRender($pageId);
+            if (!$blocks) throw new RuntimeException('Add at least one block before publishing.');
         }
-        $blocks = $this->draftForRender($pageId);
-        if (!$blocks) {
-            throw new RuntimeException('Add at least one block before publishing.');
-        }
-        return (int) db()->transaction(function (Database $db) use ($page, $blocks, $userId) {
+        return (int) db()->transaction(function (Database $db) use ($page, $blocks, $document, $userId) {
             $number = (int) $db->value('SELECT COALESCE(MAX(revision_number), 0) + 1 FROM page_revisions WHERE page_id = ?', [$page['id']]);
             $now = Clock::nowUtc();
+            $snapshot = ['title' => $page['title'], 'seo_title' => $page['seo_title'], 'seo_description' => $page['seo_description'], 'blocks' => $blocks];
+            if ($document !== null) $snapshot['document'] = $document;
             $revisionId = $db->insert('page_revisions', [
-                'page_id' => $page['id'],
-                'revision_number' => $number,
-                'content_snapshot_json' => json_encode([
-                    'title' => $page['title'],
-                    'seo_title' => $page['seo_title'],
-                    'seo_description' => $page['seo_description'],
-                    'blocks' => $blocks,
-                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'is_published' => 1,
-                'created_by' => $userId,
-                'created_at' => $now,
+                'page_id' => $page['id'], 'revision_number' => $number,
+                'content_snapshot_json' => json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'is_published' => 1, 'created_by' => $userId, 'created_at' => $now,
             ]);
             $db->update('pages', ['status' => 'published', 'published_revision_id' => $revisionId, 'published_at' => $now, 'updated_at' => $now], 'id = ?', [$page['id']]);
             return $revisionId;
         });
     }
-
     public function unpublish(int $pageId): void
     {
         $page = $this->find($pageId);
