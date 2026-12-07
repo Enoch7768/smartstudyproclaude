@@ -23,7 +23,7 @@ The GitHub Actions workflow runs:
 3. A fresh SQLite migration/provisioning run.
 4. The full `php tests/run.php` suite.
 
-**Latest successful application test run:** 898 passed, 0 failed on current commit `2fdb42d` (7 December 2026). This run includes PHP lint, JavaScript lint for every shipped asset, fresh SQLite migrations and the full PHP suite.
+**Latest successful application test run:** 898 passed, 0 failed on current commit `2295d16` (7 December 2026). This run includes PHP lint, JavaScript lint for every shipped asset, fresh SQLite migrations and the full PHP suite.
 
 ## Test scope
 

@@ -77,7 +77,7 @@ These distinctions prevent optional enhancements from being mistaken for mandato
 
 ## 2026-12-07 implementation update
 
-**Updated repository head:** `2fdb42d1afdbecf823e47ba5a395b932f2af9116`.
+**Updated repository head:** `2295d16ba72fbb580680ebb24acb0444e5fc64a5`.
 
 The current head `2fdb42d` is CI-green: **898 passed, 0 failed**; PHP lint, all shipped JavaScript syntax checks and fresh migrations 001–026 passed.
 

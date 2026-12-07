@@ -163,7 +163,7 @@ No later CMS browser acceptance run was visible in the latest Actions history in
 
 This section supersedes the historical test-count and CMS browser-acceptance statements above for the current implementation.
 
-**Current implementation baseline at this addendum:** `2fdb42d1afdbecf823e47ba5a395b932f2af9116`.
+**Current implementation baseline at this addendum:** `2295d16ba72fbb580680ebb24acb0444e5fc64a5`.
 
 ### Completed since the historical snapshot
 
