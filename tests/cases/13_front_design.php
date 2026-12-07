@@ -35,7 +35,7 @@ T::contains($body, 'data-scroll-top', 'footer includes the back-to-top control')
 T::contains($body, 'css/ssp-front.css', 'front design stylesheet is linked');
 T::contains($body, 'js/front.js', 'front script is linked (no inline script)');
 T::lacks($body, '<script>', 'no inline scripts are added (CSP safe)');
-foreach (['Home', 'About Us', 'Courses', 'Products', 'Contact'] as $label) {
+foreach (['Home', 'About', 'Courses', 'Products', 'Contact'] as $label) {
     T::contains($body, '>' . $label . '</a>', 'default navigation includes ' . $label);
 }
 
