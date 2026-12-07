@@ -18,6 +18,7 @@ T::ok(str_contains($editor->body, 'data-builder-undo'), 'editor exposes undo and
 T::ok(str_contains($editor->body, 'data-editor-inspector'), 'editor exposes the contextual property inspector');
 T::ok(str_contains($editor->body, 'data-theme-editor'), 'editor exposes site-wide theme controls');
 T::ok(str_contains($editor->body, 'data-builder-history'), 'editor exposes page version history');
+T::ok(str_contains($editor->body, 'data-builder-components'), 'editor exposes the reusable section library');
 T::ok(str_contains($editor->body, 'builder-add-page'), 'editor includes a quick page creation form');
 T::ok(str_contains($editor->body, 'Website pages'), 'editor includes the site page navigator');
 T::eq($admin->get('/admin/builder/pages/' . $pageId . '/revisions')->status, 200, 'administrator can load visual page history');
@@ -26,6 +27,15 @@ T::ok(str_contains($editor->body, 'builder-block-types'), 'editor receives the e
 T::ok(str_contains($editor->body, 'data-template="hero"'), 'editor offers ready-to-use hero section templates');
 T::ok(str_contains($editor->body, 'data-template="features"'), 'editor offers ready-to-use feature section templates');
 T::eq($admin->get('/admin/builder/media')->status, 200, 'administrator can search the public image library from the builder');
+$componentNode = ['id' => 'saved_section_test', 'type' => 'section', 'props' => ['label' => 'Saved section', 'tag' => 'section'], 'style' => ['desktop' => ['padding' => 24]], 'children' => []];
+$savedComponent = $admin->post('/admin/builder/components', ['name' => 'Saved hero section', 'node' => $componentNode], ['Accept' => 'application/json']);
+T::eq($savedComponent->status, 201, 'administrator can save a reusable visual section');
+$componentId = (int) (json_decode($savedComponent->body, true)['component']['id'] ?? 0);
+T::ok($componentId > 0, 'saved section receives a stable library identifier');
+$componentList = $admin->get('/admin/builder/components');
+T::contains($componentList->body, 'Saved hero section', 'saved sections appear in the reusable library');
+$deletedComponent = $admin->post('/admin/builder/components/' . $componentId . '/delete', [], ['Accept' => 'application/json']);
+T::eq($deletedComponent->status, 200, 'administrator can remove a saved reusable section');
 T::ok(str_contains($editor->body, 'Design your page'), 'editor presents visual design controls instead of a developer inspector');
 T::ok(str_contains($editor->body, 'data-panel="inspector">✦<small>Design</small>'), 'editor names the visual design panel for administrators');
 T::ok(str_contains($editor->body, 'double-click text to edit it'), 'editor explains direct on-canvas text editing');
