@@ -115,6 +115,16 @@ T::contains($rendered, '@media (max-width:640px)', 'mobile style overrides compi
 
 
 T::lacks($rendered, '<script>alert(1)</script>', 'rendered content cannot inject executable markup');
+$richDocument = DocumentSchema::empty($emptyPage);
+$richDocument['theme']['tokens'] = ['color.brand' => '#0C086B', 'font.heading' => 'Georgia, serif'];
+$richDocument['nodes'] = [['id' => 'formatted_copy', 'type' => 'text', 'props' => ['text' => 'Fallback', 'richText' => '<strong>Bold copy</strong><a href="/courses" onclick="alert(1)">Safe link</a><a href="javascript:alert(1)">Unsafe link</a><script>alert(2)</script>'], 'style' => [], 'children' => []]];
+$richHtml = DocumentRenderer::render($richDocument);
+T::contains($richHtml, '<strong>Bold copy</strong>', 'rich text formatting is retained');
+T::contains($richHtml, 'href="/courses"', 'safe rich text links are retained');
+T::lacks($richHtml, 'onclick', 'rich text event handlers are stripped');
+T::lacks($richHtml, 'javascript:', 'unsafe rich text links are stripped');
+T::lacks($richHtml, '<script>', 'rich text script elements are stripped');
+T::contains($richHtml, '--ssp-builder-color-brand:#0C086B', 'site theme tokens are exposed to the rendered document');
 $emptyService = new PageService();
 $emptyService->publish($emptyPage, $sharedUserId);
 $emptyPublished = $emptyService->findPublished('empty-visual');
