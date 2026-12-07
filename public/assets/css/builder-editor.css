@@ -54,3 +54,5 @@ html[data-theme="dark"] .inspector-field input,html[data-theme="dark"] .inspecto
 .builder-media-upload{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:9px 12px;border:1px solid var(--navy);background:#0c086b0d;color:var(--navy);font-size:11px;font-weight:700;cursor:pointer}.builder-media-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 
 .builder-gallery-editor{padding:12px 0}.builder-gallery-editor h4{margin:0 0 10px;font-size:11px;color:var(--ink)}.builder-gallery-item{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:8px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line)}.builder-gallery-item>img{width:76px;height:64px;object-fit:cover;background:var(--wash)}.builder-gallery-fields{min-width:0}.builder-gallery-fields .inspector-field{margin-bottom:7px}.builder-gallery-item>button{border:0;background:transparent;color:#b42318;font-size:10px;padding:7px 2px;cursor:pointer}
+
+.builder-media-item video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--wash)}
