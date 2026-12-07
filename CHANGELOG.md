@@ -14,6 +14,7 @@
 - Added an explicit Save action and made Publish wait for any outstanding draft save.
 - Added a revision-history panel and server-side restore action; restoring an older version creates a new revision rather than erasing later history.
 - Added floating selection actions for duplicate/delete, plus visual alignment, spacing distribution, line-height, visibility and layer-order controls.
+- Reworked the workspace into a Wix-style three-part layout: tool rail, left insert/site panels, live canvas and a dedicated right-side contextual design inspector (which moves below the canvas on mobile).
 - Added an in-editor site page navigator and quick page creation that opens the new page directly in the visual editor.
 - Added page title, URL and SEO metadata editing directly inside the visual editor.
 - Added a reusable section library: administrators can save complete visual sections, insert them on other pages with fresh node identities, and manage saved sections without changing existing page copies.
