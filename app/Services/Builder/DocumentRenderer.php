@@ -96,7 +96,7 @@ final class DocumentRenderer
                     $items .= '<figure><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($item['alt'] ?? '')) . '" loading="lazy" decoding="async" style="width:100%;height:auto"><figcaption>' . self::escape((string) ($item['caption'] ?? '')) . '</figcaption></figure>';
                 }
                 $columns = max(1, min(8, (int) ($props['columns'] ?? 3)));
-                return '<div' . $attrs . ' style="display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:16px">' . $items . '</div>';
+                return '<div' . $attrs . ' style="' . self::escape(trim('display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:16px;' . $desktop, ';')) . '">' . $items . '</div>';
             case 'video':
                 $src = self::safeUrl((string) ($props['src'] ?? ''));
                 if ($src === '') return '';
@@ -122,7 +122,7 @@ final class DocumentRenderer
                         $legacyContent = json_decode($shared['content_json'], true) ?: $legacyContent;
                     }
                 }
-                return BlockRenderer::render([['id' => 0, 'type' => $legacyType, 'content' => $legacyContent]], false);
+                return '<div' . $styledAttrs . '>' . BlockRenderer::render([['id' => 0, 'type' => $legacyType, 'content' => $legacyContent]], false) . '</div>';
             default:
                 return '';
         }
