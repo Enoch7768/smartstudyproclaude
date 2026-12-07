@@ -30,6 +30,9 @@ T::eq(DocumentSchema::validate($document), [], 'drag and resize dimensions are a
 $visualDesign = $document;
 $visualDesign['nodes'][0]['style']['desktop'] = ['width' => 'fit-content', 'fontSize' => 22, 'fontWeight' => 700, 'textAlign' => 'center', 'padding' => 28, 'borderRadius' => 8, 'backgroundColor' => '#0C086B'];
 T::eq(DocumentSchema::validate($visualDesign), [], 'visual design choices are accepted by the page engine');
+$themeDriven = $visualDesign;
+$themeDriven['nodes'][0]['style']['desktop']['backgroundColor'] = 'var(--ssp-builder-color-brand,#0C086B)';
+T::eq(DocumentSchema::validate($themeDriven), [], 'theme token references are accepted in element design styles');
 $unsafe = $document;
 $unsafe['nodes'][0]['style']['desktop']['width'] = 'url(javascript:alert(1))';
 T::ok(DocumentSchema::validate($unsafe) !== [], 'unsafe resize values are rejected by the document schema');
