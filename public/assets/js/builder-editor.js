@@ -1,7 +1,7 @@
 const root=document.querySelector('[data-builder-editor]');
 if(root){
 const pageId=Number(root.dataset.pageId),url=root.dataset.documentUrl,frame=root.querySelector('[data-canvas]'),frameWrap=root.querySelector('[data-frame-wrap]'),tree=root.querySelector('[data-layer-tree]'),status=root.querySelector('[data-builder-save-state]'),selectionLabel=root.querySelector('[data-selection-label]'),inspector=root.querySelector('[data-editor-inspector]'),inspectorEmpty=root.querySelector('[data-inspector-empty]'),csrf=root.querySelector('[data-builder-csrf] input[name="_csrf"]')?.value||'',initial=JSON.parse(document.querySelector('#builder-state')?.textContent||'{}'),blockTypes=JSON.parse(document.querySelector('#builder-block-types')?.textContent||'{}');
-const copy=v=>JSON.parse(JSON.stringify(v)),labels={section:'Section',container:'Container',grid:'Grid',stack:'Stack',heading:'Heading',text:'Text',button:'Button',image:'Image',gallery:'Gallery',video:'Video',nav:'Navigation',form:'Form','product-grid':'Product grid',repeater:'Repeater','legacy-block':'Imported section'},containers=['section','container','grid','stack','repeater'];
+const copy=v=>JSON.parse(JSON.stringify(v)),labels={section:'Section',container:'Container',grid:'Grid',stack:'Stack',heading:'Heading',text:'Text',button:'Button',image:'Image',gallery:'Gallery',video:'Video',nav:'Navigation',form:'Form','product-grid':'Product grid',repeater:'Repeater',spacer:'Spacer',divider:'Divider',shape:'Shape','legacy-block':'Imported section'},containers=['section','container','grid','stack','repeater'];
 let doc=initial.document||{schema_version:1,page_id:pageId,revision:0,theme:{tokens:{}},nodes:[]},revision=Number(initial.revision||0),selected=null,commands=[],cursor=0,dirty=false,saving=false,blocked=false,timer=null,breakpoint='desktop';
 const setStatus=(s,error=false)=>{status.textContent=s;status.classList.toggle('error',error)},makeId=()=> 'node_'+Math.random().toString(36).slice(2,10);
 const find=(nodes,key)=>{for(const n of nodes){if(n.id===key)return n;const f=find(n.children||[],key);if(f)return f}return null};
@@ -52,6 +52,9 @@ const fieldsFor=n=>{const t=n.type;
  if(t==='nav')return [prop('Accessibility label','label'),prop('Menu layout','orientation','select',[['horizontal','Horizontal'],['vertical','Vertical']])];
  if(t==='product-grid')return [prop('Section title','title'),prop('Number of products','limit','select',[[4,'4 products'],[6,'6 products'],[8,'8 products'],[12,'12 products']]),prop('Columns','columns','select',[[2,'2 columns'],[3,'3 columns'],[4,'4 columns']])];
  if(t==='repeater')return [prop('Empty message','emptyText')];
+ if(t==='spacer')return [prop('Space height','height','number')];
+ if(t==='divider')return [prop('Direction','orientation','select',[['horizontal','Horizontal'],['vertical','Vertical']])];
+ if(t==='shape')return [prop('Shape','shape','select',[['rectangle','Rectangle'],['circle','Circle'],['pill','Pill']])];
  return [];
 };
 const makeField=(field,value,handler)=>{const wrap=document.createElement('label');wrap.className='inspector-field';const caption=document.createElement('span');caption.textContent=field.label;wrap.append(caption);let input;
@@ -132,6 +135,9 @@ const defaults=type=>{const n={id:makeId(),type,props:{},style:{desktop:{},table
  if(type==='form')n.props={formId:0,title:'Contact us',submitLabel:'Send message'};
  if(type==='product-grid')n.props={collectionId:0,limit:8,columns:3,title:'Featured resources'};
  if(type==='repeater')n.props={source:'',limit:4,emptyText:'No items to show'};
+ if(type==='spacer'){n.props={height:40};n.style.desktop={height:40}}
+ if(type==='divider'){n.props={orientation:'horizontal'};n.style.desktop={borderWidth:1,borderStyle:'solid',borderColor:'#D8DEE9',marginTop:16,marginBottom:16}}
+ if(type==='shape'){n.props={shape:'rectangle',label:'Decorative shape'};n.style.desktop={width:160,height:100,backgroundColor:'#E66A00',borderRadius:8}}
  return n;
 };
 const visualNode=(type,props={},desktop={},tablet={},mobile={},children=[])=>({id:makeId(),type,props,style:{desktop,tablet,mobile},children});
