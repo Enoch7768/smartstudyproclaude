@@ -18,6 +18,7 @@ $navGroups = [
     'Content & Insights' => [
         ['/admin/pages', 'Pages', 'file', false],
         ['/admin/storefront', 'Storefront', 'layout', false],
+        ['/admin/collections', 'Collections', 'database', false],
         ['/admin/form-submissions', 'Form submissions', 'inbox', false],
         ['/admin/media', 'Media', 'image', false],
         ['/admin/reports', 'Reports', 'chart', false],
