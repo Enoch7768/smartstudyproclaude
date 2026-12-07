@@ -39,11 +39,12 @@ final class HomeController extends Controller
     {
         $content = $pages->publishedContent($page);
         $blocks = $content['blocks'] ?? [];
+        $document = $content['document'] ?? null;
         page_title($content['seo_title'] ?: ($page['page_type'] === 'home' ? '' : $content['title']));
         if (!empty($content['seo_description'])) {
             View::set('description', $content['seo_description']);
         }
-        return $this->view('public/page', ['title' => $content['title'], 'description' => (string) ($content['seo_description'] ?? ''), 'blocks' => $blocks, 'isHome' => $page['page_type'] === 'home']);
+        return $this->view('public/page', ['title' => $content['title'], 'description' => (string) ($content['seo_description'] ?? ''), 'blocks' => $blocks, 'document' => $document, 'isHome' => $page['page_type'] === 'home']);
     }
 
     public function contact(Request $r): Response
