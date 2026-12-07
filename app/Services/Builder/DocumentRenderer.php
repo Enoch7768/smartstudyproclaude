@@ -175,11 +175,11 @@ final class DocumentRenderer
                 $grid = self::collection('products', $count, $columns, (string) ($node['id'] ?? 'products'), $responsive, 'New resources will appear here soon.', (string) ($props['collectionId'] ?? ''));
                 return '<section' . $styledAttrs . '>' . ($title !== '' ? '<h2>' . self::escape($title) . '</h2>' : '') . $grid . '</section>';
             case 'repeater':
-                $source = in_array($props['source'] ?? 'products', ['products', 'courses'], true) ? (string) ($props['source'] ?? 'products') : 'products';
+                $source = in_array($props['source'] ?? 'products', ['products', 'courses', 'collection'], true) ? (string) ($props['source'] ?? 'products') : 'products';
                 $count = max(1, min(12, (int) ($props['limit'] ?? 6)));
                 $columns = max(1, min(4, (int) ($props['columns'] ?? 3)));
                 $empty = trim((string) ($props['emptyText'] ?? ''));
-                return '<div' . $styledAttrs . '>' . self::collection($source, $count, $columns, (string) ($node['id'] ?? 'repeater'), $responsive, $empty !== '' ? $empty : 'Nothing to show yet.') . '</div>';
+                return '<div' . $styledAttrs . '>' . self::collection($source, $count, $columns, (string) ($node['id'] ?? 'repeater'), $responsive, $empty !== '' ? $empty : 'Nothing to show yet.', '', (int) ($props['collectionId'] ?? 0)) . '</div>';
             case 'spacer':
                 $height = self::dimension($props['height'] ?? 40) ?: '40px';
                 return '<div' . $attrs . ' aria-hidden="true" style="height:' . self::escape($height) . ';' . self::escape($desktop) . '"></div>';
@@ -272,8 +272,26 @@ final class DocumentRenderer
         return $html . '</div>';
     }
 
-    private static function collection(string $source, int $limit, int $columns, string $nodeId, array &$responsive, string $emptyText, string $category = ''): string
+    private static function collection(string $source, int $limit, int $columns, string $nodeId, array &$responsive, string $emptyText, string $category = '', int $collectionId = 0): string
     {
+        if ($source === 'collection') {
+            $collection = (new \\App\\Services\\ContentCollectionService())->find($collectionId);
+            $items = $collection && $collection['status'] === 'published'
+                ? (new \\App\\Services\\ContentCollectionService())->publishedItems($collectionId, $limit)
+                : [];
+            if (!$items) return '<p class="muted">' . self::escape($emptyText) . '</p>';
+            $cards = '';
+            foreach ($items as $item) {
+                $url = '/collections/' . rawurlencode((string) $collection['slug']) . '/' . rawurlencode((string) $item['slug']);
+                $cards .= '<article class="card ssp-collection-card"><h3><a href="' . self::escape($url) . '">' . self::escape((string) $item['title']) . '</a></h3>';
+                if ((string) ($item['summary'] ?? '') !== '') $cards .= '<p>' . self::escape((string) $item['summary']) . '</p>';
+                $cards .= '<a class="btn btn-sm" href="' . self::escape($url) . '">Read more ' . icon('arrow') . '</a></article>';
+            }
+            $class = 'ssp-builder-collection-' . self::classToken($nodeId);
+            $responsive[] = '@media(max-width:900px){.' . $class . '{grid-template-columns:repeat(2,minmax(0,1fr))!important}}';
+            $responsive[] = '@media(max-width:600px){.' . $class . '{grid-template-columns:1fr!important}}';
+            return '<div class="grid ' . self::escape($class) . '" style="display:grid;grid-template-columns:repeat(' . max(1, min(4, $columns)) . ',minmax(0,1fr));gap:1.25rem">' . $cards . '</div>';
+        }
         if ($source === 'courses') {
             $items = (new \App\Services\CourseService())->catalogue([], 1, $limit, true)['items'] ?? [];
             $partial = 'components/course-card';
