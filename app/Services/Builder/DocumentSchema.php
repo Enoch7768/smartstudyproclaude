@@ -9,7 +9,7 @@ final class DocumentSchema
     public const VERSION = 1;
     public const NODE_TYPES = [
         'section', 'container', 'grid', 'stack', 'text', 'heading', 'button',
-        'image', 'gallery', 'video', 'form', 'nav', 'product-grid', 'repeater',
+        'image', 'gallery', 'video', 'form', 'nav', 'product-grid', 'repeater', 'legacy-block',
     ];
 
     private const PROP_KEYS = [
@@ -27,6 +27,7 @@ final class DocumentSchema
         'nav' => ['menuId', 'orientation', 'label'],
         'product-grid' => ['collectionId', 'limit', 'columns', 'title'],
         'repeater' => ['source', 'limit', 'emptyText'],
+        'legacy-block' => ['blockType', 'content'],
     ];
 
     private const STYLE_KEYS = [
@@ -154,6 +155,18 @@ final class DocumentSchema
                 $errors[] = $path . '.props contains unsupported properties.';
             }
             self::validateValues($props, $path . '.props', $errors);
+            if ($type === 'legacy-block') {
+                $legacyType = $props['blockType'] ?? '';
+                $legacyContent = $props['content'] ?? null;
+                if (!is_string($legacyType) || !\\App\\Services\\BlockRegistry::exists($legacyType) || !is_array($legacyContent)) {
+                    $errors[] = $path . ' contains an invalid legacy CMS block.';
+                } else {
+                    [, $legacyErrors] = \\App\\Services\\BlockRegistry::sanitize($legacyType, $legacyContent);
+                    if ($legacyErrors) {
+                        $errors[] = $path . ' contains invalid legacy CMS content.';
+                    }
+                }
+            }
             if ($type === 'heading' && isset($props['level']) && !in_array($props['level'], [1, 2, 3, 4, 5, 6], true)) {
                 $errors[] = $path . ' heading level must be between 1 and 6.';
             }
