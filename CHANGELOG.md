@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Visual-first page editing
+- Replaced the raw CSS-property inspector with administrator-facing visual design controls for colour, typography, alignment, spacing, corners and element width.
+- Added direct double-click editing for heading and paragraph content on the page canvas, with plain-text paste handling and autosaved document history.
+- Renamed the inspector to Design and updated canvas guidance around dragging, placing and editing page content.
+- Kept responsive breakpoint selection, drag-to-reorder, drag-to-insert, resize handles, snapping, undo/redo and revision-aware autosave connected to the same document model.
+
+
 ### Visual builder canvas rendering fix
 - Replaced the imported-CMS text placeholders with server-rendered SmartStudyPro sections inside the same-origin editor canvas.
 - Reused the existing CMS block renderer for hero, features, testimonials, formats, courses, products, CTA and other imported section types instead of duplicating their templates in JavaScript.
