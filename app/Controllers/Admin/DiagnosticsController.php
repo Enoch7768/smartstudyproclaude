@@ -85,7 +85,7 @@ final class DiagnosticsController extends Controller
             $p = config('storage.path') . '/' . $d;
             $add('Storage: ' . $d, is_dir($p) && is_writable($p), is_writable($p) ? 'Writable' : 'Not writable');
         }
-        foreach (['pdo_sqlite', 'mbstring', 'curl', 'fileinfo', 'openssl'] as $ext) {
+        foreach (['pdo_sqlite', 'mbstring', 'curl', 'fileinfo', 'openssl', 'sodium', 'simplexml'] as $ext) {
             $add('PHP extension: ' . $ext, extension_loaded($ext), extension_loaded($ext) ? 'Loaded' : 'Missing');
         }
         $add('HTTPS configured', str_starts_with((string) config('app.url'), 'https://') || config('app.env') !== 'production', (string) config('app.url'));

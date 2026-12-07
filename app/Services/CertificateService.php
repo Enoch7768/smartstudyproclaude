@@ -51,11 +51,11 @@ final class CertificateService
     public function verify(string $number): ?array
     {
         $row = db()->one('SELECT certificate_number, course_title_snapshot, student_name_snapshot, issued_at, revoked_at, signature_payload, signature, signature_key_id FROM certificates WHERE certificate_number = ?', [strtoupper(trim($number))]);
-        if (!$row) {
-            return null;
-        }
+        if (!$row) return null;
+        $signaturePresent = !empty($row['signature_payload']) && !empty($row['signature']) && !empty($row['signature_key_id']);
+        $verificationAvailable = !$signaturePresent || (function_exists('sodium_crypto_sign_verify_detached') && defined('SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES') && defined('SODIUM_CRYPTO_SIGN_BYTES'));
         $signatureValid = null;
-        if (!empty($row['signature_payload']) && !empty($row['signature']) && !empty($row['signature_key_id'])) {
+        if ($signaturePresent && $verificationAvailable) {
             $keyring = config('certificate.public_keys', []);
             $public = is_array($keyring) ? base64_decode((string) ($keyring[$row['signature_key_id']] ?? ''), true) : false;
             $signature = base64_decode($row['signature'], true);
@@ -74,10 +74,10 @@ final class CertificateService
             'issued_at' => $row['issued_at'],
             'revoked' => $row['revoked_at'] !== null,
             'signature_valid' => $signatureValid,
+            'signature_verification_available' => $verificationAvailable,
             'signature_key_id' => $row['signature_key_id'],
         ];
     }
-
     public function revoke(int $id): void
     {
         db()->update('certificates', ['revoked_at' => Clock::nowUtc()], 'id = ? AND revoked_at IS NULL', [$id]);

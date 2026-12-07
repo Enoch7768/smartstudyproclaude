@@ -31,8 +31,9 @@ final class Money
     public static function toMinor(string|int|float $amount, string $currency): int
     {
         $exp = self::exponent($currency);
-        $clean = preg_replace('/[^0-9.\-]/', '', str_replace(',', '', (string) $amount)) ?? '0';
-        if ($clean === '' || $clean === '-' || $clean === '.') {
+        $raw = trim((string) $amount);
+        $clean = str_replace(',', '', $raw);
+        if (!preg_match('/^-?\d+(?:\.\d+)?$/', $clean)) {
             return 0;
         }
         return (int) round(((float) $clean) * (10 ** $exp));

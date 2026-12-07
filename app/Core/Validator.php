@@ -80,7 +80,7 @@ final class Validator
             case 'int':
                 return filter_var($value, FILTER_VALIDATE_INT) !== false ? null : $label . ' must be a whole number.';
             case 'numeric':
-                return is_numeric($value) ? null : $label . ' must be a number.';
+                return preg_match('/^-?\\d+(?:\\.\\d+)?$/', trim((string) $value)) ? null : $label . ' must be a number.';
             case 'min':
                 if ($numeric) {
                     return (float) $value >= (float) $arg ? null : $label . ' must be at least ' . $arg . '.';

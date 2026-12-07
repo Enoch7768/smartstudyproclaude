@@ -10,6 +10,7 @@ T::eq(Money::format(1500000, 'UGX'), 'UGX 1,500,000', 'UGX has no decimals');
 T::eq(Money::format(1250, 'USD'), '$12.50', 'USD formats with 2 decimals');
 T::eq(Money::toMinor('12.50', 'USD'), 1250, 'USD decimal to minor units');
 T::eq(Money::toMinor('15,000', 'UGX'), 15000, 'UGX comma input to minor units');
+T::eq(Money::toMinor('1e3', 'UGX'), 0, 'scientific notation is not accepted as a money amount');
 T::eq(Money::toDecimal(1250, 'USD'), '12.50', 'minor to gateway decimal string');
 T::eq(Money::toDecimal(15000, 'UGX'), '15000', 'UGX gateway string has no decimals');
 
@@ -23,6 +24,7 @@ T::contains($html, 'href="https://example.com" rel="noopener noreferrer"', 'mark
 
 $v = Validator::make(['email' => 'nope', 'age' => 'x', 'n' => '5'], ['email' => 'required|email', 'age' => 'required|int', 'n' => 'required|int|min:10']);
 T::ok($v->fails() && isset($v->errors()['email'], $v->errors()['age'], $v->errors()['n']), 'validator reports each failing field');
+T::ok(Validator::make(['price' => '1e3'], ['price' => 'required|numeric'])->fails(), 'numeric validation rejects scientific notation');
 
 [$clean, $errors] = BlockRegistry::sanitize('cta', ['heading' => 'Hi', 'button_label' => 'Go', 'button_url' => 'javascript:alert(1)']);
 T::ok(isset($errors['button_url']), 'block registry rejects javascript: link');
