@@ -64,7 +64,7 @@ final class PublishedPageService
     private static function hasLiveBindings(array $snapshot): bool
     {
         foreach ((array) ($snapshot['blocks'] ?? []) as $block) {
-            if (!empty($block['reusable_id']) || in_array((string) ($block['type'] ?? ''), ['products', 'courses'], true)) {
+            if (!empty($block['reusable_id']) || in_array((string) ($block['type'] ?? ''), ['products', 'courses', 'contact'], true)) {
                 return true;
             }
         }
@@ -73,8 +73,8 @@ final class PublishedPageService
                 if (!is_array($node)) continue;
                 $type = (string) ($node['type'] ?? '');
                 $props = (array) ($node['props'] ?? []);
-                if ($type === 'product-grid'
-                    || ($type === 'legacy-block' && (!empty($props['reusableId']) || in_array((string) ($props['blockType'] ?? ''), ['products', 'courses'], true)))) {
+                if (in_array($type, ['product-grid', 'repeater', 'nav', 'form'], true)
+                    || ($type === 'legacy-block' && (!empty($props['reusableId']) || in_array((string) ($props['blockType'] ?? ''), ['products', 'courses', 'contact'], true)))) {
                     return true;
                 }
                 if ($scan((array) ($node['children'] ?? []))) return true;
