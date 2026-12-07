@@ -1,5 +1,6 @@
 <?php
 use App\Services\BlockRenderer;
+use App\Services\Builder\DocumentRenderer;
 $first = $blocks[0]['type'] ?? '';
 if (!empty($isHome) || $first === 'hero'):
 else: ?>
