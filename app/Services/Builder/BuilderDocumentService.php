@@ -153,7 +153,7 @@ final class BuilderDocumentService
             $nodes[] = [
                 'id' => 'legacy_' . $legacyId,
                 'type' => 'legacy-block',
-                'props' => ['blockType' => $type, 'content' => $content],
+                'props' => ['blockType' => $type, 'content' => $content, 'reusableId' => !empty($block['reusable_id']) ? (int) $block['reusable_id'] : null],
                 'style' => [],
                 'children' => [],
             ];
