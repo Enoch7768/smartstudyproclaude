@@ -21,6 +21,7 @@ T::ok(str_contains($editor->body, 'data-builder-history'), 'editor exposes page 
 T::ok(str_contains($editor->body, 'data-builder-components'), 'editor exposes the reusable section library');
 T::ok(str_contains($editor->body, 'builder-add-page'), 'editor includes a quick page creation form');
 T::ok(str_contains($editor->body, 'Website pages'), 'editor includes the site page navigator');
+T::ok(str_contains($editor->body, 'Search description'), 'editor exposes page SEO settings without leaving the builder');
 T::eq($admin->get('/admin/builder/pages/' . $pageId . '/revisions')->status, 200, 'administrator can load visual page history');
 T::ok(str_contains($editor->body, 'data-media-picker'), 'editor exposes an integrated media picker');
 T::ok(str_contains($editor->body, 'builder-block-types'), 'editor receives the existing CMS section field schemas for inline editing');
