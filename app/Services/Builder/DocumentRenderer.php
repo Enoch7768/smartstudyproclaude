@@ -74,10 +74,22 @@ final class DocumentRenderer
             case 'grid':
                 $columns = max(1, min(12, (int) ($props['columns'] ?? 2)));
                 $gap = self::dimension($props['gap'] ?? '24px') ?: '24px';
+                $classSelector = '.' . str_replace(' ', '.', $class);
+                $tabletStyle = (array) ($node['style']['tablet'] ?? []);
+                $mobileStyle = (array) ($node['style']['mobile'] ?? []);
+                if (!array_key_exists('gridTemplateColumns', $tabletStyle)) {
+                    $responsive[] = '@media (max-width:1024px){' . $classSelector . '{grid-template-columns:repeat(' . min(2, $columns) . ',minmax(0,1fr))!important}}';
+                }
+                if (!array_key_exists('gridTemplateColumns', $mobileStyle)) {
+                    $responsive[] = '@media (max-width:640px){' . $classSelector . '{grid-template-columns:1fr!important}}';
+                }
                 return '<div' . $attrs . ' style="' . self::escape(trim('display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:' . $gap . ';' . $desktop, ';')) . '">' . $inner . '</div>';
             case 'stack':
                 $direction = ($props['direction'] ?? 'vertical') === 'horizontal' ? 'row' : 'column';
                 $gap = self::dimension($props['gap'] ?? '16px') ?: '16px';
+                if ($direction === 'row' && !array_key_exists('flexDirection', (array) ($node['style']['mobile'] ?? []))) {
+                    $responsive[] = '@media (max-width:640px){.' . str_replace(' ', '.', $class) . '{flex-direction:column!important}}';
+                }
                 return '<div' . $attrs . ' style="' . self::escape(trim('display:flex;flex-direction:' . $direction . ';gap:' . $gap . ';' . $desktop, ';')) . '">' . $inner . '</div>';
             case 'heading':
                 $level = max(1, min(6, (int) ($props['level'] ?? 2)));
@@ -103,6 +115,15 @@ final class DocumentRenderer
                     $items .= '<figure><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($item['alt'] ?? '')) . '" loading="lazy" decoding="async" style="width:100%;height:auto"><figcaption>' . self::escape((string) ($item['caption'] ?? '')) . '</figcaption></figure>';
                 }
                 $columns = max(1, min(8, (int) ($props['columns'] ?? 3)));
+                $classSelector = '.' . str_replace(' ', '.', $class);
+                $tabletStyle = (array) ($node['style']['tablet'] ?? []);
+                $mobileStyle = (array) ($node['style']['mobile'] ?? []);
+                if (!array_key_exists('gridTemplateColumns', $tabletStyle)) {
+                    $responsive[] = '@media (max-width:1024px){' . $classSelector . '{grid-template-columns:repeat(' . min(2, $columns) . ',minmax(0,1fr))!important}}';
+                }
+                if (!array_key_exists('gridTemplateColumns', $mobileStyle)) {
+                    $responsive[] = '@media (max-width:640px){' . $classSelector . '{grid-template-columns:1fr!important}}';
+                }
                 return '<div' . $attrs . ' style="' . self::escape(trim('display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:16px;' . $desktop, ';')) . '">' . $items . '</div>';
             case 'video':
                 $src = self::safeUrl((string) ($props['src'] ?? ''));
