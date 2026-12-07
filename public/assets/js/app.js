@@ -269,7 +269,7 @@
           if (pageType === 'catalogue') {
             section.style.order = String(index);
           } else {
-            section.style.gridRow = pageType === 'product' && key === 'purchase' ? (index + 1) + ' / span 2' : String(index + 1);
+            section.style.gridRow = pageType === 'product' && key === 'purchase' ? (index + 1) + ' / span 2' : (pageType === 'course' && key === 'enrollment' ? '1 / span 6' : String(index + 1));
             if (pageType === 'course') section.style.gridColumn = key === 'enrollment' ? '2' : '1';
           }
           container.appendChild(section);
