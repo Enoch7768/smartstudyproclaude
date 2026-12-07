@@ -24,7 +24,7 @@ final class DocumentSchema
         'gallery' => ['items', 'columns', 'gap'],
         'video' => ['src', 'poster', 'title', 'provider'],
         'form' => ['formId', 'title', 'submitLabel'],
-        'nav' => ['menuId', 'orientation', 'label', 'primary'],
+        'nav' => ['menuId', 'orientation', 'label', 'primary', 'items'],
         'product-grid' => ['collectionId', 'limit', 'columns', 'title'],
         'repeater' => ['source', 'limit', 'columns', 'emptyText'],
         'spacer' => ['height'],
@@ -176,6 +176,20 @@ final class DocumentSchema
                 }
             }
             if ($type === 'nav' && isset($props['primary']) && !is_bool($props['primary'])) $errors[] = $path . ' has an invalid primary navigation setting.';
+            if ($type === 'nav' && isset($props['items'])) {
+                if (!is_array($props['items']) || !array_is_list($props['items']) || count($props['items']) > 20) {
+                    $errors[] = $path . ' has an invalid navigation item list.';
+                } else {
+                    foreach ($props['items'] as $item) {
+                        if (!is_array($item) || array_diff(array_keys($item), ['label', 'url'])
+                            || !is_string($item['label'] ?? null) || trim($item['label']) === '' || mb_strlen($item['label']) > 40
+                            || !is_string($item['url'] ?? null) || mb_strlen($item['url']) > 220 || !\App\Services\SettingsService::validNavUrl($item['url'])) {
+                            $errors[] = $path . ' contains an invalid navigation item.';
+                            break;
+                        }
+                    }
+                }
+            }
             if ($type === 'site-actions') {
                 foreach (['showThemeToggle', 'showCart', 'showAccount', 'showCta', 'showMobileMenu'] as $key) if (isset($props[$key]) && !is_bool($props[$key])) $errors[] = $path . ' has an invalid site action setting.';
                 if (isset($props['ctaUrl']) && (!is_string($props['ctaUrl']) || !self::safeUrl($props['ctaUrl']))) $errors[] = $path . ' has an unsafe call-to-action link.';
