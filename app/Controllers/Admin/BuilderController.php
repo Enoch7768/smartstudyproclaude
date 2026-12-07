@@ -76,7 +76,7 @@ final class BuilderController extends Controller
                     'type' => 'section',
                     'props' => ['label' => 'Site header', 'tag' => 'header', 'ariaLabel' => 'Site header'],
                     'style' => [
-                        'desktop' => ['position' => 'sticky', 'top' => '0', 'zIndex' => 100, 'backgroundColor' => 'var(--surface)', 'color' => 'var(--text)', 'paddingTop' => '12px', 'paddingBottom' => '12px', 'borderWidth' => '1px', 'borderStyle' => 'solid', 'borderColor' => 'var(--border)'],
+                        'desktop' => ['position' => 'sticky', 'top' => '0', 'zIndex' => 100, 'backgroundColor' => 'var(--surface)', 'color' => 'var(--ink)', 'paddingTop' => '12px', 'paddingBottom' => '12px', 'borderWidth' => '1px', 'borderStyle' => 'solid', 'borderColor' => 'var(--line)'],
                         'tablet' => [],
                         'mobile' => [],
                     ],
@@ -107,7 +107,7 @@ final class BuilderController extends Controller
                 'id' => 'site-footer',
                 'type' => 'section',
                 'props' => ['label' => 'Site footer', 'tag' => 'footer', 'ariaLabel' => 'Site footer'],
-                'style' => ['desktop' => ['backgroundColor' => 'var(--brand)', 'color' => 'var(--on-primary)', 'paddingTop' => '52px', 'paddingBottom' => '28px', 'paddingLeft' => '24px', 'paddingRight' => '24px'], 'tablet' => ['paddingTop' => '44px'], 'mobile' => ['paddingTop' => '36px', 'paddingLeft' => '20px', 'paddingRight' => '20px']],
+                'style' => ['desktop' => ['backgroundColor' => 'var(--primary)', 'color' => 'var(--on-primary)', 'paddingTop' => '52px', 'paddingBottom' => '28px', 'paddingLeft' => '24px', 'paddingRight' => '24px'], 'tablet' => ['paddingTop' => '44px'], 'mobile' => ['paddingTop' => '36px', 'paddingLeft' => '20px', 'paddingRight' => '20px']],
                 'children' => [[
                     'id' => 'footer-container',
                     'type' => 'container',
