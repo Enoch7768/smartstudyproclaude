@@ -685,3 +685,7 @@ a:hover { color: var(--accent); }
 
 .credential-check-status.invalid { color:#a12622; background:#fff0ee; border-color:#e8b4ae; }
 .credential-check-status.legacy { color:#75551a; background:#fff8e7; border-color:#e8d5a5; }
+
+.ssp-form-field { margin-bottom: 1rem; }
+.ssp-form-checkbox { display: flex; align-items: center; gap: .65rem; }
+.ssp-form-checkbox input { width: auto; }
