@@ -78,6 +78,8 @@ $student->get('/dashboard/certificates');
 $student->get('/dashboard/notifications');
 $first = (int) db()->value('SELECT id FROM notifications WHERE user_id = ? ORDER BY id LIMIT 1', [$uid]);
 $student->get("/dashboard/notifications/{$first}/open");
+T::eq($student->last->status, 405, "notification read route rejects GET requests");
+$student->post("/dashboard/notifications/{$first}/open");
 T::ok(db()->value('SELECT read_at FROM notifications WHERE id = ?', [$first]) !== null, 'opening a notification marks it read');
 $student->post('/dashboard/notifications/read-all');
 T::eq((int) db()->value('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read_at IS NULL', [$uid]), 0, 'mark all read works');
