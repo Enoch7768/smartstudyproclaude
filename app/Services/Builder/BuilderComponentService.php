@@ -11,7 +11,7 @@ final class BuilderComponentService
 {
     public function list(): array
     {
-        $rows = db()->all('SELECT id, name, component_json, checksum, created_at FROM page_builder_components ORDER BY name COLLATE NOCASE ASC, id DESC LIMIT 100');
+        $rows = db()->all('SELECT id, name, component_json, checksum, created_at FROM page_builder_components ORDER BY name COLLATE NOCASE ASC, id DESC LIMIT 50');
         return array_map(static function (array $row): array {
             $node = hash_equals((string) $row['checksum'], hash('sha256', (string) $row['component_json'])) ? json_decode($row['component_json'], true) : null;
             return [
@@ -40,6 +40,9 @@ final class BuilderComponentService
         $json = json_encode($node, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         if ($json === false) {
             throw new RuntimeException('The section could not be saved.', 422);
+        }
+        if (strlen($json) > 524288) {
+            throw new RuntimeException('A saved section cannot exceed 512 KB.', 422);
         }
         $id = db()->insert('page_builder_components', [
             'name' => $name,
