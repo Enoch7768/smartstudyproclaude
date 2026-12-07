@@ -14,6 +14,7 @@
 - Added a revision-history panel and server-side restore action; restoring an older version creates a new revision rather than erasing later history.
 - Added floating selection actions for duplicate/delete, plus visual alignment, spacing distribution, line-height, visibility and layer-order controls.
 - Added an in-editor site page navigator and quick page creation that opens the new page directly in the visual editor.
+- Added a reusable section library: administrators can save complete visual sections, insert them on other pages with fresh node identities, and manage saved sections without changing existing page copies.
 - Extended focused tests for free positioning, rich-text sanitization, shared theme output and media picker access; no browser acceptance tests added.
 
 ### Visual-first page editing
