@@ -39,7 +39,7 @@ final class AiController extends Controller
 
     public function message(Request $r): Response
     {
-        $data = $r->isJson() ? $r->json() : $r->post;
+        $data = $r->expectsJson() ? $r->json() : $r->post;
         try {
             $res = (new AiService())->ask(
                 (int) $this->user()['id'],
@@ -52,6 +52,7 @@ final class AiController extends Controller
             $status = match (true) {
                 str_contains($message, 'not switched on'), str_contains($message, 'could not answer') => 503,
                 str_contains($message, 'asking quickly'), str_contains($message, 'usage limit') => 429,
+                str_contains($message, 'Conversation not found') => 404,
                 default => 422,
             };
             return $this->json(['success' => false, 'error' => ['message' => $message]], $status);
