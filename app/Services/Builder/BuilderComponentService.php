@@ -11,9 +11,9 @@ final class BuilderComponentService
 {
     public function list(): array
     {
-        $rows = db()->all('SELECT id, name, component_json, created_at FROM page_builder_components ORDER BY name COLLATE NOCASE ASC, id DESC LIMIT 100');
+        $rows = db()->all('SELECT id, name, component_json, checksum, created_at FROM page_builder_components ORDER BY name COLLATE NOCASE ASC, id DESC LIMIT 100');
         return array_map(static function (array $row): array {
-            $node = json_decode($row['component_json'], true);
+            $node = hash_equals((string) $row['checksum'], hash('sha256', (string) $row['component_json'])) ? json_decode($row['component_json'], true) : null;
             return [
                 'id' => (int) $row['id'],
                 'name' => $row['name'],
