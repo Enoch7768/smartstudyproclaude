@@ -9,6 +9,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Services\AuditService;
 use App\Services\BlockRegistry;
+use App\Services\MediaService;
 use App\Services\Builder\BuilderDocumentService;
 use App\Services\Builder\BuilderComponentService;
 use App\Services\Builder\DocumentRenderer;
@@ -92,6 +93,26 @@ final class BuilderController extends Controller
             'url' => '/media/' . $row['public_id'],
         ], $rows);
         return Response::json(['items' => $items]);
+    }
+
+    public function uploadMedia(Request $request): Response
+    {
+        $file = $request->file('file');
+        if (!$file) {
+            return Response::json(['ok' => false, 'message' => 'Choose an image to upload.'], 422);
+        }
+        try {
+            $media = (new MediaService())->fromUpload($file, 'public', auth()->id(), null, ['images']);
+            AuditService::admin('builder.media.upload', 'media', (int) $media['id'], null, ['name' => $media['original_name']]);
+            return Response::json(['ok' => true, 'item' => [
+                'name' => $media['original_name'],
+                'alt' => $media['alt_text'] ?? '',
+                'publicId' => $media['public_id'],
+                'url' => '/media/' . $media['public_id'],
+            ]], 201);
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
     }
 
     public function components(Request $request): Response
