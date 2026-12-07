@@ -20,6 +20,15 @@ final class StorefrontLayoutService
             'purchase' => 'Purchase and access panel',
             'related' => 'Related resources',
         ],
+        'course' => [
+            'cover' => 'Course cover',
+            'description' => 'Course overview',
+            'outcomes' => 'Learning outcomes',
+            'requirements' => 'What students need',
+            'curriculum' => 'Course curriculum',
+            'sessions' => 'Upcoming sessions',
+            'enrollment' => 'Enrollment panel',
+        ],
     ];
 
     public function copy(): array
@@ -72,7 +81,7 @@ final class StorefrontLayoutService
         $visible = is_array($decoded['visible'] ?? null) ? $decoded['visible'] : array_keys($definitions);
         $order = array_values(array_filter($order, fn ($id) => is_string($id) && array_key_exists($id, $definitions)));
         foreach (array_keys($definitions) as $id) if (!in_array($id, $order, true)) $order[] = $id;
-        return array_map(fn ($id) => ['id' => $id, 'label' => $definitions[$id], 'visible' => in_array($id, $visible, true) || ($type === 'product' && $id === 'purchase') || ($type === 'catalogue' && $id === 'results')], $order);
+        return array_map(fn ($id) => ['id' => $id, 'label' => $definitions[$id], 'visible' => in_array($id, $visible, true) || ($type === 'product' && $id === 'purchase') || ($type === 'catalogue' && $id === 'results') || ($type === 'course' && $id === 'enrollment')], $order);
     }
 
     public function save(string $type, array $order, array $visible): void
@@ -94,6 +103,9 @@ final class StorefrontLayoutService
         }
         if ($type === 'catalogue' && !in_array('results', $visible, true)) {
             throw new RuntimeException('Product results must remain available to customers.');
+        }
+        if ($type === 'course' && !in_array('enrollment', $visible, true)) {
+            throw new RuntimeException('The course enrollment panel must remain available to students.');
         }
         $key = 'storefront_' . $type . '_layout';
         $value = json_encode(['order' => $order, 'visible' => $visible], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

@@ -21,8 +21,10 @@ final class StorefrontController extends Controller
         return $this->view('admin/storefront', [
             'catalogueLayout' => $svc->get('catalogue'),
             'productLayout' => $svc->get('product'),
+            'courseLayout' => $svc->get('course'),
             'copy' => $svc->copy(),
             'productPreviewUrl' => ($preview = (new ProductService())->catalogue([], 1, 1)['items'][0] ?? null) ? '/products/' . $preview['slug'] : null,
+            'coursePreviewUrl' => ($previewCourse = (new CourseService())->catalogue([], 1, 1)['items'][0] ?? null) ? '/courses/' . $previewCourse['slug'] : null,
         ], 'admin');
     }
 
@@ -33,6 +35,7 @@ final class StorefrontController extends Controller
             db()->transaction(function () use ($svc, $r) {
                 $svc->save('catalogue', (array) $r->post('catalogue_order', []), (array) $r->post('catalogue_visible', []));
                 $svc->save('product', (array) $r->post('product_order', []), (array) $r->post('product_visible', []));
+                $svc->save('course', (array) $r->post('course_order', []), (array) $r->post('course_visible', []));
                 $svc->saveCopy((array) $r->post('copy', []));
             });
         } catch (RuntimeException $e) {
