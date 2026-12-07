@@ -46,11 +46,16 @@ final class AssessmentController extends Controller
         $questions = db()->all('SELECT * FROM assessment_questions WHERE assessment_id = ? ORDER BY position, id', [$a['id']]);
         $editing = $r->query('question') ? db()->one('SELECT * FROM assessment_questions WHERE id = ? AND assessment_id = ?', [(int) $r->query('question'), $a['id']]) : null;
         page_title('Assessment: ' . $a['title']);
-        return $this->view('admin/assessment', ['a' => $a, 'questions' => $questions, 'editing' => $editing, 'svc' => $svc, 'attempts' => (int) db()->value('SELECT COUNT(*) FROM assessment_attempts WHERE assessment_id = ?', [$a['id'    public function update(Request $r, string $id): Response
+        return $this->view('admin/assessment', ['a' => $a, 'questions' => $questions, 'editing' => $editing, 'svc' => $svc, 'attempts' => (int) db()->value('SELECT COUNT(*) FROM assessment_attempts WHERE assessment_id = ?', [$a['id']])], 'admin');
+    }
+
+    public function update(Request $r, string $id): Response
     {
         $a = db()->one('SELECT * FROM assessments WHERE id = ?', [(int) $id]);
         $v = Validator::make($r->post, self::RULES);
-        if (!$a || $v->fails()) return $this->fail($v->errors(), $r->post, '/admin/assessments/' . $id);
+        if (!$a || $v->fails()) {
+            return $this->fail($v->errors(), $r->post, '/admin/assessments/' . $id);
+        }
         $d = $v->data();
         try {
             db()->transaction(function (Database $db) use ($a, $d): void {
@@ -69,9 +74,6 @@ final class AssessmentController extends Controller
         flash('success', 'Assessment saved.');
         return $this->redirect('/admin/assessments/' . $id);
     }
-ments/' . $id);
-    }
-
     public function status(Request $r, string $id): Response
     {
         $a = db()->one('SELECT * FROM assessments WHERE id = ?', [(int) $id]);
