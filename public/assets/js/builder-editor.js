@@ -49,7 +49,6 @@ const fieldsFor=n=>{const t=n.type;
  if(t==='nav')return [prop('Accessibility label','label'),prop('Menu layout','orientation','select',[['horizontal','Horizontal'],['vertical','Vertical']])];
  if(t==='product-grid')return [prop('Section title','title'),prop('Number of products','limit','select',[[4,'4 products'],[6,'6 products'],[8,'8 products'],[12,'12 products']]),prop('Columns','columns','select',[[2,'2 columns'],[3,'3 columns'],[4,'4 columns']])];
  if(t==='repeater')return [prop('Empty message','emptyText')];
- if(t==='legacy-block')return [prop('Section type','blockType')];
  return [];
 };
 const makeField=(field,value,handler)=>{const wrap=document.createElement('label');wrap.className='inspector-field';const caption=document.createElement('span');caption.textContent=field.label;wrap.append(caption);let input;
@@ -124,6 +123,18 @@ const initFrame=()=>{
  const guides=(el,w,h)=>{d.querySelectorAll('[data-editor-ui="guide"]').forEach(x=>x.remove());const r=el.getBoundingClientRect();if(w!==null){const x=d.createElement('div');x.dataset.editorUi='guide';x.className='builder-snap-guide vertical';x.style.left=(r.left+w+d.defaultView.scrollX)+'px';d.body.append(x)}if(h!==null){const y=d.createElement('div');y.dataset.editorUi='guide';y.className='builder-snap-guide horizontal';y.style.top=(r.top+h+d.defaultView.scrollY)+'px';d.body.append(y)}};
  let dragging=null,dropInfo=null,resizing=null;
  d.body.addEventListener('click',e=>{const el=e.target.closest('[data-node-id]');if(el&&!e.target.closest('[data-editor-ui]')){e.preventDefault();select(el.dataset.nodeId)}});
+ d.body.addEventListener('dblclick',e=>{
+  const el=e.target.closest('[data-node-id]');if(!el||e.target.closest('[data-editor-ui]'))return;
+  const node=find(doc.nodes,el.dataset.nodeId);if(!node||!['heading','text'].includes(node.type))return;
+  e.preventDefault();el.setAttribute('contenteditable','true');el.setAttribute('spellcheck','true');el.focus();
+  const paste=event=>{event.preventDefault();const value=event.clipboardData?.getData('text/plain')||'';d.execCommand('insertText',false,value)};
+  el.addEventListener('paste',paste);
+  el.addEventListener('blur',()=>{
+   el.removeEventListener('paste',paste);el.removeAttribute('contenteditable');
+   const value=(el.innerText||el.textContent||'').replace(/\r/g,'');
+   change('Edit text on page',state=>{const target=find(state.nodes,node.id);if(target){target.props=target.props||{};target.props.text=value}});
+  },{once:true});
+ });
  d.body.addEventListener('pointerdown',e=>{
   const handle=e.target.closest('[data-resize]');
   if(handle){e.preventDefault();e.stopPropagation();const el=handle.closest('[data-node-id]'),r=el.getBoundingClientRect();resizing={el,id:el.dataset.nodeId,dir:handle.dataset.resize,x:e.clientX,y:e.clientY,w:r.width,h:r.height,width:null,height:null};return}
