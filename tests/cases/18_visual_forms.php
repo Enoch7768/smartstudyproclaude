@@ -42,7 +42,7 @@ $invalidChoice['nodes'][0]['props']['fields'][2]['options'] = [];
 T::ok(DocumentSchema::validate($invalidChoice) !== [], 'dropdown fields require a valid choice list');
 
 T::group('Custom content collections');
-$collectionService = new \\App\\Services\\ContentCollectionService();
+$collectionService = new \App\Services\ContentCollectionService();
 $collectionId = $collectionService->create(['name' => 'Study resources', 'slug' => '', 'description' => 'Helpful student resources', 'status' => 'published', 'fields' => []], null);
 $collectionService->saveEntry($collectionId, null, ['title' => 'Science project guide', 'slug' => '', 'summary' => 'A practical guide to planning a science project.', 'status' => 'published', 'fields' => []], null);
 $collectionDocument = DocumentSchema::empty(1);
