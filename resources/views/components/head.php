@@ -17,3 +17,4 @@
 <link rel="stylesheet" href="<?= e(asset('css/interface-states.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/mentor.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/ssp-front.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/builder-render.css')) ?>">
