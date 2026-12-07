@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Wix-style visual editor expansion
+- Added free-position canvas dragging with responsive relative offsets while retaining sibling reordering and nesting.
+- Added direct rich-text formatting for bold, italic, underline and safe links, with server-side allowlist sanitization before publishing.
+- Added a site-wide theme panel for SmartStudyPro colours and typography tokens, applied by the renderer.
+- Added an in-editor public image library picker, with upload and management linked to the existing media manager.
+- Added element duplication and keyboard shortcuts for duplicate and delete.
+- Extended focused tests for free positioning, rich-text sanitization, shared theme output and media picker access; no browser acceptance tests added.
+
 ### Visual-first page editing
 - Replaced the raw CSS-property inspector with administrator-facing visual design controls for colour, typography, alignment, spacing, corners and element width.
 - Added direct double-click editing for heading and paragraph content on the page canvas, with plain-text paste handling and autosaved document history.
