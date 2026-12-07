@@ -142,6 +142,23 @@ final class DocumentRenderer
         return implode(';', $out);
     }
 
+    private static function richText(mixed $html, string $fallback): string
+    {
+        $html = is_string($html) && $html !== '' ? $html : nl2br(self::escape($fallback));
+        $html = strip_tags($html, '<strong><b><em><i><u><s><br><a>');
+        return preg_replace_callback('/<\\/?(strong|b|em|i|u|s|br|a)\\b[^>]*>/i', static function (array $match): string {
+            $tag = strtolower($match[1]);
+            if (str_starts_with($match[0], '</')) return '</' . $tag . '>';
+            if ($tag === 'br') return '<br>';
+            if ($tag !== 'a') return '<' . $tag . '>';
+            if (preg_match('/href\\s*=\\s*(["\\\'])(.*?)\\1/i', $match[0], $href)) {
+                $url = self::safeUrl(html_entity_decode($href[2], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                if ($url !== '') return '<a href="' . self::escape($url) . '" rel="noopener noreferrer">';
+            }
+            return '<a>';
+        }, $html) ?? self::escape($fallback);
+    }
+
     private static function dimension(mixed $value): string
     {
         if (is_int($value) || is_float($value)) return abs($value) <= 100000 ? $value . 'px' : '';
