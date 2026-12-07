@@ -43,7 +43,9 @@ final class BaseSeeder
             $pages->publish($id, null);
             $created[] = $slug;
         }
-        self::removeDefaultFormatsPage($pages);
+        if (self::removeDefaultFormatsPage($pages)) {
+            $created[] = 'learning-formats (removed)';
+        }
         return $created;
     }
 
@@ -81,31 +83,32 @@ final class BaseSeeder
         return $changed;
     }
 
-    private static function removeDefaultFormatsPage(PageService $pages): void
+    private static function removeDefaultFormatsPage(PageService $pages): bool
     {
         $page = db()->one("SELECT * FROM pages WHERE slug = 'learning-formats' AND page_type = 'page'");
         if (!$page) {
-            return;
+            return false;
         }
         $snapshot = $pages->publishedContent($page);
         $blocks = $snapshot['blocks'] ?? [];
         if (count($blocks) !== 2 || ($blocks[0]['type'] ?? '') !== 'formats' || ($blocks[0]['content']['heading'] ?? '') !== 'Choose how you learn' || ($blocks[1]['type'] ?? '') !== 'text' || ($blocks[1]['content']['heading'] ?? '') !== 'Good to know') {
-            return;
+            return false;
         }
         $draft = $pages->draftForRender((int) $page['id']);
         if (count($draft) < 2 || count($draft) > 3) {
-            return;
+            return false;
         }
         foreach ($blocks as $index => $publishedBlock) {
             $draftBlock = $draft[$index] ?? [];
             if (($draftBlock['type'] ?? '') !== ($publishedBlock['type'] ?? '') || ($draftBlock['content'] ?? []) != ($publishedBlock['content'] ?? [])) {
-                return;
+                return false;
             }
         }
         if (isset($draft[2]) && ($draft[2]['type'] ?? '') !== 'cta') {
-            return;
+            return false;
         }
         $pages->delete((int) $page['id']);
+        return true;
     }
 
     private static function refreshLegacyAbout(PageService $pages, int $pageId): bool
