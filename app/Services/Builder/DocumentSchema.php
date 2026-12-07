@@ -260,7 +260,7 @@ final class DocumentSchema
 
     private static function safeCssValue(string $value): bool
     {
-        return !preg_match('/(?:url\s*\(|expression\s*\(|javascript:|@import|[{};<>]|\/\*|\*\/|\\)/i', $value);
+        return !preg_match('/(?:url\\s*\\(|expression\\s*\\(|javascript:|@import|[{};<>]|\\/\\*|\\*\\/)/i', $value) && !str_contains($value, chr(92));
     }
 
     private static function safeUrl(string $url): bool
