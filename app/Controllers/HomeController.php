@@ -40,11 +40,31 @@ final class HomeController extends Controller
         $content = $pages->publishedContent($page);
         $blocks = $content['blocks'] ?? [];
         $document = $content['document'] ?? null;
+        $artifact = PublishedPageService::read((int) $page['id'], $content);
+        $seoTitle = (string) ($content['seo_title'] ?: $content['title']);
+        $seoDescription = (string) ($content['seo_description'] ?? '');
+        $canonical = abs_url(app('request')->path);
         page_title($content['seo_title'] ?: ($page['page_type'] === 'home' ? '' : $content['title']));
-        if (!empty($content['seo_description'])) {
-            View::set('description', $content['seo_description']);
-        }
-        return $this->view('public/page', ['title' => $content['title'], 'description' => (string) ($content['seo_description'] ?? ''), 'blocks' => $blocks, 'document' => $document, 'isHome' => $page['page_type'] === 'home']);
+        View::set('description', $seoDescription);
+        View::set('og_title', $seoTitle);
+        View::set('og_description', $seoDescription);
+        View::set('page_stylesheet', $artifact['stylesheet'] ?? null);
+        View::set('structured_data', json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'WebPage',
+            'name' => $seoTitle,
+            'description' => $seoDescription,
+            'url' => $canonical,
+            'isPartOf' => ['@type' => 'WebSite', 'name' => (string) config('app.name'), 'url' => rtrim((string) config('app.url'), '/')],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT));
+        return $this->view('public/page', [
+            'title' => $content['title'],
+            'description' => $seoDescription,
+            'blocks' => $blocks,
+            'document' => $document,
+            'renderedHtml' => $artifact['html'] ?? null,
+            'isHome' => $page['page_type'] === 'home',
+        ]);
     }
 
     public function contact(Request $r): Response
