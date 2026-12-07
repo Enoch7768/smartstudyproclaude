@@ -32,3 +32,6 @@ CREATE TABLE site_builder_theme (
     updated_by INTEGER REFERENCES users (id) ON DELETE SET NULL,
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+INSERT INTO site_builder_theme (id, revision, tokens_json, updated_at)
+VALUES (1, 1, '{"color.brand":"#0C086B","color.accent":"#E66A00","color.text":"#172033","color.muted":"#64748B","color.surface":"#FFFFFF","color.surfaceAlt":"#F5F7FB","color.border":"#D8DEE9","font.body":"Plus Jakarta Sans","font.heading":"Outfit","radius.small":"6px","radius.medium":"12px","radius.large":"20px","space.section":"72px"}', datetime('now'));
