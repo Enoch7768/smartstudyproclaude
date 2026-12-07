@@ -1,4 +1,10 @@
 <?php
+$builderChrome = \App\Services\Builder\BuilderChromeService::render('header');
+?>
+<?php if ($builderChrome !== null): ?>
+<?= $builderChrome ?>
+<?php else: ?>
+<?php
 $nav = \App\Services\SettingsService::nav('nav_main');
 $user = current_user();
 $cartCount = (new \App\Services\CartService())->count();
@@ -24,3 +30,4 @@ $accountLabel = $user ? ($user['role'] === 'admin' ? 'Admin area' : 'My learning
     </div>
   </div>
 </header>
+<?php endif; ?>
