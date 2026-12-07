@@ -49,6 +49,9 @@ T::contains($public->body, 'Learning that moves you forward', 'public page uses 
 T::contains($public->body, 'A useful learning experience.', 'dynamic legacy block content survives visual publishing');
 
 T::fresh();
+$sharedUserId = make_user('builder-phase2-shared@example.com', 'Builder Shared Admin', 'admin');
+$sharedAdmin = new Client();
+$sharedAdmin->login('builder-phase2-shared@example.com');
 $emptyPage = (new PageService())->create('Empty Visual', 'empty-visual');
 $emptySave = (new BuilderDocumentService())->save($emptyPage, 0, [
     'schema_version' => 1,
@@ -70,8 +73,8 @@ T::lacks($rendered, '<script>alert(1)</script>', 'rendered content cannot inject
 
 $sharedPage = (new PageService())->create('Shared section', 'shared-section');
 $sharedBlockId = (new PageService())->addBlock($sharedPage, 'text', ['heading' => 'Shared heading', 'body' => 'Original shared copy']);
-(new PageService())->saveAsReusable($sharedPage, $sharedBlockId, 'Shared introduction', auth()->id());
-$sharedImport = $admin->post('/admin/builder/pages/' . $sharedPage . '/import-legacy', [], ['Accept' => 'application/json']);
+(new PageService())->saveAsReusable($sharedPage, $sharedBlockId, 'Shared introduction', $sharedUserId);
+$sharedImport = $sharedAdmin->post('/admin/builder/pages/' . $sharedPage . '/import-legacy', [], ['Accept' => 'application/json']);
 T::eq($sharedImport->status, 200, 'reusable legacy sections can be imported');
 (new PageService())->updateBlock($sharedPage, $sharedBlockId, ['heading' => 'Shared heading', 'body' => 'Updated shared copy']);
 $sharedDocument = (new BuilderDocumentService())->get($sharedPage)['document'];
