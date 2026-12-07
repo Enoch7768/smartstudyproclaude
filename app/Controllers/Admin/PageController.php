@@ -46,7 +46,7 @@ final class PageController extends Controller
         }
         AuditService::admin('page.create', 'page', $id, null, ['slug' => $slug]);
         flash('success', 'Page created. Add blocks and publish when ready.');
-        return $this->redirect('/admin/pages/' . $id);
+        return $this->redirect((string) $r->post('open_builder', '') === '1' ? '/admin/builder/pages/' . $id : '/admin/pages/' . $id);
     }
 
     public function edit(Request $r, string $id): Response
@@ -88,7 +88,7 @@ final class PageController extends Controller
         $svc->updateMeta((int) $page['id'], ['title' => $d['title'], 'slug' => $d['slug'], 'seo_title' => $d['seo_title'], 'seo_description' => $d['seo_description']]);
         AuditService::admin('page.meta', 'page', (int) $page['id'], ['slug' => $page['slug']], ['slug' => $d['slug']]);
         flash('success', 'Page details saved. Publish to make the change live.');
-        return $this->redirect('/admin/pages/' . $id);
+        return $this->redirect((string) $r->post('open_builder', '') === '1' ? '/admin/builder/pages/' . $id : '/admin/pages/' . $id);
     }
 
     public function addBlock(Request $r, string $id): Response

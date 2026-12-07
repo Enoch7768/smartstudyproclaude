@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### Wix-style visual editor expansion
+- Added free-position canvas dragging with responsive relative offsets while retaining sibling reordering and nesting.
+- Added direct rich-text formatting for bold, italic, underline and safe links, with server-side allowlist sanitization before publishing.
+- Added a site-wide theme panel for SmartStudyPro colours and typography tokens, applied by the renderer.
+- Added an in-editor public image library picker with direct, rate-limited image uploads, plus upload and management links to the existing media manager.
+- Exposed the existing CMS block schemas in the visual editor so imported SmartStudyPro sections can be edited in place, including repeatable content rows and media fields.
+- Added element duplication and keyboard shortcuts for duplicate and delete.
+- Added native spacer, divider and decorative shape elements to the visual palette.
+- Added image focal-point presets alongside crop-fit controls for more precise image composition.
+- Added in-editor gallery image management, including media-library insertion, per-image descriptions and captions.
+- Extended the media picker to public video assets, with direct video uploads and poster-image selection for video elements.
+- Added ready-to-use Hero, Features, Testimonials and Call-to-action section templates built from editable SmartStudyPro-native elements.
+- Added an explicit Save action and made Publish wait for any outstanding draft save.
+- Added a revision-history panel and server-side restore action; restoring an older version creates a new revision rather than erasing later history.
+- Added floating selection actions for duplicate/delete, plus visual alignment, spacing distribution, line-height, visibility and layer-order controls.
+- Reworked the workspace into a Wix-style three-part layout: tool rail, left insert/site panels, live canvas and a dedicated right-side contextual design inspector (which moves below the canvas on mobile).
+- Added an in-editor site page navigator and quick page creation that opens the new page directly in the visual editor.
+- Added page title, URL and SEO metadata editing directly inside the visual editor.
+- Added a reusable section library: administrators can save complete visual sections, insert them on other pages with fresh node identities, and manage saved sections without changing existing page copies.
+- Protected media assets referenced by visual documents, historical revisions and saved reusable sections from accidental deletion.
+- Extended focused tests for free positioning, rich-text sanitization, shared theme output and media picker access; no browser acceptance tests added.
+
 ### Visual-first page editing
 - Replaced the raw CSS-property inspector with administrator-facing visual design controls for colour, typography, alignment, spacing, corners and element width.
 - Added direct double-click editing for heading and paragraph content on the page canvas, with plain-text paste handling and autosaved document history.

@@ -87,9 +87,17 @@ return function (Router $r): void {
         $r->get('/builder/pages/{id}', [BuilderController::class, 'editor']);
         $r->get('/builder/pages/{id}/document', [BuilderController::class, 'document']);
         $r->post('/builder/pages/{id}/canvas', [BuilderController::class, 'canvas']);
+        $r->get('/builder/theme', [BuilderController::class, 'theme']);
+        $r->post('/builder/theme', [BuilderController::class, 'saveTheme']);
+        $r->get('/builder/media', [BuilderController::class, 'media']);
+        $r->post('/builder/media', [BuilderController::class, 'uploadMedia'], ['throttle:upload,60,600']);
+        $r->get('/builder/components', [BuilderController::class, 'components']);
+        $r->post('/builder/components', [BuilderController::class, 'saveComponent']);
+        $r->post('/builder/components/{componentId}/delete', [BuilderController::class, 'deleteComponent']);
         $r->post('/builder/pages/{id}/document', [BuilderController::class, 'saveDocument']);
         $r->post('/builder/pages/{id}/import-legacy', [BuilderController::class, 'importLegacy']);
         $r->get('/builder/pages/{id}/revisions', [BuilderController::class, 'history']);
+        $r->post('/builder/pages/{id}/restore/{revision}', [BuilderController::class, 'restoreRevision']);
 
         $r->get('/pages', [PageController::class, 'index']);
         $r->post('/pages', [PageController::class, 'store']);

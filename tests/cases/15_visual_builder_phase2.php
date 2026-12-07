@@ -2,6 +2,7 @@
 
 use App\Services\Builder\BuilderDocumentService;
 use App\Services\Builder\DocumentRenderer;
+use App\Services\Builder\DocumentSchema;
 use App\Services\Builder\PublishedPageService;
 use App\Services\PageService;
 
@@ -82,6 +83,11 @@ $pages->restore($pageId, $firstPageRevision);
 $restoredDocument = (new BuilderDocumentService())->get($pageId);
 T::eq($restoredDocument['revision'], 3, 'restoring a visual page creates a new document revision');
 T::eq($restoredDocument['document']['nodes'][0]['props']['content']['heading'], 'Learning that moves you forward', 'page revision restore restores the selected visual document');
+$builderHistory = $admin->get('/admin/builder/pages/' . $pageId . '/revisions');
+T::eq($builderHistory->status, 200, 'visual editor exposes saved document versions');
+$builderRestore = $admin->post('/admin/builder/pages/' . $pageId . '/restore/1', [], ['Accept' => 'application/json']);
+T::eq($builderRestore->status, 200, 'visual editor can restore an earlier saved document version');
+T::eq(json_decode($builderRestore->body, true)['revision'], 4, 'restoring an editor version creates a new revision without rewriting history');
 T::eq((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE page_id = ?', [$pageId]), $beforeCount, 'restoring a visual document preserves its original legacy CMS records');
 @unlink(BASE_PATH . '/storage/published-pages/' . $pageId . '/r2.html');
 @unlink(BASE_PATH . '/public/assets/published-pages/page-' . $pageId . '-r2.css');
@@ -114,6 +120,16 @@ T::contains($rendered, '@media (max-width:640px)', 'mobile style overrides compi
 
 
 T::lacks($rendered, '<script>alert(1)</script>', 'rendered content cannot inject executable markup');
+$richDocument = DocumentSchema::empty($emptyPage);
+$richDocument['theme']['tokens'] = ['color.brand' => '#0C086B', 'font.heading' => 'Georgia, serif'];
+$richDocument['nodes'] = [['id' => 'formatted_copy', 'type' => 'text', 'props' => ['text' => 'Fallback', 'richText' => '<strong>Bold copy</strong><a href="/courses" onclick="alert(1)">Safe link</a><a href="javascript:alert(1)">Unsafe link</a><script>alert(2)</script>'], 'style' => [], 'children' => []]];
+$richHtml = DocumentRenderer::render($richDocument);
+T::contains($richHtml, '<strong>Bold copy</strong>', 'rich text formatting is retained');
+T::contains($richHtml, 'href="/courses"', 'safe rich text links are retained');
+T::lacks($richHtml, 'onclick', 'rich text event handlers are stripped');
+T::lacks($richHtml, 'javascript:', 'unsafe rich text links are stripped');
+T::lacks($richHtml, '<script>', 'rich text script elements are stripped');
+T::contains($richHtml, '--ssp-builder-color-brand:#0C086B', 'site theme tokens are exposed to the rendered document');
 $emptyService = new PageService();
 $emptyService->publish($emptyPage, $sharedUserId);
 $emptyPublished = $emptyService->findPublished('empty-visual');

@@ -9,7 +9,7 @@ final class DocumentSchema
     public const VERSION = 1;
     public const NODE_TYPES = [
         'section', 'container', 'grid', 'stack', 'text', 'heading', 'button',
-        'image', 'gallery', 'video', 'form', 'nav', 'product-grid', 'repeater', 'legacy-block',
+        'image', 'gallery', 'video', 'form', 'nav', 'product-grid', 'repeater', 'spacer', 'divider', 'shape', 'legacy-block',
     ];
 
     private const PROP_KEYS = [
@@ -17,8 +17,8 @@ final class DocumentSchema
         'container' => ['maxWidth', 'width', 'tag'],
         'grid' => ['columns', 'rows', 'gap'],
         'stack' => ['direction', 'gap', 'align', 'justify'],
-        'text' => ['text', 'tag', 'align'],
-        'heading' => ['text', 'level', 'tag', 'align'],
+        'text' => ['text', 'richText', 'tag', 'align'],
+        'heading' => ['text', 'richText', 'level', 'tag', 'align'],
         'button' => ['text', 'label', 'url', 'target', 'variant'],
         'image' => ['src', 'alt', 'caption', 'fit', 'position', 'width', 'height'],
         'gallery' => ['items', 'columns', 'gap'],
@@ -27,6 +27,9 @@ final class DocumentSchema
         'nav' => ['menuId', 'orientation', 'label'],
         'product-grid' => ['collectionId', 'limit', 'columns', 'title'],
         'repeater' => ['source', 'limit', 'emptyText'],
+        'spacer' => ['height'],
+        'divider' => ['orientation', 'label'],
+        'shape' => ['shape', 'label'],
         'legacy-block' => ['blockType', 'content', 'reusableId'],
     ];
 
@@ -169,6 +172,9 @@ final class DocumentSchema
                     }
                 }
             }
+            if ($type === 'divider' && isset($props['orientation']) && !in_array($props['orientation'], ['horizontal', 'vertical'], true)) $errors[] = $path . ' has an invalid divider orientation.';
+            if ($type === 'shape' && isset($props['shape']) && !in_array($props['shape'], ['rectangle', 'circle', 'pill'], true)) $errors[] = $path . ' has an invalid shape type.';
+            if ($type === 'image' && isset($props['position']) && !in_array($props['position'], ['left top', 'center top', 'right top', 'left center', 'center', 'right center', 'left bottom', 'center bottom', 'right bottom'], true)) $errors[] = $path . ' has an invalid image focal point.';
             if ($type === 'heading' && isset($props['level']) && !in_array($props['level'], [1, 2, 3, 4, 5, 6], true)) {
                 $errors[] = $path . ' heading level must be between 1 and 6.';
             }

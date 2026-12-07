@@ -30,9 +30,34 @@ T::eq(DocumentSchema::validate($document), [], 'drag and resize dimensions are a
 $visualDesign = $document;
 $visualDesign['nodes'][0]['style']['desktop'] = ['width' => 'fit-content', 'fontSize' => 22, 'fontWeight' => 700, 'textAlign' => 'center', 'padding' => 28, 'borderRadius' => 8, 'backgroundColor' => '#0C086B'];
 T::eq(DocumentSchema::validate($visualDesign), [], 'visual design choices are accepted by the page engine');
+$themeDriven = $visualDesign;
+$themeDriven['nodes'][0]['style']['desktop']['backgroundColor'] = 'var(--ssp-builder-color-brand,#0C086B)';
+T::eq(DocumentSchema::validate($themeDriven), [], 'theme token references are accepted in element design styles');
 $unsafe = $document;
 $unsafe['nodes'][0]['style']['desktop']['width'] = 'url(javascript:alert(1))';
 T::ok(DocumentSchema::validate($unsafe) !== [], 'unsafe resize values are rejected by the document schema');
+$freePosition = $document;
+$freePosition['nodes'][0]['style']['desktop'] = ['position' => 'relative', 'left' => 48, 'top' => 24];
+T::eq(DocumentSchema::validate($freePosition), [], 'free canvas positioning is accepted by the page schema');
+$layoutDesign = $document;
+$layoutDesign['nodes'][0]['style']['desktop'] = ['alignItems' => 'center', 'justifyContent' => 'space-between', 'display' => 'none', 'zIndex' => 10, 'lineHeight' => 1.5];
+T::eq(DocumentSchema::validate($layoutDesign), [], 'visual alignment, visibility, layer order and typography controls are accepted');
+$decorative = $document;
+$decorative['nodes'] = [
+    ['id' => 'space_node', 'type' => 'spacer', 'props' => ['height' => 40], 'style' => ['desktop' => ['height' => 40]], 'children' => []],
+    ['id' => 'divider_node', 'type' => 'divider', 'props' => ['orientation' => 'horizontal'], 'style' => [], 'children' => []],
+    ['id' => 'shape_node', 'type' => 'shape', 'props' => ['shape' => 'circle'], 'style' => ['desktop' => ['width' => 100, 'height' => 100, 'backgroundColor' => '#E66A00']], 'children' => []],
+];
+T::eq(DocumentSchema::validate($decorative), [], 'spacer, divider and shape elements pass the document schema');
+$invalidShape = $decorative;
+$invalidShape['nodes'][2]['props']['shape'] = 'script';
+T::ok(DocumentSchema::validate($invalidShape) !== [], 'unsupported decorative shape variants are rejected');
+$imageFocus = $document;
+$imageFocus['nodes'][0]['type'] = 'image';
+$imageFocus['nodes'][0]['props'] = ['src' => '/media/example-image', 'alt' => 'Learning materials', 'fit' => 'cover', 'position' => 'right bottom'];
+T::eq(DocumentSchema::validate($imageFocus), [], 'image focal point presets are accepted');
+$imageFocus['nodes'][0]['props']['position'] = 'javascript:alert(1)';
+T::ok(DocumentSchema::validate($imageFocus) !== [], 'unsafe image focal point values are rejected');
 $unknown = $document;
 $unknown['nodes'][0]['style']['desktop']['position'] = 'fixed';
 T::ok(DocumentSchema::validate($unknown) !== [], 'unsupported positioning styles cannot be persisted');

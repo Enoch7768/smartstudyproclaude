@@ -36,6 +36,7 @@ final class DocumentRenderer
                 $vars[] = '--ssp-builder-' . str_replace('.', '-', (string) $key) . ':' . $value;
             }
         }
+        $responsive[] = '.ssp-builder-document{position:relative;min-height:100%;color:var(--ssp-builder-color-text,#20212a);font-family:var(--ssp-builder-font-body,inherit)}.ssp-builder-document h1,.ssp-builder-document h2,.ssp-builder-document h3,.ssp-builder-document h4,.ssp-builder-document h5,.ssp-builder-document h6{font-family:var(--ssp-builder-font-heading,inherit)}';
         $html = '<div class="ssp-builder-document"' . ($vars ? ' style="' . self::escape(implode(';', $vars)) . '"' : '') . '>';
         foreach ((array) ($document['nodes'] ?? []) as $node) $html .= self::node((array) $node, $responsive, $editor);
         $html .= '</div>';
@@ -75,9 +76,9 @@ final class DocumentRenderer
                 return '<div' . $attrs . ' style="' . self::escape(trim('display:flex;flex-direction:' . $direction . ';gap:' . $gap . ';' . $desktop, ';')) . '">' . $inner . '</div>';
             case 'heading':
                 $level = max(1, min(6, (int) ($props['level'] ?? 2)));
-                return '<h' . $level . $styledAttrs . '>' . self::escape((string) ($props['text'] ?? '')) . '</h' . $level . '>';
+                return '<h' . $level . $styledAttrs . '>' . self::richText($props['richText'] ?? null, (string) ($props['text'] ?? '')) . '</h' . $level . '>';
             case 'text':
-                return '<p' . $styledAttrs . '>' . nl2br(self::escape((string) ($props['text'] ?? ''))) . '</p>';
+                return '<p' . $styledAttrs . '>' . self::richText($props['richText'] ?? null, (string) ($props['text'] ?? '')) . '</p>';
             case 'button':
                 $url = self::safeUrl((string) ($props['url'] ?? '#'));
                 $target = ($props['target'] ?? '') === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
@@ -86,7 +87,8 @@ final class DocumentRenderer
                 $src = self::safeUrl((string) ($props['src'] ?? ''));
                 if ($src === '') return '';
                 $fit = in_array($props['fit'] ?? 'cover', ['cover', 'contain', 'fill', 'none', 'scale-down'], true) ? (string) ($props['fit'] ?? 'cover') : 'cover';
-                return '<figure' . $styledAttrs . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="max-width:100%;height:auto;object-fit:' . self::escape($fit) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
+                $position = in_array($props['position'] ?? 'center', ['left top', 'center top', 'right top', 'left center', 'center', 'right center', 'left bottom', 'center bottom', 'right bottom'], true) ? (string) ($props['position'] ?? 'center') : 'center';
+                return '<figure' . $styledAttrs . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="max-width:100%;height:auto;object-fit:' . self::escape($fit) . ';object-position:' . self::escape($position) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
             case 'gallery':
                 $items = '';
                 foreach ((array) ($props['items'] ?? []) as $item) {
@@ -111,6 +113,22 @@ final class DocumentRenderer
                 return '<div' . $styledAttrs . '>' . BlockRenderer::render([['type' => 'products', 'content' => ['heading' => (string) ($props['title'] ?? ''), 'count' => (string) $count, 'kind' => 'any']]], false) . '</div>';
             case 'repeater':
                 return empty($props['emptyText']) ? '' : '<p' . $styledAttrs . '>' . self::escape((string) $props['emptyText']) . '</p>';
+            case 'spacer':
+                $height = self::dimension($props['height'] ?? 40) ?: '40px';
+                return '<div' . $attrs . ' aria-hidden="true" style="height:' . self::escape($height) . ';' . self::escape($desktop) . '"></div>';
+            case 'divider':
+                $orientation = ($props['orientation'] ?? 'horizontal') === 'vertical' ? 'vertical' : 'horizontal';
+                if ($orientation === 'vertical') {
+                    $rules = (array) ($node['style']['desktop'] ?? []);
+                    $color = is_string($rules['borderColor'] ?? null) && preg_match('/^#[0-9a-f]{6}$/i', $rules['borderColor']) ? $rules['borderColor'] : '#D8DEE9';
+                    $width = max(1, min(8, (int) ($rules['borderWidth'] ?? 1)));
+                    $height = self::dimension($rules['height'] ?? '80px') ?: '80px';
+                    return '<div' . $attrs . ' role="separator" aria-orientation="vertical" style="width:' . $width . 'px;height:' . self::escape($height) . ';background-color:' . self::escape($color) . '"></div>';
+                }
+                return '<hr' . $styledAttrs . ' role="separator">';
+            case 'shape':
+                $shape = ($props['shape'] ?? 'rectangle') === 'circle' ? 'border-radius:50%;' : (($props['shape'] ?? 'rectangle') === 'pill' ? 'border-radius:999px;' : '');
+                return '<div' . $attrs . ' aria-hidden="true" style="' . self::escape($shape . $desktop) . '"></div>';
             case 'legacy-block':
                 $legacyType = (string) ($props['blockType'] ?? '');
                 if (!\App\Services\BlockRegistry::exists($legacyType)) return '';
@@ -139,6 +157,23 @@ final class DocumentRenderer
             $out[] = self::STYLE_MAP[$key] . ':' . $value . ($important ? '!important' : '');
         }
         return implode(';', $out);
+    }
+
+    private static function richText(mixed $html, string $fallback): string
+    {
+        $html = is_string($html) && $html !== '' ? $html : nl2br(self::escape($fallback));
+        $html = strip_tags($html, '<strong><b><em><i><u><s><br><a>');
+        return preg_replace_callback('/<\\/?(strong|b|em|i|u|s|br|a)\\b[^>]*>/i', static function (array $match): string {
+            $tag = strtolower($match[1]);
+            if (str_starts_with($match[0], '</')) return '</' . $tag . '>';
+            if ($tag === 'br') return '<br>';
+            if ($tag !== 'a') return '<' . $tag . '>';
+            if (preg_match('/href\\s*=\\s*(["\\\'])(.*?)\\1/i', $match[0], $href)) {
+                $url = self::safeUrl(html_entity_decode($href[2], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                if ($url !== '') return '<a href="' . self::escape($url) . '" rel="noopener noreferrer">';
+            }
+            return '<a>';
+        }, $html) ?? self::escape($fallback);
     }
 
     private static function dimension(mixed $value): string
