@@ -52,6 +52,21 @@ final class BuilderController extends Controller
         }
     }
 
+    public function canvas(Request $request, string $id): Response
+    {
+        $page = (new PageService())->find((int) $id);
+        if (!$page) return Response::json(['ok' => false, 'message' => 'Page not found.'], 404);
+        $payload = $request->isJson() ? $request->json() : $request->post;
+        $document = $payload['document'] ?? null;
+        if (!is_array($document)) {
+            return Response::json(['ok' => false, 'message' => 'A page document is required.'], 422);
+        }
+        $errors = \\App\\Services\\Builder\\DocumentSchema::validate($document);
+        if ($errors) return Response::json(['ok' => false, 'message' => implode(' ', $errors)], 422);
+        $artifacts = \\App\\Services\\Builder\\DocumentRenderer::renderArtifacts($document, true);
+        return Response::json($artifacts);
+    }
+
     public function importLegacy(Request $request, string $id): Response
     {
         try {
