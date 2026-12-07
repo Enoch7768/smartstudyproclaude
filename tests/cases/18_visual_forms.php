@@ -40,3 +40,23 @@ T::ok(DocumentSchema::validate($invalidForm) !== [], 'custom form field identifi
 $invalidChoice = $formDocument;
 $invalidChoice['nodes'][0]['props']['fields'][2]['options'] = [];
 T::ok(DocumentSchema::validate($invalidChoice) !== [], 'dropdown fields require a valid choice list');
+
+T::group('Custom content collections');
+$collectionService = new \\App\\Services\\ContentCollectionService();
+$collectionId = $collectionService->create(['name' => 'Study resources', 'slug' => '', 'description' => 'Helpful student resources', 'status' => 'published', 'fields' => []], null);
+$collectionService->saveEntry($collectionId, null, ['title' => 'Science project guide', 'slug' => '', 'summary' => 'A practical guide to planning a science project.', 'status' => 'published', 'fields' => []], null);
+$collectionDocument = DocumentSchema::empty(1);
+$collectionDocument['nodes'] = [[
+    'id' => 'resource_list',
+    'type' => 'repeater',
+    'props' => ['source' => 'collection', 'collectionId' => $collectionId, 'limit' => 6, 'columns' => 3],
+    'style' => [],
+    'children' => [],
+]];
+T::eq(DocumentSchema::validate($collectionDocument), [], 'custom collection repeaters pass the page document schema');
+$collectionHtml = DocumentRenderer::render($collectionDocument);
+T::contains($collectionHtml, 'Science project guide', 'collection repeaters render published entries');
+T::contains($collectionHtml, '/collections/study-resources/science-project-guide', 'collection cards link to their dynamic entry pages');
+$invalidCollectionDocument = $collectionDocument;
+$invalidCollectionDocument['nodes'][0]['props']['collectionId'] = '1';
+T::ok(DocumentSchema::validate($invalidCollectionDocument) !== [], 'collection repeaters require a numeric collection identity');
