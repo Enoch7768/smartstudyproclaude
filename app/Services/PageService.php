@@ -24,12 +24,12 @@ final class PageService
 
     public function findPublished(string $slug): ?array
     {
-        return db()->one("SELECT * FROM pages WHERE slug = ? AND status = 'published' AND published_revision_id IS NOT NULL", [$slug]);
+        return db()->one("SELECT * FROM pages WHERE slug = ? AND status = 'published' AND published_revision_id IS NOT NULL AND is_system = 0", [$slug]);
     }
 
     public function home(): ?array
     {
-        return db()->one("SELECT * FROM pages WHERE page_type = 'home' AND status = 'published' AND published_revision_id IS NOT NULL LIMIT 1");
+        return db()->one("SELECT * FROM pages WHERE page_type = 'home' AND status = 'published' AND published_revision_id IS NOT NULL AND is_system = 0 LIMIT 1");
     }
 
     public function publishedContent(array $page): array
@@ -199,7 +199,7 @@ final class PageService
 
     public function listAll(): array
     {
-        $pages = db()->all("SELECT p.*, (SELECT COUNT(*) FROM page_blocks b WHERE b.page_id = p.id) AS legacy_block_count, (SELECT document_json FROM page_builder_documents d WHERE d.page_id = p.id) AS builder_document_json FROM pages p ORDER BY CASE page_type WHEN 'home' THEN 0 ELSE 1 END, title");
+        $pages = db()->all("SELECT p.*, (SELECT COUNT(*) FROM page_blocks b WHERE b.page_id = p.id) AS legacy_block_count, (SELECT document_json FROM page_builder_documents d WHERE d.page_id = p.id) AS builder_document_json FROM pages p WHERE p.is_system = 0 ORDER BY CASE page_type WHEN 'home' THEN 0 ELSE 1 END, title");
         foreach ($pages as &$page) {
             $document = json_decode((string) ($page['builder_document_json'] ?? ''), true);
             $page['block_count'] = is_array($document) && is_array($document['nodes'] ?? null) ? count($document['nodes']) : (int) $page['legacy_block_count'];
@@ -439,6 +439,9 @@ final class PageService
     public function unpublish(int $pageId): void
     {
         $page = $this->find($pageId);
+        if ($page && (int) ($page['is_system'] ?? 0) === 1) {
+            throw new RuntimeException('Global site sections cannot be deleted from page management.');
+        }
         if ($page && $page['page_type'] === 'home') {
             throw new RuntimeException('The homepage cannot be unpublished.');
         }

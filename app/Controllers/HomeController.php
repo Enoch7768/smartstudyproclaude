@@ -72,7 +72,7 @@ final class HomeController extends Controller
     {
         $base = rtrim((string) config('app.url'), '/');
         $entries = ['/' => null, '/courses' => null, '/products' => null];
-        $pages = db()->all("SELECT slug, page_type, COALESCE(published_at, updated_at) AS lastmod FROM pages WHERE status = 'published' AND published_revision_id IS NOT NULL ORDER BY slug");
+        $pages = db()->all("SELECT slug, page_type, COALESCE(published_at, updated_at) AS lastmod FROM pages WHERE status = 'published' AND published_revision_id IS NOT NULL AND is_system = 0 ORDER BY slug");
         foreach ($pages as $page) {
             $path = $page['page_type'] === 'home' ? '/' : '/' . rawurlencode((string) $page['slug']);
             $entries[$path] = $page['lastmod'] ?: null;
