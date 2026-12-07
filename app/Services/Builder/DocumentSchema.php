@@ -24,7 +24,7 @@ final class DocumentSchema
         'gallery' => ['items', 'columns', 'gap'],
         'video' => ['src', 'poster', 'title', 'provider'],
         'form' => ['formId', 'title', 'submitLabel'],
-        'nav' => ['menuId', 'orientation', 'label'],
+        'nav' => ['menuId', 'orientation', 'label', 'primary'],
         'product-grid' => ['collectionId', 'limit', 'columns', 'title'],
         'repeater' => ['source', 'limit', 'columns', 'emptyText'],
         'spacer' => ['height'],

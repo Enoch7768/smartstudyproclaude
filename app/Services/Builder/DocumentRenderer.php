@@ -166,11 +166,11 @@ final class DocumentRenderer
                 $shape = ($props['shape'] ?? 'rectangle') === 'circle' ? 'border-radius:50%;' : (($props['shape'] ?? 'rectangle') === 'pill' ? 'border-radius:999px;' : '');
                 return '<div' . $attrs . ' aria-hidden="true" style="' . self::escape($shape . $desktop) . '"></div>';
             case 'site-actions':
-                return self::siteActions($props);
+                return '<div' . $styledAttrs . '>' . self::siteActions($props) . '</div>';
             case 'site-footer-info':
-                return self::siteFooterInfo($props);
+                return '<div' . $styledAttrs . '>' . self::siteFooterInfo($props) . '</div>';
             case 'site-copyright':
-                return '<div class="footer-bottom ssp-footer-bottom"><span>© ' . date('Y') . ' <strong>' . self::escape((string) config('app.name')) . '</strong>. All Rights Reserved.</span></div>';
+                return '<div' . str_replace(' class="', ' class="footer-bottom ssp-footer-bottom ', $styledAttrs) . '><span>© ' . date('Y') . ' <strong>' . self::escape((string) config('app.name')) . '</strong>. All Rights Reserved.</span></div>';
             case 'legacy-block':
                 $legacyType = (string) ($props['blockType'] ?? '');
                 if (!\App\Services\BlockRegistry::exists($legacyType)) return '';
