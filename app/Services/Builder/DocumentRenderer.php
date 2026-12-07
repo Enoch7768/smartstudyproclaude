@@ -87,7 +87,8 @@ final class DocumentRenderer
                 $src = self::safeUrl((string) ($props['src'] ?? ''));
                 if ($src === '') return '';
                 $fit = in_array($props['fit'] ?? 'cover', ['cover', 'contain', 'fill', 'none', 'scale-down'], true) ? (string) ($props['fit'] ?? 'cover') : 'cover';
-                return '<figure' . $styledAttrs . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="max-width:100%;height:auto;object-fit:' . self::escape($fit) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
+                $position = in_array($props['position'] ?? 'center', ['left top', 'center top', 'right top', 'left center', 'center', 'right center', 'left bottom', 'center bottom', 'right bottom'], true) ? (string) ($props['position'] ?? 'center') : 'center';
+                return '<figure' . $styledAttrs . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="max-width:100%;height:auto;object-fit:' . self::escape($fit) . ';object-position:' . self::escape($position) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
             case 'gallery':
                 $items = '';
                 foreach ((array) ($props['items'] ?? []) as $item) {
