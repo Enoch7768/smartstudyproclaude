@@ -81,7 +81,8 @@ final class ContentCollectionService
         $collection = $this->find($collectionId);
         if (!$collection) throw new RuntimeException('Collection not found.', 404);
         $title = trim((string) ($data['title'] ?? ''));
-        $slug = $this->slug((string) ($data['slug'] ?? $title));
+        $rawSlug = trim((string) ($data['slug'] ?? ''));
+        $slug = $this->slug($rawSlug !== '' ? $rawSlug : $title);
         $summary = trim((string) ($data['summary'] ?? ''));
         $status = in_array($data['status'] ?? 'draft', ['draft', 'published'], true) ? (string) $data['status'] : 'draft';
         if (mb_strlen($title) < 2 || mb_strlen($title) > 160) throw new RuntimeException('Entry title must be between 2 and 160 characters.');
@@ -100,7 +101,7 @@ final class ContentCollectionService
                 if (mb_strlen($value) > 4000) throw new RuntimeException($field['label'] . ' is too long.');
                 if (!empty($field['required']) && $value === '') throw new RuntimeException($field['label'] . ' is required.');
                 if ($value !== '' && $field['type'] === 'number' && !is_numeric($value)) throw new RuntimeException($field['label'] . ' must be a number.');
-                if ($value !== '' && $field['type'] === 'url' && !filter_var($value, FILTER_VALIDATE_URL)) throw new RuntimeException($field['label'] . ' must be a valid URL.');
+                if ($value !== '' && $field['type'] === 'url' && (!filter_var($value, FILTER_VALIDATE_URL) || !in_array(strtolower((string) parse_url($value, PHP_URL_SCHEME)), ['http', 'https'], true))) throw new RuntimeException($field['label'] . ' must be a valid HTTP or HTTPS URL.');
                 if ($value !== '' && $field['type'] === 'date') {
                     $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
                     if (!$date || $date->format('Y-m-d') !== $value) throw new RuntimeException($field['label'] . ' must be a valid date.');
@@ -160,7 +161,8 @@ final class ContentCollectionService
     private function validateCollection(array $data): array
     {
         $name = trim((string) ($data['name'] ?? ''));
-        $slug = $this->slug((string) ($data['slug'] ?? $name));
+        $rawSlug = trim((string) ($data['slug'] ?? ''));
+        $slug = $this->slug($rawSlug !== '' ? $rawSlug : $name);
         $description = trim((string) ($data['description'] ?? ''));
         $status = in_array($data['status'] ?? 'published', ['draft', 'published'], true) ? (string) $data['status'] : 'draft';
         $fields = (array) ($data['fields'] ?? []);
