@@ -14,7 +14,7 @@ final class PageService
 {
     public const RESERVED = [
         'admin', 'dashboard', 'login', 'logout', 'register', 'forgot-password', 'reset-password', 'courses', 'products', 'cart', 'checkout',
-        'learn', 'api', 'media', 'assets', 'verify', 'payments', 'files', 'health', 'home', 'verify-email', 'orders', 'certificates', 'robots.txt',
+        'learn', 'api', 'media', 'assets', 'verify', 'payments', 'files', 'health', 'home', 'verify-email', 'orders', 'certificates', 'robots.txt', 'sitemap.xml',
     ];
 
     public function find(int $id): ?array
