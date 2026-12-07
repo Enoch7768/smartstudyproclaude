@@ -12,6 +12,7 @@
 - Added ready-to-use Hero, Features, Testimonials and Call-to-action section templates built from editable SmartStudyPro-native elements.
 - Added an explicit Save action and made Publish wait for any outstanding draft save.
 - Added a revision-history panel and server-side restore action; restoring an older version creates a new revision rather than erasing later history.
+- Added an in-editor site page navigator and quick page creation that opens the new page directly in the visual editor.
 - Extended focused tests for free positioning, rich-text sanitization, shared theme output and media picker access; no browser acceptance tests added.
 
 ### Visual-first page editing
