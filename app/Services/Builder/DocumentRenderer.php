@@ -124,8 +124,9 @@ final class DocumentRenderer
             case 'nav':
                 $menuId = in_array($props['menuId'] ?? 'nav_main', ['nav_main', 'nav_footer'], true) ? (string) ($props['menuId'] ?? 'nav_main') : 'nav_main';
                 $orientation = ($props['orientation'] ?? 'horizontal') === 'vertical' ? 'vertical' : 'horizontal';
+                $menuItems = is_array($props['items'] ?? null) ? $props['items'] : \App\Services\SettingsService::nav($menuId);
                 $links = '';
-                foreach (\App\Services\SettingsService::nav($menuId) as $item) {
+                foreach ($menuItems as $item) {
                     $href = (string) ($item['url'] ?? '');
                     $label = trim((string) ($item['label'] ?? ''));
                     if ($label === '' || !\App\Services\SettingsService::validNavUrl($href)) continue;
@@ -135,7 +136,7 @@ final class DocumentRenderer
                 $primary = !empty($props['primary']) && $menuId === 'nav_main';
                 $navClass = $menuId === 'nav_main' ? 'ssp-nav-main' : 'ssp-nav-footer';
                 $itemsMarkup = '<ul class="' . ($primary ? 'nav-links' : 'ssp-builder-nav-list') . '"' . ($primary ? ' id="primary-nav"' : '') . '>';
-                foreach (\App\Services\SettingsService::nav($menuId) as $item) {
+                foreach ($menuItems as $item) {
                     $href = (string) ($item['url'] ?? '');
                     $label = trim((string) ($item['label'] ?? ''));
                     if ($label === '' || !\App\Services\SettingsService::validNavUrl($href)) continue;
