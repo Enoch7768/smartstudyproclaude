@@ -10,6 +10,7 @@ use App\Core\Response;
 use App\Services\AuditService;
 use App\Services\BlockRegistry;
 use App\Services\Builder\BuilderDocumentService;
+use App\Services\Builder\BuilderComponentService;
 use App\Services\Builder\DocumentRenderer;
 use App\Services\Builder\DocumentSchema;
 use App\Services\PageService;
@@ -91,6 +92,38 @@ final class BuilderController extends Controller
             'url' => '/media/' . $row['public_id'],
         ], $rows);
         return Response::json(['items' => $items]);
+    }
+
+    public function components(Request $request): Response
+    {
+        return Response::json(['components' => (new BuilderComponentService())->list()]);
+    }
+
+    public function saveComponent(Request $request): Response
+    {
+        $payload = $request->isJson() ? $request->json() : $request->post;
+        $node = $payload['node'] ?? null;
+        if (!is_array($node)) {
+            return Response::json(['ok' => false, 'message' => 'A section is required.'], 422);
+        }
+        try {
+            $saved = (new BuilderComponentService())->create((string) ($payload['name'] ?? ''), $node, auth()->id());
+            AuditService::admin('builder.component.create', 'builder_component', (int) $saved['id'], null, ['name' => $saved['name']]);
+            return Response::json(['ok' => true, 'component' => $saved], 201);
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+        }
+    }
+
+    public function deleteComponent(Request $request, string $componentId): Response
+    {
+        try {
+            (new BuilderComponentService())->delete((int) $componentId);
+            AuditService::admin('builder.component.delete', 'builder_component', (int) $componentId);
+            return Response::json(['ok' => true]);
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+        }
     }
 
     public function importLegacy(Request $request, string $id): Response
