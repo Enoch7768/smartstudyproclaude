@@ -2,17 +2,29 @@
 
 declare(strict_types=1);
 
-namespace App\Controllers\Admin;
+namespace App\\Controllers\\Admin;
 
-use App\Core\Controller;
-use App\Core\Request;
-use App\Core\Response;
-use App\Services\AuditService;
-use App\Services\Builder\BuilderDocumentService;
+use App\\Core\\Controller;
+use App\\Core\\Request;
+use App\\Core\\Response;
+use App\\Services\\AuditService;
+use App\\Services\\Builder\\BuilderDocumentService;
+use App\\Services\\PageService;
 use RuntimeException;
 
 final class BuilderController extends Controller
 {
+    public function editor(Request $request, string $id): Response
+    {
+        $page = (new PageService())->find((int) $id);
+        if (!$page) $this->notFound();
+        page_title('Visual editor: ' . $page['title']);
+        return $this->view('admin/builder/editor', [
+            'page' => $page,
+            'builderState' => (new BuilderDocumentService())->get((int) $id),
+        ], 'admin');
+    }
+
     public function document(Request $request, string $id): Response
     {
         try {
@@ -25,9 +37,7 @@ final class BuilderController extends Controller
     public function saveDocument(Request $request, string $id): Response
     {
         $payload = $request->post;
-        if ($request->isJson()) {
-            $payload = $request->json();
-        }
+        if ($request->isJson()) $payload = $request->json();
         $document = $payload['document'] ?? null;
         $baseRevision = filter_var($payload['base_revision'] ?? null, FILTER_VALIDATE_INT);
         if (!is_array($document) || $baseRevision === false || $baseRevision === null) {
@@ -35,25 +45,18 @@ final class BuilderController extends Controller
         }
         try {
             $saved = (new BuilderDocumentService())->save((int) $id, (int) $baseRevision, $document, auth()->id());
-            AuditService::admin('builder.document.save', 'page', (int) $id, null, [
-                'revision' => $saved['revision'],
-                'checksum' => $saved['checksum'],
-            ]);
+            AuditService::admin('builder.document.save', 'page', (int) $id, null, ['revision' => $saved['revision'], 'checksum' => $saved['checksum']]);
             return Response::json(['ok' => true] + $saved);
         } catch (RuntimeException $e) {
             return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
         }
     }
 
-
     public function importLegacy(Request $request, string $id): Response
     {
         try {
             $result = (new BuilderDocumentService())->importLegacy((int) $id, auth()->id());
-            AuditService::admin('builder.document.import_legacy', 'page', (int) $id, null, [
-                'revision' => $result['revision'],
-                'checksum' => $result['checksum'],
-            ]);
+            AuditService::admin('builder.document.import_legacy', 'page', (int) $id, null, ['revision' => $result['revision'], 'checksum' => $result['checksum']]);
             return Response::json(['ok' => true] + $result);
         } catch (RuntimeException $e) {
             return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
