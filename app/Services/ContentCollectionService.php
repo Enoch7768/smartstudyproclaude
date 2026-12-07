@@ -139,6 +139,15 @@ final class ContentCollectionService
         return $rows;
     }
 
+    public function publishedCollection(string $slug): ?array
+    {
+        $collection = db()->one("SELECT * FROM content_collections WHERE slug = ? AND status = 'published'", [$slug]);
+        if (!$collection) return null;
+        $collection['fields'] = json_decode((string) $collection['fields_json'], true) ?: [];
+        $collection['entries'] = $this->publishedItems((int) $collection['id'], 100);
+        return $collection;
+    }
+
     public function publishedEntry(string $collectionSlug, string $entrySlug): ?array
     {
         $row = db()->one("SELECT e.*, c.name AS collection_name, c.slug AS collection_slug, c.fields_json FROM content_entries e JOIN content_collections c ON c.id = e.collection_id WHERE c.slug = ? AND c.status = 'published' AND e.slug = ? AND e.status = 'published'", [$collectionSlug, $entrySlug]);
