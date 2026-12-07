@@ -11,14 +11,14 @@ const canContain=n=>n&&containers.includes(n.type),title=n=>String(n.props?.text
 const cssName=k=>k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),cssValue=(k,v)=>typeof v==='number'&&!['opacity','zIndex','fontWeight','lineHeight','flex','order'].includes(k)?v+'px':String(v),cssRules=o=>Object.entries(o||{}).map(([k,v])=>cssName(k)+':'+cssValue(k,v)).join(';');
 const responsive=point=>{let out='';const walk=nodes=>nodes.forEach(n=>{const r=cssRules(n.style?.[point]);if(r)out+='[data-node-id="'+n.id+'"]{'+r+'!important}';walk(n.children||[])});walk(doc.nodes);return out};
 const styleRules=()=>{let out='';const walk=nodes=>nodes.forEach(n=>{const r=cssRules(n.style?.desktop);if(r)out+='[data-node-id="'+n.id+'"]{'+r+'}';walk(n.children||[])});walk(doc.nodes);return out+'@media(max-width:900px){'+responsive('tablet')+'}@media(max-width:600px){'+responsive('mobile')+'}'};
-const tagFor=n=>n.type==='heading'?'h'+Math.min(6,Math.max(1,Number(n.props.level||2))):({section:'section',container:'div',grid:'div',stack:'div',text:n.props.tag||'p',button:'a',image:'img',gallery:'div',video:'video',nav:'nav',form:'section','product-grid':'section',repeater:'div','legacy-block':'article'}[n.type]||'div');
+const tagFor=n=>n.type==='heading'?'h'+Math.min(6,Math.max(1,Number(n.props.level||2))):({section:'section',container:'div',grid:'div',stack:'div',text:n.props.tag||'p',button:'a',image:'div',gallery:'div',video:'div',nav:'nav',form:'section','product-grid':'section',repeater:'div','legacy-block':'article'}[n.type]||'div');
 const makeElement=(n,d)=>{
  const el=d.createElement(tagFor(n)),p=n.props||{};el.dataset.nodeId=n.id;el.dataset.nodeType=n.type;
  if(['heading','text'].includes(n.type))el.textContent=p.text||'';
  if(n.type==='section')el.setAttribute('aria-label',p.ariaLabel||p.label||'Page section');
  if(n.type==='button'){el.textContent=p.text||'Button';el.href=p.url||'#'}
- if(n.type==='image'){el.alt=p.alt||'';if(p.src)el.src=p.src;else{el.dataset.empty='true';el.textContent='Choose an image'}}
- if(n.type==='video'){el.controls=true;if(p.src)el.src=p.src}
+ if(n.type==='image'){if(p.src){const media=d.createElement('img');media.src=p.src;media.alt=p.alt||'';media.style.display='block';media.style.width='100%';media.style.height='100%';media.style.maxWidth='100%';media.style.objectFit=['cover','contain','fill','none','scale-down'].includes(p.fit)?p.fit:'cover';el.append(media)}else{el.dataset.empty='true';el.textContent='Choose an image'}}
+ if(n.type==='video'){const media=d.createElement('video');media.controls=true;media.preload='metadata';if(p.src)media.src=p.src;if(p.poster)media.poster=p.poster;media.style.display='block';media.style.width='100%';media.style.maxWidth='100%';el.append(media)}
  if(n.type==='nav')el.textContent=p.label||'Site navigation';
  if(n.type==='form')el.textContent=p.title||'Connected form';
  if(n.type==='product-grid')el.textContent=p.title||'Product catalogue';
