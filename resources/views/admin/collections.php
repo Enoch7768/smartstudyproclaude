@@ -1,0 +1,6 @@
+<header class="ssp-admin-index-head"><div><span class="ssp-admin-kicker">CONTENT / DATA</span><h1>Collections</h1><p>Build reusable content types and publish dynamic entries across your pages.</p></div><a class="btn btn-primary" href="/admin/collections/new">Create collection</a></header>
+<?php if (!$collections): ?>
+  <?php component('empty', ['title' => 'No collections yet', 'text' => 'Create a collection for testimonials, resources, case studies or any repeatable content.', 'icon' => 'database']); ?>
+<?php else: ?>
+  <div class="grid grid-2"><?php foreach ($collections as $collection): ?><article class="card ssp-collection-admin-card"><div class="row between"><span class="tag"><?= e(ucfirst($collection['status'])) ?></span><span class="muted small"><?= (int) $collection['entry_count'] ?> entries</span></div><h2><?= e($collection['name']) ?></h2><p class="muted"><?= e($collection['description']) ?></p><div class="row between"><span class="small muted">/collections/<?= e($collection['slug']) ?></span><a class="btn btn-sm" href="/admin/collections/<?= (int) $collection['id'] ?>">Manage <?= icon('arrow') ?></a></div></article><?php endforeach; ?></div>
+<?php endif; ?>
