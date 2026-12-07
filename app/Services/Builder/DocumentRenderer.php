@@ -112,6 +112,15 @@ final class DocumentRenderer
                 return '<div' . $styledAttrs . '>' . BlockRenderer::render([['type' => 'products', 'content' => ['heading' => (string) ($props['title'] ?? ''), 'count' => (string) $count, 'kind' => 'any']]], false) . '</div>';
             case 'repeater':
                 return empty($props['emptyText']) ? '' : '<p' . $styledAttrs . '>' . self::escape((string) $props['emptyText']) . '</p>';
+            case 'spacer':
+                $height = self::dimension($props['height'] ?? 40) ?: '40px';
+                return '<div' . $attrs . ' aria-hidden="true" style="height:' . self::escape($height) . ';' . self::escape($desktop) . '"></div>';
+            case 'divider':
+                $orientation = ($props['orientation'] ?? 'horizontal') === 'vertical' ? 'vertical' : 'horizontal';
+                return $orientation === 'vertical' ? '<div' . $styledAttrs . ' role="separator" aria-orientation="vertical"></div>' : '<hr' . $styledAttrs . ' role="separator">';
+            case 'shape':
+                $shape = ($props['shape'] ?? 'rectangle') === 'circle' ? 'border-radius:50%;' : (($props['shape'] ?? 'rectangle') === 'pill' ? 'border-radius:999px;' : '');
+                return '<div' . $attrs . ' aria-hidden="true" style="' . self::escape($shape . $desktop) . '"></div>';
             case 'legacy-block':
                 $legacyType = (string) ($props['blockType'] ?? '');
                 if (!\App\Services\BlockRegistry::exists($legacyType)) return '';
