@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Builder;
+
+use App\Services\PageService;
+use App\Support\Clock;
+use RuntimeException;
+
+final class BuilderDocumentService
+{
+    public function get(int $pageId): array
+    {
+        $page = (new PageService())->find($pageId);
+        if (!$page) {
+            throw new RuntimeException('Page not found.', 404);
+        }
+        $row = db()->one('SELECT revision, schema_version, document_json, checksum, updated_at FROM page_builder_documents WHERE page_id = ?', [$pageId]);
+        if (!$row) {
+            $legacyBlocks = (int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE page_id = ?', [$pageId]);
+            return [
+                'page' => ['id' => $pageId, 'title' => $page['title'], 'slug' => $page['slug'], 'status' => $page['status']],
+                'document' => null,
+                'revision' => 0,
+                'requires_legacy_import' => $legacyBlocks > 0,
+                'can_initialize' => $legacyBlocks === 0,
+            ];
+        }
+        $document = json_decode($row['document_json'], true);
+        if (!is_array($document)) {
+            throw new RuntimeException('The saved page document is unreadable.', 500);
+        }
+        return [
+            'page' => ['id' => $pageId, 'title' => $page['title'], 'slug' => $page['slug'], 'status' => $page['status']],
+            'document' => $document,
+            'revision' => (int) $row['revision'],
+            'checksum' => $row['checksum'],
+            'updated_at' => $row['updated_at'],
+            'requires_legacy_import' => false,
+            'can_initialize' => false,
+        ];
+    }
+
+    public function save(int $pageId, int $baseRevision, array $document, ?int $userId): array
+    {
+        $page = (new PageService())->find($pageId);
+        if (!$page) {
+            throw new RuntimeException('Page not found.', 404);
+        }
+        if ($baseRevision < 0) {
+            throw new RuntimeException('Base revision is invalid.', 422);
+        }
+        $errors = DocumentSchema::validate($document);
+        if ($errors) {
+            throw new RuntimeException(implode(' ', $errors), 422);
+        }
+
+        return db()->transaction(function () use ($pageId, $baseRevision, $document, $userId): array {
+            $current = db()->one('SELECT revision FROM page_builder_documents WHERE page_id = ?', [$pageId]);
+            if (!$current) {
+                if ($baseRevision !== 0) {
+                    throw new RuntimeException('The page document has changed. Reload before saving.', 409);
+                }
+                $legacyBlocks = (int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE page_id = ?', [$pageId]);
+                if ($legacyBlocks > 0) {
+                    throw new RuntimeException('This page uses the existing CMS format and must be imported before visual editing.', 409);
+                }
+                $nextRevision = 1;
+            } else {
+                $currentRevision = (int) $current['revision'];
+                if ($currentRevision !== $baseRevision) {
+                    throw new RuntimeException('The page document has changed. Reload before saving.', 409);
+                }
+                $nextRevision = $currentRevision + 1;
+            }
+
+            $document['schema_version'] = DocumentSchema::VERSION;
+            $document['page_id'] = $pageId;
+            $document['revision'] = $nextRevision;
+            $json = json_encode($document, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+            if ($json === false) {
+                throw new RuntimeException('The page document could not be encoded.', 422);
+            }
+            $checksum = hash('sha256', $json);
+            $now = Clock::nowUtc();
+
+            if (!$current) {
+                db()->insert('page_builder_documents', [
+                    'page_id' => $pageId,
+                    'schema_version' => DocumentSchema::VERSION,
+                    'revision' => $nextRevision,
+                    'document_json' => $json,
+                    'checksum' => $checksum,
+                    'created_by' => $userId,
+                    'updated_by' => $userId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            } else {
+                $changed = db()->execute(
+                    'UPDATE page_builder_documents SET schema_version = ?, revision = ?, document_json = ?, checksum = ?, updated_by = ?, updated_at = ? WHERE page_id = ? AND revision = ?',
+                    [DocumentSchema::VERSION, $nextRevision, $json, $checksum, $userId, $now, $pageId, $baseRevision]
+                );
+                if ($changed !== 1) {
+                    throw new RuntimeException('The page document changed while saving. Reload before saving.', 409);
+                }
+            }
+
+            db()->insert('page_builder_revisions', [
+                'page_id' => $pageId,
+                'revision_number' => $nextRevision,
+                'schema_version' => DocumentSchema::VERSION,
+                'document_json' => $json,
+                'checksum' => $checksum,
+                'created_by' => $userId,
+                'created_at' => $now,
+            ]);
+            db()->execute(
+                'DELETE FROM page_builder_revisions WHERE page_id = ? AND revision_number NOT IN (SELECT revision_number FROM page_builder_revisions WHERE page_id = ? ORDER BY revision_number DESC LIMIT 50)',
+                [$pageId, $pageId]
+            );
+            return ['document' => $document, 'revision' => $nextRevision, 'checksum' => $checksum, 'saved_at' => $now];
+        });
+    }
+
+    public function history(int $pageId): array
+    {
+        if (!(new PageService())->find($pageId)) {
+            throw new RuntimeException('Page not found.', 404);
+        }
+        return db()->all(
+            'SELECT revision_number AS revision, checksum, created_at FROM page_builder_revisions WHERE page_id = ? ORDER BY revision_number DESC LIMIT 50',
+            [$pageId]
+        );
+    }
+}
