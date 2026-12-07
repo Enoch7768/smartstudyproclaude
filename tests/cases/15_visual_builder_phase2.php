@@ -46,7 +46,29 @@ T::eq($publish->status, 302, 'visual document can be published through the exist
 $public = $admin->get('/builder-phase-two');
 T::eq($public->status, 200, 'published visual document is served on its existing page route');
 T::contains($public->body, 'Learning that moves you forward', 'public page uses the published visual document snapshot');
+
 T::contains($public->body, 'A useful learning experience.', 'dynamic legacy block content survives visual publishing');
+$publishedPage = $pages->findPublished('builder-phase-two');
+$publishedSnapshot = $pages->publishedContent($publishedPage);
+$artifacts = $publishedSnapshot['published_artifacts'] ?? [];
+T::eq($artifacts['revision'] ?? 0, 1, 'publishing stores the artifact revision in the page snapshot');
+$static = PublishedPageService::read($pageId, $publishedSnapshot);
+T::ok(is_array($static), 'published static HTML and CSS artifacts pass checksum verification');
+T::contains($static['html'] ?? '', 'Learning that moves you forward', 'static HTML contains the rendered page document');
+T::contains($public->body, 'assets/published-pages/page-' . $pageId . '-r1.css', 'public page links its compiled stylesheet');
+T::ok(is_file(BASE_PATH . '/storage/published-pages/' . $pageId . '/r1.html'), 'published HTML is stored outside the public web root');
+T::ok(is_file(BASE_PATH . '/public/assets/published-pages/page-' . $pageId . '-r1.css'), 'compiled CSS is stored as a versioned public asset');
+$sitemap = $admin->get('/sitemap.xml');
+T::eq($sitemap->status, 200, 'sitemap endpoint responds successfully');
+T::contains($sitemap->body, '/builder-phase-two', 'sitemap includes published CMS pages');
+$robots = $admin->get('/robots.txt');
+T::eq($robots->status, 200, 'robots endpoint responds successfully');
+T::contains($robots->body, '/sitemap.xml', 'robots output advertises the sitemap');
+@unlink(BASE_PATH . '/storage/published-pages/' . $pageId . '/r1.html');
+@rmdir(BASE_PATH . '/storage/published-pages/' . $pageId);
+@unlink(BASE_PATH . '/public/assets/published-pages/page-' . $pageId . '-r1.css');
+@rmdir(BASE_PATH . '/public/assets/published-pages');
+
 
 T::fresh();
 $sharedUserId = make_user('builder-phase2-shared@example.com', 'Builder Shared Admin', 'admin');
@@ -69,7 +91,21 @@ T::contains($rendered, '&lt;script&gt;', 'visual text is escaped before renderin
 T::contains($rendered, '@media (max-width:1024px)', 'tablet style overrides compile into responsive CSS');
 T::contains($rendered, '@media (max-width:640px)', 'mobile style overrides compile into responsive CSS');
 
+
 T::lacks($rendered, '<script>alert(1)</script>', 'rendered content cannot inject executable markup');
+$emptyService = new PageService();
+$emptyService->publish($emptyPage, $sharedUserId);
+$emptyPublished = $emptyService->findPublished('empty-visual');
+$emptySnapshot = $emptyService->publishedContent($emptyPublished);
+$emptyArtifact = PublishedPageService::read($emptyPage, $emptySnapshot);
+T::contains($emptyArtifact['css'] ?? '', '@media (max-width:1024px)', 'compiled page CSS contains tablet breakpoint rules');
+T::contains($emptyArtifact['css'] ?? '', '@media (max-width:640px)', 'compiled page CSS contains mobile breakpoint rules');
+T::ok(is_file(BASE_PATH . '/public/assets/published-pages/page-' . $emptyPage . '-r1.css'), 'responsive CSS is persisted as its own page asset');
+@unlink(BASE_PATH . '/storage/published-pages/' . $emptyPage . '/r1.html');
+@rmdir(BASE_PATH . '/storage/published-pages/' . $emptyPage);
+@unlink(BASE_PATH . '/public/assets/published-pages/page-' . $emptyPage . '-r1.css');
+@rmdir(BASE_PATH . '/public/assets/published-pages');
+
 
 $sharedPage = (new PageService())->create('Shared section', 'shared-section');
 $sharedBlockId = (new PageService())->addBlock($sharedPage, 'text', ['heading' => 'Shared heading', 'body' => 'Original shared copy']);
