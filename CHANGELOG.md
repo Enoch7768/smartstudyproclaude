@@ -10,6 +10,7 @@
 - Exposed the existing CMS block schemas in the visual editor so imported SmartStudyPro sections can be edited in place, including repeatable content rows and media fields.
 - Added element duplication and keyboard shortcuts for duplicate and delete.
 - Added native spacer, divider and decorative shape elements to the visual palette.
+- Added image focal-point presets alongside crop-fit controls for more precise image composition.
 - Added ready-to-use Hero, Features, Testimonials and Call-to-action section templates built from editable SmartStudyPro-native elements.
 - Added an explicit Save action and made Publish wait for any outstanding draft save.
 - Added a revision-history panel and server-side restore action; restoring an older version creates a new revision rather than erasing later history.
