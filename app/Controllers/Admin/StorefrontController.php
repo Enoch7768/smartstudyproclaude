@@ -10,6 +10,7 @@ use App\Core\Response;
 use App\Services\AuditService;
 use App\Services\StorefrontLayoutService;
 use App\Services\ProductService;
+use App\Services\CourseService;
 use RuntimeException;
 
 final class StorefrontController extends Controller
@@ -35,7 +36,9 @@ final class StorefrontController extends Controller
             db()->transaction(function () use ($svc, $r) {
                 $svc->save('catalogue', (array) $r->post('catalogue_order', []), (array) $r->post('catalogue_visible', []));
                 $svc->save('product', (array) $r->post('product_order', []), (array) $r->post('product_visible', []));
-                $svc->save('course', (array) $r->post('course_order', []), (array) $r->post('course_visible', []));
+                if ($r->post('course_order') !== null || $r->post('course_visible') !== null) {
+                    $svc->save('course', (array) $r->post('course_order', []), (array) $r->post('course_visible', []));
+                }
                 $svc->saveCopy((array) $r->post('copy', []));
             });
         } catch (RuntimeException $e) {
