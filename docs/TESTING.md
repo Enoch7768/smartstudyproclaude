@@ -23,7 +23,7 @@ The GitHub Actions workflow runs:
 3. A fresh SQLite migration/provisioning run.
 4. The full `php tests/run.php` suite.
 
-**Latest successful application test run before the browser-script cleanup:** 898 passed, 0 failed on commit `93272dd4666b1234ac4eff5e585b1606fe4e0430` (7 December 2026). The current head removes the deprecated CMS browser smoke script and expands JavaScript lint to every shipped asset; its CI run is the next verification gate.
+**Latest successful application test run:** 898 passed, 0 failed on commit `11b2706` (7 December 2026). The current head `46fb83c` contains a small follow-up footer-content adjustment; its own CI run is the verification gate.
 
 ## Test scope
 

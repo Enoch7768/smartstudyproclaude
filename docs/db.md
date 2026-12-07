@@ -10,7 +10,7 @@
 
 ---
 
-> **Implementation note (7 December 2026):** This is the original database design specification. The executable source of truth is the ordered SQL migration set in `database/migrations/` (currently migrations 001–025). Where this proposal differs from those migrations, the migrations and current application queries take precedence.
+> **Implementation note (7 December 2026):** This is the original database design specification. The executable source of truth is the ordered SQL migration set in `database/migrations/` (currently migrations 001–026). Where this proposal differs from those migrations, the migrations and current application queries take precedence.
 
 ## 1. Purpose
 
@@ -1477,3 +1477,5 @@ The executable migration history currently ends at migration 025:
 - **025 — Reusable builder components:** adds the saved builder component library and its revision metadata.
 
 The migration files, not this original proposed schema, define the exact deployed SQLite structure.
+
+- **026 — System pages:** adds the `is_system` flag used to keep global header/footer builder documents out of the public page catalogue and sitemap while allowing the visual editor to publish them site-wide.

@@ -29,7 +29,7 @@ This document records intentional architecture choices, scope changes and capabi
 - Fully independent provider webhook reconciliation for all payment outcomes. Return verification and administrator re-checks exist; live PayPal/DPO sandbox behavior still requires verification.
 - Course reviews/ratings, coupons/discounts and tax rules.
 - AI streaming. Responses arrive when the provider completes.
-- Full Wix/Shopify site-builder parity. Global header/footer composition and dedicated course/product page-template composition are not yet full visual-builder surfaces. The current CMS remains partial pending those capabilities and manual browser/device/accessibility review.
+- Full Wix/Shopify site-builder parity. Global header/footer now have visual editing surfaces, including configurable actions, menus and footer content. Dedicated course/product page-template composition, advanced data binding, and manual browser/device/accessibility review remain outstanding.
 - Account export and self-service account deletion.
 - Production browser/device, keyboard-only, screen-reader and WCAG 2.2 AA verification.
 

@@ -163,7 +163,7 @@ No later CMS browser acceptance run was visible in the latest Actions history in
 
 This section supersedes the historical test-count and CMS browser-acceptance statements above for the current implementation.
 
-**Current implementation baseline at this addendum:** `d805de74351d4ad6abed90f9be1288811ca0472a`.
+**Current implementation baseline at this addendum:** `46fb83c416202cfa58e98c567497bfd1e4d3c95c`.
 
 ### Completed since the historical snapshot
 
@@ -175,9 +175,10 @@ This section supersedes the historical test-count and CMS browser-acceptance sta
 - Protected assessment history, serialized attempt creation, restricted session join links to registered students with valid enrollments, and moved notification read actions to CSRF-protected POST.
 - Added Sodium-safe certificate verification, diagnostics for Sodium/SimpleXML, strict decimal validation, historical media-reference checks, course/product sitemap entries, safer built-in-server routing and atomic AI token reservations.
 - Removed the retired CMS browser smoke script and updated CI to syntax-check every shipped JavaScript file.
+- Added protected system-page records for the site header and footer, exposed them in the visual builder, and render their published documents globally while retaining the previous templates as a safe fallback.
 
 ### Current verification boundary
 
 The last successful full application suite reported **898 passed, 0 failed** on `93272dd`. The current head changes the CI JavaScript lint scope and deletes only the retired browser smoke script; wait for its own CI run before recording the new head as green.
 
-The visual builder is materially stronger but is not yet Wix/Shopify parity. Global header/footer composition and course/product template composition still need a dedicated visual-editing implementation. Real browser/device, assistive-technology and live-provider verification also remain open.
+The visual builder now has dedicated global header and footer editing surfaces, including configurable site actions, dynamic navigation, footer contact/social/offerings and copyright. It is materially stronger but is not yet Wix/Shopify parity: dedicated course/product template composition and full browser/device verification remain open. Real browser/device, assistive-technology and live-provider verification also remain open.
