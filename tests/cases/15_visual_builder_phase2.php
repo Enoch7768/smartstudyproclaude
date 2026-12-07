@@ -39,6 +39,11 @@ T::eq($again->status, 409, 'legacy content cannot be imported over an existing v
 
 $document = $imported['document'];
 $html = DocumentRenderer::render($document);
+$canvas = DocumentRenderer::renderArtifacts($document, true);
+T::contains($canvas['html'], 'data-node-id="' . $document['nodes'][0]['id'] . '"', 'server-rendered canvas keeps imported sections selectable');
+T::contains($canvas['html'], 'Learning that moves you forward', 'editor canvas renders the real legacy hero markup');
+T::contains($canvas['html'], 'A useful learning experience.', 'editor canvas renders imported testimonial content');
+T::lacks($canvas['html'], 'Imported CMS section', 'editor canvas never substitutes imported section labels for page content');
 T::contains($html, 'Learning that moves you forward', 'legacy hero content renders through the visual document renderer');
 T::contains($html, 'What students say', 'legacy testimonial sections remain functional after import');
 
