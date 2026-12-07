@@ -16,6 +16,9 @@ T::ok(str_contains($editor->body, 'data-layer-tree'), 'editor includes a nested 
 T::ok(str_contains($editor->body, 'builder-editor.js'), 'editor loads its vanilla JavaScript module');
 T::ok(str_contains($editor->body, 'data-builder-undo'), 'editor exposes undo and redo controls');
 T::ok(str_contains($editor->body, 'data-editor-inspector'), 'editor exposes the contextual property inspector');
+T::ok(str_contains($editor->body, 'Design your page'), 'editor presents visual design controls instead of a developer inspector');
+T::ok(str_contains($editor->body, 'data-panel="inspector">✦<small>Design</small>'), 'editor names the visual design panel for administrators');
+T::ok(str_contains($editor->body, 'Double-click text to edit it'), 'editor explains direct on-canvas text editing');
 T::ok(str_contains($editor->body, 'draggable="true"'), 'add palette elements can be dragged onto the canvas');
 T::ok(str_contains($editor->body, 'Open visual editor') === false, 'editor route is separate from the legacy page form');
 $student = new Client();
