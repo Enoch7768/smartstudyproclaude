@@ -85,6 +85,7 @@ final class BuilderController extends Controller
         $items = array_map(static fn (array $row): array => [
             'name' => $row['original_name'],
             'alt' => $row['alt_text'] ?? '',
+            'publicId' => $row['public_id'],
             'url' => '/media/' . $row['public_id'],
         ], $rows);
         return Response::json(['items' => $items]);
