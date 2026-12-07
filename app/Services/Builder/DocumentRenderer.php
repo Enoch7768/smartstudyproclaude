@@ -40,12 +40,13 @@ final class DocumentRenderer
         $responsive[] = '.ssp-builder-document{position:relative;min-height:100%;color:var(--ssp-builder-color-text,#20212a);font-family:var(--ssp-builder-font-body,inherit)}.ssp-builder-document h1,.ssp-builder-document h2,.ssp-builder-document h3,.ssp-builder-document h4,.ssp-builder-document h5,.ssp-builder-document h6{font-family:var(--ssp-builder-font-heading,inherit)}';
         $responsive[] = (new BuilderThemeService())->css();
         $html = '<div class="ssp-builder-document"' . ($vars ? ' style="' . self::escape(implode(';', $vars)) . '"' : '') . '>';
-        foreach ((array) ($document['nodes'] ?? []) as $node) $html .= self::node((array) $node, $responsive, $editor);
+        $pageId = (int) ($document['page_id'] ?? 0);
+        foreach ((array) ($document['nodes'] ?? []) as $node) $html .= self::node((array) $node, $responsive, $editor, $pageId);
         $html .= '</div>';
         return ['html' => $html, 'css' => implode('', $responsive)];
     }
 
-    private static function node(array $node, array &$responsive, bool $editor = false): string
+    private static function node(array $node, array &$responsive, bool $editor = false, int $pageId = 0): string
     {
         $type = (string) ($node['type'] ?? '');
         $props = (array) ($node['props'] ?? []);
@@ -58,7 +59,7 @@ final class DocumentRenderer
         $attrs = ' class="' . self::escape($class) . '"' . ($editor ? ' data-node-id="' . self::escape((string) ($node['id'] ?? '')) . '" data-node-type="' . self::escape($type) . '"' : '');
         $styledAttrs = $attrs . ($desktop !== '' ? ' style="' . self::escape($desktop) . '"' : '');
         $inner = '';
-        foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive, $editor);
+        foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive, $editor, $pageId);
 
         switch ($type) {
             case 'section':
@@ -119,6 +120,35 @@ final class DocumentRenderer
                 return '<video' . $styledAttrs . ' controls preload="metadata"' . ($poster !== '' ? ' poster="' . self::escape($poster) . '"' : '') . '><source src="' . self::escape($src) . '"></video>';
             case 'form':
                 $formId = (string) ($props['formId'] ?? 'contact');
+                if (isset($props['fields']) && is_array($props['fields'])) {
+                    if ($pageId < 1) return '';
+                    $fieldsMarkup = '';
+                    foreach ($props['fields'] as $field) {
+                        $fieldId = (string) ($field['id'] ?? '');
+                        $fieldName = 'field_' . $fieldId;
+                        $fieldType = (string) ($field['type'] ?? 'text');
+                        $fieldLabel = self::escape((string) ($field['label'] ?? ''));
+                        $required = !empty($field['required']) ? ' required' : '';
+                        $placeholder = isset($field['placeholder']) && $field['placeholder'] !== '' ? ' placeholder="' . self::escape((string) $field['placeholder']) . '"' : '';
+                        $inputId = 'form-' . self::classToken((string) ($node['id'] ?? 'form')) . '-' . $fieldId;
+                        if ($fieldType === 'textarea') {
+                            $control = '<textarea id="' . self::escape($inputId) . '" name="' . self::escape($fieldName) . '"' . $required . $placeholder . ' maxlength="2000"></textarea>';
+                        } elseif ($fieldType === 'select') {
+                            $control = '<select id="' . self::escape($inputId) . '" name="' . self::escape($fieldName) . '"' . $required . '><option value="">Choose an option</option>';
+                            foreach ((array) ($field['options'] ?? []) as $option) $control .= '<option value="' . self::escape((string) $option) . '">' . self::escape((string) $option) . '</option>';
+                            $control .= '</select>';
+                        } elseif ($fieldType === 'checkbox') {
+                            $control = '<label class="ssp-form-checkbox" for="' . self::escape($inputId) . '"><input id="' . self::escape($inputId) . '" type="checkbox" name="' . self::escape($fieldName) . '" value="1"' . $required . '> ' . $fieldLabel . '</label>';
+                            $fieldsMarkup .= '<div class="field ssp-form-field">' . $control . '</div>';
+                            continue;
+                        } else {
+                            $control = '<input id="' . self::escape($inputId) . '" type="' . self::escape($fieldType) . '" name="' . self::escape($fieldName) . '"' . $required . $placeholder . ' maxlength="500">';
+                        }
+                        $fieldsMarkup .= '<div class="field ssp-form-field"><label for="' . self::escape($inputId) . '">' . $fieldLabel . '</label>' . $control . '</div>';
+                    }
+                    $nodeId = (string) ($node['id'] ?? '');
+                    return '<section' . $styledAttrs . ' id="form-' . self::escape($nodeId) . '"><h2>' . self::escape((string) ($props['title'] ?? 'Get in touch')) . '</h2><form method="post" action="/forms/submit">' . csrf_field() . '<input type="hidden" name="page_id" value="' . $pageId . '"><input type="hidden" name="node_id" value="' . self::escape($nodeId) . '"><label class="ssp-form-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' . $fieldsMarkup . '<button type="submit">' . self::escape((string) ($props['submitLabel'] ?? 'Send message')) . '</button></form></section>';
+                }
                 if ($formId !== 'contact') return '';
                 return '<section' . $styledAttrs . '><h2>' . self::escape((string) ($props['title'] ?? 'Get in touch')) . '</h2><form method="post" action="/contact">' . csrf_field() . '<label>Name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email<input type="email" name="email" required maxlength="190" autocomplete="email"></label><label>Message<textarea name="message" required minlength="10" maxlength="3000"></textarea></label><label class="ssp-form-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><button type="submit">' . self::escape((string) ($props['submitLabel'] ?? 'Send message')) . '</button></form></section>';
             case 'nav':
