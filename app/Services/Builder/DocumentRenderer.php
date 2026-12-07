@@ -196,8 +196,8 @@ final class DocumentRenderer
         $accountLabel = $user ? ($user['role'] === 'admin' ? 'Admin area' : 'My learning') : 'Sign in';
         $html = '<div class="nav-end ssp-nav-end ssp-builder-site-actions">';
         if (!empty($props['showThemeToggle'])) $html .= '<button type="button" class="icon-btn" data-theme-toggle aria-label="Switch colour theme"><span class="theme-moon">' . icon('moon') . '</span><span class="theme-sun">' . icon('sun') . '</span></button>';
-        if (!empty($props['showCart'])) $html .= '<a class="icon-btn" href="/cart" aria-label="Cart, ' . $cartCount . ' items">' . icon('bag') . ($cartCount ? '<span class="count">' . $cartCount . '</span>' : '') . '</a>';
-        if (!empty($props['showAccount'])) $html .= '<a class="icon-btn ssp-account-link" href="' . self::escape($accountUrl) . '" aria-label="' . self::escape($accountLabel) . '">' . icon('user-circle') . '</a>';
+        if (!empty($props['showCart'])) $html .= '<a class="icon-btn" href="/cart" aria-label="Cart, ' . $cartCount . ' items">' . icon('cart') . ($cartCount ? '<span class="count">' . $cartCount . '</span>' : '') . '</a>';
+        if (!empty($props['showAccount'])) $html .= '<a class="icon-btn ssp-account-link" href="' . self::escape($accountUrl) . '" aria-label="' . self::escape($accountLabel) . '">' . icon('user') . '</a>';
         if (!empty($props['showCta'])) {
             $url = self::safeUrl((string) ($props['ctaUrl'] ?? '/courses'));
             $label = trim((string) ($props['ctaLabel'] ?? 'Explore Courses'));

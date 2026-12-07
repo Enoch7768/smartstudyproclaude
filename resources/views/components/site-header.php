@@ -23,8 +23,8 @@ $accountLabel = $user ? ($user['role'] === 'admin' ? 'Admin area' : 'My learning
     </ul></nav>
     <div class="nav-end ssp-nav-end">
       <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch colour theme"><span class="theme-moon"><?= icon('moon') ?></span><span class="theme-sun"><?= icon('sun') ?></span></button>
-      <a class="icon-btn" href="/cart" aria-label="Cart, <?= (int) $cartCount ?> items"><?= icon('bag') ?><?php if ($cartCount): ?><span class="count"><?= (int) $cartCount ?></span><?php endif; ?></a>
-      <a class="icon-btn ssp-account-link" href="<?= e($accountUrl) ?>" aria-label="<?= e($accountLabel) ?>"><?= icon('user-circle') ?></a>
+      <a class="icon-btn" href="/cart" aria-label="Cart, <?= (int) $cartCount ?> items"><?= icon('cart') ?><?php if ($cartCount): ?><span class="count"><?= (int) $cartCount ?></span><?php endif; ?></a>
+      <a class="icon-btn ssp-account-link" href="<?= e($accountUrl) ?>" aria-label="<?= e($accountLabel) ?>"><?= icon('user') ?></a>
       <a class="btn btn-primary btn-sm ssp-header-cta hide-sm" href="/courses">Explore Courses</a>
       <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open menu"><?= icon('menu') ?></button>
     </div>

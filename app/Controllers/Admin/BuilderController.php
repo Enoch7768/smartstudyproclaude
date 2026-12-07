@@ -76,7 +76,7 @@ final class BuilderController extends Controller
                     'type' => 'section',
                     'props' => ['label' => 'Site header', 'tag' => 'header', 'ariaLabel' => 'Site header'],
                     'style' => [
-                        'desktop' => ['position' => 'sticky', 'top' => '0', 'zIndex' => 100, 'backgroundColor' => 'var(--surface)', 'color' => 'var(--text)', 'paddingTop' => '12px', 'paddingBottom' => '12px', 'borderWidth' => '0 0 1px 0', 'borderStyle' => 'solid', 'borderColor' => 'var(--border)'],
+                        'desktop' => ['position' => 'sticky', 'top' => '0', 'zIndex' => 100, 'backgroundColor' => 'var(--surface)', 'color' => 'var(--text)', 'paddingTop' => '12px', 'paddingBottom' => '12px', 'borderWidth' => '1px', 'borderStyle' => 'solid', 'borderColor' => 'var(--border)'],
                         'tablet' => [],
                         'mobile' => [],
                     ],
