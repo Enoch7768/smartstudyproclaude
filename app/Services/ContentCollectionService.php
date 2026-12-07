@@ -130,7 +130,7 @@ final class ContentCollectionService
 
     public function publishedItems(int $collectionId, int $limit = 12): array
     {
-        $limit = max(1, min(12, $limit));
+        $limit = max(1, min(100, $limit));
         $collection = db()->one("SELECT id, name, slug, fields_json FROM content_collections WHERE id = ? AND status = 'published'", [$collectionId]);
         if (!$collection) return [];
         $rows = db()->all("SELECT id, title, slug, summary, content_json FROM content_entries WHERE collection_id = ? AND status = 'published' ORDER BY sort_order, published_at DESC, id DESC LIMIT {$limit}", [$collectionId]);
