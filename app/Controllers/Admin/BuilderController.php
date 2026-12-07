@@ -19,11 +19,13 @@ final class BuilderController extends Controller
 {
     public function editor(Request $request, string $id): Response
     {
-        $page = (new PageService())->find((int) $id);
+        $pageService = new PageService();
+        $page = $pageService->find((int) $id);
         if (!$page) $this->notFound();
         page_title('Visual editor: ' . $page['title']);
         return $this->view('admin/builder/editor', [
             'page' => $page,
+            'pages' => $pageService->listAll(),
             'builderState' => (new BuilderDocumentService())->get((int) $id),
             'blockTypes' => BlockRegistry::types(),
         ], 'admin');
