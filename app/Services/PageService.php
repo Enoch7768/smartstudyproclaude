@@ -418,7 +418,7 @@ final class PageService
             }
         } else {
             $blocks = $this->draftForRender($pageId);
-            if (!$blocks) throw new RuntimeException('Add at least one section in the visual editor before publishing.');
+            if (!$blocks) throw new RuntimeException('Add at least one block before publishing.');
         }
         return (int) db()->transaction(function (Database $db) use ($page, $blocks, $document, $userId) {
             $number = (int) $db->value('SELECT COALESCE(MAX(revision_number), 0) + 1 FROM page_revisions WHERE page_id = ?', [$page['id']]);

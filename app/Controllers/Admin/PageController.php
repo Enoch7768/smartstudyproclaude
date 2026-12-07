@@ -10,6 +10,7 @@ use App\Core\Response;
 use App\Core\Validator;
 use App\Core\View;
 use App\Services\AuditService;
+use App\Services\BlockRegistry;
 use App\Services\BlockRenderer;
 use App\Services\PageService;
 use App\Support\Str;
@@ -50,11 +51,22 @@ final class PageController extends Controller
 
     public function edit(Request $r, string $id): Response
     {
-        $page = (new PageService())->find((int) $id);
+        $svc = new PageService();
+        $page = $svc->find((int) $id);
         if (!$page) {
             $this->notFound();
         }
-        return $this->redirect('/admin/builder/pages/' . (int) $page['id']);
+        if (db()->value('SELECT 1 FROM page_builder_documents WHERE page_id = ?', [(int) $page['id']])) {
+            return $this->redirect('/admin/builder/pages/' . (int) $page['id']);
+        }
+        $published = $page['published_revision_id'] ? $svc->publishedContent($page) : null;
+        $draftNow = $svc->draftForRender((int) $page['id']);
+        $changed = $published ? json_encode($published['blocks'] ?? []) !== json_encode($draftNow) : true;
+        page_title('Edit page: ' . $page['title']);
+        return $this->view('admin/page-edit', [
+            'page' => $page, 'blocks' => $svc->draftBlocks((int) $page['id']), 'types' => BlockRegistry::types(), 'revisions' => $svc->revisions((int) $page['id']),
+            'unpublishedChanges' => $changed, 'openBlock' => (int) $r->query('block', 0), 'reusableBlocks' => $svc->reusableBlocks(), 'draftHistory' => $svc->draftHistoryState((int) $page['id']),
+        ], 'admin');
     }
 
     public function updateMeta(Request $r, string $id): Response
