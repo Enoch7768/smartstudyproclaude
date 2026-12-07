@@ -39,6 +39,16 @@ T::eq(DocumentSchema::validate($freePosition), [], 'free canvas positioning is a
 $layoutDesign = $document;
 $layoutDesign['nodes'][0]['style']['desktop'] = ['alignItems' => 'center', 'justifyContent' => 'space-between', 'display' => 'none', 'zIndex' => 10, 'lineHeight' => 1.5];
 T::eq(DocumentSchema::validate($layoutDesign), [], 'visual alignment, visibility, layer order and typography controls are accepted');
+$decorative = $document;
+$decorative['nodes'] = [
+    ['id' => 'space_node', 'type' => 'spacer', 'props' => ['height' => 40], 'style' => ['desktop' => ['height' => 40]], 'children' => []],
+    ['id' => 'divider_node', 'type' => 'divider', 'props' => ['orientation' => 'horizontal'], 'style' => [], 'children' => []],
+    ['id' => 'shape_node', 'type' => 'shape', 'props' => ['shape' => 'circle'], 'style' => ['desktop' => ['width' => 100, 'height' => 100, 'backgroundColor' => '#E66A00']], 'children' => []],
+];
+T::eq(DocumentSchema::validate($decorative), [], 'spacer, divider and shape elements pass the document schema');
+$invalidShape = $decorative;
+$invalidShape['nodes'][2]['props']['shape'] = 'script';
+T::ok(DocumentSchema::validate($invalidShape) !== [], 'unsupported decorative shape variants are rejected');
 $unknown = $document;
 $unknown['nodes'][0]['style']['desktop']['position'] = 'fixed';
 T::ok(DocumentSchema::validate($unknown) !== [], 'unsupported positioning styles cannot be persisted');
