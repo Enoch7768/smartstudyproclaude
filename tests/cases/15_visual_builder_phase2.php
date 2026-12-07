@@ -1,8 +1,8 @@
 <?php
 
-use App\\Services\\Builder\\BuilderDocumentService;
-use App\\Services\\Builder\\DocumentRenderer;
-use App\\Services\\PageService;
+use App\Services\Builder\BuilderDocumentService;
+use App\Services\Builder\DocumentRenderer;
+use App\Services\PageService;
 
 T::group('Visual builder Phase 2: legacy import, rendering and publishing');
 T::fresh();
