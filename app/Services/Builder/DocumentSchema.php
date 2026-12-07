@@ -9,7 +9,7 @@ final class DocumentSchema
     public const VERSION = 1;
     public const NODE_TYPES = [
         'section', 'container', 'grid', 'stack', 'text', 'heading', 'button',
-        'image', 'gallery', 'video', 'form', 'nav', 'product-grid', 'repeater', 'spacer', 'divider', 'shape', 'legacy-block',
+        'image', 'gallery', 'video', 'form', 'nav', 'product-grid', 'repeater', 'spacer', 'divider', 'shape', 'site-actions', 'site-footer-info', 'site-copyright', 'legacy-block',
     ];
 
     private const PROP_KEYS = [
@@ -30,6 +30,9 @@ final class DocumentSchema
         'spacer' => ['height'],
         'divider' => ['orientation', 'label'],
         'shape' => ['shape', 'label'],
+        'site-actions' => ['showThemeToggle', 'showCart', 'showAccount', 'showCta', 'showMobileMenu', 'ctaLabel', 'ctaUrl'],
+        'site-footer-info' => ['showContact', 'showSocial', 'showOfferings'],
+        'site-copyright' => [],
         'legacy-block' => ['blockType', 'content', 'reusableId'],
     ];
 
@@ -171,6 +174,14 @@ final class DocumentSchema
                         $errors[] = $path . ' contains invalid legacy CMS content.';
                     }
                 }
+            }
+            if ($type === 'nav' && isset($props['primary']) && !is_bool($props['primary'])) $errors[] = $path . ' has an invalid primary navigation setting.';
+            if ($type === 'site-actions') {
+                foreach (['showThemeToggle', 'showCart', 'showAccount', 'showCta', 'showMobileMenu'] as $key) if (isset($props[$key]) && !is_bool($props[$key])) $errors[] = $path . ' has an invalid site action setting.';
+                if (isset($props['ctaUrl']) && (!is_string($props['ctaUrl']) || !self::safeUrl($props['ctaUrl']))) $errors[] = $path . ' has an unsafe call-to-action link.';
+            }
+            if ($type === 'site-footer-info') {
+                foreach (['showContact', 'showSocial', 'showOfferings'] as $key) if (isset($props[$key]) && !is_bool($props[$key])) $errors[] = $path . ' has an invalid footer information setting.';
             }
             if ($type === 'form' && isset($props['formId']) && $props['formId'] !== 'contact') $errors[] = $path . ' has an unsupported form type.';
             if ($type === 'nav' && isset($props['menuId']) && !in_array($props['menuId'], ['nav_main', 'nav_footer'], true)) $errors[] = $path . ' has an unsupported navigation menu.';

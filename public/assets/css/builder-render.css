@@ -15,3 +15,8 @@
 @media(max-width:640px){.ssp-builder-node nav{gap:.75rem}.ssp-builder-node form button{width:100%}}
 
 .ssp-builder-node nav[data-orientation="vertical"]{flex-direction:column;align-items:flex-start;gap:.75rem}
+
+.ssp-builder-node nav ul{display:flex;flex-wrap:wrap;gap:1.1rem;list-style:none;margin:0;padding:0}
+.ssp-builder-node nav[data-orientation="vertical"] ul{flex-direction:column;align-items:flex-start;gap:.65rem}
+.ssp-builder-site-actions{display:flex;align-items:center;gap:.65rem}
+.ssp-builder-nav-list li{list-style:none}

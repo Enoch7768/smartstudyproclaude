@@ -63,7 +63,10 @@ final class DocumentRenderer
         switch ($type) {
             case 'section':
                 $tag = in_array($props['tag'] ?? 'section', ['section','header','footer','main','div'], true) ? $props['tag'] : 'section';
-                return '<' . $tag . $styledAttrs . (empty($props['ariaLabel']) ? '' : ' aria-label="' . self::escape((string) $props['ariaLabel']) . '"') . '>' . $inner . '</' . $tag . '>';
+                $chromeClass = $tag === 'header' ? 'site-header ssp-site-header ssp-header' : ($tag === 'footer' ? 'site-footer ssp-site-footer ssp-footer' : '');
+                $chromeAttrs = $chromeClass !== '' ? str_replace(' class="', ' class="' . $chromeClass . ' ', $styledAttrs) : $styledAttrs;
+                $dataAttrs = $tag === 'header' ? ' data-site-header' : '';
+                return '<' . $tag . $chromeAttrs . $dataAttrs . (empty($props['ariaLabel']) ? '' : ' aria-label="' . self::escape((string) $props['ariaLabel']) . '"') . '>' . $inner . '</' . $tag . '>';
             case 'container':
                 $max = self::dimension($props['maxWidth'] ?? '');
                 $style = trim(($max !== '' ? 'max-width:' . $max . ';margin-left:auto;margin-right:auto;' : '') . $desktop, ';');
@@ -121,7 +124,19 @@ final class DocumentRenderer
                     $external = str_starts_with($href, 'https://');
                     $links .= '<a href="' . self::escape($href) . '"' . ($external ? ' target="_blank" rel="noopener noreferrer"' : '') . '>' . self::escape($label) . '</a>';
                 }
-                return '<nav' . $styledAttrs . ' data-orientation="' . $orientation . '" aria-label="' . self::escape((string) ($props['label'] ?? 'Main navigation')) . '">' . $links . '</nav>';
+                $primary = !empty($props['primary']) && $menuId === 'nav_main';
+                $navClass = $menuId === 'nav_main' ? 'ssp-nav-main' : 'ssp-nav-footer';
+                $itemsMarkup = '<ul class="' . ($primary ? 'nav-links' : 'ssp-builder-nav-list') . '"' . ($primary ? ' id="primary-nav"' : '') . '>';
+                foreach (\App\Services\SettingsService::nav($menuId) as $item) {
+                    $href = (string) ($item['url'] ?? '');
+                    $label = trim((string) ($item['label'] ?? ''));
+                    if ($label === '' || !\App\Services\SettingsService::validNavUrl($href)) continue;
+                    $external = str_starts_with($href, 'https://');
+                    $itemsMarkup .= '<li><a href="' . self::escape($href) . '"' . ($external ? ' target="_blank" rel="noopener noreferrer"' : '') . '>' . self::escape($label) . '</a></li>';
+                }
+                $itemsMarkup .= '</ul>';
+                $navAttrs = str_replace(' class="', ' class="' . $navClass . ' ', $styledAttrs);
+                return '<nav' . $navAttrs . ' data-orientation="' . $orientation . '" aria-label="' . self::escape((string) ($props['label'] ?? 'Main navigation')) . '">' . $itemsMarkup . '</nav>';
             case 'product-grid':
                 $count = max(1, min(12, (int) ($props['limit'] ?? 6)));
                 $columns = max(1, min(4, (int) ($props['columns'] ?? 3)));
@@ -150,6 +165,12 @@ final class DocumentRenderer
             case 'shape':
                 $shape = ($props['shape'] ?? 'rectangle') === 'circle' ? 'border-radius:50%;' : (($props['shape'] ?? 'rectangle') === 'pill' ? 'border-radius:999px;' : '');
                 return '<div' . $attrs . ' aria-hidden="true" style="' . self::escape($shape . $desktop) . '"></div>';
+            case 'site-actions':
+                return self::siteActions($props);
+            case 'site-footer-info':
+                return self::siteFooterInfo($props);
+            case 'site-copyright':
+                return '<div class="footer-bottom ssp-footer-bottom"><span>© ' . date('Y') . ' <strong>' . self::escape((string) config('app.name')) . '</strong>. All Rights Reserved.</span></div>';
             case 'legacy-block':
                 $legacyType = (string) ($props['blockType'] ?? '');
                 if (!\App\Services\BlockRegistry::exists($legacyType)) return '';
@@ -165,6 +186,59 @@ final class DocumentRenderer
             default:
                 return '';
         }
+    }
+
+    private static function siteActions(array $props): string
+    {
+        $user = current_user();
+        $cartCount = (new \App\Services\CartService())->count();
+        $accountUrl = $user ? ($user['role'] === 'admin' ? '/admin' : '/dashboard') : '/login';
+        $accountLabel = $user ? ($user['role'] === 'admin' ? 'Admin area' : 'My learning') : 'Sign in';
+        $html = '<div class="nav-end ssp-nav-end ssp-builder-site-actions">';
+        if (!empty($props['showThemeToggle'])) $html .= '<button type="button" class="icon-btn" data-theme-toggle aria-label="Switch colour theme"><span class="theme-moon">' . icon('moon') . '</span><span class="theme-sun">' . icon('sun') . '</span></button>';
+        if (!empty($props['showCart'])) $html .= '<a class="icon-btn" href="/cart" aria-label="Cart, ' . $cartCount . ' items">' . icon('bag') . ($cartCount ? '<span class="count">' . $cartCount . '</span>' : '') . '</a>';
+        if (!empty($props['showAccount'])) $html .= '<a class="icon-btn ssp-account-link" href="' . self::escape($accountUrl) . '" aria-label="' . self::escape($accountLabel) . '">' . icon('user-circle') . '</a>';
+        if (!empty($props['showCta'])) {
+            $url = self::safeUrl((string) ($props['ctaUrl'] ?? '/courses'));
+            $label = trim((string) ($props['ctaLabel'] ?? 'Explore Courses'));
+            $html .= '<a class="btn btn-primary btn-sm ssp-header-cta hide-sm" href="' . self::escape($url) . '">' . self::escape($label !== '' ? $label : 'Explore Courses') . '</a>';
+        }
+        if (!empty($props['showMobileMenu'])) $html .= '<button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open menu">' . icon('menu') . '</button>';
+        return $html . '</div>';
+    }
+
+    private static function siteFooterInfo(array $props): string
+    {
+        $brand = (string) config('app.name');
+        $head = str_ends_with($brand, 'Pro') ? substr($brand, 0, -3) : $brand;
+        $tail = str_ends_with($brand, 'Pro') ? 'Pro' : '';
+        $html = '<div class="footer-about"><a class="ssp-footer-brand" href="/" aria-label="' . self::escape($brand) . ' home">' . self::escape($head) . ($tail !== '' ? '<span>' . self::escape($tail) . '</span>' : '') . '</a><p class="ssp-footer-tagline">' . self::escape((string) \App\Services\SettingsService::get('site_tagline')) . '</p>';
+        if (!empty($props['showContact'])) {
+            $address = (string) \App\Services\SettingsService::get('contact_address');
+            $phone = (string) \App\Services\SettingsService::get('contact_phone');
+            $email = (string) \App\Services\SettingsService::get('contact_email');
+            $html .= '<ul class="ssp-footer-contact">';
+            if ($address !== '') $html .= '<li>' . icon('pin') . '<span>' . self::escape($address) . '</span></li>';
+            if ($phone !== '') $html .= '<li>' . icon('phone') . '<a href="tel:' . self::escape((string) preg_replace('/[^0-9+]/', '', $phone)) . '">' . self::escape($phone) . '</a></li>';
+            if ($email !== '') $html .= '<li>' . icon('mail') . '<a href="mailto:' . self::escape($email) . '">' . self::escape($email) . '</a></li>';
+            $html .= '</ul>';
+        }
+        $socialLabels = ['x' => ['X (Twitter)', 'twitter-x'], 'facebook' => ['Facebook', 'facebook'], 'instagram' => ['Instagram', 'instagram'], 'linkedin' => ['LinkedIn', 'linkedin']];
+        $social = array_filter((array) config('app.social', []), static fn ($url) => is_string($url) && preg_match('#^https?://#i', $url) === 1);
+        if (!empty($props['showSocial']) && $social) {
+            $html .= '<div class="ssp-social" aria-label="Social media">';
+            foreach ($social as $key => $url) if (isset($socialLabels[$key])) $html .= '<a class="ssp-social-btn" href="' . self::escape($url) . '" target="_blank" rel="noopener noreferrer" aria-label="' . self::escape($socialLabels[$key][0]) . '">' . icon($socialLabels[$key][1]) . '</a>';
+            $html .= '</div>';
+        }
+        if (!empty($props['showOfferings'])) {
+            $offerings = (array) config('app.footer_offerings', []);
+            if ($offerings) {
+                $html .= '<ul class="ssp-footer-offerings">';
+                foreach ($offerings as $offer) $html .= '<li>' . icon('chevron') . '<span>' . self::escape((string) $offer) . '</span></li>';
+                $html .= '</ul>';
+            }
+        }
+        return $html . '</div>';
     }
 
     private static function collection(string $source, int $limit, int $columns, string $nodeId, array &$responsive, string $emptyText, string $category = ''): string
