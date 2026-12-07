@@ -12,7 +12,7 @@
     <button class="btn btn-primary" type="submit">Save settings</button>
     <?php if ($attempts): ?><p class="small muted" style="margin-top:.75rem"><?= (int) $attempts ?> attempt(s) recorded. Question content and scoring rules are locked after the first attempt to protect student results.</p><?php endif; ?>
   </form><?php else: ?><div class="card"><p class="muted">Students have started this assessment. Questions are locked so their recorded answers and scores remain accurate.</p></div><?php endif; ?>
-  <form class="card ssp-admin-form" method="post" action="/admin/assessments/<?= $id ?>/questions" novalidate><?= csrf_field() ?>
+  <?php if (!$attempts): ?><form class="card ssp-admin-form" method="post" action="/admin/assessments/<?= $id ?>/questions" novalidate><?= csrf_field() ?>
     <h3><?= $editing ? 'Edit question' : 'Add a question' ?></h3>
     <?php if ($editing): ?><input type="hidden" name="question_id" value="<?= (int) $editing['id'] ?>"><?php endif; ?>
     <?= form_field('question_type', 'Type', ['type' => 'select', 'options' => ['single_choice' => 'Single choice', 'multiple_choice' => 'Multiple choice', 'true_false' => 'True or false'], 'value' => $editing['question_type'] ?? 'single_choice']) ?>
@@ -23,7 +23,7 @@
     <div class="form-grid"><?= form_field('points', 'Points', ['type' => 'number', 'min' => 1, 'value' => $editing['points'] ?? 1, 'required' => true]) ?></div>
     <?= form_field('explanation', 'Explanation (shown after submitting)', ['type' => 'textarea', 'rows' => 2, 'value' => $editing['explanation'] ?? '']) ?>
     <button class="btn btn-primary" type="submit"><?= $editing ? 'Update question' : 'Add question' ?></button> <?php if ($editing): ?><a class="btn btn-ghost" href="/admin/assessments/<?= $id ?>">Cancel</a><?php endif; ?>
-  </form>
+  </form><?php else: ?><div class="card"><p class="muted">Students have started this assessment. Questions are locked so their recorded answers and scores remain accurate.</p></div><?php endif; ?>
 </div>
 <h2 class="ssp-admin-section-heading">Questions (<?= count($questions) ?>)</h2>
 <?php if (!$questions): ?><p class="muted">No questions yet.</p><?php endif; ?>
