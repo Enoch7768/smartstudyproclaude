@@ -64,3 +64,13 @@ T::ok(DocumentSchema::validate($unknown) !== [], 'unsupported positioning styles
 $invalidResponsive = $document;
 $invalidResponsive['nodes'][0]['style']['phone'] = ['width' => '100%'];
 T::ok(DocumentSchema::validate($invalidResponsive) !== [], 'only defined responsive breakpoints can be saved');
+
+$imageFraming = $document;
+$imageFraming['nodes'][0]['type'] = 'image';
+$imageFraming['nodes'][0]['props'] = ['src' => '/media/example-image', 'alt' => 'Learning materials', 'fit' => 'cover', 'zoom' => 1.8, 'focalX' => 72, 'focalY' => 34];
+T::eq(DocumentSchema::validate($imageFraming), [], 'image zoom and focal framing values are accepted');
+$imageFraming['nodes'][0]['props']['zoom'] = 3.1;
+T::ok(DocumentSchema::validate($imageFraming) !== [], 'image zoom is bounded to prevent extreme framing');
+$imageFraming['nodes'][0]['props']['zoom'] = 1.5;
+$imageFraming['nodes'][0]['props']['focalX'] = 101;
+T::ok(DocumentSchema::validate($imageFraming) !== [], 'image focal framing cannot exceed image bounds');
