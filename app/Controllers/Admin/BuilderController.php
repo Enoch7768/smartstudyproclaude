@@ -102,6 +102,17 @@ final class BuilderController extends Controller
         }
     }
 
+    public function restoreRevision(Request $request, string $id, string $revision): Response
+    {
+        try {
+            $restored = (new BuilderDocumentService())->restore((int) $id, (int) $revision, auth()->id());
+            AuditService::admin('builder.document.restore', 'page', (int) $id, null, ['source_revision' => (int) $revision, 'revision' => $restored['revision']]);
+            return Response::json(['ok' => true] + $restored);
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+        }
+    }
+
     public function history(Request $request, string $id): Response
     {
         try {
