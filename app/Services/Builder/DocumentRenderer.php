@@ -107,7 +107,7 @@ final class DocumentRenderer
                 return empty($props['emptyText']) ? '' : '<p' . $styledAttrs . '>' . self::escape((string) $props['emptyText']) . '</p>';
             case 'legacy-block':
                 $legacyType = (string) ($props['blockType'] ?? '');
-                if (!\\App\\Services\\BlockRegistry::exists($legacyType)) return '';
+                if (!\App\Services\BlockRegistry::exists($legacyType)) return '';
                 $legacyContent = (array) ($props['content'] ?? []);
                 $reusableId = (int) ($props['reusableId'] ?? 0);
                 if ($reusableId > 0) {
