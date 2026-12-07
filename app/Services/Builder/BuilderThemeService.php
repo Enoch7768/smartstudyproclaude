@@ -17,15 +17,18 @@ final class BuilderThemeService
         'color.surface' => '#FFFFFF',
         'color.surfaceAlt' => '#F3F4F6',
         'color.border' => '#E3E4E8',
-        'font.body' => 'Arial, sans-serif',
-        'font.heading' => 'Arial, sans-serif',
+        'font.body' => 'Plus Jakarta Sans, sans-serif',
+        'font.heading' => 'Outfit, sans-serif',
     ];
 
     public function get(): array
     {
         $row = db()->one('SELECT revision, tokens_json FROM site_builder_theme WHERE id = 1');
         $tokens = $row ? json_decode((string) $row['tokens_json'], true) : [];
-        return ['revision' => (int) ($row['revision'] ?? 1), 'tokens' => array_merge(self::DEFAULTS, is_array($tokens) ? $tokens : [])];
+        $tokens = array_merge(self::DEFAULTS, is_array($tokens) ? $tokens : []);
+        if (($tokens['font.body'] ?? '') === 'Plus Jakarta Sans') $tokens['font.body'] = 'Plus Jakarta Sans, sans-serif';
+        if (($tokens['font.heading'] ?? '') === 'Outfit') $tokens['font.heading'] = 'Outfit, sans-serif';
+        return ['revision' => (int) ($row['revision'] ?? 1), 'tokens' => $tokens];
     }
 
     public function save(array $updates, int $baseRevision, ?int $userId): array
@@ -53,7 +56,7 @@ final class BuilderThemeService
         $vars = [];
         foreach ($tokens as $key => $value) {
             if (is_string($value) && preg_match('/^[A-Za-z0-9#(),.%\\s\\/_-]+$/', $value)) {
-                $vars[] = '--ssp-builder-' . str_replace('.', '-', $key) . ':' . $value . ' !important';
+                $vars[] = '--ssp-builder-' . str_replace('.', '-', $key) . ':' . $value;
             }
         }
         return '.ssp-builder-document{' . implode(';', $vars) . ';color:var(--ssp-builder-color-text,#20212a);font-family:var(--ssp-builder-font-body,inherit)}.ssp-builder-document h1,.ssp-builder-document h2,.ssp-builder-document h3,.ssp-builder-document h4,.ssp-builder-document h5,.ssp-builder-document h6{font-family:var(--ssp-builder-font-heading,inherit)}';

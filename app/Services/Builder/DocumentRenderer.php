@@ -37,6 +37,7 @@ final class DocumentRenderer
             }
         }
         $responsive[] = '.ssp-builder-document{position:relative;min-height:100%;color:var(--ssp-builder-color-text,#20212a);font-family:var(--ssp-builder-font-body,inherit)}.ssp-builder-document h1,.ssp-builder-document h2,.ssp-builder-document h3,.ssp-builder-document h4,.ssp-builder-document h5,.ssp-builder-document h6{font-family:var(--ssp-builder-font-heading,inherit)}';
+        $responsive[] = (new BuilderThemeService())->css();
         $html = '<div class="ssp-builder-document"' . ($vars ? ' style="' . self::escape(implode(';', $vars)) . '"' : '') . '>';
         foreach ((array) ($document['nodes'] ?? []) as $node) $html .= self::node((array) $node, $responsive, $editor);
         $html .= '</div>';
