@@ -253,11 +253,11 @@
   var applyStorefrontDraftPreview = function () {
     if (!storefrontPreviewFrame || !storefrontPreviewFrame.contentDocument) return;
     var previewDoc = storefrontPreviewFrame.contentDocument;
-    var pageType = storefrontPreviewUrl.indexOf('/products/') === 0 ? 'product' : 'catalogue';
+    var pageType = storefrontPreviewUrl.indexOf('/products/') === 0 ? 'product' : (storefrontPreviewUrl.indexOf('/courses/') === 0 ? 'course' : 'catalogue');
     var editor = document.querySelector('[data-storefront-layout="' + pageType + '"]');
     var list = editor && editor.querySelector('[data-layout-list]');
     if (list) {
-      var container = previewDoc.querySelector(pageType === 'catalogue' ? '.ssp-catalogue-layout' : '.ssp-product-layout');
+      var container = previewDoc.querySelector(pageType === 'catalogue' ? '.ssp-catalogue-layout' : (pageType === 'course' ? '.ssp-course-layout' : '.ssp-product-layout'));
       if (container) {
         Array.prototype.slice.call(list.querySelectorAll('[data-layout-row]')).forEach(function (row, index) {
           var keyInput = row.querySelector('input[type="hidden"][name$="_order[]"]');
@@ -268,11 +268,11 @@
           section.hidden = !!visibility && !visibility.checked && !visibility.disabled;
           if (pageType === 'catalogue') {
             section.style.order = String(index);
-            container.appendChild(section);
           } else {
-            section.style.gridRow = key === 'purchase' ? (index + 1) + ' / span 2' : String(index + 1);
-            container.appendChild(section);
+            section.style.gridRow = pageType === 'product' && key === 'purchase' ? (index + 1) + ' / span 2' : String(index + 1);
+            if (pageType === 'course') section.style.gridColumn = key === 'enrollment' ? '2' : '1';
           }
+          container.appendChild(section);
         });
       }
     }
