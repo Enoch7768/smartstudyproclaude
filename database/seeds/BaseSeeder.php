@@ -136,7 +136,7 @@ final class BaseSeeder
                 return false;
             }
             $merged = array_merge((array) ($block['content'] ?? []), $fields);
-            [, $errors] = \\App\\Services\\BlockRegistry::sanitize($block['type'], $merged);
+            [, $errors] = \App\Services\BlockRegistry::sanitize($block['type'], $merged);
             if ($errors) {
                 return false;
             }
@@ -146,7 +146,7 @@ final class BaseSeeder
         foreach ($updates as [$blockId, $content]) {
             $errors = $pages->updateBlock($pageId, $blockId, $content);
             if ($errors) {
-                throw new \\RuntimeException('The legacy homepage could not be updated safely.');
+                throw new \RuntimeException('The legacy homepage could not be updated safely.');
             }
         }
 
