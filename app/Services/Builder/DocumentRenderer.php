@@ -233,7 +233,7 @@ final class DocumentRenderer
         if (!empty($props['showOfferings'])) {
             $offerings = (array) config('app.footer_offerings', []);
             if ($offerings) {
-                $html .= '<ul class="ssp-footer-offerings">';
+                $html .= '<h4>Core Educational Offerings</h4><ul class="ssp-footer-offerings">';
                 foreach ($offerings as $offer) $html .= '<li>' . icon('chevron') . '<span>' . self::escape((string) $offer) . '</span></li>';
                 $html .= '</ul>';
             }
