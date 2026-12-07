@@ -67,6 +67,19 @@ T::contains($sitemap->body, '/builder-phase-two', 'sitemap includes published CM
 $robots = $admin->get('/robots.txt');
 T::eq($robots->status, 200, 'robots endpoint responds successfully');
 T::contains($robots->body, '/sitemap.xml', 'robots output advertises the sitemap');
+
+$changedDocument = $imported['document'];
+$changedDocument['nodes'][0]['props']['content']['heading'] = 'A newer visual revision';
+(new BuilderDocumentService())->save($pageId, 1, $changedDocument, null);
+$pages->publish($pageId, null);
+$firstPageRevision = (int) db()->value('SELECT id FROM page_revisions WHERE page_id = ? ORDER BY revision_number ASC LIMIT 1', [$pageId]);
+$pages->restore($pageId, $firstPageRevision);
+$restoredDocument = (new BuilderDocumentService())->get($pageId);
+T::eq($restoredDocument['revision'], 3, 'restoring a visual page creates a new document revision');
+T::eq($restoredDocument['document']['nodes'][0]['props']['content']['heading'], 'Learning that moves you forward', 'page revision restore restores the selected visual document');
+T::eq((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE page_id = ?', [$pageId]), $beforeCount, 'restoring a visual document preserves its original legacy CMS records');
+@unlink(BASE_PATH . '/storage/published-pages/' . $pageId . '/r2.html');
+@unlink(BASE_PATH . '/public/assets/published-pages/page-' . $pageId . '-r2.css');
 @unlink(BASE_PATH . '/storage/published-pages/' . $pageId . '/r1.html');
 @rmdir(BASE_PATH . '/storage/published-pages/' . $pageId);
 @unlink(BASE_PATH . '/public/assets/published-pages/page-' . $pageId . '-r1.css');
