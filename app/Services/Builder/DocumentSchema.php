@@ -23,7 +23,7 @@ final class DocumentSchema
         'image' => ['src', 'alt', 'caption', 'fit', 'position', 'width', 'height', 'zoom', 'focalX', 'focalY'],
         'gallery' => ['items', 'columns', 'gap'],
         'video' => ['src', 'poster', 'title', 'provider'],
-        'form' => ['formId', 'title', 'submitLabel'],
+        'form' => ['formId', 'title', 'submitLabel', 'fields', 'successMessage'],
         'nav' => ['menuId', 'orientation', 'label', 'primary', 'items'],
         'product-grid' => ['collectionId', 'limit', 'columns', 'title'],
         'repeater' => ['source', 'limit', 'columns', 'emptyText'],
@@ -197,7 +197,52 @@ final class DocumentSchema
             if ($type === 'site-footer-info') {
                 foreach (['showContact', 'showSocial', 'showOfferings'] as $key) if (isset($props[$key]) && !is_bool($props[$key])) $errors[] = $path . ' has an invalid footer information setting.';
             }
-            if ($type === 'form' && isset($props['formId']) && $props['formId'] !== 'contact') $errors[] = $path . ' has an unsupported form type.';
+            if ($type === 'form') {
+                $formId = (string) ($props['formId'] ?? 'contact');
+                if (!in_array($formId, ['contact', 'custom'], true)) $errors[] = $path . ' has an unsupported form type.';
+                if (isset($props['successMessage']) && (!is_string($props['successMessage']) || mb_strlen($props['successMessage']) > 180)) $errors[] = $path . ' has an invalid form success message.';
+                if (isset($props['fields'])) {
+                    $fields = $props['fields'];
+                    if (!is_array($fields) || !array_is_list($fields) || count($fields) < 1 || count($fields) > 20) {
+                        $errors[] = $path . ' must contain between 1 and 20 form fields.';
+                    } else {
+                        $fieldIds = [];
+                        foreach ($fields as $field) {
+                            $id = is_array($field) ? (string) ($field['id'] ?? '') : '';
+                            $fieldType = is_array($field) ? (string) ($field['type'] ?? '') : '';
+                            $allowedKeys = ['id', 'label', 'type', 'required', 'placeholder', 'options'];
+                            if (!is_array($field) || array_diff(array_keys($field), $allowedKeys)
+                                || !preg_match('/^[a-z][a-z0-9_]{0,39}$/', $id) || isset($fieldIds[$id])
+                                || !is_string($field['label'] ?? null) || trim($field['label']) === '' || mb_strlen($field['label']) > 60
+                                || !in_array($fieldType, ['text', 'email', 'textarea', 'select', 'checkbox', 'number', 'url', 'tel', 'date'], true)
+                                || (isset($field['required']) && !is_bool($field['required']))
+                                || (isset($field['placeholder']) && (!is_string($field['placeholder']) || mb_strlen($field['placeholder']) > 100))) {
+                                $errors[] = $path . ' contains an invalid form field.';
+                                break;
+                            }
+                            $fieldIds[$id] = true;
+                            if ($fieldType === 'select') {
+                                $options = $field['options'] ?? null;
+                                if (!is_array($options) || !array_is_list($options) || count($options) < 1 || count($options) > 12) {
+                                    $errors[] = $path . ' contains an invalid form choice list.';
+                                    break;
+                                }
+                                foreach ($options as $option) {
+                                    if (!is_string($option) || trim($option) === '' || mb_strlen($option) > 80) {
+                                        $errors[] = $path . ' contains an invalid form choice.';
+                                        break 2;
+                                    }
+                                }
+                            } elseif (isset($field['options'])) {
+                                $errors[] = $path . ' has choices on a field that does not support them.';
+                                break;
+                            }
+                        }
+                    }
+                } elseif ($formId === 'custom') {
+                    $errors[] = $path . ' is missing its custom form fields.';
+                }
+            }
             if ($type === 'nav' && isset($props['menuId']) && !in_array($props['menuId'], ['nav_main', 'nav_footer'], true)) $errors[] = $path . ' has an unsupported navigation menu.';
             if ($type === 'nav' && isset($props['orientation']) && !in_array($props['orientation'], ['horizontal', 'vertical'], true)) $errors[] = $path . ' has an invalid navigation orientation.';
             if ($type === 'repeater' && isset($props['source']) && !in_array($props['source'], ['products', 'courses'], true)) $errors[] = $path . ' has an unsupported collection source.';
