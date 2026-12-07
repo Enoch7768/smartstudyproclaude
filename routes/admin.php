@@ -87,6 +87,8 @@ return function (Router $r): void {
         $r->get('/builder/pages/{id}', [BuilderController::class, 'editor']);
         $r->get('/builder/pages/{id}/document', [BuilderController::class, 'document']);
         $r->post('/builder/pages/{id}/canvas', [BuilderController::class, 'canvas']);
+        $r->get('/builder/theme', [BuilderController::class, 'theme']);
+        $r->post('/builder/theme', [BuilderController::class, 'saveTheme']);
         $r->get('/builder/media', [BuilderController::class, 'media']);
         $r->post('/builder/media', [BuilderController::class, 'uploadMedia'], ['throttle:upload,60,600']);
         $r->get('/builder/components', [BuilderController::class, 'components']);
