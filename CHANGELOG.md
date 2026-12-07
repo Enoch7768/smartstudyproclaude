@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Visual site builder — Phase 4
+- Added pointer-based element reordering and drag insertion from the Add panel, with insertion targets and alignment guides.
+- Added eight-direction resize handles with 8-pixel snapping and breakpoint-specific dimensions.
+- Added a contextual property inspector for supported node content and appearance settings, including responsive overrides and element deletion.
+- Kept edits in the existing immutable command history and revision-aware autosave pipeline; server-side document validation remains authoritative.
+- Added focused responsive geometry schema tests; no browser acceptance tests were added.
+
+
 ### Visual site builder — Phase 3
 - Added a branded visual editor workspace inside the existing administrator shell, with Add, Layers and Pages panels and a same-origin iframe canvas.
 - Added an immutable document editing store with command snapshots, undo/redo history, keyboard shortcuts and short-window command merging.
