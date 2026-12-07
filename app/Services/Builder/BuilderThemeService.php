@@ -59,6 +59,39 @@ final class BuilderThemeService
                 $vars[] = '--ssp-builder-' . str_replace('.', '-', $key) . ':' . $value;
             }
         }
-        return '.ssp-builder-document{' . implode(';', $vars) . ';color:var(--ssp-builder-color-text,#20212a);font-family:var(--ssp-builder-font-body,inherit)}.ssp-builder-document h1,.ssp-builder-document h2,.ssp-builder-document h3,.ssp-builder-document h4,.ssp-builder-document h5,.ssp-builder-document h6{font-family:var(--ssp-builder-font-heading,inherit)}';
+        $vars = implode(';', $vars);
+        $site = '.ssp-public-site{' . $vars
+            . ';--navy:var(--ssp-builder-color-brand,#0c086b)'
+            . ';--orange:var(--ssp-builder-color-accent,#e66a00)'
+            . ';--bg:var(--ssp-builder-color-surface,#fff)'
+            . ';--surface:var(--ssp-builder-color-surface,#fff)'
+            . ';--surface-2:var(--ssp-builder-color-surfaceAlt,#f3f4f6)'
+            . ';--surface-3:var(--ssp-builder-color-surfaceAlt,#f3f4f6)'
+            . ';--ink:var(--ssp-builder-color-text,#20212a)'
+            . ';--heading:var(--ssp-builder-color-brand,#0c086b)'
+            . ';--muted:var(--ssp-builder-color-muted,#646875)'
+            . ';--line:var(--ssp-builder-color-border,#e3e4e8)'
+            . ';--line-strong:var(--ssp-builder-color-border,#e3e4e8)'
+            . ';--primary:var(--ssp-builder-color-brand,#0c086b)'
+            . ';--primary-hover:var(--ssp-builder-color-brand,#0c086b)'
+            . ';--on-primary:' . self::contrastText((string) $tokens['color.brand'])
+            . ';--accent:var(--ssp-builder-color-accent,#e66a00)'
+            . ';--accent-hover:var(--ssp-builder-color-accent,#e66a00)'
+            . ';--on-accent:' . self::contrastText((string) $tokens['color.accent'])
+            . ';--secondary:var(--ssp-builder-color-accent,#e66a00)'
+            . ';--font-body:var(--ssp-builder-font-body,inherit)'
+            . ';--font-display:var(--ssp-builder-font-heading,inherit)}';
+        $document = '.ssp-builder-document{' . $vars . ';color:var(--ssp-builder-color-text,#20212a);font-family:var(--ssp-builder-font-body,inherit)}'
+            . '.ssp-builder-document h1,.ssp-builder-document h2,.ssp-builder-document h3,.ssp-builder-document h4,.ssp-builder-document h5,.ssp-builder-document h6{font-family:var(--ssp-builder-font-heading,inherit)}';
+        return $site . $document;
+    }
+
+    private static function contrastText(string $hex): string
+    {
+        if (!preg_match('/^#([0-9a-f]{6})$/i', $hex, $match)) return '#FFFFFF';
+        $channels = array_map(static fn(string $part): float => hexdec($part) / 255, str_split($match[1], 2));
+        $linear = array_map(static fn(float $value): float => $value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4, $channels);
+        $luminance = 0.2126 * $linear[0] + 0.7152 * $linear[1] + 0.0722 * $linear[2];
+        return $luminance > 0.179 ? '#172033' : '#FFFFFF';
     }
 }
