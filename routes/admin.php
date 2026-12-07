@@ -86,6 +86,7 @@ return function (Router $r): void {
 
         $r->get('/builder/pages/{id}/document', [BuilderController::class, 'document']);
         $r->post('/builder/pages/{id}/document', [BuilderController::class, 'saveDocument']);
+        $r->post('/builder/pages/{id}/import-legacy', [BuilderController::class, 'importLegacy']);
         $r->get('/builder/pages/{id}/revisions', [BuilderController::class, 'history']);
 
         $r->get('/pages', [PageController::class, 'index']);
