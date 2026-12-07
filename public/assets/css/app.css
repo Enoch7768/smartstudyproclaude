@@ -469,6 +469,7 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
 
 @media (max-width: 960px) {
   .hero-grid, .detail-grid, .footer-grid { grid-template-columns: 1fr; }
+  .ssp-product-layout [data-storefront-section="purchase"], .ssp-course-layout [data-storefront-section="enrollment"] { grid-column: 1 !important; grid-row: auto !important; }
   .hero-art { max-width: 320px; order: -1; }
   .sticky-card { position: static; }
   .auth-shell { grid-template-columns: 1fr; }
