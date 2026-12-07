@@ -2,6 +2,7 @@
 
 use App\Services\Builder\BuilderDocumentService;
 use App\Services\Builder\DocumentRenderer;
+use App\Services\Builder\DocumentSchema;
 use App\Services\Builder\PublishedPageService;
 use App\Services\PageService;
 
