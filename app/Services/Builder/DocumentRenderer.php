@@ -126,7 +126,7 @@ final class DocumentRenderer
                 $count = max(1, min(12, (int) ($props['limit'] ?? 6)));
                 $columns = max(1, min(4, (int) ($props['columns'] ?? 3)));
                 $title = trim((string) ($props['title'] ?? ''));
-                $grid = self::collection('products', $count, $columns, (string) ($node['id'] ?? 'products'), $responsive, 'New resources will appear here soon.');
+                $grid = self::collection('products', $count, $columns, (string) ($node['id'] ?? 'products'), $responsive, 'New resources will appear here soon.', (string) ($props['collectionId'] ?? ''));
                 return '<section' . $styledAttrs . '>' . ($title !== '' ? '<h2>' . self::escape($title) . '</h2>' : '') . $grid . '</section>';
             case 'repeater':
                 $source = in_array($props['source'] ?? 'products', ['products', 'courses'], true) ? (string) ($props['source'] ?? 'products') : 'products';
@@ -167,14 +167,14 @@ final class DocumentRenderer
         }
     }
 
-    private static function collection(string $source, int $limit, int $columns, string $nodeId, array &$responsive, string $emptyText): string
+    private static function collection(string $source, int $limit, int $columns, string $nodeId, array &$responsive, string $emptyText, string $category = ''): string
     {
         if ($source === 'courses') {
             $items = (new \App\Services\CourseService())->catalogue([], 1, $limit, true)['items'] ?? [];
             $partial = 'components/course-card';
             $key = 'c';
         } else {
-            $items = (new \App\Services\ProductService())->catalogue([], 1, $limit, true)['items'] ?? [];
+            $items = (new \App\Services\ProductService())->catalogue($category !== '' ? ['category' => $category] : [], 1, $limit, true)['items'] ?? [];
             $partial = 'components/product-card';
             $key = 'p';
         }

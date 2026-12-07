@@ -51,7 +51,7 @@ const fieldsFor=n=>{const t=n.type;
  if(t==='video')return [prop('Video title','title')];
  if(t==='form')return [prop('Form type','formId','select',[['contact','Contact form']]),prop('Form title','title'),prop('Submit button','submitLabel')];
  if(t==='nav')return [prop('Menu','menuId','select',[['nav_main','Main navigation'],['nav_footer','Footer links']]),prop('Accessibility label','label'),prop('Menu layout','orientation','select',[['horizontal','Horizontal'],['vertical','Vertical']])];
- if(t==='product-grid')return [prop('Section title','title'),prop('Number of products','limit','select',[[4,'4 products'],[6,'6 products'],[8,'8 products'],[12,'12 products']]),prop('Columns','columns','select',[[2,'2 columns'],[3,'3 columns'],[4,'4 columns']])];
+ if(t==='product-grid')return [prop('Section title','title'),prop('Product category (optional)','collectionId'),prop('Number of products','limit','select',[[4,'4 products'],[6,'6 products'],[8,'8 products'],[12,'12 products']]),prop('Columns','columns','select',[[2,'2 columns'],[3,'3 columns'],[4,'4 columns']])];
  if(t==='repeater')return [prop('Content source','source','select',[['products','Published products'],['courses','Published courses']]),prop('Items to show','limit','select',[[3,'3 items'],[6,'6 items'],[9,'9 items'],[12,'12 items']]),prop('Columns','columns','select',[[1,'1 column'],[2,'2 columns'],[3,'3 columns'],[4,'4 columns']]),prop('Empty message','emptyText')];
  if(t==='spacer')return [prop('Space height','height','number')];
  if(t==='divider')return [prop('Direction','orientation','select',[['horizontal','Horizontal'],['vertical','Vertical']])];
@@ -135,10 +135,10 @@ const defaults=type=>{const n={id:makeId(),type,props:{},style:{desktop:{},table
  if(type==='image')n.props={alt:'Describe this image',fit:'cover',position:'center'};
  if(type==='gallery')n.props={items:[],columns:3,gap:12};
  if(type==='video')n.props={title:'Video'};
- if(type==='nav')n.props={menuId:0,orientation:'horizontal',label:'Main navigation'};
- if(type==='form')n.props={formId:0,title:'Contact us',submitLabel:'Send message'};
- if(type==='product-grid')n.props={collectionId:0,limit:8,columns:3,title:'Featured resources'};
- if(type==='repeater')n.props={source:'',limit:4,emptyText:'No items to show'};
+ if(type==='nav')n.props={menuId:'nav_main',orientation:'horizontal',label:'Main navigation'};
+ if(type==='form')n.props={formId:'contact',title:'Contact us',submitLabel:'Send message'};
+ if(type==='product-grid')n.props={collectionId:'',limit:8,columns:3,title:'Featured resources'};
+ if(type==='repeater')n.props={source:'products',limit:4,columns:3,emptyText:'No items to show'};
  if(type==='spacer'){n.props={height:40};n.style.desktop={height:40}}
  if(type==='divider'){n.props={orientation:'horizontal'};n.style.desktop={borderWidth:1,borderStyle:'solid',borderColor:'#D8DEE9',marginTop:16,marginBottom:16}}
  if(type==='shape'){n.props={shape:'rectangle',label:'Decorative shape'};n.style.desktop={width:160,height:100,backgroundColor:'#E66A00',borderRadius:8}}
