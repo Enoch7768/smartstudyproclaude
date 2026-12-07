@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\\Services\\Builder;
+namespace App\Services\Builder;
 
-use App\\Services\\BlockRenderer;
+use App\Services\BlockRenderer;
 
 final class DocumentRenderer
 {
@@ -106,7 +106,7 @@ final class DocumentRenderer
                 return empty($props['emptyText']) ? '' : '<p' . $styledAttrs . '>' . self::escape((string) $props['emptyText']) . '</p>';
             case 'legacy-block':
                 $legacyType = (string) ($props['blockType'] ?? '');
-                return \\App\\Services\\BlockRegistry::exists($legacyType)
+                return \App\Services\BlockRegistry::exists($legacyType)
                     ? BlockRenderer::render([['id' => 0, 'type' => $legacyType, 'content' => (array) ($props['content'] ?? [])]], false)
                     : '';
             default:
