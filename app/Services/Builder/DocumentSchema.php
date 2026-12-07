@@ -172,6 +172,8 @@ final class DocumentSchema
                     }
                 }
             }
+            if ($type === 'divider' && isset($props['orientation']) && !in_array($props['orientation'], ['horizontal', 'vertical'], true)) $errors[] = $path . ' has an invalid divider orientation.';
+            if ($type === 'shape' && isset($props['shape']) && !in_array($props['shape'], ['rectangle', 'circle', 'pill'], true)) $errors[] = $path . ' has an invalid shape type.';
             if ($type === 'heading' && isset($props['level']) && !in_array($props['level'], [1, 2, 3, 4, 5, 6], true)) {
                 $errors[] = $path . ' heading level must be between 1 and 6.';
             }
