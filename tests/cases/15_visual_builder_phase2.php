@@ -65,4 +65,17 @@ $rendered = DocumentRenderer::render($emptySave['document']);
 T::contains($rendered, '&lt;script&gt;', 'visual text is escaped before rendering');
 T::contains($rendered, '@media (max-width:1024px)', 'tablet style overrides compile into responsive CSS');
 T::contains($rendered, '@media (max-width:640px)', 'mobile style overrides compile into responsive CSS');
+
 T::lacks($rendered, '<script>alert(1)</script>', 'rendered content cannot inject executable markup');
+
+$sharedPage = (new PageService())->create('Shared section', 'shared-section');
+$sharedBlockId = (new PageService())->addBlock($sharedPage, 'text', ['heading' => 'Shared heading', 'body' => 'Original shared copy']);
+(new PageService())->saveAsReusable($sharedPage, $sharedBlockId, 'Shared introduction', auth()->id());
+$sharedImport = $admin->post('/admin/builder/pages/' . $sharedPage . '/import-legacy', [], ['Accept' => 'application/json']);
+T::eq($sharedImport->status, 200, 'reusable legacy sections can be imported');
+(new PageService())->updateBlock($sharedPage, $sharedBlockId, ['heading' => 'Shared heading', 'body' => 'Updated shared copy']);
+$sharedDocument = (new BuilderDocumentService())->get($sharedPage)['document'];
+$sharedHtml = DocumentRenderer::render($sharedDocument);
+T::contains($sharedHtml, 'Updated shared copy', 'imported reusable sections continue reflecting shared content updates');
+T::lacks($sharedHtml, 'Original shared copy', 'reusable section rendering does not freeze stale imported content');
+
