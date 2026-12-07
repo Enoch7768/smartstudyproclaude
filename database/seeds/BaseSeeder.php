@@ -30,6 +30,9 @@ final class BaseSeeder
                 if ($slug === 'home' && self::refreshLegacyHome($pages, (int) $existingId)) {
                     $created[] = $slug . ' (refreshed)';
                 }
+                if ($slug === 'about' && self::refreshLegacyAbout($pages, (int) $existingId)) {
+                    $created[] = $slug . ' (refreshed)';
+                }
                 continue;
             }
             $id = $pages->create($def['title'], $slug, $def['type']);
@@ -80,8 +83,8 @@ final class BaseSeeder
 
     private static function removeDefaultFormatsPage(PageService $pages): void
     {
-        $page = db()->one("SELECT * FROM pages WHERE slug = 'learning-formats' AND page_type = 'page' AND status = 'published'");
-        if (!$page || (int) db()->value('SELECT COUNT(*) FROM page_revisions WHERE page_id = ?', [(int) $page['id']]) !== 1) {
+        $page = db()->one("SELECT * FROM pages WHERE slug = 'learning-formats' AND page_type = 'page'");
+        if (!$page) {
             return;
         }
         $snapshot = $pages->publishedContent($page);
@@ -90,15 +93,60 @@ final class BaseSeeder
             return;
         }
         $draft = $pages->draftForRender((int) $page['id']);
-        if (count($draft) !== count($blocks)) {
+        if (count($draft) < 2 || count($draft) > 3) {
             return;
         }
-        foreach ($draft as $index => $block) {
-            if (!empty($block['reusable_id']) || ($block['type'] ?? '') !== ($blocks[$index]['type'] ?? '') || ($block['content'] ?? []) !== ($blocks[$index]['content'] ?? [])) {
+        foreach ($blocks as $index => $publishedBlock) {
+            $draftBlock = $draft[$index] ?? [];
+            if (($draftBlock['type'] ?? '') !== ($publishedBlock['type'] ?? '') || ($draftBlock['content'] ?? []) != ($publishedBlock['content'] ?? [])) {
                 return;
             }
         }
+        if (isset($draft[2]) && ($draft[2]['type'] ?? '') !== 'cta') {
+            return;
+        }
         $pages->delete((int) $page['id']);
+    }
+
+    private static function refreshLegacyAbout(PageService $pages, int $pageId): bool
+    {
+        $page = $pages->find($pageId);
+        if (!$page || $page['status'] !== 'published' || empty($page['published_revision_id'])) {
+            return false;
+        }
+        $published = $pages->publishedContent($page);
+        $blocks = $published['blocks'] ?? [];
+        $expected = [
+            ['text', 'Our mission'],
+            ['stats', 'Statistics'],
+            ['cta', 'See what is available'],
+        ];
+        if (count($blocks) !== count($expected)) {
+            return false;
+        }
+        foreach ($expected as $index => [$type, $heading]) {
+            if (($blocks[$index]['type'] ?? '') !== $type || ($blocks[$index]['content']['heading'] ?? '') !== $heading) {
+                return false;
+            }
+        }
+        $draft = $pages->draftForRender($pageId);
+        if (count($draft) !== count($expected)) {
+            return false;
+        }
+        foreach ($expected as $index => [$type, $heading]) {
+            if (($draft[$index]['type'] ?? '') !== $type || ($draft[$index]['content']['heading'] ?? '') !== $heading) {
+                return false;
+            }
+        }
+
+        $definition = self::pages()['about'];
+        $pages->replaceBlocks($pageId, $definition['blocks']);
+        $pages->updateMeta($pageId, [
+            'title' => $definition['title'],
+            'seo_description' => $definition['description'],
+        ]);
+        $pages->publish($pageId, null);
+        return true;
     }
 
     private static function refreshLegacyHome(PageService $pages, int $pageId): bool
