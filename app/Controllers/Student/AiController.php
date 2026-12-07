@@ -39,7 +39,7 @@ final class AiController extends Controller
 
     public function message(Request $r): Response
     {
-        $data = $r->expectsJson() ? $r->json() : $r->post;
+        $data = $r->isJson() || (!$r->post && $r->expectsJson()) ? $r->json() : $r->post;
         try {
             $res = (new AiService())->ask(
                 (int) $this->user()['id'],
