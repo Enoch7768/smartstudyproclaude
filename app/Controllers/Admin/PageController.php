@@ -46,7 +46,7 @@ final class PageController extends Controller
         }
         AuditService::admin('page.create', 'page', $id, null, ['slug' => $slug]);
         flash('success', 'Page created. Add blocks and publish when ready.');
-        return $this->redirect('/admin/pages/' . $id);
+        return $this->redirect((string) $r->post('open_builder', '') === '1' ? '/admin/builder/pages/' . $id : '/admin/pages/' . $id);
     }
 
     public function edit(Request $r, string $id): Response
