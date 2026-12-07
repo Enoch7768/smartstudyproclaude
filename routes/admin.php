@@ -91,6 +91,7 @@ return function (Router $r): void {
         $r->post('/builder/pages/{id}/document', [BuilderController::class, 'saveDocument']);
         $r->post('/builder/pages/{id}/import-legacy', [BuilderController::class, 'importLegacy']);
         $r->get('/builder/pages/{id}/revisions', [BuilderController::class, 'history']);
+        $r->post('/builder/pages/{id}/restore/{revision}', [BuilderController::class, 'restoreRevision']);
 
         $r->get('/pages', [PageController::class, 'index']);
         $r->post('/pages', [PageController::class, 'store']);
