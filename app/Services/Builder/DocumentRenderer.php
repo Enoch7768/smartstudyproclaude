@@ -76,7 +76,7 @@ final class DocumentRenderer
                 return '<div' . $attrs . ' style="' . self::escape(trim('display:flex;flex-direction:' . $direction . ';gap:' . $gap . ';' . $desktop, ';')) . '">' . $inner . '</div>';
             case 'heading':
                 $level = max(1, min(6, (int) ($props['level'] ?? 2)));
-                return '<h' . $level . $styledAttrs . '>' . self::escape((string) ($props['text'] ?? '')) . '</h' . $level . '>';
+                return '<h' . $level . $styledAttrs . '>' . self::richText($props['richText'] ?? null, (string) ($props['text'] ?? '')) . '</h' . $level . '>';
             case 'text':
                 return '<p' . $styledAttrs . '>' . self::richText($props['richText'] ?? null, (string) ($props['text'] ?? '')) . '</p>';
             case 'button':
