@@ -2,6 +2,7 @@
 
 use App\Controllers\CartController;
 use App\Controllers\CatalogueController;
+use App\Controllers\ContentCollectionController;
 use App\Controllers\CheckoutController;
 use App\Controllers\HomeController;
 use App\Controllers\FormController;
@@ -12,6 +13,8 @@ use App\Core\Router;
 
 return function (Router $r): void {
     $r->get('/', [HomeController::class, 'home']);
+    $r->get('/collections/{collection}', [ContentCollectionController::class, 'index']);
+    $r->get('/collections/{collection}/{entry}', [ContentCollectionController::class, 'show']);
     $r->get('/courses', [CatalogueController::class, 'courses']);
     $r->get('/courses/{slug}', [CatalogueController::class, 'course']);
     $r->get('/products', [CatalogueController::class, 'products']);
