@@ -93,8 +93,10 @@ final class DocumentRenderer
                 if ($src === '') return '';
                 $fit = in_array($props['fit'] ?? 'cover', ['cover', 'contain', 'fill', 'none', 'scale-down'], true) ? (string) ($props['fit'] ?? 'cover') : 'cover';
                 $position = in_array($props['position'] ?? 'center', ['left top', 'center top', 'right top', 'left center', 'center', 'right center', 'left bottom', 'center bottom', 'right bottom'], true) ? (string) ($props['position'] ?? 'center') : 'center';
-                $focalX = max(0, min(100, (float) ($props['focalX'] ?? 50)));
-                $focalY = max(0, min(100, (float) ($props['focalY'] ?? 50)));
+                $legacyX = str_starts_with($position, 'left') ? 0 : (str_starts_with($position, 'right') ? 100 : 50);
+                $legacyY = str_ends_with($position, 'top') ? 0 : (str_ends_with($position, 'bottom') ? 100 : 50);
+                $focalX = max(0, min(100, (float) ($props['focalX'] ?? $legacyX)));
+                $focalY = max(0, min(100, (float) ($props['focalY'] ?? $legacyY)));
                 $zoom = max(1, min(3, (float) ($props['zoom'] ?? 1)));
                 $frameStyle = $zoom > 1 ? 'overflow:hidden;' : '';
                 $figureStyle = trim($desktop . ';' . $frameStyle, ';');
