@@ -163,7 +163,7 @@ No later CMS browser acceptance run was visible in the latest Actions history in
 
 This section supersedes the historical test-count and CMS browser-acceptance statements above for the current implementation.
 
-**Current implementation baseline at this addendum:** `46fb83c416202cfa58e98c567497bfd1e4d3c95c`.
+**Current implementation baseline at this addendum:** `2fdb42d1afdbecf823e47ba5a395b932f2af9116`.
 
 ### Completed since the historical snapshot
 
@@ -179,6 +179,6 @@ This section supersedes the historical test-count and CMS browser-acceptance sta
 
 ### Current verification boundary
 
-The last successful full application suite reported **898 passed, 0 failed** on `93272dd`. The current head changes the CI JavaScript lint scope and deletes only the retired browser smoke script; wait for its own CI run before recording the new head as green.
+The current head `2fdb42d` has a successful CI run: **898 passed, 0 failed**, PHP lint and all JavaScript syntax checks passed, and a fresh SQLite database applied migrations 001–026.
 
 The visual builder now has dedicated global header and footer editing surfaces, including configurable site actions, dynamic navigation, footer contact/social/offerings and copyright. It is materially stronger but is not yet Wix/Shopify parity: dedicated course/product template composition and full browser/device verification remain open. Real browser/device, assistive-technology and live-provider verification also remain open.

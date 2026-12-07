@@ -77,9 +77,9 @@ These distinctions prevent optional enhancements from being mistaken for mandato
 
 ## 2026-12-07 implementation update
 
-**Updated repository head:** `46fb83c416202cfa58e98c567497bfd1e4d3c95c`.
+**Updated repository head:** `2fdb42d1afdbecf823e47ba5a395b932f2af9116`.
 
-The latest successful full suite before the browser-smoke cleanup was **898 passed, 0 failed** on `93272dd`. The current head removes the retired browser CMS smoke script and changes CI to lint all shipped JavaScript files; its own CI result remains the verification gate.
+The current head `2fdb42d` is CI-green: **898 passed, 0 failed**; PHP lint, all shipped JavaScript syntax checks and fresh migrations 001–026 passed.
 
 Implemented follow-up work includes canonical visual-page editing/publishing and revision restoration, global theme integration, dynamic menu/form/catalogue builder elements, assessment history protection, live-session registration/expiry checks, POST-only notification reads, Sodium-safe certificate verification, strict numeric money validation, historical media-reference protection, published course/product sitemap entries, hardened PHP development routing and atomic AI usage reservations.
 
