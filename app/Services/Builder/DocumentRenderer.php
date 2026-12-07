@@ -117,7 +117,14 @@ final class DocumentRenderer
                 return '<div' . $attrs . ' aria-hidden="true" style="height:' . self::escape($height) . ';' . self::escape($desktop) . '"></div>';
             case 'divider':
                 $orientation = ($props['orientation'] ?? 'horizontal') === 'vertical' ? 'vertical' : 'horizontal';
-                return $orientation === 'vertical' ? '<div' . $styledAttrs . ' role="separator" aria-orientation="vertical"></div>' : '<hr' . $styledAttrs . ' role="separator">';
+                if ($orientation === 'vertical') {
+                    $rules = (array) ($node['style']['desktop'] ?? []);
+                    $color = is_string($rules['borderColor'] ?? null) && preg_match('/^#[0-9a-f]{6}$/i', $rules['borderColor']) ? $rules['borderColor'] : '#D8DEE9';
+                    $width = max(1, min(8, (int) ($rules['borderWidth'] ?? 1)));
+                    $height = self::dimension($rules['height'] ?? '80px') ?: '80px';
+                    return '<div' . $attrs . ' role="separator" aria-orientation="vertical" style="width:' . $width . 'px;height:' . self::escape($height) . ';background-color:' . self::escape($color) . '"></div>';
+                }
+                return '<hr' . $styledAttrs . ' role="separator">';
             case 'shape':
                 $shape = ($props['shape'] ?? 'rectangle') === 'circle' ? 'border-radius:50%;' : (($props['shape'] ?? 'rectangle') === 'pill' ? 'border-radius:999px;' : '');
                 return '<div' . $attrs . ' aria-hidden="true" style="' . self::escape($shape . $desktop) . '"></div>';
