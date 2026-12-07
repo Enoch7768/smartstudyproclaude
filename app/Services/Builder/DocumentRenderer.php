@@ -79,7 +79,8 @@ final class DocumentRenderer
             case 'image':
                 $src = self::safeUrl((string) ($props['src'] ?? ''));
                 if ($src === '') return '';
-                return '<figure' . $styledAttrs . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="max-width:100%;height:auto;object-fit:' . self::escape((string) ($props['fit'] ?? 'cover')) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
+                $fit = in_array($props['fit'] ?? 'cover', ['cover', 'contain', 'fill', 'none', 'scale-down'], true) ? (string) ($props['fit'] ?? 'cover') : 'cover';
+                return '<figure' . $styledAttrs . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="max-width:100%;height:auto;object-fit:' . self::escape($fit) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
             case 'gallery':
                 $items = '';
                 foreach ((array) ($props['items'] ?? []) as $item) {
@@ -106,9 +107,16 @@ final class DocumentRenderer
                 return empty($props['emptyText']) ? '' : '<p' . $styledAttrs . '>' . self::escape((string) $props['emptyText']) . '</p>';
             case 'legacy-block':
                 $legacyType = (string) ($props['blockType'] ?? '');
-                return \App\Services\BlockRegistry::exists($legacyType)
-                    ? BlockRenderer::render([['id' => 0, 'type' => $legacyType, 'content' => (array) ($props['content'] ?? [])]], false)
-                    : '';
+                if (!\\App\\Services\\BlockRegistry::exists($legacyType)) return '';
+                $legacyContent = (array) ($props['content'] ?? []);
+                $reusableId = (int) ($props['reusableId'] ?? 0);
+                if ($reusableId > 0) {
+                    $shared = db()->one('SELECT block_type, content_json FROM reusable_content_blocks WHERE id = ?', [$reusableId]);
+                    if ($shared && $shared['block_type'] === $legacyType) {
+                        $legacyContent = json_decode($shared['content_json'], true) ?: $legacyContent;
+                    }
+                }
+                return BlockRenderer::render([['id' => 0, 'type' => $legacyType, 'content' => $legacyContent]], false);
             default:
                 return '';
         }
