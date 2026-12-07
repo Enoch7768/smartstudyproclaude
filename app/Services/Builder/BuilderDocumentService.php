@@ -165,6 +165,20 @@ final class BuilderDocumentService
         ], $userId, true);
     }
 
+    public function restore(int $pageId, int $revisionNumber, ?int $userId): array
+    {
+        $current = $this->get($pageId);
+        $row = db()->one('SELECT document_json FROM page_builder_revisions WHERE page_id = ? AND revision_number = ?', [$pageId, $revisionNumber]);
+        if (!$row) {
+            throw new RuntimeException('The selected revision is no longer available.', 404);
+        }
+        $document = json_decode($row['document_json'], true);
+        if (!is_array($document)) {
+            throw new RuntimeException('The selected revision could not be read.', 500);
+        }
+        return $this->save($pageId, (int) $current['revision'], $document, $userId);
+    }
+
     public function history(int $pageId): array
     {
         if (!(new PageService())->find($pageId)) {
