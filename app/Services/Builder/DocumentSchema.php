@@ -251,7 +251,7 @@ final class DocumentSchema
                 if ($source !== 'collection' && isset($props['collectionId'])) $errors[] = $path . ' has a collection selected for a built-in source.';
             }
             if ($type === 'nav' && isset($props['orientation']) && !in_array($props['orientation'], ['horizontal', 'vertical'], true)) $errors[] = $path . ' has an invalid navigation orientation.';
-            if ($type === 'repeater' && isset($props['source']) && !in_array($props['source'], ['products', 'courses'], true)) $errors[] = $path . ' has an unsupported collection source.';
+            if ($type === 'repeater' && isset($props['source']) && !in_array($props['source'], ['products', 'courses', 'collection'], true)) $errors[] = $path . ' has an unsupported collection source.';
             if (in_array($type, ['product-grid', 'repeater'], true)) {
                 if (isset($props['limit']) && (!is_numeric($props['limit']) || (int) $props['limit'] < 1 || (int) $props['limit'] > 12)) $errors[] = $path . ' has an invalid collection limit.';
                 if (isset($props['columns']) && (!is_numeric($props['columns']) || (int) $props['columns'] < 1 || (int) $props['columns'] > 4)) $errors[] = $path . ' has an invalid collection column count.';
