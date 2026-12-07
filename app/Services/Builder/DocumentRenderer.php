@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\\Services\\Builder;
+
+use App\\Services\\BlockRenderer;
+
+final class DocumentRenderer
+{
+    private const STYLE_MAP = [
+        'width'=>'width','maxWidth'=>'max-width','minWidth'=>'min-width','height'=>'height','minHeight'=>'min-height','maxHeight'=>'max-height',
+        'margin'=>'margin','marginTop'=>'margin-top','marginRight'=>'margin-right','marginBottom'=>'margin-bottom','marginLeft'=>'margin-left',
+        'padding'=>'padding','paddingTop'=>'padding-top','paddingRight'=>'padding-right','paddingBottom'=>'padding-bottom','paddingLeft'=>'padding-left',
+        'gap'=>'gap','rowGap'=>'row-gap','columnGap'=>'column-gap','fontFamily'=>'font-family','fontSize'=>'font-size','fontWeight'=>'font-weight',
+        'lineHeight'=>'line-height','letterSpacing'=>'letter-spacing','textAlign'=>'text-align','textTransform'=>'text-transform','color'=>'color',
+        'backgroundColor'=>'background-color','borderColor'=>'border-color','borderWidth'=>'border-width','borderStyle'=>'border-style',
+        'borderRadius'=>'border-radius','boxShadow'=>'box-shadow','display'=>'display','flexDirection'=>'flex-direction','flexWrap'=>'flex-wrap',
+        'alignItems'=>'align-items','justifyContent'=>'justify-content','gridTemplateColumns'=>'grid-template-columns','gridTemplateRows'=>'grid-template-rows',
+        'objectFit'=>'object-fit','objectPosition'=>'object-position','opacity'=>'opacity','overflow'=>'overflow','position'=>'position',
+        'top'=>'top','right'=>'right','bottom'=>'bottom','left'=>'left','zIndex'=>'z-index',
+    ];
+
+    public static function render(array $document): string
+    {
+        $responsive = [];
+        $vars = [];
+        foreach ((array) ($document['theme']['tokens'] ?? []) as $key => $value) {
+            if (is_string($value) && preg_match('/^[A-Za-z0-9#(),.%\\s\\/_-]+$/', $value)) {
+                $vars[] = '--ssp-builder-' . str_replace('.', '-', (string) $key) . ':' . $value;
+            }
+        }
+        $html = '<div class="ssp-builder-document"' . ($vars ? ' style="' . self::escape(implode(';', $vars)) . '"' : '') . '>';
+        foreach ((array) ($document['nodes'] ?? []) as $node) $html .= self::node((array) $node, $responsive);
+        $html .= '</div>';
+        return $html . ($responsive ? '<style>' . implode('', $responsive) . '</style>' : '');
+    }
+
+    private static function node(array $node, array &$responsive): string
+    {
+        $type = (string) ($node['type'] ?? '');
+        $props = (array) ($node['props'] ?? []);
+        $class = 'ssp-builder-node ssp-builder-' . self::classToken((string) ($node['id'] ?? 'node'));
+        $desktop = self::style((array) ($node['style']['desktop'] ?? []));
+        foreach (['tablet' => 1024, 'mobile' => 640] as $breakpoint => $width) {
+            $rules = self::style((array) ($node['style'][$breakpoint] ?? []));
+            if ($rules !== '') $responsive[] = '@media (max-width:' . $width . 'px){.' . $class . '{' . $rules . '}}';
+        }
+        $attrs = ' class="' . self::escape($class) . '"' . ($desktop !== '' ? ' style="' . self::escape($desktop) . '"' : '');
+        $inner = '';
+        foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive);
+
+        switch ($type) {
+            case 'section':
+                $tag = in_array($props['tag'] ?? 'section', ['section','header','footer','main','div'], true) ? $props['tag'] : 'section';
+                return '<' . $tag . $attrs . (empty($props['ariaLabel']) ? '' : ' aria-label="' . self::escape((string) $props['ariaLabel']) . '"') . '>' . $inner . '</' . $tag . '>';
+            case 'container':
+                $max = self::dimension($props['maxWidth'] ?? '');
+                $style = trim($desktop . ($max !== '' ? ';max-width:' . $max . ';margin-left:auto;margin-right:auto' : ''), ';');
+                return '<div' . $attrs . ($style !== '' ? ' style="' . self::escape($style) . '"' : '') . '>' . $inner . '</div>';
+            case 'grid':
+                $columns = max(1, min(12, (int) ($props['columns'] ?? 2)));
+                $gap = self::dimension($props['gap'] ?? '24px') ?: '24px';
+                return '<div' . $attrs . ' style="' . self::escape(trim($desktop . ';display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:' . $gap, ';')) . '">' . $inner . '</div>';
+            case 'stack':
+                $direction = ($props['direction'] ?? 'vertical') === 'horizontal' ? 'row' : 'column';
+                $gap = self::dimension($props['gap'] ?? '16px') ?: '16px';
+                return '<div' . $attrs . ' style="' . self::escape(trim($desktop . ';display:flex;flex-direction:' . $direction . ';gap:' . $gap, ';')) . '">' . $inner . '</div>';
+            case 'heading':
+                $level = max(1, min(6, (int) ($props['level'] ?? 2)));
+                return '<h' . $level . $attrs . '>' . self::escape((string) ($props['text'] ?? '')) . '</h' . $level . '>';
+            case 'text':
+                return '<p' . $attrs . '>' . nl2br(self::escape((string) ($props['text'] ?? ''))) . '</p>';
+            case 'button':
+                $url = self::safeUrl((string) ($props['url'] ?? '#'));
+                $target = ($props['target'] ?? '') === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+                return '<a' . $attrs . ' href="' . self::escape($url) . '"' . $target . '>' . self::escape((string) ($props['text'] ?? $props['label'] ?? 'Learn more')) . '</a>';
+            case 'image':
+                $src = self::safeUrl((string) ($props['src'] ?? ''));
+                if ($src === '') return '';
+                return '<figure' . $attrs . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="max-width:100%;height:auto;object-fit:' . self::escape((string) ($props['fit'] ?? 'cover')) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
+            case 'gallery':
+                $items = '';
+                foreach ((array) ($props['items'] ?? []) as $item) {
+                    if (!is_array($item)) continue;
+                    $src = self::safeUrl((string) ($item['src'] ?? ''));
+                    if ($src === '') continue;
+                    $items .= '<figure><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($item['alt'] ?? '')) . '" loading="lazy" decoding="async" style="width:100%;height:auto"><figcaption>' . self::escape((string) ($item['caption'] ?? '')) . '</figcaption></figure>';
+                }
+                $columns = max(1, min(8, (int) ($props['columns'] ?? 3)));
+                return '<div' . $attrs . ' style="display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:16px">' . $items . '</div>';
+            case 'video':
+                $src = self::safeUrl((string) ($props['src'] ?? ''));
+                if ($src === '') return '';
+                $poster = self::safeUrl((string) ($props['poster'] ?? ''));
+                return '<video' . $attrs . ' controls preload="metadata"' . ($poster !== '' ? ' poster="' . self::escape($poster) . '"' : '') . '><source src="' . self::escape($src) . '"></video>';
+            case 'form':
+                return '<section' . $attrs . '><h2>' . self::escape((string) ($props['title'] ?? 'Get in touch')) . '</h2><form method="post" action="/contact"><label>Name<input name="name" required maxlength="100"></label><label>Email<input type="email" name="email" required maxlength="190"></label><label>Message<textarea name="message" required minlength="10" maxlength="3000"></textarea></label><label class="ssp-form-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><button type="submit">' . self::escape((string) ($props['submitLabel'] ?? 'Send message')) . '</button></form></section>';
+            case 'nav':
+                return '<nav' . $attrs . ' aria-label="' . self::escape((string) ($props['label'] ?? 'Main navigation')) . '"><a href="/">Home</a><a href="/courses">Courses</a><a href="/products">Products</a><a href="/contact">Contact</a></nav>';
+            case 'product-grid':
+                $count = max(1, min(12, (int) ($props['limit'] ?? 6)));
+                return BlockRenderer::render([['type' => 'products', 'content' => ['heading' => (string) ($props['title'] ?? ''), 'count' => (string) $count, 'kind' => 'any']]], false);
+            case 'repeater':
+                return empty($props['emptyText']) ? '' : '<p' . $attrs . '>' . self::escape((string) $props['emptyText']) . '</p>';
+            case 'legacy-block':
+                $legacyType = (string) ($props['blockType'] ?? '');
+                return \\App\\Services\\BlockRegistry::exists($legacyType)
+                    ? BlockRenderer::render([['id' => 0, 'type' => $legacyType, 'content' => (array) ($props['content'] ?? [])]], false)
+                    : '';
+            default:
+                return '';
+        }
+    }
+
+    private static function style(array $rules): string
+    {
+        $out = [];
+        foreach ($rules as $key => $value) {
+            if (!isset(self::STYLE_MAP[$key]) || (!is_string($value) && !is_int($value) && !is_float($value))) continue;
+            if (is_string($value) && preg_match('/(?:url\\s*\\(|expression\\s*\\(|javascript:|[{};<>])/i', $value)) continue;
+            $unitless = in_array($key, ['opacity','zIndex','fontWeight','lineHeight'], true);
+            $value = is_numeric($value) && !$unitless ? $value . 'px' : (string) $value;
+            $out[] = self::STYLE_MAP[$key] . ':' . $value;
+        }
+        return implode(';', $out);
+    }
+
+    private static function dimension(mixed $value): string
+    {
+        if (is_int($value) || is_float($value)) return abs($value) <= 100000 ? $value . 'px' : '';
+        return is_string($value) && strlen($value) <= 40 && preg_match('/^[0-9A-Za-z#.%()\\s_-]+$/', $value) ? $value : '';
+    }
+
+    private static function safeUrl(string $url): string
+    {
+        $url = trim($url);
+        if ($url === '' || preg_match('/[\\x00-\\x20]/', $url) || str_starts_with($url, '//')) return '';
+        if (str_starts_with($url, '/') || str_starts_with($url, '#')) return $url;
+        return in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['https','mailto','tel'], true) ? $url : '';
+    }
+
+    private static function classToken(string $value): string
+    {
+        return preg_match('/^[A-Za-z0-9_-]{1,64}$/', $value) ? $value : 'node';
+    }
+
+    private static function escape(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+}
