@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Visual site builder — Phase 3
+- Added a branded visual editor workspace inside the existing administrator shell, with Add, Layers and Pages panels and a same-origin iframe canvas.
+- Added an immutable document editing store with command snapshots, undo/redo history, keyboard shortcuts and short-window command merging.
+- Added canvas selection, synchronized nested layer selection, desktop/tablet/mobile viewport controls and draft autosave with optimistic revision conflict handling.
+- Added an explicit legacy-content import entry point that preserves existing CMS block records and revisions.
+- Kept drag-and-drop, resizing and the full property inspector scoped to Phase 4.
+- Added focused route/access and editor-shell tests; no browser acceptance tests were added.
+
+
 ### Visual site builder — Phase 2
 - Added a server-side renderer for visual documents, including semantic elements, safe text and links, responsive breakpoint overrides, theme variables, media, forms and product catalogue output.
 - Added a compatibility node that preserves existing CMS block types and content through the established block renderer.
