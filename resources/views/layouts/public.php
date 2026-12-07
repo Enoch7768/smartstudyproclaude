@@ -1,3 +1,4 @@
+<?php use App\Services\Builder\BuilderThemeService; ?>
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
