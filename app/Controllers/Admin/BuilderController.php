@@ -8,6 +8,7 @@ use App\Core\Controller;
 use App\Core\Request;
 use App\Core\Response;
 use App\Services\AuditService;
+use App\Services\BlockRegistry;
 use App\Services\Builder\BuilderDocumentService;
 use App\Services\Builder\DocumentRenderer;
 use App\Services\Builder\DocumentSchema;
@@ -24,6 +25,7 @@ final class BuilderController extends Controller
         return $this->view('admin/builder/editor', [
             'page' => $page,
             'builderState' => (new BuilderDocumentService())->get((int) $id),
+            'blockTypes' => BlockRegistry::types(),
         ], 'admin');
     }
 
