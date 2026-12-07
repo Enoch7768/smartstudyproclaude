@@ -183,7 +183,7 @@ final class DocumentSchema
                     foreach ($props['items'] as $item) {
                         if (!is_array($item) || array_diff(array_keys($item), ['label', 'url'])
                             || !is_string($item['label'] ?? null) || trim($item['label']) === '' || mb_strlen($item['label']) > 40
-                            || !is_string($item['url'] ?? null) || !\App\Services\SettingsService::validNavUrl($item['url'])) {
+                            || !is_string($item['url'] ?? null) || mb_strlen($item['url']) > 220 || !\App\Services\SettingsService::validNavUrl($item['url'])) {
                             $errors[] = $path . ' contains an invalid navigation item.';
                             break;
                         }
