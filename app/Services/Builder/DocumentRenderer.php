@@ -74,22 +74,10 @@ final class DocumentRenderer
             case 'grid':
                 $columns = max(1, min(12, (int) ($props['columns'] ?? 2)));
                 $gap = self::dimension($props['gap'] ?? '24px') ?: '24px';
-                $classSelector = '.' . str_replace(' ', '.', $class);
-                $tabletStyle = (array) ($node['style']['tablet'] ?? []);
-                $mobileStyle = (array) ($node['style']['mobile'] ?? []);
-                if (!array_key_exists('gridTemplateColumns', $tabletStyle)) {
-                    $responsive[] = '@media (max-width:1024px){' . $classSelector . '{grid-template-columns:repeat(' . min(2, $columns) . ',minmax(0,1fr))!important}}';
-                }
-                if (!array_key_exists('gridTemplateColumns', $mobileStyle)) {
-                    $responsive[] = '@media (max-width:640px){' . $classSelector . '{grid-template-columns:1fr!important}}';
-                }
                 return '<div' . $attrs . ' style="' . self::escape(trim('display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:' . $gap . ';' . $desktop, ';')) . '">' . $inner . '</div>';
             case 'stack':
                 $direction = ($props['direction'] ?? 'vertical') === 'horizontal' ? 'row' : 'column';
                 $gap = self::dimension($props['gap'] ?? '16px') ?: '16px';
-                if ($direction === 'row' && !array_key_exists('flexDirection', (array) ($node['style']['mobile'] ?? []))) {
-                    $responsive[] = '@media (max-width:640px){.' . str_replace(' ', '.', $class) . '{flex-direction:column!important}}';
-                }
                 return '<div' . $attrs . ' style="' . self::escape(trim('display:flex;flex-direction:' . $direction . ';gap:' . $gap . ';' . $desktop, ';')) . '">' . $inner . '</div>';
             case 'heading':
                 $level = max(1, min(6, (int) ($props['level'] ?? 2)));
@@ -105,7 +93,15 @@ final class DocumentRenderer
                 if ($src === '') return '';
                 $fit = in_array($props['fit'] ?? 'cover', ['cover', 'contain', 'fill', 'none', 'scale-down'], true) ? (string) ($props['fit'] ?? 'cover') : 'cover';
                 $position = in_array($props['position'] ?? 'center', ['left top', 'center top', 'right top', 'left center', 'center', 'right center', 'left bottom', 'center bottom', 'right bottom'], true) ? (string) ($props['position'] ?? 'center') : 'center';
-                return '<figure' . $styledAttrs . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="max-width:100%;height:auto;object-fit:' . self::escape($fit) . ';object-position:' . self::escape($position) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
+                $legacyX = str_starts_with($position, 'left') ? 0 : (str_starts_with($position, 'right') ? 100 : 50);
+                $legacyY = str_ends_with($position, 'top') ? 0 : (str_ends_with($position, 'bottom') ? 100 : 50);
+                $focalX = max(0, min(100, (float) ($props['focalX'] ?? $legacyX)));
+                $focalY = max(0, min(100, (float) ($props['focalY'] ?? $legacyY)));
+                $zoom = max(1, min(3, (float) ($props['zoom'] ?? 1)));
+                $frameStyle = $zoom > 1 ? 'overflow:hidden;' : '';
+                $figureStyle = trim($desktop . ';' . $frameStyle, ';');
+                $imageStyle = 'max-width:100%;height:auto;object-fit:' . $fit . ';object-position:' . $focalX . '% ' . $focalY . '%;transform:scale(' . $zoom . ');transform-origin:' . $focalX . '% ' . $focalY . '%';
+                return '<figure' . $attrs . ($figureStyle !== '' ? ' style="' . self::escape($figureStyle) . '"' : '') . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="' . self::escape($imageStyle) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
             case 'gallery':
                 $items = '';
                 foreach ((array) ($props['items'] ?? []) as $item) {
@@ -115,15 +111,6 @@ final class DocumentRenderer
                     $items .= '<figure><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($item['alt'] ?? '')) . '" loading="lazy" decoding="async" style="width:100%;height:auto"><figcaption>' . self::escape((string) ($item['caption'] ?? '')) . '</figcaption></figure>';
                 }
                 $columns = max(1, min(8, (int) ($props['columns'] ?? 3)));
-                $classSelector = '.' . str_replace(' ', '.', $class);
-                $tabletStyle = (array) ($node['style']['tablet'] ?? []);
-                $mobileStyle = (array) ($node['style']['mobile'] ?? []);
-                if (!array_key_exists('gridTemplateColumns', $tabletStyle)) {
-                    $responsive[] = '@media (max-width:1024px){' . $classSelector . '{grid-template-columns:repeat(' . min(2, $columns) . ',minmax(0,1fr))!important}}';
-                }
-                if (!array_key_exists('gridTemplateColumns', $mobileStyle)) {
-                    $responsive[] = '@media (max-width:640px){' . $classSelector . '{grid-template-columns:1fr!important}}';
-                }
                 return '<div' . $attrs . ' style="' . self::escape(trim('display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:16px;' . $desktop, ';')) . '">' . $items . '</div>';
             case 'video':
                 $src = self::safeUrl((string) ($props['src'] ?? ''));
