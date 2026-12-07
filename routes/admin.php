@@ -83,6 +83,10 @@ return function (Router $r): void {
         $r->post('/users/{id}/status', [UserController::class, 'status']);
         $r->post('/certificates/{id}/revoke', [UserController::class, 'revokeCertificate']);
 
+        $r->get('/builder/pages/{id}/document', [BuilderController::class, 'document']);
+        $r->post('/builder/pages/{id}/document', [BuilderController::class, 'saveDocument']);
+        $r->get('/builder/pages/{id}/revisions', [BuilderController::class, 'history']);
+
         $r->get('/pages', [PageController::class, 'index']);
         $r->post('/pages', [PageController::class, 'store']);
         $r->get('/pages/{id}', [PageController::class, 'edit']);
