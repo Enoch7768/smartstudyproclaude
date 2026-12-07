@@ -44,16 +44,17 @@ final class DocumentRenderer
         $desktop = self::style((array) ($node['style']['desktop'] ?? []));
         foreach (['tablet' => 1024, 'mobile' => 640] as $breakpoint => $width) {
             $rules = self::style((array) ($node['style'][$breakpoint] ?? []));
-            if ($rules !== '') $responsive[] = '@media (max-width:' . $width . 'px){.' . $class . '{' . $rules . '}}';
+            if ($rules !== '') $responsive[] = '@media (max-width:' . $width . 'px){.' . str_replace(' ', '.', $class) . '{' . $rules . '}}';
         }
-        $attrs = ' class="' . self::escape($class) . '"' . ($desktop !== '' ? ' style="' . self::escape($desktop) . '"' : '');
+        $attrs = ' class="' . self::escape($class) . '"';
+        $styledAttrs = $attrs . ($desktop !== '' ? ' style="' . self::escape($desktop) . '"' : '');
         $inner = '';
         foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive);
 
         switch ($type) {
             case 'section':
                 $tag = in_array($props['tag'] ?? 'section', ['section','header','footer','main','div'], true) ? $props['tag'] : 'section';
-                return '<' . $tag . $attrs . (empty($props['ariaLabel']) ? '' : ' aria-label="' . self::escape((string) $props['ariaLabel']) . '"') . '>' . $inner . '</' . $tag . '>';
+                return '<' . $tag . $styledAttrs . (empty($props['ariaLabel']) ? '' : ' aria-label="' . self::escape((string) $props['ariaLabel']) . '"') . '>' . $inner . '</' . $tag . '>';
             case 'container':
                 $max = self::dimension($props['maxWidth'] ?? '');
                 $style = trim($desktop . ($max !== '' ? ';max-width:' . $max . ';margin-left:auto;margin-right:auto' : ''), ';');
@@ -68,17 +69,17 @@ final class DocumentRenderer
                 return '<div' . $attrs . ' style="' . self::escape(trim($desktop . ';display:flex;flex-direction:' . $direction . ';gap:' . $gap, ';')) . '">' . $inner . '</div>';
             case 'heading':
                 $level = max(1, min(6, (int) ($props['level'] ?? 2)));
-                return '<h' . $level . $attrs . '>' . self::escape((string) ($props['text'] ?? '')) . '</h' . $level . '>';
+                return '<h' . $level . $styledAttrs . '>' . self::escape((string) ($props['text'] ?? '')) . '</h' . $level . '>';
             case 'text':
-                return '<p' . $attrs . '>' . nl2br(self::escape((string) ($props['text'] ?? ''))) . '</p>';
+                return '<p' . $styledAttrs . '>' . nl2br(self::escape((string) ($props['text'] ?? ''))) . '</p>';
             case 'button':
                 $url = self::safeUrl((string) ($props['url'] ?? '#'));
                 $target = ($props['target'] ?? '') === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
-                return '<a' . $attrs . ' href="' . self::escape($url) . '"' . $target . '>' . self::escape((string) ($props['text'] ?? $props['label'] ?? 'Learn more')) . '</a>';
+                return '<a' . $styledAttrs . ' href="' . self::escape($url) . '"' . $target . '>' . self::escape((string) ($props['text'] ?? $props['label'] ?? 'Learn more')) . '</a>';
             case 'image':
                 $src = self::safeUrl((string) ($props['src'] ?? ''));
                 if ($src === '') return '';
-                return '<figure' . $attrs . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="max-width:100%;height:auto;object-fit:' . self::escape((string) ($props['fit'] ?? 'cover')) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
+                return '<figure' . $styledAttrs . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="max-width:100%;height:auto;object-fit:' . self::escape((string) ($props['fit'] ?? 'cover')) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
             case 'gallery':
                 $items = '';
                 foreach ((array) ($props['items'] ?? []) as $item) {
@@ -93,16 +94,16 @@ final class DocumentRenderer
                 $src = self::safeUrl((string) ($props['src'] ?? ''));
                 if ($src === '') return '';
                 $poster = self::safeUrl((string) ($props['poster'] ?? ''));
-                return '<video' . $attrs . ' controls preload="metadata"' . ($poster !== '' ? ' poster="' . self::escape($poster) . '"' : '') . '><source src="' . self::escape($src) . '"></video>';
+                return '<video' . $styledAttrs . ' controls preload="metadata"' . ($poster !== '' ? ' poster="' . self::escape($poster) . '"' : '') . '><source src="' . self::escape($src) . '"></video>';
             case 'form':
-                return '<section' . $attrs . '><h2>' . self::escape((string) ($props['title'] ?? 'Get in touch')) . '</h2><form method="post" action="/contact"><label>Name<input name="name" required maxlength="100"></label><label>Email<input type="email" name="email" required maxlength="190"></label><label>Message<textarea name="message" required minlength="10" maxlength="3000"></textarea></label><label class="ssp-form-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><button type="submit">' . self::escape((string) ($props['submitLabel'] ?? 'Send message')) . '</button></form></section>';
+                return '<section' . $styledAttrs . '><h2>' . self::escape((string) ($props['title'] ?? 'Get in touch')) . '</h2><form method="post" action="/contact"><label>Name<input name="name" required maxlength="100"></label><label>Email<input type="email" name="email" required maxlength="190"></label><label>Message<textarea name="message" required minlength="10" maxlength="3000"></textarea></label><label class="ssp-form-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><button type="submit">' . self::escape((string) ($props['submitLabel'] ?? 'Send message')) . '</button></form></section>';
             case 'nav':
-                return '<nav' . $attrs . ' aria-label="' . self::escape((string) ($props['label'] ?? 'Main navigation')) . '"><a href="/">Home</a><a href="/courses">Courses</a><a href="/products">Products</a><a href="/contact">Contact</a></nav>';
+                return '<nav' . $styledAttrs . ' aria-label="' . self::escape((string) ($props['label'] ?? 'Main navigation')) . '"><a href="/">Home</a><a href="/courses">Courses</a><a href="/products">Products</a><a href="/contact">Contact</a></nav>';
             case 'product-grid':
                 $count = max(1, min(12, (int) ($props['limit'] ?? 6)));
                 return BlockRenderer::render([['type' => 'products', 'content' => ['heading' => (string) ($props['title'] ?? ''), 'count' => (string) $count, 'kind' => 'any']]], false);
             case 'repeater':
-                return empty($props['emptyText']) ? '' : '<p' . $attrs . '>' . self::escape((string) $props['emptyText']) . '</p>';
+                return empty($props['emptyText']) ? '' : '<p' . $styledAttrs . '>' . self::escape((string) $props['emptyText']) . '</p>';
             case 'legacy-block':
                 $legacyType = (string) ($props['blockType'] ?? '');
                 return \\App\\Services\\BlockRegistry::exists($legacyType)
