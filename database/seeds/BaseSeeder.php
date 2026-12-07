@@ -129,13 +129,24 @@ final class BaseSeeder
             ],
         ];
 
+        $normalizeValues = static function (array $values) use (&$normalizeValues): array {
+            foreach ($values as $key => $value) {
+                if (is_int($value)) {
+                    $values[$key] = (string) $value;
+                } elseif (is_array($value)) {
+                    $values[$key] = $normalizeValues($value);
+                }
+            }
+            return $values;
+        };
+
         $updates = [];
         foreach ($changes as $index => $fields) {
             $block = $draftBlocks[$index];
             if (!empty($block['reusable_id'])) {
                 return false;
             }
-            $merged = array_merge((array) ($block['content'] ?? []), $fields);
+            $merged = $normalizeValues(array_merge((array) ($block['content'] ?? []), $fields));
             [, $errors] = \App\Services\BlockRegistry::sanitize($block['type'], $merged);
             if ($errors) {
                 return false;
