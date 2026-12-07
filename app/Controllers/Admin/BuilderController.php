@@ -12,6 +12,7 @@ use App\Services\BlockRegistry;
 use App\Services\MediaService;
 use App\Services\Builder\BuilderDocumentService;
 use App\Services\Builder\BuilderComponentService;
+use App\Services\Builder\BuilderThemeService;
 use App\Services\Builder\DocumentRenderer;
 use App\Services\Builder\DocumentSchema;
 use App\Services\PageService;
@@ -28,6 +29,7 @@ final class BuilderController extends Controller
         return $this->view('admin/builder/editor', [
             'page' => $page,
             'pages' => $pageService->listAll(),
+            'siteTheme' => (new BuilderThemeService())->get(),
             'builderState' => (new BuilderDocumentService())->get((int) $id),
             'blockTypes' => BlockRegistry::types(),
         ], 'admin');
@@ -73,6 +75,25 @@ final class BuilderController extends Controller
         if ($errors) return Response::json(['ok' => false, 'message' => implode(' ', $errors)], 422);
         $artifacts = DocumentRenderer::renderArtifacts($document, true);
         return Response::json($artifacts);
+    }
+
+    public function theme(Request $request): Response
+    {
+        return Response::json(['theme' => (new BuilderThemeService())->get()]);
+    }
+
+    public function saveTheme(Request $request): Response
+    {
+        $payload = $request->isJson() ? $request->json() : $request->post;
+        $tokens = $payload['tokens'] ?? null;
+        if (!is_array($tokens)) return Response::json(['ok' => false, 'message' => 'Theme settings are required.'], 422);
+        try {
+            $theme = (new BuilderThemeService())->save($tokens, (int) ($payload['base_revision'] ?? 0), auth()->id());
+            AuditService::admin('builder.theme.update', 'site_theme', 1, null, ['keys' => array_keys($tokens), 'revision' => $theme['revision']]);
+            return Response::json(['ok' => true, 'theme' => $theme]);
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+        }
     }
 
     public function media(Request $request): Response
