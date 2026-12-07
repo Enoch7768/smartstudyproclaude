@@ -17,6 +17,8 @@ T::ok(str_contains($editor->body, 'builder-editor.js'), 'editor loads its vanill
 T::ok(str_contains($editor->body, 'data-builder-undo'), 'editor exposes undo and redo controls');
 T::ok(str_contains($editor->body, 'data-editor-inspector'), 'editor exposes the contextual property inspector');
 T::ok(str_contains($editor->body, 'data-theme-editor'), 'editor exposes site-wide theme controls');
+T::ok(str_contains($editor->body, 'data-builder-history'), 'editor exposes page version history');
+T::eq($admin->get('/admin/builder/pages/' . $pageId . '/revisions')->status, 200, 'administrator can load visual page history');
 T::ok(str_contains($editor->body, 'data-media-picker'), 'editor exposes an integrated media picker');
 T::ok(str_contains($editor->body, 'builder-block-types'), 'editor receives the existing CMS section field schemas for inline editing');
 T::ok(str_contains($editor->body, 'data-template="hero"'), 'editor offers ready-to-use hero section templates');
