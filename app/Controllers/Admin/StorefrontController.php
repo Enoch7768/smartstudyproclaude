@@ -10,6 +10,7 @@ use App\Core\Response;
 use App\Services\AuditService;
 use App\Services\StorefrontLayoutService;
 use App\Services\ProductService;
+use App\Services\CourseService;
 use RuntimeException;
 
 final class StorefrontController extends Controller
