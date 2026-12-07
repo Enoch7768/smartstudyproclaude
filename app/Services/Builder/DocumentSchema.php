@@ -26,7 +26,7 @@ final class DocumentSchema
         'form' => ['formId', 'title', 'submitLabel', 'fields', 'successMessage'],
         'nav' => ['menuId', 'orientation', 'label', 'primary', 'items'],
         'product-grid' => ['collectionId', 'limit', 'columns', 'title'],
-        'repeater' => ['source', 'limit', 'columns', 'emptyText'],
+        'repeater' => ['source', 'limit', 'columns', 'emptyText', 'collectionId'],
         'spacer' => ['height'],
         'divider' => ['orientation', 'label'],
         'shape' => ['shape', 'label'],
@@ -244,6 +244,12 @@ final class DocumentSchema
                 }
             }
             if ($type === 'nav' && isset($props['menuId']) && !in_array($props['menuId'], ['nav_main', 'nav_footer'], true)) $errors[] = $path . ' has an unsupported navigation menu.';
+            if ($type === 'repeater') {
+                $source = (string) ($props['source'] ?? 'products');
+                if (!in_array($source, ['products', 'courses', 'collection'], true)) $errors[] = $path . ' has an unsupported content source.';
+                if ($source === 'collection' && (!is_int($props['collectionId'] ?? null) || $props['collectionId'] < 1)) $errors[] = $path . ' must select a content collection.';
+                if ($source !== 'collection' && isset($props['collectionId'])) $errors[] = $path . ' has a collection selected for a built-in source.';
+            }
             if ($type === 'nav' && isset($props['orientation']) && !in_array($props['orientation'], ['horizontal', 'vertical'], true)) $errors[] = $path . ' has an invalid navigation orientation.';
             if ($type === 'repeater' && isset($props['source']) && !in_array($props['source'], ['products', 'courses'], true)) $errors[] = $path . ' has an unsupported collection source.';
             if (in_array($type, ['product-grid', 'repeater'], true)) {
