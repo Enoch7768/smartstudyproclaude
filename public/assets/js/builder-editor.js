@@ -6,6 +6,7 @@ let doc=initial.document||{schema_version:1,page_id:pageId,revision:0,theme:{tok
 const setStatus=(s,error=false)=>{status.textContent=s;status.classList.toggle('error',error)},makeId=()=> 'node_'+Math.random().toString(36).slice(2,10);
 const find=(nodes,key)=>{for(const n of nodes){if(n.id===key)return n;const f=find(n.children||[],key);if(f)return f}return null};
 const locate=(nodes,key)=>{for(let i=0;i<nodes.length;i++){const n=nodes[i];if(n.id===key)return {list:nodes,index:i,node:n};const f=locate(n.children||[],key);if(f)return f}return null};
+const parentId=(nodes,key,parent=null)=>{for(const n of nodes){if(n.id===key)return parent;const found=parentId(n.children||[],key,n.id);if(found!==null)return found}return null};
 const isDescendant=(node,key)=>{for(const c of node.children||[]){if(c.id===key||isDescendant(c,key))return true}return false};
 const canContain=n=>n&&containers.includes(n.type),title=n=>String(n.props?.text||n.props?.label||n.props?.title||labels[n.type]||n.type).slice(0,40);
 let renderedKey=null,renderVersion=0;
@@ -128,13 +129,12 @@ const initFrame=()=>{
   const el=e.target.closest('[data-node-id]');if(!el||e.target.closest('[data-editor-ui]'))return;
   const node=find(doc.nodes,el.dataset.nodeId);if(!node||!['heading','text'].includes(node.type))return;
   e.preventDefault();el.setAttribute('contenteditable','true');el.setAttribute('spellcheck','true');el.focus();
-  const paste=event=>{event.preventDefault();const value=event.clipboardData?.getData('text/plain')||'';d.execCommand('insertText',false,value)};
-  el.addEventListener('paste',paste);
-  el.addEventListener('blur',()=>{
-   el.removeEventListener('paste',paste);el.removeAttribute('contenteditable');
-   const value=(el.innerText||el.textContent||'').replace(/\r/g,'');
-   change('Edit text on page',state=>{const target=find(state.nodes,node.id);if(target){target.props=target.props||{};target.props.text=value}});
-  },{once:true});
+  const toolbar=d.createElement('div');toolbar.dataset.editorUi='rich-toolbar';toolbar.style.cssText='position:fixed;z-index:100010;display:flex;gap:4px;padding:6px;background:#20212a;border:1px solid #454653;box-shadow:0 4px 18px #0004;border-radius:4px';
+  [['B','bold','Bold'],['I','italic','Italic'],['U','underline','Underline']].forEach(([label,command,title])=>{const b=d.createElement('button');b.type='button';b.textContent=label;b.title=title;b.style.cssText='width:30px;height:28px;border:0;background:#363747;color:#fff;font-weight:700;cursor:pointer';b.addEventListener('mousedown',event=>event.preventDefault());b.addEventListener('click',()=>{d.execCommand(command,false,null);el.focus()});toolbar.append(b)});
+  const link=d.createElement('button');link.type='button';link.textContent='Link';link.title='Add link';link.style.cssText='height:28px;border:0;background:#363747;color:#fff;padding:0 8px;cursor:pointer';link.addEventListener('mousedown',event=>event.preventDefault());link.addEventListener('click',()=>{const url=d.defaultView.prompt('Link address');if(url){d.execCommand('createLink',false,url);el.focus()}});toolbar.append(link);d.body.append(toolbar);
+  const placeToolbar=()=>{const r=el.getBoundingClientRect();toolbar.style.top=Math.max(8,r.top-42)+'px';toolbar.style.left=Math.max(8,Math.min(r.left,d.defaultView.innerWidth-toolbar.offsetWidth-8))+'px'};placeToolbar();
+  const paste=event=>{event.preventDefault();const value=event.clipboardData?.getData('text/plain')||'';d.execCommand('insertText',false,value)};el.addEventListener('paste',paste);
+  el.addEventListener('blur',()=>{el.removeEventListener('paste',paste);el.removeAttribute('contenteditable');toolbar.remove();const html=el.innerHTML,value=(el.innerText||el.textContent||'').replace(/\r/g,'');change('Format text on page',state=>{const target=find(state.nodes,node.id);if(target){target.props=target.props||{};target.props.text=value;target.props.richText=html}})},{once:true});
  });
  d.body.addEventListener('pointerdown',e=>{
   const handle=e.target.closest('[data-resize]');
@@ -144,13 +144,14 @@ const initFrame=()=>{
  d.addEventListener('pointermove',e=>{
   if(resizing){const s=resizing,dx=e.clientX-s.x,dy=e.clientY-s.y;let w=null,h=null;if(s.dir.includes('e'))w=Math.max(24,Math.round((s.w+dx)/8)*8);if(s.dir.includes('w'))w=Math.max(24,Math.round((s.w-dx)/8)*8);if(s.dir.includes('s'))h=Math.max(24,Math.round((s.h+dy)/8)*8);if(s.dir.includes('n'))h=Math.max(24,Math.round((s.h-dy)/8)*8);s.width=w;s.height=h;if(w!==null)s.el.style.width=w+'px';if(h!==null)s.el.style.height=h+'px';guides(s.el,w,h);return}
   if(!dragging)return;if(!dragging.active&&Math.hypot(e.clientX-dragging.x,e.clientY-dragging.y)>6){dragging.active=true;dragging.el.classList.add('dragging')}if(!dragging.active)return;
-  const hit=d.elementFromPoint(e.clientX,e.clientY)?.closest('[data-node-id]'),source=find(doc.nodes,dragging.id),target=hit&&hit.dataset.nodeId!==dragging.id&&!isDescendant(source,hit.dataset.nodeId)?hit:null;dropInfo=dropPosition(target,e);marker(target,dropInfo.position);
+  const dx=e.clientX-dragging.x,dy=e.clientY-dragging.y,hit=d.elementFromPoint(e.clientX,e.clientY)?.closest('[data-node-id]'),hitId=hit?.dataset.nodeId||null,source=find(doc.nodes,dragging.id),parent=parentId(doc.nodes,dragging.id),free=!hitId||hitId===dragging.id||hitId===parent;
+  if(free){dragging.mode='free';dragging.dx=Math.round(dx/8)*8;dragging.dy=Math.round(dy/8)*8;dragging.el.style.transform='translate('+dx+'px,'+dy+'px)';clearGuides();dropInfo={mode:'free'}}else{dragging.mode='reorder';dragging.el.style.transform='';const target=hit&&hitId!==dragging.id&&!isDescendant(source,hitId)?hit:null;dropInfo=dropPosition(target,e);dropInfo.mode='reorder';marker(target,dropInfo.position)}
  });
  d.addEventListener('pointerup',()=>{
   if(resizing){const s=resizing;resizing=null;clearGuides();if(s.width!==null||s.height!==null)change('Resize element',state=>{const n=find(state.nodes,s.id);if(!n)return;n.style=n.style||{};n.style[breakpoint]=n.style[breakpoint]||{};if(s.width!==null)n.style[breakpoint].width=s.width;if(s.height!==null)n.style[breakpoint].height=s.height},'resize:'+s.id+':'+breakpoint);return}
-  if(!dragging)return;const s=dragging;dragging=null;s.el.classList.remove('dragging');if(s.active&&dropInfo){moveNode(s.id,dropInfo.targetId,dropInfo.position);select(s.id)}dropInfo=null;clearGuides();
+  if(!dragging)return;const s=dragging;dragging=null;s.el.classList.remove('dragging');s.el.style.transform='';if(s.active&&s.mode==='free'&&(s.dx||s.dy)){change('Move element freely',state=>{const n=find(state.nodes,s.id);if(!n)return;n.style=n.style||{};n.style[breakpoint]=n.style[breakpoint]||{};const style=n.style[breakpoint],left=parseFloat(style.left)||0,top=parseFloat(style.top)||0;if(!style.position||style.position==='static')style.position='relative';style.left=left+(s.dx||0);style.top=top+(s.dy||0)},'move:'+s.id+':'+breakpoint);select(s.id)}else if(s.active&&s.mode==='reorder'&&dropInfo){moveNode(s.id,dropInfo.targetId,dropInfo.position);select(s.id)}dropInfo=null;clearGuides();
  });
- d.addEventListener('pointercancel',()=>{if(dragging)dragging.el.classList.remove('dragging');dragging=null;resizing=null;dropInfo=null;clearGuides();render()});
+ d.addEventListener('pointercancel',()=>{if(dragging){dragging.el.classList.remove('dragging');dragging.el.style.transform=''}dragging=null;resizing=null;dropInfo=null;clearGuides();render()});
  d.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('text/plain'))e.preventDefault()});
  d.addEventListener('drop',e=>{const payload=e.dataTransfer.getData('text/plain');if(!payload.startsWith('builder-node:'))return;e.preventDefault();const type=payload.slice(13);if(!labels[type])return;const target=e.target.closest('[data-node-id]'),info=dropPosition(target,e),node=defaults(type);change('Add '+type,state=>{const t=info.targetId?find(state.nodes,info.targetId):null;if(info.position==='inside'&&canContain(t))t.children.push(node);else if(t){const at=locate(state.nodes,info.targetId);if(at)at.list.splice(at.index+(info.position==='after'?1:0),0,node);else state.nodes.push(node)}else state.nodes.push(node)});select(node.id)});
  render();
