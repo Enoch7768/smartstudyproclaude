@@ -46,3 +46,4 @@ make_user('builder-phase3-student@example.com', 'Builder Student');
 $student->login('builder-phase3-student@example.com');
 T::eq($student->get('/admin/builder/pages/' . $pageId)->status, 403, 'students cannot open the visual editor');
 T::eq($student->get('/admin/builder/media')->status, 403, 'students cannot access the builder media library');
+T::eq($student->get('/admin/builder/components')->status, 403, 'students cannot access saved website sections');
