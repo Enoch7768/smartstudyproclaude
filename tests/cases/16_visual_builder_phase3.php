@@ -18,6 +18,9 @@ T::ok(str_contains($editor->body, 'data-builder-undo'), 'editor exposes undo and
 T::ok(str_contains($editor->body, 'data-editor-inspector'), 'editor exposes the contextual property inspector');
 T::ok(str_contains($editor->body, 'data-theme-editor'), 'editor exposes site-wide theme controls');
 T::ok(str_contains($editor->body, 'data-media-picker'), 'editor exposes an integrated media picker');
+T::ok(str_contains($editor->body, 'builder-block-types'), 'editor receives the existing CMS section field schemas for inline editing');
+T::ok(str_contains($editor->body, 'data-template="hero"'), 'editor offers ready-to-use hero section templates');
+T::ok(str_contains($editor->body, 'data-template="features"'), 'editor offers ready-to-use feature section templates');
 T::eq($admin->get('/admin/builder/media')->status, 200, 'administrator can search the public image library from the builder');
 T::ok(str_contains($editor->body, 'Design your page'), 'editor presents visual design controls instead of a developer inspector');
 T::ok(str_contains($editor->body, 'data-panel="inspector">✦<small>Design</small>'), 'editor names the visual design panel for administrators');
