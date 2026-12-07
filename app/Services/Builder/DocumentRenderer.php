@@ -78,7 +78,7 @@ final class DocumentRenderer
                 $level = max(1, min(6, (int) ($props['level'] ?? 2)));
                 return '<h' . $level . $styledAttrs . '>' . self::escape((string) ($props['text'] ?? '')) . '</h' . $level . '>';
             case 'text':
-                return '<p' . $styledAttrs . '>' . nl2br(self::escape((string) ($props['text'] ?? ''))) . '</p>';
+                return '<p' . $styledAttrs . '>' . self::richText($props['richText'] ?? null, (string) ($props['text'] ?? '')) . '</p>';
             case 'button':
                 $url = self::safeUrl((string) ($props['url'] ?? '#'));
                 $target = ($props['target'] ?? '') === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
