@@ -67,28 +67,25 @@ final class BaseSeeder
     private static function refreshDefaultPage(PageService $pages, string $slug, int $pageId, array $definition): bool
     {
         $page = $pages->find($pageId);
-        if (!$page || $page['status'] !== 'published') {
-            return false;
-        }
-        if ((int) db()->value('SELECT COUNT(*) FROM page_revisions WHERE page_id = ?', [$pageId]) !== 1) {
+        if (!$page || $page['status'] !== 'published' || empty($page['published_revision_id'])) {
             return false;
         }
         $snapshot = $pages->publishedContent($page);
         $blocks = $snapshot['blocks'] ?? [];
-        $expected = $slug === 'home'
-            ? ['count' => 7, 'type' => 'hero', 'heading' => 'Learning Today, Leading Tomorrow', 'marker' => 'Empowering Education Through Smart & Flexible Learning']
-            : ['count' => 2, 'type' => 'about', 'heading' => 'About Us', 'marker' => 'See what is available'];
-        if (count($blocks) !== $expected['count'] || ($blocks[0]['type'] ?? '') !== $expected['type']) {
-            return false;
+        if ($slug === 'home') {
+            $isDefault = count($blocks) === 7
+                && ($blocks[0]['type'] ?? '') === 'hero'
+                && ($blocks[0]['content']['heading'] ?? '') === 'Learning Today, Leading Tomorrow'
+                && ($blocks[1]['type'] ?? '') === 'about'
+                && ($blocks[1]['content']['heading'] ?? '') === 'Empowering Education Through Smart & Flexible Learning';
+        } else {
+            $isDefault = count($blocks) === 2
+                && ($blocks[0]['type'] ?? '') === 'about'
+                && ($blocks[0]['content']['heading'] ?? '') === 'About Us'
+                && ($blocks[1]['type'] ?? '') === 'cta'
+                && ($blocks[1]['content']['heading'] ?? '') === 'See what is available';
         }
-        if (($blocks[0]['content']['heading'] ?? '') !== $expected['heading']) {
-            return false;
-        }
-        $markerBlock = $slug === 'home' ? ($blocks[1] ?? []) : ($blocks[1] ?? []);
-        $marker = $slug === 'home'
-            ? ($markerBlock['content']['heading'] ?? '')
-            : ($markerBlock['content']['heading'] ?? '');
-        if ($marker !== $expected['marker']) {
+        if (!$isDefault) {
             return false;
         }
         $draft = $pages->draftForRender($pageId);
