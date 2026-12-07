@@ -3,7 +3,7 @@
 <html lang="en" data-theme="light">
 <head>
 <?php component('head'); ?>
-<style id="ssp-site-builder-theme"><?= (new \App\Services\Builder\BuilderThemeService())->css() ?></style>
+<style id="ssp-site-builder-theme"><?= (new BuilderThemeService())->css() ?></style>
 </head>
 <body class="ssp-public-site">
 <a class="skip-link" href="#main">Skip to main content</a>
