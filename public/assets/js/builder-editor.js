@@ -45,7 +45,7 @@ const fieldsFor=n=>{const t=n.type;
  if(t==='container')return [];
  if(t==='grid')return [prop('Columns','columns','select',[[1,'1 column'],[2,'2 columns'],[3,'3 columns'],[4,'4 columns']])];
  if(t==='stack')return [prop('Flow','direction','select',[['vertical','Vertical'],['horizontal','Side by side']])];
- if(t==='image')return [prop('Image description','alt'),prop('Caption','caption'),prop('Image fit','fit','select',[['cover','Fill frame'],['contain','Show whole image'],['fill','Stretch'],['none','Original'],['scale-down','Scale down']])];
+ if(t==='image')return [prop('Image description','alt'),prop('Caption','caption'),prop('Image fit','fit','select',[['cover','Fill frame'],['contain','Show whole image'],['fill','Stretch'],['none','Original'],['scale-down','Scale down']]),prop('Image focus','position','select',[['left top','Top left'],['center top','Top centre'],['right top','Top right'],['left center','Middle left'],['center','Centre'],['right center','Middle right'],['left bottom','Bottom left'],['center bottom','Bottom centre'],['right bottom','Bottom right']])];
  if(t==='gallery')return [prop('Columns','columns','select',[[2,'2 columns'],[3,'3 columns'],[4,'4 columns'],[5,'5 columns']])];
  if(t==='video')return [prop('Video address','src'),prop('Poster image','poster'),prop('Video title','title')];
  if(t==='form')return [prop('Form title','title'),prop('Submit button','submitLabel')];
@@ -128,7 +128,7 @@ const defaults=type=>{const n={id:makeId(),type,props:{},style:{desktop:{},table
  if(type==='heading'){n.props={text:'Your heading',level:2};n.style.desktop={fontSize:36,fontWeight:700,lineHeight:1.15,color:'var(--ssp-builder-color-text,#20212A)'}}
  if(type==='text'){n.props={text:'Write something meaningful for your visitors.',tag:'p'};n.style.desktop={fontSize:16,lineHeight:1.7,color:'var(--ssp-builder-color-muted,#454652)'}}
  if(type==='button'){n.props={text:'Explore more',url:'/',variant:'primary'};n.style.desktop={display:'inline-block',padding:'12px 20px',backgroundColor:'var(--ssp-builder-color-brand,#0C086B)',color:'#FFFFFF',borderRadius:3}}
- if(type==='image')n.props={alt:'Describe this image',fit:'cover'};
+ if(type==='image')n.props={alt:'Describe this image',fit:'cover',position:'center'};
  if(type==='gallery')n.props={items:[],columns:3,gap:12};
  if(type==='video')n.props={title:'Video'};
  if(type==='nav')n.props={menuId:0,orientation:'horizontal',label:'Main navigation'};
