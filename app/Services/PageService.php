@@ -400,7 +400,7 @@ final class PageService
         $document = $builderRow ? json_decode($builderRow['document_json'], true) : null;
         $blocks = [];
         if (is_array($document)) {
-            $errors = \App\Services\Builder\DocumentSchema::validate($document);
+            $errors = \\App\\Services\\Builder\\DocumentSchema::validate($document);
             if ($errors || empty($document['nodes'])) throw new RuntimeException($errors ? implode(' ', $errors) : 'Add at least one section before publishing.');
         } else {
             $blocks = $this->draftForRender($pageId);
@@ -411,6 +411,7 @@ final class PageService
             $now = Clock::nowUtc();
             $snapshot = ['title' => $page['title'], 'seo_title' => $page['seo_title'], 'seo_description' => $page['seo_description'], 'blocks' => $blocks];
             if ($document !== null) $snapshot['document'] = $document;
+            $snapshot['published_artifacts'] = PublishedPageService::write((int) $page['id'], $number, $snapshot);
             $revisionId = $db->insert('page_revisions', [
                 'page_id' => $page['id'], 'revision_number' => $number,
                 'content_snapshot_json' => json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
@@ -420,6 +421,7 @@ final class PageService
             return $revisionId;
         });
     }
+
     public function unpublish(int $pageId): void
     {
         $page = $this->find($pageId);
