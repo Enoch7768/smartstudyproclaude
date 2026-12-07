@@ -401,7 +401,7 @@ final class PageService
         $document = $builderRow ? json_decode($builderRow['document_json'], true) : null;
         $blocks = [];
         if (is_array($document)) {
-            $errors = \\App\\Services\\Builder\\DocumentSchema::validate($document);
+            $errors = \App\Services\Builder\DocumentSchema::validate($document);
             if ($errors || empty($document['nodes'])) throw new RuntimeException($errors ? implode(' ', $errors) : 'Add at least one section before publishing.');
         } else {
             $blocks = $this->draftForRender($pageId);
