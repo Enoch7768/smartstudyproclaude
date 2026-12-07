@@ -114,10 +114,10 @@ final class DocumentRenderer
                 $menuId = in_array($props['menuId'] ?? 'nav_main', ['nav_main', 'nav_footer'], true) ? (string) ($props['menuId'] ?? 'nav_main') : 'nav_main';
                 $orientation = ($props['orientation'] ?? 'horizontal') === 'vertical' ? 'vertical' : 'horizontal';
                 $links = '';
-                foreach (\\App\\Services\\SettingsService::nav($menuId) as $item) {
+                foreach (\App\Services\\SettingsService::nav($menuId) as $item) {
                     $href = (string) ($item['url'] ?? '');
                     $label = trim((string) ($item['label'] ?? ''));
-                    if ($label === '' || !\\App\\Services\\SettingsService::validNavUrl($href)) continue;
+                    if ($label === '' || !\App\Services\\SettingsService::validNavUrl($href)) continue;
                     $external = str_starts_with($href, 'https://');
                     $links .= '<a href="' . self::escape($href) . '"' . ($external ? ' target="_blank" rel="noopener noreferrer"' : '') . '>' . self::escape($label) . '</a>';
                 }
@@ -170,11 +170,11 @@ final class DocumentRenderer
     private static function collection(string $source, int $limit, int $columns, string $nodeId, array &$responsive, string $emptyText): string
     {
         if ($source === 'courses') {
-            $items = (new \\App\\Services\\CourseService())->catalogue([], 1, $limit, true)['items'] ?? [];
+            $items = (new \App\Services\\CourseService())->catalogue([], 1, $limit, true)['items'] ?? [];
             $partial = 'components/course-card';
             $key = 'c';
         } else {
-            $items = (new \\App\\Services\\ProductService())->catalogue([], 1, $limit, true)['items'] ?? [];
+            $items = (new \App\Services\\ProductService())->catalogue([], 1, $limit, true)['items'] ?? [];
             $partial = 'components/product-card';
             $key = 'p';
         }
