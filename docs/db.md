@@ -10,6 +10,8 @@
 
 ---
 
+> **Implementation note (7 December 2026):** This is the original database design specification. The executable source of truth is the ordered SQL migration set in `database/migrations/` (currently migrations 001–025). Where this proposal differs from those migrations, the migrations and current application queries take precedence.
+
 ## 1. Purpose
 
 This document defines the database structure and data-management rules for SmartStudyPro.
@@ -1462,3 +1464,16 @@ The database implementation is ready when:
 - Adds pages.draft_history_position as the current undo/redo cursor.
 - Adds page_draft_history with bounded ordered draft snapshots per page, cascade deletion and a page/position uniqueness constraint.
 - Draft snapshots preserve page title, SEO metadata, block content, reusable-block references and section order. Undo/redo changes only the draft and never publishes automatically.
+
+
+---
+
+## 2026-12-07 migration implementation addendum
+
+The executable migration history currently ends at migration 025:
+
+- **023 — Certificate signatures:** adds the Ed25519 signature payload, signature and key identifier fields used by certificate verification.
+- **024 — Visual builder documents:** adds page builder documents/revisions and the shared site theme record.
+- **025 — Reusable builder components:** adds the saved builder component library and its revision metadata.
+
+The migration files, not this original proposed schema, define the exact deployed SQLite structure.

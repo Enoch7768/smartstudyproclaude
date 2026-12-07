@@ -1,34 +1,41 @@
-# Deviations from the specification, and what is not built
+# Deviations from the specification and current implementation gaps
+
+**Updated:** 7 December 2026  
+**Repository:** `Enoch7768/smartstudyproclaude`
+
+This document records intentional architecture choices, scope changes and capabilities that are still incomplete. A feature listed as implemented is not automatically production-verified; provider sandboxes, browser/device review and deployment checks remain separate evidence.
 
 ## Added or changed
 
-- DPO `pushPayments` callbacks are implemented. Callback transaction tokens are matched to the stored payment and the company reference is checked before the application independently verifies the transaction through DPO `verifyToken`. The live merchant callback still requires sandbox verification.
+- The application is a native PHP 8.2+ modular monolith using PDO/SQLite and vanilla JavaScript/CSS. No Composer, npm, CDN or third-party runtime framework is required.
+- The database enforces a single administrator through a partial unique index. Roles remain deliberately simple: administrator and student.
+- Dates are stored in UTC and displayed in the configured timezone (default `Africa/Kampala`).
+- Delivery fees are charged once per physical product line, not per unit.
+- Hybrid courses are not eligible for reimbursement because they contain a physical component. Reimbursements are restricted to fully online activity.
+- Free courses use the same cart/checkout and fulfilment path as paid courses, without a payment step.
+- DPO callback handling validates stored references and independently verifies transactions through the provider. Live merchant sandbox validation and full webhook/reconciliation coverage remain outstanding.
+- The visual CMS was elevated to a P0 product requirement. The current editor includes a responsive document canvas, element insertion/reordering, drag/drop, nesting, direct selection, inline text editing, rich text, resizing, responsive previews, autosave, undo/redo, revision history, media selection, starter layouts and reusable sections.
+- Visual page publication and revision restoration use the builder document as the authoritative published representation once a page is imported. Unconverted legacy pages retain a temporary compatibility editor so their content can be migrated safely.
+- The global theme panel now saves to the shared site-theme record and applies brand, accent, surface, text, typography and contrast-aware button text across the public site and builder canvas.
+- Builder navigation reads saved site menus; product grids and repeaters can render live published products or courses; contact forms include visitor-specific CSRF tokens.
+- The legacy CMS browser smoke test and CMS browser-acceptance workflows were retired at the user's direction. Focused PHP builder schema/service/API checks remain. Do not reintroduce the retired browser acceptance workflow.
 
-- `users.role` (`student` or `admin`) with a partial unique index so the database itself allows only one administrator. The spec describes one admin but lists no column for it.
-- Extra tables and columns the spec needed but did not list: `rate_limits`, `learning_goals`, `live_sessions.venue_name/venue_address`, `products.delivery_fee_minor`, `pages.published_revision_id` (draft/published separation).
-- Dates are stored as UTC `Y-m-d H:i:s` and shown in `APP_TIMEZONE` (default Africa/Kampala).
-- Delivery fee is charged once per physical product line, not per unit.
-- The product owner explicitly elevated the visual CMS to P0 with a Wix/Shopify-quality product bar. Implemented now: drag-and-drop section insertion and reordering, responsive draft canvas, section palette, searchable thumbnail media picker, alt-text editing, safe file replacement that preserves stable media references, inline text editing with structured action-label fields, direct hero/image/gallery replacement, Markdown formatting, serialized autosave, unsaved-change protection, persistent undo/redo, page revisions, visual navigation management, six starter choices, shared reusable blocks, nine-point image focal positioning, bounded image zoom and shared background/spacing/width/alignment controls and tablet/mobile layout overrides across every block type. The storefront editor now previews unsaved copy, visibility and section ordering before save. This is a substantial foundation, not a claim of feature parity. Full product/storefront composition, advanced crop and per-device overrides, and the expanded browser/device/assistive-technology acceptance remain open.
-- Tests use a small custom runner instead of PHPUnit, to keep the project free of Composer dependencies. A GitHub Actions workflow runs it.
-- Hybrid courses are not eligible for reimbursement because they include a physical part. Only fully online courses (app and live online) are.
-- Free courses go through the same cart and checkout path (no payment step) so there is one enrolment route.
+## Not implemented or still partial
 
-## Not implemented
-
-
-- ~~Reusable content blocks shared across pages.~~ Implemented in the CMS library; referenced blocks share published content across pages and retain a local content copy when removed from the library.
-- Email address verification at sign-up (tables exist; flow is not enforced; SRS classifies this as SHOULD, not MUST).
+- Enforced email verification at sign-up. Supporting schema exists, but the flow is not mandatory.
 - Google sign-in.
-- Automatic provider refunds through PayPal or DPO. The PRD/SRS require an auditable online-activity reimbursement workflow, not automatic gateway refund execution.
-- A complete production-grade visual CMS is not yet finished. Core page editing, reusable blocks, media selection/replacement, focal-point/zoom controls, shared section design settings, durable draft history and unsaved storefront preview are implemented. Advanced image crop, per-device layout overrides and deeper product-page composition remain. The last verified Chromium run covers the earlier core authoring path; the expanded gallery, design-control and unsaved storefront preview assertions still need a passing browser run, followed by cross-template, cross-browser, real-device and assistive-technology acceptance.
-- SMTP email client.
-- Saved-address book management page (an address can be saved at checkout).
-- Course reviews and ratings, coupons and discounts, tax rules.
-- Real-time chat streaming for the AI companion (answers arrive when complete).
+- A dedicated SMTP client and saved-address-book management screen. Current mail delivery uses the configured PHP mail/log driver.
+- Automatic provider refunds through PayPal or DPO. The auditable online-only reimbursement workflow exists; gateway refund execution is not automatic.
+- Fully independent provider webhook reconciliation for all payment outcomes. Return verification and administrator re-checks exist; live PayPal/DPO sandbox behavior still requires verification.
+- Course reviews/ratings, coupons/discounts and tax rules.
+- AI streaming. Responses arrive when the provider completes.
+- Full Wix/Shopify site-builder parity. Global header/footer composition and dedicated course/product page-template composition are not yet full visual-builder surfaces. The current CMS remains partial pending those capabilities and manual browser/device/accessibility review.
+- Account export and self-service account deletion.
+- Production browser/device, keyboard-only, screen-reader and WCAG 2.2 AA verification.
 
-## Assumptions to confirm
+## Confirmed brand and integration defaults
 
-- Brand colours and logo are placeholders (teal and saffron, a simple SVG mark). They live in CSS variables at the top of `public/assets/css/app.css` and in `public/assets/images/logo.svg`. The reference repository `Enoch7768/smartbase` could not be accessed from the build environment, so its styling was not followed.
-- Default currency UGX. PayPal does not support UGX, so by default PayPal is offered only for USD orders (`PAYPAL_CURRENCIES`).
-- Groq model name defaults to `llama-3.3-70b-versatile`; confirm it is still available to your account.
-- Privacy policy and terms text is starter copy only.
+- Brand colours: SmartStudyPro navy `#0C086B` and orange `#E66A00`. Preserve the original SmartStudyPro logo; do not substitute the Smartbase reference identity.
+- Default currency: UGX. PayPal is offered only for supported order currencies (currently USD by default).
+- Default Groq model: `openai/gpt-oss-120b`; the configured account and live provider response still need sandbox verification.
+- Privacy policy and terms remain starter copy and require a final legal review.

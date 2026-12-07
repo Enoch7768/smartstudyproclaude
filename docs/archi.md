@@ -2,18 +2,20 @@
 
 **File:** `docs/ARCHITECTURE.md`  
 **Version:** 1.0  
-**Status:** Proposed Architecture Baseline  
+**Status:** Implemented architecture baseline (see deviations and current migrations)  
 **Product:** SmartStudyPro  
-**Backend:** PHP 8+  
+**Backend:** PHP 8.2+  
 **Database:** SQLite  
 **Database Access:** PDO  
-**Frontend:** HTML, CSS, JavaScript  
+**Frontend:** HTML, CSS, vanilla JavaScript  
 **Architecture Style:** Modular Monolith  
 **Related Documents:** PRD.md, TRD.md, APP_FLOW.md, UI_UX_DESIGN_BRIEF.md, DATABASE.md, SRS.md
 
 ---
 
 # 1. Architecture Vision
+
+> Implementation note (7 December 2026): This document remains the architecture reference, but current executable behavior is defined by the PHP source, routes, configuration and migrations 001–025. The CMS has since been elevated to a visual-builder priority; see the current requirements traceability and deviations addenda.
 
 SmartStudyPro will use a modular monolithic architecture built with native PHP 8+, SQLite and a lightweight frontend.
 
