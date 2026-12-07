@@ -27,7 +27,7 @@ final class DocumentSchema
         'nav' => ['menuId', 'orientation', 'label'],
         'product-grid' => ['collectionId', 'limit', 'columns', 'title'],
         'repeater' => ['source', 'limit', 'emptyText'],
-        'legacy-block' => ['blockType', 'content'],
+        'legacy-block' => ['blockType', 'content', 'reusableId'],
     ];
 
     private const STYLE_KEYS = [
@@ -158,6 +158,8 @@ final class DocumentSchema
             if ($type === 'legacy-block') {
                 $legacyType = $props['blockType'] ?? '';
                 $legacyContent = $props['content'] ?? null;
+                $reusableId = $props['reusableId'] ?? null;
+                if ($reusableId !== null && (!is_int($reusableId) || $reusableId < 1)) $errors[] = $path . ' contains an invalid reusable block reference.';
                 if (!is_string($legacyType) || !\App\Services\BlockRegistry::exists($legacyType) || !is_array($legacyContent)) {
                     $errors[] = $path . ' contains an invalid legacy CMS block.';
                 } else {
