@@ -84,6 +84,7 @@ return function (Router $r): void {
         $r->post('/users/{id}/status', [UserController::class, 'status']);
         $r->post('/certificates/{id}/revoke', [UserController::class, 'revokeCertificate']);
 
+        $r->get('/builder/pages/{id}', [BuilderController::class, 'editor']);
         $r->get('/builder/pages/{id}/document', [BuilderController::class, 'document']);
         $r->post('/builder/pages/{id}/document', [BuilderController::class, 'saveDocument']);
         $r->post('/builder/pages/{id}/import-legacy', [BuilderController::class, 'importLegacy']);
