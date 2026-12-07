@@ -142,10 +142,10 @@ final class BuilderDocumentService
         foreach ($blocks as $index => $block) {
             $type = (string) ($block['type'] ?? '');
             $content = (array) ($block['content'] ?? []);
-            if (!\\App\\Services\\BlockRegistry::exists($type)) {
+            if (!\App\Services\BlockRegistry::exists($type)) {
                 throw new RuntimeException('A legacy section uses an unsupported CMS type. No content was changed.', 422);
             }
-            [, $errors] = \\App\\Services\\BlockRegistry::sanitize($type, $content);
+            [, $errors] = \App\Services\BlockRegistry::sanitize($type, $content);
             if ($errors) {
                 throw new RuntimeException('A legacy section contains content that needs review before import. No content was changed.', 422);
             }
