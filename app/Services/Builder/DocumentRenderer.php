@@ -275,9 +275,9 @@ final class DocumentRenderer
     private static function collection(string $source, int $limit, int $columns, string $nodeId, array &$responsive, string $emptyText, string $category = '', int $collectionId = 0): string
     {
         if ($source === 'collection') {
-            $collection = (new \\App\\Services\\ContentCollectionService())->find($collectionId);
+            $collection = (new \App\Services\ContentCollectionService())->find($collectionId);
             $items = $collection && $collection['status'] === 'published'
-                ? (new \\App\\Services\\ContentCollectionService())->publishedItems($collectionId, $limit)
+                ? (new \App\Services\ContentCollectionService())->publishedItems($collectionId, $limit)
                 : [];
             if (!$items) return '<p class="muted">' . self::escape($emptyText) . '</p>';
             $cards = '';
