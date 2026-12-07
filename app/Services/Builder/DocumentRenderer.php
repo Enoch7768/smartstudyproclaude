@@ -23,6 +23,12 @@ final class DocumentRenderer
 
     public static function render(array $document): string
     {
+        $artifacts = self::renderArtifacts($document);
+        return $artifacts['html'] . ($artifacts['css'] !== '' ? '<style>' . $artifacts['css'] . '</style>' : '');
+    }
+
+    public static function renderArtifacts(array $document): array
+    {
         $responsive = [];
         $vars = [];
         foreach ((array) ($document['theme']['tokens'] ?? []) as $key => $value) {
@@ -33,7 +39,7 @@ final class DocumentRenderer
         $html = '<div class="ssp-builder-document"' . ($vars ? ' style="' . self::escape(implode(';', $vars)) . '"' : '') . '>';
         foreach ((array) ($document['nodes'] ?? []) as $node) $html .= self::node((array) $node, $responsive);
         $html .= '</div>';
-        return $html . ($responsive ? '<style>' . implode('', $responsive) . '</style>' : '');
+        return ['html' => $html, 'css' => implode('', $responsive)];
     }
 
     private static function node(array $node, array &$responsive): string
