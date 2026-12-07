@@ -74,3 +74,7 @@ T::ok(DocumentSchema::validate($imageFraming) !== [], 'image zoom is bounded to 
 $imageFraming['nodes'][0]['props']['zoom'] = 1.5;
 $imageFraming['nodes'][0]['props']['focalX'] = 101;
 T::ok(DocumentSchema::validate($imageFraming) !== [], 'image focal framing cannot exceed image bounds');
+
+$framedHtml = \\App\\Services\\Builder\\DocumentRenderer::render($imageFraming);
+T::contains($framedHtml, 'transform:scale(1.5)', 'published image output applies the selected crop zoom');
+T::contains($framedHtml, 'object-position:101%', 'renderer clamps invalid focal coordinates defensively');
