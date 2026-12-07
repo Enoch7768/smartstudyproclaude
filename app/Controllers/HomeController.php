@@ -77,6 +77,19 @@ final class HomeController extends Controller
             $path = $page['page_type'] === 'home' ? '/' : '/' . rawurlencode((string) $page['slug']);
             $entries[$path] = $page['lastmod'] ?: null;
         }
+        foreach ([['service' => new \App\Services\CourseService(), 'prefix' => '/courses/'], ['service' => new \App\Services\ProductService(), 'prefix' => '/products/']] as $catalogue) {
+            $pageNumber = 1;
+            do {
+                $batch = $catalogue['service']->catalogue([], $pageNumber, 100, true);
+                foreach ($batch['items'] as $item) {
+                    $slug = trim((string) ($item['slug'] ?? ''));
+                    if ($slug === '') continue;
+                    $lastmod = $item['updated_at'] ?? $item['published_at'] ?? $item['created_at'] ?? null;
+                    $entries[$catalogue['prefix'] . rawurlencode($slug)] = $lastmod ?: null;
+                }
+                $pageNumber++;
+            } while ($pageNumber <= (int) $batch['pages']);
+        }
         $xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
         foreach ($entries as $path => $lastmod) {
             $xml[] = '<url><loc>' . htmlspecialchars($base . $path, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc>'
