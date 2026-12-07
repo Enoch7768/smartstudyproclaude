@@ -196,7 +196,7 @@ final class MediaService
         $pid = (string) (db()->value('SELECT public_id FROM media_files WHERE id = ?', [$id]) ?? '');
         if ($pid === '') return false;
         $needle = '%' . $pid . '%';
-        foreach (['page_blocks' => 'content_json', 'page_builder_documents' => 'document_json', 'page_builder_revisions' => 'document_json', 'page_builder_components' => 'component_json'] as $table => $column) {
+        foreach (['page_blocks' => 'content_json', 'page_builder_documents' => 'document_json', 'page_builder_revisions' => 'document_json', 'page_builder_components' => 'component_json', 'page_revisions' => 'content_snapshot_json', 'reusable_content_blocks' => 'content_json'] as $table => $column) {
             if (db()->value('SELECT 1 FROM ' . $table . ' WHERE ' . $column . ' LIKE ?', [$needle])) return true;
         }
         return false;
