@@ -444,8 +444,62 @@ final class PageService
             throw new RuntimeException('Revision not found.');
         }
         $snapshot = json_decode($revision['content_snapshot_json'], true);
+        if (!is_array($snapshot)) {
+            throw new RuntimeException('The selected page revision is unreadable.');
+        }
         $this->beginDraftChange($pageId);
         db()->transaction(function (Database $db) use ($pageId, $snapshot) {
+            if (isset($snapshot['document']) && is_array($snapshot['document'])) {
+                $document = $snapshot['document'];
+                $errors = \\App\\Services\\Builder\\DocumentSchema::validate($document);
+                if ($errors) {
+                    throw new RuntimeException('The selected visual page revision is invalid: ' . implode(' ', $errors));
+                }
+                $current = $db->one('SELECT revision FROM page_builder_documents WHERE page_id = ?', [$pageId]);
+                $next = $current ? (int) $current['revision'] + 1 : 1;
+                $document['schema_version'] = \\App\\Services\\Builder\\DocumentSchema::VERSION;
+                $document['page_id'] = $pageId;
+                $document['revision'] = $next;
+                $json = json_encode($document, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+                if ($json === false) {
+                    throw new RuntimeException('The selected visual page revision could not be encoded.');
+                }
+                $checksum = hash('sha256', $json);
+                $now = Clock::nowUtc();
+                if ($current) {
+                    $db->update('page_builder_documents', [
+                        'schema_version' => \\App\\Services\\Builder\\DocumentSchema::VERSION,
+                        'revision' => $next,
+                        'document_json' => $json,
+                        'checksum' => $checksum,
+                        'updated_at' => $now,
+                    ], 'page_id = ?', [$pageId]);
+                } else {
+                    $db->insert('page_builder_documents', [
+                        'page_id' => $pageId,
+                        'schema_version' => \\App\\Services\\Builder\\DocumentSchema::VERSION,
+                        'revision' => $next,
+                        'document_json' => $json,
+                        'checksum' => $checksum,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
+                $db->insert('page_builder_revisions', [
+                    'page_id' => $pageId,
+                    'revision_number' => $next,
+                    'schema_version' => \\App\\Services\\Builder\\DocumentSchema::VERSION,
+                    'document_json' => $json,
+                    'checksum' => $checksum,
+                    'created_at' => $now,
+                ]);
+                $db->run(
+                    'DELETE FROM page_builder_revisions WHERE page_id = ? AND revision_number NOT IN (SELECT revision_number FROM page_builder_revisions WHERE page_id = ? ORDER BY revision_number DESC LIMIT 50)',
+                    [$pageId, $pageId]
+                );
+                return;
+            }
+            $db->run('DELETE FROM page_builder_documents WHERE page_id = ?', [$pageId]);
             $db->run('DELETE FROM page_blocks WHERE page_id = ?', [$pageId]);
             foreach (($snapshot['blocks'] ?? []) as $i => $block) {
                 if (!BlockRegistry::exists($block['type'] ?? '')) {
