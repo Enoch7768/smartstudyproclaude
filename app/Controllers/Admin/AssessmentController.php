@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Core\Controller;
+use App\Core\Database;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Validator;
@@ -45,21 +46,30 @@ final class AssessmentController extends Controller
         $questions = db()->all('SELECT * FROM assessment_questions WHERE assessment_id = ? ORDER BY position, id', [$a['id']]);
         $editing = $r->query('question') ? db()->one('SELECT * FROM assessment_questions WHERE id = ? AND assessment_id = ?', [(int) $r->query('question'), $a['id']]) : null;
         page_title('Assessment: ' . $a['title']);
-        return $this->view('admin/assessment', ['a' => $a, 'questions' => $questions, 'editing' => $editing, 'svc' => $svc, 'attempts' => (int) db()->value('SELECT COUNT(*) FROM assessment_attempts WHERE assessment_id = ?', [$a['id']])], 'admin');
-    }
-
-    public function update(Request $r, string $id): Response
+        return $this->view('admin/assessment', ['a' => $a, 'questions' => $questions, 'editing' => $editing, 'svc' => $svc, 'attempts' => (int) db()->value('SELECT COUNT(*) FROM assessment_attempts WHERE assessment_id = ?', [$a['id'    public function update(Request $r, string $id): Response
     {
         $a = db()->one('SELECT * FROM assessments WHERE id = ?', [(int) $id]);
         $v = Validator::make($r->post, self::RULES);
-        if (!$a || $v->fails()) {
-            return $this->fail($v->errors(), $r->post, '/admin/assessments/' . $id);
-        }
+        if (!$a || $v->fails()) return $this->fail($v->errors(), $r->post, '/admin/assessments/' . $id);
         $d = $v->data();
-        db()->update('assessments', ['title' => $d['title'], 'instructions' => $d['instructions'], 'passing_score' => $d['passing_score'], 'time_limit_minutes' => $d['time_limit_minutes'], 'max_attempts' => $d['max_attempts'], 'updated_at' => Clock::nowUtc()], 'id = ?', [$a['id']]);
+        try {
+            db()->transaction(function (Database $db) use ($a, $d): void {
+                if ($db->value('SELECT 1 FROM assessment_attempts WHERE assessment_id = ? LIMIT 1', [$a['id']])) {
+                    $before = [(int) $a['passing_score'], $a['time_limit_minutes'] === null ? null : (int) $a['time_limit_minutes'], $a['max_attempts'] === null ? null : (int) $a['max_attempts']];
+                    $after = [(int) $d['passing_score'], $d['time_limit_minutes'] === null ? null : (int) $d['time_limit_minutes'], $d['max_attempts'] === null ? null : (int) $d['max_attempts']];
+                    if ($before !== $after) throw new RuntimeException('Scoring rules are locked after students begin. Create a new assessment to change them.');
+                }
+                $db->update('assessments', ['title' => $d['title'], 'instructions' => $d['instructions'], 'passing_score' => $d['passing_score'], 'time_limit_minutes' => $d['time_limit_minutes'], 'max_attempts' => $d['max_attempts'], 'updated_at' => Clock::nowUtc()], 'id = ?', [$a['id']]);
+            });
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
+            return $this->redirect('/admin/assessments/' . $id);
+        }
         AuditService::admin('assessment.update', 'assessment', (int) $a['id']);
         flash('success', 'Assessment saved.');
         return $this->redirect('/admin/assessments/' . $id);
+    }
+ments/' . $id);
     }
 
     public function status(Request $r, string $id): Response
@@ -103,7 +113,12 @@ final class AssessmentController extends Controller
 
     public function deleteQuestion(Request $r, string $id, string $qid): Response
     {
-        db()->run('DELETE FROM assessment_questions WHERE id = ? AND assessment_id = ?', [(int) $qid, (int) $id]);
+        try {
+            (new AssessmentService())->deleteQuestion((int) $id, (int) $qid);
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
+            return $this->redirect('/admin/assessments/' . $id);
+        }
         flash('success', 'Question deleted.');
         return $this->redirect('/admin/assessments/' . $id);
     }

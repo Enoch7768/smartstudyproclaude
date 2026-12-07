@@ -61,33 +61,27 @@ final class AssessmentService
 
     public function start(int $userId, array $assessment, ?int $enrollmentId): array
     {
-        if ($assessment['status'] !== 'published') {
-            throw new RuntimeException('This assessment is not available.');
-        }
+        if ($assessment['status'] !== 'published') throw new RuntimeException('This assessment is not available.');
         $open = $this->inProgress((int) $assessment['id'], $userId);
         if ($open) {
-            if ($this->secondsLeft($assessment, $open) === 0 && $assessment['time_limit_minutes']) {
-                $this->grade($open, [], true);
-            } else {
-                return $open;
-            }
+            if ($this->secondsLeft($assessment, $open) === 0 && $assessment['time_limit_minutes']) $this->grade($open, [], true);
+            else return $open;
         }
-        $max = $assessment['max_attempts'] ? (int) $assessment['max_attempts'] : null;
-        if ($max !== null && $this->attemptsUsed((int) $assessment['id'], $userId) >= $max) {
-            throw new RuntimeException('You have used all ' . $max . ' attempts for this assessment.');
-        }
-        if (!db()->value('SELECT 1 FROM assessment_questions WHERE assessment_id = ?', [$assessment['id']])) {
-            throw new RuntimeException('This assessment has no questions yet.');
-        }
-        return db()->transaction(function (Database $db) use ($assessment, $userId, $enrollmentId) {
-            $n = (int) $db->value('SELECT COALESCE(MAX(attempt_number),0) + 1 FROM assessment_attempts WHERE assessment_id = ? AND user_id = ?', [$assessment['id'], $userId]);
-            $id = $db->insert('assessment_attempts', [
-                'assessment_id' => $assessment['id'], 'user_id' => $userId, 'enrollment_id' => $enrollmentId, 'attempt_number' => $n, 'status' => 'in_progress', 'started_at' => Clock::nowUtc(),
-            ]);
+
+        return db()->transaction(function (Database $db) use ($assessment, $userId, $enrollmentId): array {
+            $freshAssessment = $db->one('SELECT * FROM assessments WHERE id = ?', [(int) $assessment['id']]);
+            if (!$freshAssessment || $freshAssessment['status'] !== 'published') throw new RuntimeException('This assessment is not available.');
+            $open = $db->one("SELECT * FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND status = 'in_progress' ORDER BY id DESC LIMIT 1", [(int) $assessment['id'], $userId]);
+            if ($open) return $open;
+            $max = $freshAssessment['max_attempts'] ? (int) $freshAssessment['max_attempts'] : null;
+            $used = (int) $db->value("SELECT COUNT(*) FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND status != 'in_progress'", [(int) $assessment['id'], $userId]);
+            if ($max !== null && $used >= $max) throw new RuntimeException('You have used all ' . $max . ' attempts for this assessment.');
+            if (!$db->value('SELECT 1 FROM assessment_questions WHERE assessment_id = ?', [(int) $assessment['id']])) throw new RuntimeException('This assessment has no questions yet.');
+            $number = (int) $db->value('SELECT COALESCE(MAX(attempt_number),0) + 1 FROM assessment_attempts WHERE assessment_id = ? AND user_id = ?', [(int) $assessment['id'], $userId]);
+            $id = $db->insert('assessment_attempts', ['assessment_id' => $assessment['id'], 'user_id' => $userId, 'enrollment_id' => $enrollmentId, 'attempt_number' => $number, 'status' => 'in_progress', 'started_at' => Clock::nowUtc()]);
             return $db->one('SELECT * FROM assessment_attempts WHERE id = ?', [$id]);
         });
     }
-
     public function submit(array $attempt, array $answers): array
     {
         $assessment = $this->find((int) $attempt['assessment_id']);
@@ -178,6 +172,9 @@ final class AssessmentService
 
     public function saveQuestion(int $assessmentId, ?int $questionId, array $data): void
     {
+        if (db()->value('SELECT 1 FROM assessment_attempts WHERE assessment_id = ? LIMIT 1', [$assessmentId])) {
+            throw new RuntimeException('Questions are locked because students have attempted this assessment. Create a new assessment to change its questions.');
+        }
         $type = $data['question_type'];
         $options = [];
         $correct = [];
@@ -207,14 +204,28 @@ final class AssessmentService
             'question_type' => $type, 'question_text' => $data['question_text'], 'options_json' => $type === 'true_false' ? null : json_encode($options, JSON_UNESCAPED_UNICODE),
             'correct_answer_json' => json_encode($correct), 'explanation' => $data['explanation'] ?: null, 'points' => max(1, (int) $data['points']), 'updated_at' => $now,
         ];
-        if ($questionId) {
-            db()->update('assessment_questions', $row, 'id = ? AND assessment_id = ?', [$questionId, $assessmentId]);
-        } else {
-            $row += ['assessment_id' => $assessmentId, 'position' => (int) db()->value('SELECT COALESCE(MAX(position),0)+1 FROM assessment_questions WHERE assessment_id = ?', [$assessmentId]), 'created_at' => $now];
-            db()->insert('assessment_questions', $row);
-        }
+        db()->transaction(function (Database $db) use ($assessmentId, $questionId, $row, $now): void {
+            if ($db->value('SELECT 1 FROM assessment_attempts WHERE assessment_id = ? LIMIT 1', [$assessmentId])) {
+                throw new RuntimeException('Questions are locked because students have attempted this assessment. Create a new assessment to change its questions.');
+            }
+            if ($questionId) {
+                $db->update('assessment_questions', $row, 'id = ? AND assessment_id = ?', [$questionId, $assessmentId]);
+            } else {
+                $row += ['assessment_id' => $assessmentId, 'position' => (int) $db->value('SELECT COALESCE(MAX(position),0)+1 FROM assessment_questions WHERE assessment_id = ?', [$assessmentId]), 'created_at' => $now];
+                $db->insert('assessment_questions', $row);
+            }
+        });
     }
 
+    public function deleteQuestion(int $assessmentId, int $questionId): void
+    {
+        db()->transaction(function (Database $db) use ($assessmentId, $questionId): void {
+            if ($db->value('SELECT 1 FROM assessment_attempts WHERE assessment_id = ? LIMIT 1', [$assessmentId])) {
+                throw new RuntimeException('Questions are locked because students have attempted this assessment. Create a new assessment to change its questions.');
+            }
+            $db->run('DELETE FROM assessment_questions WHERE id = ? AND assessment_id = ?', [$questionId, $assessmentId]);
+        });
+    }
     public function optionsText(array $question): string
     {
         $correct = json_decode((string) $question['correct_answer_json'], true) ?: [];

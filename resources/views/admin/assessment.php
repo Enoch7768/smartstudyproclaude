@@ -5,13 +5,13 @@
 <?php else: ?><form method="post" action="/admin/assessments/<?= $id ?>/status"><?= csrf_field() ?><input type="hidden" name="status" value="draft"><button class="btn btn-sm" type="submit" data-no-loading>Unpublish</button></form><?php endif; ?></div></div>
 <?php component('form-errors'); ?>
 <div class="grid cols-2" style="align-items:start">
-  <form class="card ssp-admin-form" method="post" action="/admin/assessments/<?= $id ?>" novalidate><?= csrf_field() ?><h3>Settings</h3>
+  <?php if (!$attempts): ?><form class="card ssp-admin-form" method="post" action="/admin/assessments/<?= $id ?>" novalidate><?= csrf_field() ?><h3>Settings</h3>
     <?= form_field('title', 'Title', ['required' => true, 'value' => $a['title']]) ?>
     <?= form_field('instructions', 'Instructions', ['type' => 'textarea', 'rows' => 3, 'value' => $a['instructions']]) ?>
     <div class="form-grid"><?= form_field('passing_score', 'Pass mark (%)', ['type' => 'number', 'min' => 0, 'max' => 100, 'value' => $a['passing_score'], 'required' => true]) ?><?= form_field('time_limit_minutes', 'Time limit (min)', ['type' => 'number', 'min' => 1, 'value' => $a['time_limit_minutes']]) ?><?= form_field('max_attempts', 'Max attempts', ['type' => 'number', 'min' => 1, 'value' => $a['max_attempts']]) ?></div>
     <button class="btn btn-primary" type="submit">Save settings</button>
-    <?php if ($attempts): ?><p class="small muted" style="margin-top:.75rem"><?= (int) $attempts ?> attempt(s) recorded. Editing questions affects future grading only.</p><?php endif; ?>
-  </form>
+    <?php if ($attempts): ?><p class="small muted" style="margin-top:.75rem"><?= (int) $attempts ?> attempt(s) recorded. Question content and scoring rules are locked after the first attempt to protect student results.</p><?php endif; ?>
+  </form><?php else: ?><div class="card"><p class="muted">Students have started this assessment. Questions are locked so their recorded answers and scores remain accurate.</p></div><?php endif; ?>
   <form class="card ssp-admin-form" method="post" action="/admin/assessments/<?= $id ?>/questions" novalidate><?= csrf_field() ?>
     <h3><?= $editing ? 'Edit question' : 'Add a question' ?></h3>
     <?php if ($editing): ?><input type="hidden" name="question_id" value="<?= (int) $editing['id'] ?>"><?php endif; ?>
@@ -30,6 +30,6 @@
 <?php foreach ($questions as $i => $q): $correct = json_decode($q['correct_answer_json'], true) ?: []; ?>
   <div class="card" style="margin-bottom:.75rem"><div class="row between" style="align-items:flex-start"><div><strong><?= $i + 1 ?>. <?= e($q['question_text']) ?></strong> <span class="tag"><?= e(str_replace('_', ' ', $q['question_type'])) ?></span> <span class="small muted"><?= (int) $q['points'] ?> pt</span>
     <ul style="margin:.5rem 0 0;padding-left:1.2rem"><?php foreach ($svc->options($q) as $o): ?><li><?= in_array($o['id'], $correct, true) ? '<strong>' . e($o['text']) . ' ✓</strong>' : e($o['text']) ?></li><?php endforeach; ?></ul></div>
-    <div class="actions"><a class="btn btn-sm" href="/admin/assessments/<?= $id ?>?question=<?= (int) $q['id'] ?>">Edit</a><form method="post" action="/admin/assessments/<?= $id ?>/questions/<?= (int) $q['id'] ?>/delete" data-confirm="Delete this question?"><?= csrf_field() ?><button class="btn btn-sm btn-danger" type="submit" data-no-loading>Delete</button></form></div></div></div>
+    <?php if (!$attempts): ?><div class="actions"><a class="btn btn-sm" href="/admin/assessments/<?= $id ?>?question=<?= (int) $q['id'] ?>">Edit</a><form method="post" action="/admin/assessments/<?= $id ?>/questions/<?= (int) $q['id'] ?>/delete" data-confirm="Delete this question?"><?= csrf_field() ?><button class="btn btn-sm btn-danger" type="submit" data-no-loading>Delete</button></form></div><?php else: ?><span class="small muted">Locked after attempts</span><?php endif; ?></div></div>
 <?php endforeach; ?>
 <form method="post" action="/admin/assessments/<?= $id ?>/delete" data-confirm="Delete this assessment permanently?" style="margin-top:1.5rem"><?= csrf_field() ?><button class="btn btn-danger btn-sm" type="submit" data-no-loading>Delete assessment</button></form>
