@@ -20,6 +20,9 @@ final class BaseSeeder
         if (SettingsService::get('site_tagline') === 'Learn at your pace. Build real skills.') {
             SettingsService::set('site_tagline', 'Academic support. Practical learning. Student progress.');
         }
+        if (self::migrateMainNavigation()) {
+            $created[] = 'main navigation (updated)';
+        }
         $pages = new PageService();
         foreach (self::pages() as $slug => $def) {
             $existingId = db()->value('SELECT id FROM pages WHERE slug = ?', [$slug]);
@@ -39,6 +42,40 @@ final class BaseSeeder
         }
         self::removeDefaultFormatsPage($pages);
         return $created;
+    }
+
+    private static function migrateMainNavigation(): bool
+    {
+        $navigation = SettingsService::get('nav_main', []);
+        if (!is_array($navigation) || !$navigation) {
+            return false;
+        }
+
+        $labels = array_map(static fn ($item) => (string) ($item['label'] ?? ''), $navigation);
+        $legacySections = array_intersect($labels, ['Academic Support', 'Science & Innovation', 'Resources']);
+        if ($legacySections) {
+            SettingsService::set('nav_main', [
+                ['label' => 'Home', 'url' => '/'],
+                ['label' => 'About', 'url' => '/about'],
+                ['label' => 'Courses', 'url' => '/courses'],
+                ['label' => 'Products', 'url' => '/products'],
+                ['label' => 'Contact', 'url' => '/contact'],
+            ]);
+            return true;
+        }
+
+        $changed = false;
+        foreach ($navigation as &$item) {
+            if (($item['url'] ?? '') === '/about' && ($item['label'] ?? '') === 'About Us') {
+                $item['label'] = 'About';
+                $changed = true;
+            }
+        }
+        unset($item);
+        if ($changed) {
+            SettingsService::set('nav_main', $navigation);
+        }
+        return $changed;
     }
 
     private static function removeDefaultFormatsPage(PageService $pages): void
