@@ -88,6 +88,9 @@ return function (Router $r): void {
         $r->get('/builder/pages/{id}/document', [BuilderController::class, 'document']);
         $r->post('/builder/pages/{id}/canvas', [BuilderController::class, 'canvas']);
         $r->get('/builder/media', [BuilderController::class, 'media']);
+        $r->get('/builder/components', [BuilderController::class, 'components']);
+        $r->post('/builder/components', [BuilderController::class, 'saveComponent']);
+        $r->post('/builder/components/{componentId}/delete', [BuilderController::class, 'deleteComponent']);
         $r->post('/builder/pages/{id}/document', [BuilderController::class, 'saveDocument']);
         $r->post('/builder/pages/{id}/import-legacy', [BuilderController::class, 'importLegacy']);
         $r->get('/builder/pages/{id}/revisions', [BuilderController::class, 'history']);
