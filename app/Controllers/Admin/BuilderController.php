@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\\Controllers\\Admin;
+namespace App\Controllers\Admin;
 
-use App\\Core\\Controller;
-use App\\Core\\Request;
-use App\\Core\\Response;
-use App\\Services\\AuditService;
-use App\\Services\\Builder\\BuilderDocumentService;
-use App\\Services\\PageService;
+use App\Core\Controller;
+use App\Core\Request;
+use App\Core\Response;
+use App\Services\AuditService;
+use App\Services\Builder\BuilderDocumentService;
+use App\Services\PageService;
 use RuntimeException;
 
 final class BuilderController extends Controller
