@@ -25,7 +25,7 @@ return function (Router $r): void {
             $r->get('/attempts/{id}/result', [AssessmentController::class, 'result']);
             $r->get('/notifications', [DashboardController::class, 'notifications']);
             $r->post('/notifications/read-all', [DashboardController::class, 'readAllNotifications']);
-            $r->get('/notifications/{id}/open', [DashboardController::class, 'readNotification']);
+            $r->post('/notifications/{id}/open', [DashboardController::class, 'readNotification']);
             $r->get('/library', [DashboardController::class, 'library']);
             $r->get('/library/{slug}/read', [LibraryController::class, 'read']);
             $r->get('/library/{slug}/file/{fileId}', [LibraryController::class, 'stream']);
