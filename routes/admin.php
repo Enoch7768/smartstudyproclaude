@@ -4,6 +4,7 @@ use App\Controllers\Admin\AssessmentController;
 use App\Controllers\Admin\BuilderController;
 use App\Controllers\Admin\CourseController;
 use App\Controllers\Admin\DashboardController;
+use App\Controllers\Admin\FormSubmissionController;
 use App\Controllers\Admin\DiagnosticsController;
 use App\Controllers\Admin\MediaController;
 use App\Controllers\Admin\OrderController;
@@ -130,6 +131,9 @@ return function (Router $r): void {
 
         $r->get('/reports', [ReportController::class, 'index']);
         $r->get('/storefront', [StorefrontController::class, 'edit']);
+        $r->get('/form-submissions', [FormSubmissionController::class, 'index']);
+        $r->post('/form-submissions/{id}/read', [FormSubmissionController::class, 'read']);
+        $r->post('/form-submissions/{id}/delete', [FormSubmissionController::class, 'delete']);
         $r->post('/storefront', [StorefrontController::class, 'save']);
         $r->get('/storefront', [StorefrontController::class, 'edit']);
         $r->post('/storefront', [StorefrontController::class, 'save']);
