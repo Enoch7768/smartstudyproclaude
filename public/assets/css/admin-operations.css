@@ -335,3 +335,6 @@
 .admin-shell .ssp-admin-content .table tbody td {
   color: var(--ink);
 }
+
+.ssp-form-submission-preview { display: grid; gap: .25rem; max-width: 440px; font-size: .84rem; }
+.ssp-form-submission-preview span { overflow-wrap: anywhere; }
