@@ -199,7 +199,14 @@ final class PageService
 
     public function listAll(): array
     {
-        return db()->all('SELECT p.*, (SELECT COUNT(*) FROM page_blocks b WHERE b.page_id = p.id) AS block_count FROM pages p ORDER BY CASE page_type WHEN \'home\' THEN 0 ELSE 1 END, title');
+        $pages = db()->all("SELECT p.*, (SELECT COUNT(*) FROM page_blocks b WHERE b.page_id = p.id) AS legacy_block_count, (SELECT document_json FROM page_builder_documents d WHERE d.page_id = p.id) AS builder_document_json FROM pages p ORDER BY CASE page_type WHEN 'home' THEN 0 ELSE 1 END, title");
+        foreach ($pages as &$page) {
+            $document = json_decode((string) ($page['builder_document_json'] ?? ''), true);
+            $page['block_count'] = is_array($document) && is_array($document['nodes'] ?? null) ? count($document['nodes']) : (int) $page['legacy_block_count'];
+            unset($page['legacy_block_count'], $page['builder_document_json']);
+        }
+        unset($page);
+        return $pages;
     }
 
     public function uniqueSlug(string $slug, ?int $exceptId = null): string
@@ -398,14 +405,20 @@ final class PageService
         $page = $this->find($pageId);
         if (!$page) throw new RuntimeException('Page not found.');
         $builderRow = db()->one('SELECT document_json FROM page_builder_documents WHERE page_id = ?', [$pageId]);
-        $document = $builderRow ? json_decode($builderRow['document_json'], true) : null;
+        $document = null;
         $blocks = [];
-        if (is_array($document)) {
+        if ($builderRow) {
+            $document = json_decode($builderRow['document_json'], true);
+            if (!is_array($document)) {
+                throw new RuntimeException('The saved visual page document is unreadable. Publishing was stopped.', 500);
+            }
             $errors = \App\Services\Builder\DocumentSchema::validate($document);
-            if ($errors || empty($document['nodes'])) throw new RuntimeException($errors ? implode(' ', $errors) : 'Add at least one section before publishing.');
+            if ($errors || empty($document['nodes'])) {
+                throw new RuntimeException($errors ? implode(' ', $errors) : 'Add at least one section before publishing.');
+            }
         } else {
             $blocks = $this->draftForRender($pageId);
-            if (!$blocks) throw new RuntimeException('Add at least one block before publishing.');
+            if (!$blocks) throw new RuntimeException('Add at least one section in the visual editor before publishing.');
         }
         return (int) db()->transaction(function (Database $db) use ($page, $blocks, $document, $userId) {
             $number = (int) $db->value('SELECT COALESCE(MAX(revision_number), 0) + 1 FROM page_revisions WHERE page_id = ?', [$page['id']]);
@@ -437,7 +450,7 @@ final class PageService
         return db()->all('SELECT id, revision_number, created_at, created_by, is_published FROM page_revisions WHERE page_id = ? ORDER BY revision_number DESC LIMIT 30', [$pageId]);
     }
 
-    public function restore(int $pageId, int $revisionId): void
+    public function restore(int $pageId, int $revisionId, ?int $userId = null): void
     {
         $revision = db()->one('SELECT * FROM page_revisions WHERE id = ? AND page_id = ?', [$revisionId, $pageId]);
         if (!$revision) {
@@ -447,80 +460,25 @@ final class PageService
         if (!is_array($snapshot)) {
             throw new RuntimeException('The selected page revision is unreadable.');
         }
-        $this->beginDraftChange($pageId);
-        db()->transaction(function (Database $db) use ($pageId, $snapshot) {
+
+        $builder = new \App\Services\Builder\BuilderDocumentService();
+        db()->transaction(function (Database $db) use ($pageId, $snapshot, $userId, $builder): void {
+            $db->update('pages', [
+                'title' => (string) ($snapshot['title'] ?? ''),
+                'seo_title' => $snapshot['seo_title'] ?? null,
+                'seo_description' => $snapshot['seo_description'] ?? null,
+                'updated_at' => Clock::nowUtc(),
+            ], 'id = ?', [$pageId]);
+
             if (isset($snapshot['document']) && is_array($snapshot['document'])) {
-                $document = $snapshot['document'];
-                $errors = \App\Services\Builder\DocumentSchema::validate($document);
-                if ($errors) {
-                    throw new RuntimeException('The selected visual page revision is invalid: ' . implode(' ', $errors));
-                }
-                $current = $db->one('SELECT revision FROM page_builder_documents WHERE page_id = ?', [$pageId]);
-                $next = $current ? (int) $current['revision'] + 1 : 1;
-                $document['schema_version'] = \App\Services\Builder\DocumentSchema::VERSION;
-                $document['page_id'] = $pageId;
-                $document['revision'] = $next;
-                $json = json_encode($document, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
-                if ($json === false) {
-                    throw new RuntimeException('The selected visual page revision could not be encoded.');
-                }
-                $checksum = hash('sha256', $json);
-                $now = Clock::nowUtc();
-                if ($current) {
-                    $db->update('page_builder_documents', [
-                        'schema_version' => \App\Services\Builder\DocumentSchema::VERSION,
-                        'revision' => $next,
-                        'document_json' => $json,
-                        'checksum' => $checksum,
-                        'updated_at' => $now,
-                    ], 'page_id = ?', [$pageId]);
-                } else {
-                    $db->insert('page_builder_documents', [
-                        'page_id' => $pageId,
-                        'schema_version' => \App\Services\Builder\DocumentSchema::VERSION,
-                        'revision' => $next,
-                        'document_json' => $json,
-                        'checksum' => $checksum,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]);
-                }
-                $db->insert('page_builder_revisions', [
-                    'page_id' => $pageId,
-                    'revision_number' => $next,
-                    'schema_version' => \App\Services\Builder\DocumentSchema::VERSION,
-                    'document_json' => $json,
-                    'checksum' => $checksum,
-                    'created_at' => $now,
-                ]);
-                $db->run(
-                    'DELETE FROM page_builder_revisions WHERE page_id = ? AND revision_number NOT IN (SELECT revision_number FROM page_builder_revisions WHERE page_id = ? ORDER BY revision_number DESC LIMIT 50)',
-                    [$pageId, $pageId]
-                );
+                $current = $builder->get($pageId);
+                $builder->save($pageId, (int) $current['revision'], $snapshot['document'], $userId, (int) $current['revision'] === 0);
                 return;
             }
-            $db->run('DELETE FROM page_builder_documents WHERE page_id = ?', [$pageId]);
-            $db->run('DELETE FROM page_blocks WHERE page_id = ?', [$pageId]);
-            foreach (($snapshot['blocks'] ?? []) as $i => $block) {
-                if (!BlockRegistry::exists($block['type'] ?? '')) {
-                    continue;
-                }
-                $now = Clock::nowUtc();
-                $db->insert('page_blocks', [
-                    'page_id' => $pageId,
-                    'block_type' => $block['type'],
-                    'content_json' => json_encode($block['content'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                    'reusable_block_id' => !empty($block['reusable_id']) && $db->value('SELECT 1 FROM reusable_content_blocks WHERE id = ?', [(int) $block['reusable_id']]) ? (int) $block['reusable_id'] : null,
-                    'position' => $i,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ]);
-            }
-        });
-        $this->touch($pageId);
-        $this->finishDraftChange($pageId);
-    }
 
+            $builder->restoreLegacySnapshot($pageId, (array) ($snapshot['blocks'] ?? []), $userId);
+        });
+    }
     public function delete(int $pageId): void
     {
         $page = $this->find($pageId);

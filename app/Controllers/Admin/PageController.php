@@ -10,7 +10,6 @@ use App\Core\Response;
 use App\Core\Validator;
 use App\Core\View;
 use App\Services\AuditService;
-use App\Services\BlockRegistry;
 use App\Services\BlockRenderer;
 use App\Services\PageService;
 use App\Support\Str;
@@ -45,25 +44,17 @@ final class PageController extends Controller
             return $this->fail(['slug' => $e->getMessage()], $r->post, '/admin/pages');
         }
         AuditService::admin('page.create', 'page', $id, null, ['slug' => $slug]);
-        flash('success', 'Page created. Add blocks and publish when ready.');
+        flash('success', 'Page created. Continue in the visual editor and publish when ready.');
         return $this->redirect((string) $r->post('open_builder', '') === '1' ? '/admin/builder/pages/' . $id : '/admin/pages/' . $id);
     }
 
     public function edit(Request $r, string $id): Response
     {
-        $svc = new PageService();
-        $page = $svc->find((int) $id);
+        $page = (new PageService())->find((int) $id);
         if (!$page) {
             $this->notFound();
         }
-        $published = $page['published_revision_id'] ? $svc->publishedContent($page) : null;
-        $draftNow = $svc->draftForRender((int) $page['id']);
-        $changed = $published ? json_encode($published['blocks'] ?? []) !== json_encode($draftNow) : true;
-        page_title('Edit page: ' . $page['title']);
-        return $this->view('admin/page-edit', [
-            'page' => $page, 'blocks' => $svc->draftBlocks((int) $page['id']), 'types' => BlockRegistry::types(), 'revisions' => $svc->revisions((int) $page['id']),
-            'unpublishedChanges' => $changed, 'openBlock' => (int) $r->query('block', 0), 'reusableBlocks' => $svc->reusableBlocks(), 'draftHistory' => $svc->draftHistoryState((int) $page['id']),
-        ], 'admin');
+        return $this->redirect('/admin/builder/pages/' . (int) $page['id']);
     }
 
     public function updateMeta(Request $r, string $id): Response
@@ -250,7 +241,7 @@ final class PageController extends Controller
     public function restore(Request $r, string $id, string $revisionId): Response
     {
         try {
-            (new PageService())->restore((int) $id, (int) $revisionId);
+            (new PageService())->restore((int) $id, (int) $revisionId, auth()->id());
             AuditService::admin('page.restore', 'page', (int) $id, null, ['revision' => (int) $revisionId]);
             flash('success', 'Revision loaded into the draft. Preview it, then publish if you are happy.');
         } catch (RuntimeException $e) {

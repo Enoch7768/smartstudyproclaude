@@ -138,6 +138,17 @@ final class BuilderDocumentService
         if (!$blocks) {
             throw new RuntimeException('There are no legacy CMS sections to import.', 422);
         }
+        return $this->save($pageId, 0, $this->legacyDocument($blocks), $userId, true);
+    }
+
+    public function restoreLegacySnapshot(int $pageId, array $blocks, ?int $userId): array
+    {
+        $current = $this->get($pageId);
+        return $this->save($pageId, (int) $current['revision'], $this->legacyDocument($blocks), $userId, (int) $current['revision'] === 0);
+    }
+
+    private function legacyDocument(array $blocks): array
+    {
         $nodes = [];
         foreach ($blocks as $index => $block) {
             $type = (string) ($block['type'] ?? '');
@@ -145,26 +156,17 @@ final class BuilderDocumentService
             if (!\App\Services\BlockRegistry::exists($type)) {
                 throw new RuntimeException('A legacy section uses an unsupported CMS type. No content was changed.', 422);
             }
-            [, $errors] = \App\Services\BlockRegistry::sanitize($type, $content);
+            [$content, $errors] = \App\Services\BlockRegistry::sanitize($type, $content);
             if ($errors) {
                 throw new RuntimeException('A legacy section contains content that needs review before import. No content was changed.', 422);
             }
             $legacyId = (int) ($block['id'] ?? ($index + 1));
-            $nodes[] = [
-                'id' => 'legacy_' . $legacyId,
-                'type' => 'legacy-block',
-                'props' => ['blockType' => $type, 'content' => $content, 'reusableId' => !empty($block['reusable_id']) ? (int) $block['reusable_id'] : null],
-                'style' => [],
-                'children' => [],
-            ];
+            if ($legacyId < 1) $legacyId = $index + 1;
+            $reusableId = (int) ($block['reusable_id'] ?? 0);
+            $nodes[] = ['id' => 'legacy_' . $legacyId, 'type' => 'legacy-block', 'props' => ['blockType' => $type, 'content' => $content, 'reusableId' => $reusableId > 0 ? $reusableId : null], 'style' => [], 'children' => []];
         }
-        return $this->save($pageId, 0, [
-            'schema_version' => DocumentSchema::VERSION,
-            'theme' => ['tokens' => []],
-            'nodes' => $nodes,
-        ], $userId, true);
+        return ['schema_version' => DocumentSchema::VERSION, 'theme' => ['tokens' => []], 'nodes' => $nodes];
     }
-
     public function restore(int $pageId, int $revisionNumber, ?int $userId): array
     {
         $current = $this->get($pageId);
