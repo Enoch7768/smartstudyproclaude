@@ -13,3 +13,5 @@
 .ssp-builder-node form button{justify-self:start;padding:.8rem 1.2rem;border:0;border-radius:var(--ssp-builder-radius-small,6px);background:var(--ssp-builder-color-brand,#0c086b);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .ssp-builder-node .ssp-form-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 @media(max-width:640px){.ssp-builder-node nav{gap:.75rem}.ssp-builder-node form button{width:100%}}
+
+.ssp-builder-node nav[data-orientation="vertical"]{flex-direction:column;align-items:flex-start;gap:.75rem}

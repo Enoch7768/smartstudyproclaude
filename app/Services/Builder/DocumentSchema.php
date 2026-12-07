@@ -26,7 +26,7 @@ final class DocumentSchema
         'form' => ['formId', 'title', 'submitLabel'],
         'nav' => ['menuId', 'orientation', 'label'],
         'product-grid' => ['collectionId', 'limit', 'columns', 'title'],
-        'repeater' => ['source', 'limit', 'emptyText'],
+        'repeater' => ['source', 'limit', 'columns', 'emptyText'],
         'spacer' => ['height'],
         'divider' => ['orientation', 'label'],
         'shape' => ['shape', 'label'],
@@ -171,6 +171,14 @@ final class DocumentSchema
                         $errors[] = $path . ' contains invalid legacy CMS content.';
                     }
                 }
+            }
+            if ($type === 'form' && isset($props['formId']) && $props['formId'] !== 'contact') $errors[] = $path . ' has an unsupported form type.';
+            if ($type === 'nav' && isset($props['menuId']) && !in_array($props['menuId'], ['nav_main', 'nav_footer'], true)) $errors[] = $path . ' has an unsupported navigation menu.';
+            if ($type === 'nav' && isset($props['orientation']) && !in_array($props['orientation'], ['horizontal', 'vertical'], true)) $errors[] = $path . ' has an invalid navigation orientation.';
+            if ($type === 'repeater' && isset($props['source']) && !in_array($props['source'], ['products', 'courses'], true)) $errors[] = $path . ' has an unsupported collection source.';
+            if (in_array($type, ['product-grid', 'repeater'], true)) {
+                if (isset($props['limit']) && (!is_numeric($props['limit']) || (int) $props['limit'] < 1 || (int) $props['limit'] > 12)) $errors[] = $path . ' has an invalid collection limit.';
+                if (isset($props['columns']) && (!is_numeric($props['columns']) || (int) $props['columns'] < 1 || (int) $props['columns'] > 4)) $errors[] = $path . ' has an invalid collection column count.';
             }
             if ($type === 'divider' && isset($props['orientation']) && !in_array($props['orientation'], ['horizontal', 'vertical'], true)) $errors[] = $path . ' has an invalid divider orientation.';
             if ($type === 'shape' && isset($props['shape']) && !in_array($props['shape'], ['rectangle', 'circle', 'pill'], true)) $errors[] = $path . ' has an invalid shape type.';

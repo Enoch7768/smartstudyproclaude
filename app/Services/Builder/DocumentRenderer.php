@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Builder;
 
+use App\Core\View;
 use App\Services\BlockRenderer;
 
 final class DocumentRenderer
@@ -106,14 +107,33 @@ final class DocumentRenderer
                 $poster = self::safeUrl((string) ($props['poster'] ?? ''));
                 return '<video' . $styledAttrs . ' controls preload="metadata"' . ($poster !== '' ? ' poster="' . self::escape($poster) . '"' : '') . '><source src="' . self::escape($src) . '"></video>';
             case 'form':
-                return '<section' . $styledAttrs . '><h2>' . self::escape((string) ($props['title'] ?? 'Get in touch')) . '</h2><form method="post" action="/contact"><label>Name<input name="name" required maxlength="100"></label><label>Email<input type="email" name="email" required maxlength="190"></label><label>Message<textarea name="message" required minlength="10" maxlength="3000"></textarea></label><label class="ssp-form-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><button type="submit">' . self::escape((string) ($props['submitLabel'] ?? 'Send message')) . '</button></form></section>';
+                $formId = (string) ($props['formId'] ?? 'contact');
+                if ($formId !== 'contact') return '';
+                return '<section' . $styledAttrs . '><h2>' . self::escape((string) ($props['title'] ?? 'Get in touch')) . '</h2><form method="post" action="/contact">' . csrf_field() . '<label>Name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email<input type="email" name="email" required maxlength="190" autocomplete="email"></label><label>Message<textarea name="message" required minlength="10" maxlength="3000"></textarea></label><label class="ssp-form-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><button type="submit">' . self::escape((string) ($props['submitLabel'] ?? 'Send message')) . '</button></form></section>';
             case 'nav':
-                return '<nav' . $styledAttrs . ' aria-label="' . self::escape((string) ($props['label'] ?? 'Main navigation')) . '"><a href="/">Home</a><a href="/courses">Courses</a><a href="/products">Products</a><a href="/contact">Contact</a></nav>';
+                $menuId = in_array($props['menuId'] ?? 'nav_main', ['nav_main', 'nav_footer'], true) ? (string) ($props['menuId'] ?? 'nav_main') : 'nav_main';
+                $orientation = ($props['orientation'] ?? 'horizontal') === 'vertical' ? 'vertical' : 'horizontal';
+                $links = '';
+                foreach (\\App\\Services\\SettingsService::nav($menuId) as $item) {
+                    $href = (string) ($item['url'] ?? '');
+                    $label = trim((string) ($item['label'] ?? ''));
+                    if ($label === '' || !\\App\\Services\\SettingsService::validNavUrl($href)) continue;
+                    $external = str_starts_with($href, 'https://');
+                    $links .= '<a href="' . self::escape($href) . '"' . ($external ? ' target="_blank" rel="noopener noreferrer"' : '') . '>' . self::escape($label) . '</a>';
+                }
+                return '<nav' . $styledAttrs . ' data-orientation="' . $orientation . '" aria-label="' . self::escape((string) ($props['label'] ?? 'Main navigation')) . '">' . $links . '</nav>';
             case 'product-grid':
                 $count = max(1, min(12, (int) ($props['limit'] ?? 6)));
-                return '<div' . $styledAttrs . '>' . BlockRenderer::render([['type' => 'products', 'content' => ['heading' => (string) ($props['title'] ?? ''), 'count' => (string) $count, 'kind' => 'any']]], false) . '</div>';
+                $columns = max(1, min(4, (int) ($props['columns'] ?? 3)));
+                $title = trim((string) ($props['title'] ?? ''));
+                $grid = self::collection('products', $count, $columns, (string) ($node['id'] ?? 'products'), $responsive, 'New resources will appear here soon.');
+                return '<section' . $styledAttrs . '>' . ($title !== '' ? '<h2>' . self::escape($title) . '</h2>' : '') . $grid . '</section>';
             case 'repeater':
-                return empty($props['emptyText']) ? '' : '<p' . $styledAttrs . '>' . self::escape((string) $props['emptyText']) . '</p>';
+                $source = in_array($props['source'] ?? 'products', ['products', 'courses'], true) ? (string) ($props['source'] ?? 'products') : 'products';
+                $count = max(1, min(12, (int) ($props['limit'] ?? 6)));
+                $columns = max(1, min(4, (int) ($props['columns'] ?? 3)));
+                $empty = trim((string) ($props['emptyText'] ?? ''));
+                return '<div' . $styledAttrs . '>' . self::collection($source, $count, $columns, (string) ($node['id'] ?? 'repeater'), $responsive, $empty !== '' ? $empty : 'Nothing to show yet.') . '</div>';
             case 'spacer':
                 $height = self::dimension($props['height'] ?? 40) ?: '40px';
                 return '<div' . $attrs . ' aria-hidden="true" style="height:' . self::escape($height) . ';' . self::escape($desktop) . '"></div>';
@@ -145,6 +165,26 @@ final class DocumentRenderer
             default:
                 return '';
         }
+    }
+
+    private static function collection(string $source, int $limit, int $columns, string $nodeId, array &$responsive, string $emptyText): string
+    {
+        if ($source === 'courses') {
+            $items = (new \\App\\Services\\CourseService())->catalogue([], 1, $limit, true)['items'] ?? [];
+            $partial = 'components/course-card';
+            $key = 'c';
+        } else {
+            $items = (new \\App\\Services\\ProductService())->catalogue([], 1, $limit, true)['items'] ?? [];
+            $partial = 'components/product-card';
+            $key = 'p';
+        }
+        if (!$items) return '<p class="muted">' . self::escape($emptyText) . '</p>';
+        $cards = '';
+        foreach ($items as $item) $cards .= View::partial($partial, [$key => $item]);
+        $class = 'ssp-builder-collection-' . self::classToken($nodeId);
+        $responsive[] = '@media(max-width:900px){.' . $class . '{grid-template-columns:repeat(2,minmax(0,1fr))!important}}';
+        $responsive[] = '@media(max-width:600px){.' . $class . '{grid-template-columns:1fr!important}}';
+        return '<div class="grid ' . self::escape($class) . '" style="display:grid;grid-template-columns:repeat(' . max(1, min(4, $columns)) . ',minmax(0,1fr));gap:1.25rem">' . $cards . '</div>';
     }
 
     private static function style(array $rules, bool $important = false): string
