@@ -37,7 +37,9 @@ final class StorefrontController extends Controller
                 $svc->save('catalogue', (array) $r->post('catalogue_order', []), (array) $r->post('catalogue_visible', []));
                 $svc->save('product', (array) $r->post('product_order', []), (array) $r->post('product_visible', []));
                 if (array_key_exists('course_order', $r->post) && array_key_exists('course_visible', $r->post)) {
+                    if ($r->post('course_order') !== null || $r->post('course_visible') !== null) {
                     $svc->save('course', (array) $r->post('course_order', []), (array) $r->post('course_visible', []));
+                }
                 }
                 $svc->saveCopy((array) $r->post('copy', []));
             });
