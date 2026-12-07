@@ -77,4 +77,4 @@ T::ok(DocumentSchema::validate($imageFraming) !== [], 'image focal framing canno
 
 $framedHtml = \\App\\Services\\Builder\\DocumentRenderer::render($imageFraming);
 T::contains($framedHtml, 'transform:scale(1.5)', 'published image output applies the selected crop zoom');
-T::contains($framedHtml, 'object-position:101%', 'renderer clamps invalid focal coordinates defensively');
+T::contains($framedHtml, 'object-position:100% 34%', 'renderer clamps invalid focal coordinates defensively');
