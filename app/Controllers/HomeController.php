@@ -68,6 +68,32 @@ final class HomeController extends Controller
         ]);
     }
 
+    public function sitemap(Request $r): Response
+    {
+        $base = rtrim((string) config('app.url'), '/');
+        $entries = ['/' => null, '/courses' => null, '/products' => null];
+        $pages = db()->all("SELECT slug, page_type, COALESCE(published_at, updated_at) AS lastmod FROM pages WHERE status = 'published' AND published_revision_id IS NOT NULL ORDER BY slug");
+        foreach ($pages as $page) {
+            $path = $page['page_type'] === 'home' ? '/' : '/' . rawurlencode((string) $page['slug']);
+            $entries[$path] = $page['lastmod'] ?: null;
+        }
+        $xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
+        foreach ($entries as $path => $lastmod) {
+            $xml[] = '<url><loc>' . htmlspecialchars($base . $path, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc>'
+                . ($lastmod ? '<lastmod>' . gmdate('Y-m-d', strtotime((string) $lastmod)) . '</lastmod>' : '')
+                . '</url>';
+        }
+        $xml[] = '</urlset>';
+        return new Response(implode('', $xml), 200, ['Content-Type' => 'application/xml; charset=UTF-8', 'Cache-Control' => 'public, max-age=300']);
+    }
+
+    public function robots(Request $r): Response
+    {
+        $body = "User-agent: *\\nDisallow: /admin\\nDisallow: /dashboard\\nDisallow: /learn\\nDisallow: /checkout\\nDisallow: /cart\\nSitemap: "
+            . rtrim((string) config('app.url'), '/') . "/sitemap.xml\\n";
+        return Response::text($body, 200, 'text/plain')->header('Cache-Control', 'public, max-age=3600');
+    }
+
     public function contact(Request $r): Response
     {
         if (trim((string) $r->post('website')) !== '') {
