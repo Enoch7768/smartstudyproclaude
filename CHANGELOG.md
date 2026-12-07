@@ -7,6 +7,7 @@
 - Added direct rich-text formatting for bold, italic, underline and safe links, with server-side allowlist sanitization before publishing.
 - Added a site-wide theme panel for SmartStudyPro colours and typography tokens, applied by the renderer.
 - Added an in-editor public image library picker, with upload and management linked to the existing media manager.
+- Exposed the existing CMS block schemas in the visual editor so imported SmartStudyPro sections can be edited in place, including repeatable content rows and media fields.
 - Added element duplication and keyboard shortcuts for duplicate and delete.
 - Extended focused tests for free positioning, rich-text sanitization, shared theme output and media picker access; no browser acceptance tests added.
 
