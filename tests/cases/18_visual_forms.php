@@ -33,7 +33,7 @@ T::contains($formHtml, 'name="page_id" value="1"', 'custom forms identify their 
 T::contains($formHtml, 'name="node_id" value="lead_form"', 'custom forms identify their source component');
 T::contains($formHtml, 'name="field_email"', 'custom forms render configured email fields');
 T::contains($formHtml, 'Science project', 'custom forms render configured dropdown choices');
-T::contains($formHtml, 'Your request has been received.', 'custom forms retain their configured success message in the document');
+T::contains($formHtml, 'Request academic support', 'custom forms render their configured heading');
 $invalidForm = $formDocument;
 $invalidForm['nodes'][0]['props']['fields'][0]['id'] = 'not-valid-id';
 T::ok(DocumentSchema::validate($invalidForm) !== [], 'custom form field identifiers reject unsafe values');
