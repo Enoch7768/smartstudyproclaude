@@ -27,7 +27,7 @@ final class DocumentRenderer
         return $artifacts['html'] . ($artifacts['css'] !== '' ? '<style>' . $artifacts['css'] . '</style>' : '');
     }
 
-    public static function renderArtifacts(array $document): array
+    public static function renderArtifacts(array $document, bool $editor = false): array
     {
         $responsive = [];
         $vars = [];
@@ -37,12 +37,12 @@ final class DocumentRenderer
             }
         }
         $html = '<div class="ssp-builder-document"' . ($vars ? ' style="' . self::escape(implode(';', $vars)) . '"' : '') . '>';
-        foreach ((array) ($document['nodes'] ?? []) as $node) $html .= self::node((array) $node, $responsive);
+        foreach ((array) ($document['nodes'] ?? []) as $node) $html .= self::node((array) $node, $responsive, $editor);
         $html .= '</div>';
         return ['html' => $html, 'css' => implode('', $responsive)];
     }
 
-    private static function node(array $node, array &$responsive): string
+    private static function node(array $node, array &$responsive, bool $editor = false): string
     {
         $type = (string) ($node['type'] ?? '');
         $props = (array) ($node['props'] ?? []);
@@ -52,10 +52,10 @@ final class DocumentRenderer
             $rules = self::style((array) ($node['style'][$breakpoint] ?? []), true);
             if ($rules !== '') $responsive[] = '@media (max-width:' . $width . 'px){.' . str_replace(' ', '.', $class) . '{' . $rules . '}}';
         }
-        $attrs = ' class="' . self::escape($class) . '"';
+        $attrs = ' class="' . self::escape($class) . '"' . ($editor ? ' data-node-id="' . self::escape((string) ($node['id'] ?? '')) . '" data-node-type="' . self::escape($type) . '"' : '');
         $styledAttrs = $attrs . ($desktop !== '' ? ' style="' . self::escape($desktop) . '"' : '');
         $inner = '';
-        foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive);
+        foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive, $editor);
 
         switch ($type) {
             case 'section':
