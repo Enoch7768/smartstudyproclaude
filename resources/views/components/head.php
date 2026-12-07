@@ -3,7 +3,14 @@
 <title><?= e(($t = page_title()) !== '' ? $t . ' · ' . config('app.name') : config('app.name')) ?></title>
 <?php if ($d = \App\Core\View::get('description')): ?><meta name="description" content="<?= e($d) ?>"><?php endif; ?>
 <?php if (\App\Core\View::get('noindex')): ?><meta name="robots" content="noindex,nofollow"><?php endif; ?>
-<meta property="og:title" content="<?= e(page_title() ?: config('app.name')) ?>">
+<meta property="og:title" content="<?= e((string) \App\Core\View::get('og_title', page_title() ?: config('app.name'))) ?>">
+<meta property="og:description" content="<?= e((string) \App\Core\View::get('og_description', \App\Core\View::get('description', ''))) ?>">
+<meta property="og:type" content="website">
+<meta property="og:url" content="<?= e(abs_url(app('request')->path)) ?>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= e((string) \App\Core\View::get('og_title', page_title() ?: config('app.name'))) ?>">
+<meta name="twitter:description" content="<?= e((string) \App\Core\View::get('og_description', \App\Core\View::get('description', ''))) ?>">
+<?php if ($schema = \App\Core\View::get('structured_data')): ?><script type="application/ld+json"><?= $schema ?></script><?php endif; ?>
 <meta property="og:site_name" content="<?= e(config('app.name')) ?>">
 <link rel="canonical" href="<?= e(abs_url(app('request')->path)) ?>">
 <link rel="icon" href="<?= e(asset('images/smartstudypro-logo.png')) ?>" type="image/png"><link rel="apple-touch-icon" href="<?= e(asset('images/smartstudypro-logo.png')) ?>">
@@ -11,6 +18,7 @@
 <script src="<?= e(asset('js/theme.js')) ?>"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<?php if ($builderCss = \App\Core\View::get('page_stylesheet')): ?><link rel="stylesheet" href="<?= e($builderCss) ?>"><?php endif; ?>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700&family=Raleway:wght@600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/brand.css')) ?>">
