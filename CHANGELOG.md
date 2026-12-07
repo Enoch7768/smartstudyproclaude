@@ -9,6 +9,8 @@
 - Added an in-editor public image library picker, with upload and management linked to the existing media manager.
 - Exposed the existing CMS block schemas in the visual editor so imported SmartStudyPro sections can be edited in place, including repeatable content rows and media fields.
 - Added element duplication and keyboard shortcuts for duplicate and delete.
+- Added ready-to-use Hero, Features, Testimonials and Call-to-action section templates built from editable SmartStudyPro-native elements.
+- Added an explicit Save action and made Publish wait for any outstanding draft save.
 - Extended focused tests for free positioning, rich-text sanitization, shared theme output and media picker access; no browser acceptance tests added.
 
 ### Visual-first page editing
