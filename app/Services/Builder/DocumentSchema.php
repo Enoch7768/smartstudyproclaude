@@ -161,7 +161,7 @@ final class DocumentSchema
                 if (!is_string($legacyType) || !\App\Services\BlockRegistry::exists($legacyType) || !is_array($legacyContent)) {
                     $errors[] = $path . ' contains an invalid legacy CMS block.';
                 } else {
-                    [, $legacyErrors] = \\App\\Services\\BlockRegistry::sanitize($legacyType, $legacyContent);
+                    [, $legacyErrors] = \App\Services\BlockRegistry::sanitize($legacyType, $legacyContent);
                     if ($legacyErrors) {
                         $errors[] = $path . ' contains invalid legacy CMS content.';
                     }
