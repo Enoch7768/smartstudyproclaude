@@ -49,7 +49,7 @@ final class DocumentRenderer
         $class = 'ssp-builder-node ssp-builder-' . self::classToken((string) ($node['id'] ?? 'node'));
         $desktop = self::style((array) ($node['style']['desktop'] ?? []));
         foreach (['tablet' => 1024, 'mobile' => 640] as $breakpoint => $width) {
-            $rules = self::style((array) ($node['style'][$breakpoint] ?? []));
+            $rules = self::style((array) ($node['style'][$breakpoint] ?? []), true);
             if ($rules !== '') $responsive[] = '@media (max-width:' . $width . 'px){.' . str_replace(' ', '.', $class) . '{' . $rules . '}}';
         }
         $attrs = ' class="' . self::escape($class) . '"';
@@ -63,16 +63,16 @@ final class DocumentRenderer
                 return '<' . $tag . $styledAttrs . (empty($props['ariaLabel']) ? '' : ' aria-label="' . self::escape((string) $props['ariaLabel']) . '"') . '>' . $inner . '</' . $tag . '>';
             case 'container':
                 $max = self::dimension($props['maxWidth'] ?? '');
-                $style = trim($desktop . ($max !== '' ? ';max-width:' . $max . ';margin-left:auto;margin-right:auto' : ''), ';');
+                $style = trim(($max !== '' ? 'max-width:' . $max . ';margin-left:auto;margin-right:auto;' : '') . $desktop, ';');
                 return '<div' . $attrs . ($style !== '' ? ' style="' . self::escape($style) . '"' : '') . '>' . $inner . '</div>';
             case 'grid':
                 $columns = max(1, min(12, (int) ($props['columns'] ?? 2)));
                 $gap = self::dimension($props['gap'] ?? '24px') ?: '24px';
-                return '<div' . $attrs . ' style="' . self::escape(trim($desktop . ';display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:' . $gap, ';')) . '">' . $inner . '</div>';
+                return '<div' . $attrs . ' style="' . self::escape(trim('display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:' . $gap . ';' . $desktop, ';')) . '">' . $inner . '</div>';
             case 'stack':
                 $direction = ($props['direction'] ?? 'vertical') === 'horizontal' ? 'row' : 'column';
                 $gap = self::dimension($props['gap'] ?? '16px') ?: '16px';
-                return '<div' . $attrs . ' style="' . self::escape(trim($desktop . ';display:flex;flex-direction:' . $direction . ';gap:' . $gap, ';')) . '">' . $inner . '</div>';
+                return '<div' . $attrs . ' style="' . self::escape(trim('display:flex;flex-direction:' . $direction . ';gap:' . $gap . ';' . $desktop, ';')) . '">' . $inner . '</div>';
             case 'heading':
                 $level = max(1, min(6, (int) ($props['level'] ?? 2)));
                 return '<h' . $level . $styledAttrs . '>' . self::escape((string) ($props['text'] ?? '')) . '</h' . $level . '>';
@@ -108,7 +108,7 @@ final class DocumentRenderer
                 return '<nav' . $styledAttrs . ' aria-label="' . self::escape((string) ($props['label'] ?? 'Main navigation')) . '"><a href="/">Home</a><a href="/courses">Courses</a><a href="/products">Products</a><a href="/contact">Contact</a></nav>';
             case 'product-grid':
                 $count = max(1, min(12, (int) ($props['limit'] ?? 6)));
-                return BlockRenderer::render([['type' => 'products', 'content' => ['heading' => (string) ($props['title'] ?? ''), 'count' => (string) $count, 'kind' => 'any']]], false);
+                return '<div' . $styledAttrs . '>' . BlockRenderer::render([['type' => 'products', 'content' => ['heading' => (string) ($props['title'] ?? ''), 'count' => (string) $count, 'kind' => 'any']]], false) . '</div>';
             case 'repeater':
                 return empty($props['emptyText']) ? '' : '<p' . $styledAttrs . '>' . self::escape((string) $props['emptyText']) . '</p>';
             case 'legacy-block':
@@ -128,7 +128,7 @@ final class DocumentRenderer
         }
     }
 
-    private static function style(array $rules): string
+    private static function style(array $rules, bool $important = false): string
     {
         $out = [];
         foreach ($rules as $key => $value) {
@@ -136,7 +136,7 @@ final class DocumentRenderer
             if (is_string($value) && preg_match('/(?:url\\s*\\(|expression\\s*\\(|javascript:|[{};<>])/i', $value)) continue;
             $unitless = in_array($key, ['opacity','zIndex','fontWeight','lineHeight'], true);
             $value = is_numeric($value) && !$unitless ? $value . 'px' : (string) $value;
-            $out[] = self::STYLE_MAP[$key] . ':' . $value;
+            $out[] = self::STYLE_MAP[$key] . ':' . $value . ($important ? '!important' : '');
         }
         return implode(';', $out);
     }
