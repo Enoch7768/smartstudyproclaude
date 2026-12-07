@@ -52,6 +52,12 @@ T::eq(DocumentSchema::validate($decorative), [], 'spacer, divider and shape elem
 $invalidShape = $decorative;
 $invalidShape['nodes'][2]['props']['shape'] = 'script';
 T::ok(DocumentSchema::validate($invalidShape) !== [], 'unsupported decorative shape variants are rejected');
+$imageFocus = $document;
+$imageFocus['nodes'][0]['type'] = 'image';
+$imageFocus['nodes'][0]['props'] = ['src' => '/media/example-image', 'alt' => 'Learning materials', 'fit' => 'cover', 'position' => 'right bottom'];
+T::eq(DocumentSchema::validate($imageFocus), [], 'image focal point presets are accepted');
+$imageFocus['nodes'][0]['props']['position'] = 'javascript:alert(1)';
+T::ok(DocumentSchema::validate($imageFocus) !== [], 'unsafe image focal point values are rejected');
 $unknown = $document;
 $unknown['nodes'][0]['style']['desktop']['position'] = 'fixed';
 T::ok(DocumentSchema::validate($unknown) !== [], 'unsupported positioning styles cannot be persisted');
