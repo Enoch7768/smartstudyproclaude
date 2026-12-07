@@ -42,7 +42,7 @@ final class BuilderDocumentService
         ];
     }
 
-    public function save(int $pageId, int $baseRevision, array $document, ?int $userId): array
+    public function save(int $pageId, int $baseRevision, array $document, ?int $userId, bool $allowLegacyImport = false): array
     {
         $page = (new PageService())->find($pageId);
         if (!$page) {
@@ -56,14 +56,14 @@ final class BuilderDocumentService
             throw new RuntimeException(implode(' ', $errors), 422);
         }
 
-        return db()->transaction(function () use ($pageId, $baseRevision, $document, $userId): array {
+        return db()->transaction(function () use ($pageId, $baseRevision, $document, $userId, $allowLegacyImport): array {
             $current = db()->one('SELECT revision FROM page_builder_documents WHERE page_id = ?', [$pageId]);
             if (!$current) {
                 if ($baseRevision !== 0) {
                     throw new RuntimeException('The page document has changed. Reload before saving.', 409);
                 }
                 $legacyBlocks = (int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE page_id = ?', [$pageId]);
-                if ($legacyBlocks > 0) {
+                if ($legacyBlocks > 0 && !$allowLegacyImport) {
                     throw new RuntimeException('This page uses the existing CMS format and must be imported before visual editing.', 409);
                 }
                 $nextRevision = 1;
@@ -122,6 +122,47 @@ final class BuilderDocumentService
             );
             return ['document' => $document, 'revision' => $nextRevision, 'checksum' => $checksum, 'saved_at' => $now];
         });
+    }
+
+
+    public function importLegacy(int $pageId, ?int $userId): array
+    {
+        $page = (new PageService())->find($pageId);
+        if (!$page) {
+            throw new RuntimeException('Page not found.', 404);
+        }
+        if (db()->value('SELECT 1 FROM page_builder_documents WHERE page_id = ?', [$pageId])) {
+            throw new RuntimeException('This page already has a visual document.', 409);
+        }
+        $blocks = (new PageService())->draftForRender($pageId);
+        if (!$blocks) {
+            throw new RuntimeException('There are no legacy CMS sections to import.', 422);
+        }
+        $nodes = [];
+        foreach ($blocks as $index => $block) {
+            $type = (string) ($block['type'] ?? '');
+            $content = (array) ($block['content'] ?? []);
+            if (!\\App\\Services\\BlockRegistry::exists($type)) {
+                throw new RuntimeException('A legacy section uses an unsupported CMS type. No content was changed.', 422);
+            }
+            [, $errors] = \\App\\Services\\BlockRegistry::sanitize($type, $content);
+            if ($errors) {
+                throw new RuntimeException('A legacy section contains content that needs review before import. No content was changed.', 422);
+            }
+            $legacyId = (int) ($block['id'] ?? ($index + 1));
+            $nodes[] = [
+                'id' => 'legacy_' . $legacyId,
+                'type' => 'legacy-block',
+                'props' => ['blockType' => $type, 'content' => $content],
+                'style' => [],
+                'children' => [],
+            ];
+        }
+        return $this->save($pageId, 0, [
+            'schema_version' => DocumentSchema::VERSION,
+            'theme' => ['tokens' => []],
+            'nodes' => $nodes,
+        ], $userId, true);
     }
 
     public function history(int $pageId): array
