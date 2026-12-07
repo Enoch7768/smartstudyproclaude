@@ -89,8 +89,8 @@ final class HomeController extends Controller
 
     public function robots(Request $r): Response
     {
-        $body = "User-agent: *\\nDisallow: /admin\\nDisallow: /dashboard\\nDisallow: /learn\\nDisallow: /checkout\\nDisallow: /cart\\nSitemap: "
-            . rtrim((string) config('app.url'), '/') . "/sitemap.xml\\n";
+        $body = "User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /learn\nDisallow: /checkout\nDisallow: /cart\nSitemap: "
+            . rtrim((string) config('app.url'), '/') . "/sitemap.xml\n";
         return Response::text($body, 200, 'text/plain')->header('Cache-Control', 'public, max-age=3600');
     }
 
