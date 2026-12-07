@@ -25,14 +25,117 @@ final class BuilderController extends Controller
         $pageService = new PageService();
         $page = $pageService->find((int) $id);
         if (!$page) $this->notFound();
+        $isSystemPage = (int) ($page['is_system'] ?? 0) === 1;
+        $documents = new BuilderDocumentService();
+        $builderState = $documents->get((int) $id);
+        if ($isSystemPage && !empty($builderState['can_initialize'])) {
+            $documents->save((int) $id, (int) $builderState['revision'], $this->defaultChromeDocument((string) $page['slug']), auth()->id());
+            $builderState = $documents->get((int) $id);
+        }
         page_title('Visual editor: ' . $page['title']);
         return $this->view('admin/builder/editor', [
             'page' => $page,
             'pages' => $pageService->listAll(),
             'siteTheme' => (new BuilderThemeService())->get(),
-            'builderState' => (new BuilderDocumentService())->get((int) $id),
+            'builderState' => $builderState,
+            'isSystemPage' => $isSystemPage,
             'blockTypes' => BlockRegistry::types(),
         ], 'admin');
+    }
+
+    public function siteChrome(Request $request, string $part): Response
+    {
+        if (!in_array($part, ['header', 'footer'], true)) $this->notFound();
+        $slug = '__site_' . $part;
+        $page = db()->one('SELECT * FROM pages WHERE slug = ? AND is_system = 1', [$slug]);
+        if (!$page) {
+            $now = \App\Support\Clock::nowUtc();
+            $id = db()->insert('pages', [
+                'public_id' => \App\Support\Str::publicId(),
+                'title' => $part === 'header' ? 'Site header' : 'Site footer',
+                'slug' => $slug,
+                'page_type' => 'page',
+                'status' => 'draft',
+                'created_at' => $now,
+                'updated_at' => $now,
+                'is_system' => 1,
+            ]);
+            $page = (new PageService())->find($id);
+        }
+        return $this->editor($request, (string) $page['id']);
+    }
+
+    private function defaultChromeDocument(string $slug): array
+    {
+        if ($slug === '__site_header') {
+            return [
+                'schema_version' => DocumentSchema::VERSION,
+                'theme' => [],
+                'nodes' => [[
+                    'id' => 'site-header',
+                    'type' => 'section',
+                    'props' => ['label' => 'Site header', 'tag' => 'header', 'ariaLabel' => 'Site header'],
+                    'style' => [
+                        'desktop' => ['position' => 'sticky', 'top' => '0', 'zIndex' => 100, 'backgroundColor' => 'var(--surface)', 'color' => 'var(--text)', 'paddingTop' => '12px', 'paddingBottom' => '12px', 'borderWidth' => '0 0 1px 0', 'borderStyle' => 'solid', 'borderColor' => 'var(--border)'],
+                        'tablet' => [],
+                        'mobile' => [],
+                    ],
+                    'children' => [[
+                        'id' => 'header-container',
+                        'type' => 'container',
+                        'props' => ['maxWidth' => '1200px', 'width' => '100%'],
+                        'style' => ['desktop' => ['paddingLeft' => '24px', 'paddingRight' => '24px'], 'tablet' => ['paddingLeft' => '20px', 'paddingRight' => '20px'], 'mobile' => ['paddingLeft' => '16px', 'paddingRight' => '16px']],
+                        'children' => [[
+                            'id' => 'header-layout',
+                            'type' => 'stack',
+                            'props' => ['direction' => 'horizontal', 'gap' => '24px', 'align' => 'center', 'justify' => 'space-between'],
+                            'style' => ['desktop' => ['alignItems' => 'center', 'justifyContent' => 'space-between'], 'tablet' => ['gap' => '16px'], 'mobile' => ['flexDirection' => 'column', 'alignItems' => 'stretch', 'gap' => '12px']],
+                            'children' => [
+                                ['id' => 'brand-logo', 'type' => 'image', 'props' => ['src' => asset('images/smartstudypro-logo.png'), 'alt' => 'SmartStudyPro', 'fit' => 'contain'], 'style' => ['desktop' => ['width' => '150px', 'height' => '56px'], 'tablet' => ['width' => '140px', 'height' => '52px'], 'mobile' => ['width' => '132px', 'height' => '48px']], 'children' => []],
+                                ['id' => 'main-navigation', 'type' => 'nav', 'props' => ['menuId' => 'nav_main', 'orientation' => 'horizontal', 'label' => 'Main navigation', 'primary' => true], 'style' => ['desktop' => ['gap' => '20px'], 'tablet' => ['gap' => '14px'], 'mobile' => ['width' => '100%']], 'children' => []],
+                                ['id' => 'site-actions', 'type' => 'site-actions', 'props' => ['showThemeToggle' => true, 'showCart' => true, 'showAccount' => true, 'showCta' => true, 'showMobileMenu' => true, 'ctaLabel' => 'Explore Courses', 'ctaUrl' => '/courses'], 'style' => ['desktop' => ['gap' => '10px'], 'mobile' => ['justifyContent' => 'space-between']], 'children' => []],
+                            ],
+                        ]],
+                    ]],
+                ]],
+            ];
+        }
+        return [
+            'schema_version' => DocumentSchema::VERSION,
+            'theme' => [],
+            'nodes' => [[
+                'id' => 'site-footer',
+                'type' => 'section',
+                'props' => ['label' => 'Site footer', 'tag' => 'footer', 'ariaLabel' => 'Site footer'],
+                'style' => ['desktop' => ['backgroundColor' => 'var(--brand)', 'color' => 'var(--on-primary)', 'paddingTop' => '52px', 'paddingBottom' => '28px', 'paddingLeft' => '24px', 'paddingRight' => '24px'], 'tablet' => ['paddingTop' => '44px'], 'mobile' => ['paddingTop' => '36px', 'paddingLeft' => '20px', 'paddingRight' => '20px']],
+                'children' => [[
+                    'id' => 'footer-container',
+                    'type' => 'container',
+                    'props' => ['maxWidth' => '1200px', 'width' => '100%'],
+                    'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []],
+                    'children' => [
+                        [
+                            'id' => 'footer-grid',
+                            'type' => 'grid',
+                            'props' => ['columns' => 3, 'gap' => '32px'],
+                            'style' => ['desktop' => ['gridTemplateColumns' => '2fr 1fr 1fr'], 'tablet' => ['gridTemplateColumns' => 'repeat(2,minmax(0,1fr))'], 'mobile' => ['gridTemplateColumns' => '1fr', 'gap' => '28px']],
+                            'children' => [
+                                ['id' => 'footer-brand-info', 'type' => 'site-footer-info', 'props' => ['showContact' => true, 'showSocial' => true, 'showOfferings' => true], 'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []], 'children' => []],
+                                ['id' => 'footer-main-links', 'type' => 'stack', 'props' => ['direction' => 'vertical', 'gap' => '14px'], 'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []], 'children' => [
+                                    ['id' => 'footer-main-title', 'type' => 'heading', 'props' => ['text' => 'Quick Navigation', 'level' => 3], 'style' => ['desktop' => ['color' => '#FFFFFF', 'fontSize' => '16px'], 'tablet' => [], 'mobile' => []], 'children' => []],
+                                    ['id' => 'footer-main-menu', 'type' => 'nav', 'props' => ['menuId' => 'nav_main', 'orientation' => 'vertical', 'label' => 'Quick navigation'], 'style' => ['desktop' => ['color' => '#FFFFFF'], 'tablet' => [], 'mobile' => []], 'children' => []],
+                                ]],
+                                ['id' => 'footer-legal-links', 'type' => 'stack', 'props' => ['direction' => 'vertical', 'gap' => '14px'], 'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []], 'children' => [
+                                    ['id' => 'footer-legal-title', 'type' => 'heading', 'props' => ['text' => 'Legal', 'level' => 3], 'style' => ['desktop' => ['color' => '#FFFFFF', 'fontSize' => '16px'], 'tablet' => [], 'mobile' => []], 'children' => []],
+                                    ['id' => 'footer-legal-menu', 'type' => 'nav', 'props' => ['menuId' => 'nav_footer', 'orientation' => 'vertical', 'label' => 'Legal links'], 'style' => ['desktop' => ['color' => '#FFFFFF'], 'tablet' => [], 'mobile' => []], 'children' => []],
+                                ]],
+                            ],
+                        ],
+                        ['id' => 'footer-copyright', 'type' => 'site-copyright', 'props' => [], 'style' => ['desktop' => ['marginTop' => '36px', 'paddingTop' => '20px'], 'tablet' => [], 'mobile' => []], 'children' => []],
+                    ],
+                ]],
+            ]],
+        ];
     }
 
     public function document(Request $request, string $id): Response
