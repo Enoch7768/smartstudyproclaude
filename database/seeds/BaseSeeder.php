@@ -24,7 +24,7 @@ final class BaseSeeder
         foreach (self::pages() as $slug => $def) {
             $existingId = db()->value('SELECT id FROM pages WHERE slug = ?', [$slug]);
             if ($existingId !== null) {
-                if (in_array($slug, ['home', 'about'], true) && self::refreshDefaultPage($pages, $slug, (int) $existingId, $def)) {
+                if ($slug === 'home' && self::refreshLegacyHome($pages, (int) $existingId)) {
                     $created[] = $slug . ' (refreshed)';
                 }
                 continue;
@@ -64,41 +64,92 @@ final class BaseSeeder
         $pages->delete((int) $page['id']);
     }
 
-    private static function refreshDefaultPage(PageService $pages, string $slug, int $pageId, array $definition): bool
+    private static function refreshLegacyHome(PageService $pages, int $pageId): bool
     {
         $page = $pages->find($pageId);
         if (!$page || $page['status'] !== 'published' || empty($page['published_revision_id'])) {
             return false;
         }
-        $snapshot = $pages->publishedContent($page);
-        $blocks = $snapshot['blocks'] ?? [];
-        if ($slug === 'home') {
-            $isDefault = count($blocks) === 7
-                && ($blocks[0]['type'] ?? '') === 'hero'
-                && ($blocks[0]['content']['heading'] ?? '') === 'Learning Today, Leading Tomorrow'
-                && ($blocks[1]['type'] ?? '') === 'about'
-                && ($blocks[1]['content']['heading'] ?? '') === 'Empowering Education Through Smart & Flexible Learning';
-        } else {
-            $isDefault = count($blocks) === 2
-                && ($blocks[0]['type'] ?? '') === 'about'
-                && ($blocks[0]['content']['heading'] ?? '') === 'About Us'
-                && ($blocks[1]['type'] ?? '') === 'cta'
-                && ($blocks[1]['content']['heading'] ?? '') === 'See what is available';
-        }
-        if (!$isDefault) {
+
+        $published = $pages->publishedContent($page);
+        $publishedBlocks = $published['blocks'] ?? [];
+        $draftBlocks = $pages->draftForRender($pageId);
+        $expectedTypes = ['hero', 'features', 'testimonials', 'formats', 'courses', 'products', 'cta'];
+        $expectedHeadings = [
+            0 => 'Study smarter. Learn your way',
+            1 => 'Built around how students actually study',
+            3 => 'Four ways to learn',
+            4 => 'Newest courses',
+            5 => 'Study resources',
+        ];
+
+        if (count($publishedBlocks) !== count($expectedTypes) || count($draftBlocks) !== count($expectedTypes)) {
             return false;
         }
-        $draft = $pages->draftForRender($pageId);
-        if (count($draft) !== count($blocks)) {
-            return false;
-        }
-        foreach ($draft as $index => $block) {
-            if (!empty($block['reusable_id']) || ($block['type'] ?? '') !== ($blocks[$index]['type'] ?? '') || ($block['content'] ?? []) !== ($blocks[$index]['content'] ?? [])) {
+
+        foreach ($expectedTypes as $index => $type) {
+            $publishedBlock = $publishedBlocks[$index] ?? [];
+            $draftBlock = $draftBlocks[$index] ?? [];
+            if (($publishedBlock['type'] ?? '') !== $type || ($draftBlock['type'] ?? '') !== $type) {
+                return false;
+            }
+            if (($draftBlock['content'] ?? []) != ($publishedBlock['content'] ?? [])) {
+                return false;
+            }
+            if (isset($expectedHeadings[$index]) && ($publishedBlock['content']['heading'] ?? '') !== $expectedHeadings[$index]) {
                 return false;
             }
         }
-        $pages->replaceBlocks($pageId, $definition['blocks']);
-        $pages->updateMeta($pageId, ['seo_description' => $definition['description']]);
+
+        $changes = [
+            0 => [
+                'eyebrow' => 'ACADEMIC SUPPORT · PRACTICAL LEARNING',
+                'heading' => 'Build understanding. Put ideas into action.',
+                'subheading' => 'SmartStudyPro helps students make progress through guided academic support, practical learning programmes and educational products that strengthen understanding, confidence and useful skills.',
+                'primary_label' => 'Explore Courses',
+                'primary_url' => '/courses',
+                'secondary_label' => 'About SmartStudyPro',
+                'secondary_url' => '/about',
+            ],
+            1 => [
+                'heading' => 'What students can work on',
+                'intro' => 'Explore support for everyday academic work, exam preparation, practical projects and useful digital skills.',
+            ],
+            3 => [
+                'heading' => 'Learning that fits the work',
+                'intro' => 'Different subjects and goals call for different ways of learning. Each course explains how its sessions and materials are delivered before you enrol.',
+            ],
+            4 => [
+                'heading' => 'Explore Courses',
+                'intro' => 'Find guided programmes for academic growth, subject support, practical projects and skills development.',
+            ],
+            5 => [
+                'heading' => 'Educational Products',
+                'intro' => 'Explore books, study guides and other learning materials that support independent study and classroom learning.',
+            ],
+        ];
+
+        $updates = [];
+        foreach ($changes as $index => $fields) {
+            $block = $draftBlocks[$index];
+            if (!empty($block['reusable_id'])) {
+                return false;
+            }
+            $merged = array_merge((array) ($block['content'] ?? []), $fields);
+            [, $errors] = \\App\\Services\\BlockRegistry::sanitize($block['type'], $merged);
+            if ($errors) {
+                return false;
+            }
+            $updates[] = [(int) $block['id'], $merged];
+        }
+
+        foreach ($updates as [$blockId, $content]) {
+            $errors = $pages->updateBlock($pageId, $blockId, $content);
+            if ($errors) {
+                throw new \\RuntimeException('The legacy homepage could not be updated safely.');
+            }
+        }
+
         $pages->publish($pageId, null);
         return true;
     }
