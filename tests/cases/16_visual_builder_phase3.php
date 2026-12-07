@@ -22,6 +22,12 @@ T::ok(str_contains($editor->body, 'data-builder-components'), 'editor exposes th
 T::ok(str_contains($editor->body, 'builder-add-page'), 'editor includes a quick page creation form');
 T::ok(str_contains($editor->body, 'Website pages'), 'editor includes the site page navigator');
 T::ok(str_contains($editor->body, 'Search description'), 'editor exposes page SEO settings without leaving the builder');
+$pageMetaUpdate = $admin->post('/admin/pages/' . $pageId, ['title' => 'Visual Workspace Updated', 'slug' => 'visual-workspace', 'seo_title' => 'Visual Workspace | SmartStudyPro', 'seo_description' => 'A visual editing workspace.', 'open_builder' => '1']);
+T::eq($pageMetaUpdate->status, 302, 'page settings can be saved from the visual editor');
+T::eq(db()->value('SELECT seo_title FROM pages WHERE id = ?', [$pageId]), 'Visual Workspace | SmartStudyPro', 'visual editor saves page SEO metadata');
+$createdFromBuilder = $admin->post('/admin/pages', ['title' => 'Created in Builder', 'slug' => 'created-in-builder', 'template' => 'blank', 'open_builder' => '1']);
+T::eq($createdFromBuilder->status, 302, 'new pages can be created from the visual editor');
+T::ok((int) db()->value("SELECT id FROM pages WHERE slug = 'created-in-builder'") > 0, 'page creation form persists the new page');
 T::eq($admin->get('/admin/builder/pages/' . $pageId . '/revisions')->status, 200, 'administrator can load visual page history');
 T::ok(str_contains($editor->body, 'data-media-picker'), 'editor exposes an integrated media picker');
 T::ok(str_contains($editor->body, 'builder-block-types'), 'editor receives the existing CMS section field schemas for inline editing');
