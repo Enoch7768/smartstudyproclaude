@@ -4,6 +4,7 @@ use App\Controllers\CartController;
 use App\Controllers\CatalogueController;
 use App\Controllers\CheckoutController;
 use App\Controllers\HomeController;
+use App\Controllers\FormController;
 use App\Controllers\MediaController;
 use App\Controllers\PaymentController;
 use App\Controllers\Student\CertificateController;
@@ -41,5 +42,6 @@ return function (Router $r): void {
     $r->post('/payments/webhook/{provider}', [PaymentController::class, 'webhook']);
 
     $r->post('/contact', [HomeController::class, 'contact'], ['throttle:contact,20,3600']);
+    $r->post('/forms/submit', [FormController::class, 'submit'], ['throttle:contact,20,3600']);
     $r->get('/{slug}', [HomeController::class, 'page']);
 };
