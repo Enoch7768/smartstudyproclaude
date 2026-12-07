@@ -6,54 +6,30 @@
   <p class="lead muted read"><?= e((string) $course['short_description']) ?></p>
   <div class="ssp-course-heading-facts"><?php if ($course['duration_minutes']): ?><span><?= (int) floor($course['duration_minutes'] / 60) ?>h <?= (int) ($course['duration_minutes'] % 60) ?>m of learning</span><?php endif; ?><?php if ((int) $course['lesson_count']): ?><span><?= (int) $course['lesson_count'] ?> lessons</span><?php endif; ?><span>Certificate on completion</span></div>
 </div></section>
-<section class="section tight ssp-course-detail"><div class="container detail-grid">
-  <div class="ssp-course-story">
-    <div class="ssp-course-cover"><?= $course['cover_public_id'] ? '<img src="/media/' . e($course['cover_public_id']) . '" alt="">' : cover_html(null, $course['id'], $course['title']) ?></div>
-    <div class="prose ssp-course-description"><h2>About this course</h2><?= markup($course['description']) ?></div>
-    <?php if ($outcomes): ?>
-      <section class="ssp-course-outcomes"><h2>What you'll leave knowing</h2><ul class="checklist"><?php foreach ($outcomes as $o): ?><li><?= icon('check') ?><span><?= e($o) ?></span></li><?php endforeach; ?></ul></section>
-    <?php endif; ?>
-    <?php if ($requirements): ?>
-      <section class="ssp-course-requirements"><h2>What you'll need</h2><ul><?php foreach ($requirements as $o): ?><li><?= e($o) ?></li><?php endforeach; ?></ul></section>
-    <?php endif; ?>
-    <?php if (in_array($course['delivery_type'], ['app', 'hybrid'], true)): ?>
-      <section class="ssp-course-curriculum"><h2>Inside the course</h2>
-      <?php if ($curriculum && array_filter($curriculum, fn ($s) => $s['lessons'])): ?>
-        <div class="curriculum"><?php foreach ($curriculum as $i => $s): if (!$s['lessons']) continue; ?>
-          <details<?= $i === 0 ? ' open' : '' ?>><summary><span class="ssp-curriculum-number"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span><span class="ssp-curriculum-title"><?= e($s['title']) ?></span><span class="muted small"><?= count($s['lessons']) ?> lessons</span></summary>
-            <ul><?php foreach ($s['lessons'] as $l): ?><li><?= icon($l['content_type'] === 'video' ? 'video' : ($l['content_type'] === 'assessment' ? 'edit' : 'file')) ?><span class="grow"><?= e($l['title']) ?></span><?php if ((int) $l['is_preview']): ?><span class="tag">Preview</span><?php endif; ?><?php if ($l['duration_minutes']): ?><span class="small muted"><?= (int) $l['duration_minutes'] ?> min</span><?php endif; ?></li><?php endforeach; ?></ul>
-          </details><?php endforeach; ?></div>
-      <?php else: ?><p class="muted">The lesson list will appear here once lessons are published.</p><?php endif; ?>
-      </section>
-    <?php endif; ?>
-    <?php if ($sessions): ?>
-      <section class="ssp-course-sessions"><h2>Upcoming sessions</h2><div class="ssp-session-index">
-        <?php foreach ($sessions as $s): ?><article class="ssp-session-entry"><div><strong><?= e($s['title']) ?></strong><span><?= e(local_time($s['starts_at'], 'D j M Y, H:i')) ?> – <?= e(local_time($s['ends_at'], 'H:i')) ?> (<?= e($s['timezone']) ?>)</span></div><p><?php if ($s['platform'] === 'physical'): ?><?= icon('pin') ?> <?= e($s['venue_name']) ?><?= $s['venue_address'] ? ', ' . e($s['venue_address']) : '' ?><?php else: ?><?= e(\App\Services\LiveSessionService::PLATFORMS[$s['platform']]) ?> · joining details shared after enrolment<?php endif; ?></p></article><?php endforeach; ?>
-      </div></section>
-    <?php endif; ?>
-  </div>
-  <aside class="ssp-enrol-card">
-<div class="price-big"><?= price_html($course) ?></div>
-    <?php if ($enrollment): ?>
-      <p><?= status_badge($enrollment['status']) ?> You are enrolled.</p>
-      <?php if (in_array($course['delivery_type'], ['app', 'hybrid'], true)): ?><a class="btn btn-primary btn-block btn-lg" href="/learn/<?= e($course['slug']) ?>">Continue learning <?= icon('arrow') ?></a><?php else: ?><a class="btn btn-primary btn-block btn-lg" href="/dashboard/sessions">View my sessions <?= icon('arrow') ?></a><?php endif; ?>
-    <?php elseif ($course['status'] !== 'published'): ?>
-      <p class="muted">This course is not published, so it cannot be bought.</p>
-      <?php if ($isAdmin && in_array($course['delivery_type'], ['app', 'hybrid'], true)): ?><a class="btn btn-block" href="/learn/<?= e($course['slug']) ?>">Preview lessons</a><?php endif; ?>
-    <?php else: ?>
-      <form method="post" action="/cart/add">
-        <?= csrf_field() ?>
-        <input type="hidden" name="item_type" value="course"><input type="hidden" name="item_id" value="<?= (int) $course['id'] ?>"><input type="hidden" name="back" value="/courses/<?= e($course['slug']) ?>">
-        <button class="btn btn-primary btn-block btn-lg" type="submit"><?= $free ? 'Enrol for free' : 'Add to cart' ?> <?= icon('arrow') ?></button>
-      </form>
-      <?php if ($free): ?><p class="small muted" style="margin-top:.75rem">Free courses are confirmed at checkout. No payment needed.</p><?php endif; ?>
-    <?php endif; ?>
-    <div class="ssp-enrol-divider"></div><dl class="kv small">
-      <dt>Format</dt><dd><?= e(delivery_label($course['delivery_type'])) ?></dd>
-      <?php if ($course['duration_minutes']): ?><dt>Time</dt><dd><?= (int) floor($course['duration_minutes'] / 60) ?>h <?= (int) ($course['duration_minutes'] % 60) ?>m</dd><?php endif; ?>
-      <?php if ((int) $course['lesson_count']): ?><dt>Lessons</dt><dd><?= (int) $course['lesson_count'] ?></dd><?php endif; ?>
-      <?php if ($course['course_level']): ?><dt>Level</dt><dd><?= e(\App\Services\CourseService::LEVELS[$course['course_level']]) ?></dd><?php endif; ?>
-      <dt>Certificate</dt><dd>On completion</dd>
-    </dl>
-  </aside>
+<section class="section tight ssp-course-detail"><div class="container detail-grid ssp-course-layout">
+<?php foreach ($courseLayout as $index => $section): if (!$section['visible']) continue; $row = $index + 1; ?>
+  <?php if ($section['id'] === 'cover'): ?>
+    <div class="ssp-course-cover-wrap" data-storefront-section="cover" style="grid-column:1;grid-row:<?= $row ?>"><div class="ssp-course-cover"><?= $course['cover_public_id'] ? '<img src="/media/' . e($course['cover_public_id']) . '" alt="">' : cover_html(null, $course['id'], $course['title']) ?></div></div>
+  <?php elseif ($section['id'] === 'description'): ?>
+    <div class="ssp-course-description" data-storefront-section="description" style="grid-column:1;grid-row:<?= $row ?>"><h2>About this course</h2><?= markup($course['description']) ?></div>
+  <?php elseif ($section['id'] === 'outcomes' && $outcomes): ?>
+    <section class="ssp-course-outcomes" data-storefront-section="outcomes" style="grid-column:1;grid-row:<?= $row ?>"><h2>What you'll leave knowing</h2><ul class="checklist"><?php foreach ($outcomes as $o): ?><li><?= icon('check') ?><span><?= e($o) ?></span></li><?php endforeach; ?></ul></section>
+  <?php elseif ($section['id'] === 'requirements' && $requirements): ?>
+    <section class="ssp-course-requirements" data-storefront-section="requirements" style="grid-column:1;grid-row:<?= $row ?>"><h2>What you'll need</h2><ul><?php foreach ($requirements as $o): ?><li><?= e($o) ?></li><?php endforeach; ?></ul></section>
+  <?php elseif ($section['id'] === 'curriculum' && in_array($course['delivery_type'], ['app', 'hybrid'], true)): ?>
+    <section class="ssp-course-curriculum" data-storefront-section="curriculum" style="grid-column:1;grid-row:<?= $row ?>"><h2>Inside the course</h2>
+      <?php if ($curriculum && array_filter($curriculum, fn ($s) => $s['lessons'])): ?><div class="curriculum"><?php foreach ($curriculum as $i => $s): if (!$s['lessons']) continue; ?><details<?= $i === 0 ? ' open' : '' ?>><summary><span class="ssp-curriculum-number"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span><span class="ssp-curriculum-title"><?= e($s['title']) ?></span><span class="muted small"><?= count($s['lessons']) ?> lessons</span></summary><ul><?php foreach ($s['lessons'] as $l): ?><li><?= icon($l['content_type'] === 'video' ? 'video' : ($l['content_type'] === 'assessment' ? 'edit' : 'file')) ?><span class="grow"><?= e($l['title']) ?></span><?php if ((int) $l['is_preview']): ?><span class="tag">Preview</span><?php endif; ?><?php if ($l['duration_minutes']): ?><span class="small muted"><?= (int) $l['duration_minutes'] ?> min</span><?php endif; ?></li><?php endforeach; ?></ul></details><?php endforeach; ?></div><?php else: ?><p class="muted">The lesson list will appear here once lessons are published.</p><?php endif; ?>
+    </section>
+  <?php elseif ($section['id'] === 'sessions' && $sessions): ?>
+    <section class="ssp-course-sessions" data-storefront-section="sessions" style="grid-column:1;grid-row:<?= $row ?>"><h2>Upcoming sessions</h2><div class="ssp-session-index"><?php foreach ($sessions as $s): ?><article class="ssp-session-entry"><div><strong><?= e($s['title']) ?></strong><span><?= e(local_time($s['starts_at'], 'D j M Y, H:i')) ?> – <?= e(local_time($s['ends_at'], 'H:i')) ?> (<?= e($s['timezone']) ?>)</span></div><p><?php if ($s['platform'] === 'physical'): ?><?= icon('pin') ?> <?= e($s['venue_name']) ?><?= $s['venue_address'] ? ', ' . e($s['venue_address']) : '' ?><?php else: ?><?= e(\App\Services\LiveSessionService::PLATFORMS[$s['platform']]) ?> · joining details shared after enrolment<?php endif; ?></p></article><?php endforeach; ?></div></section>
+  <?php elseif ($section['id'] === 'enrollment'): ?>
+    <aside class="ssp-enrol-card" data-storefront-section="enrollment" style="grid-column:2;grid-row:1 / span 6">
+      <div class="price-big"><?= price_html($course) ?></div>
+      <?php if ($enrollment): ?><p><?= status_badge($enrollment['status']) ?> You are enrolled.</p><?php if (in_array($course['delivery_type'], ['app', 'hybrid'], true)): ?><a class="btn btn-primary btn-block btn-lg" href="/learn/<?= e($course['slug']) ?>">Continue learning <?= icon('arrow') ?></a><?php else: ?><a class="btn btn-primary btn-block btn-lg" href="/dashboard/sessions">View my sessions <?= icon('arrow') ?></a><?php endif; ?>
+      <?php elseif ($course['status'] !== 'published'): ?><p class="muted">This course is not published, so it cannot be bought.</p><?php if ($isAdmin && in_array($course['delivery_type'], ['app', 'hybrid'], true)): ?><a class="btn btn-block" href="/learn/<?= e($course['slug']) ?>">Preview lessons</a><?php endif; ?>
+      <?php else: ?><form method="post" action="/cart/add"><?= csrf_field() ?><input type="hidden" name="item_type" value="course"><input type="hidden" name="item_id" value="<?= (int) $course['id'] ?>"><input type="hidden" name="back" value="/courses/<?= e($course['slug']) ?>"><button class="btn btn-primary btn-block btn-lg" type="submit"><?= $free ? 'Enrol for free' : 'Add to cart' ?> <?= icon('arrow') ?></button></form><?php if ($free): ?><p class="small muted" style="margin-top:.75rem">Free courses are confirmed at checkout. No payment needed.</p><?php endif; ?><?php endif; ?>
+      <div class="ssp-enrol-divider"></div><dl class="kv small"><dt>Format</dt><dd><?= e(delivery_label($course['delivery_type'])) ?></dd><?php if ($course['duration_minutes']): ?><dt>Time</dt><dd><?= (int) floor($course['duration_minutes'] / 60) ?>h <?= (int) ($course['duration_minutes'] % 60) ?>m</dd><?php endif; ?><?php if ((int) $course['lesson_count']): ?><dt>Lessons</dt><dd><?= (int) $course['lesson_count'] ?></dd><?php endif; ?><?php if ($course['course_level']): ?><dt>Level</dt><dd><?= e(\App\Services\CourseService::LEVELS[$course['course_level']]) ?></dd><?php endif; ?><dt>Certificate</dt><dd>On completion</dd></dl>
+    </aside>
+  <?php endif; ?>
+<?php endforeach; ?>
 </div></section>

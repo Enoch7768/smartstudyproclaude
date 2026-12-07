@@ -44,6 +44,7 @@ final class CatalogueController extends Controller
         View::set('description', \App\Support\Str::excerpt((string) $course['short_description'], 155));
         return $this->view('public/course', [
             'course' => $course, 'curriculum' => $svc->curriculum((int) $course['id']), 'enrollment' => $enrollment, 'sessions' => $sessions,
+            'courseLayout' => (new StorefrontLayoutService())->get('course'),
             'outcomes' => array_values(array_filter(array_map('trim', explode("\n", (string) $course['learning_outcomes'])))),
             'requirements' => array_values(array_filter(array_map('trim', explode("\n", (string) $course['requirements'])))),
         ]);
