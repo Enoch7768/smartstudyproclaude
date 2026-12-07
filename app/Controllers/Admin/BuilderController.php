@@ -78,12 +78,14 @@ final class BuilderController extends Controller
     public function media(Request $request): Response
     {
         $query = trim(mb_substr((string) $request->query('q', ''), 0, 80));
-        $params = [];
-        $where = "visibility = 'public' AND media_category = 'images'";
+        $category = (string) $request->query('category', 'images');
+        if (!in_array($category, ['images', 'videos'], true)) $category = 'images';
+        $params = [$category];
+        $where = "visibility = 'public' AND media_category = ?";
         if ($query !== '') {
             $where .= " AND (original_name LIKE ? OR COALESCE(alt_text, '') LIKE ?)";
             $needle = '%' . str_replace(['%', '_'], '', $query) . '%';
-            $params = [$needle, $needle];
+            $params = array_merge($params, [$needle, $needle]);
         }
         $rows = db()->all('SELECT public_id, original_name, alt_text FROM media_files WHERE ' . $where . ' ORDER BY id DESC LIMIT 60', $params);
         $items = array_map(static fn (array $row): array => [
@@ -91,6 +93,7 @@ final class BuilderController extends Controller
             'alt' => $row['alt_text'] ?? '',
             'publicId' => $row['public_id'],
             'url' => '/media/' . $row['public_id'],
+            'category' => $category,
         ], $rows);
         return Response::json(['items' => $items]);
     }
@@ -98,17 +101,20 @@ final class BuilderController extends Controller
     public function uploadMedia(Request $request): Response
     {
         $file = $request->file('file');
+        $category = (string) $request->post('category', 'images');
+        if (!in_array($category, ['images', 'videos'], true)) return Response::json(['ok' => false, 'message' => 'Only images and videos can be added to the visual editor.'], 422);
         if (!$file) {
-            return Response::json(['ok' => false, 'message' => 'Choose an image to upload.'], 422);
+            return Response::json(['ok' => false, 'message' => 'Choose a file to upload.'], 422);
         }
         try {
-            $media = (new MediaService())->fromUpload($file, 'public', auth()->id(), null, ['images']);
-            AuditService::admin('builder.media.upload', 'media', (int) $media['id'], null, ['name' => $media['original_name']]);
+            $media = (new MediaService())->fromUpload($file, 'public', auth()->id(), null, [$category]);
+            AuditService::admin('builder.media.upload', 'media', (int) $media['id'], null, ['name' => $media['original_name'], 'category' => $category]);
             return Response::json(['ok' => true, 'item' => [
                 'name' => $media['original_name'],
                 'alt' => $media['alt_text'] ?? '',
                 'publicId' => $media['public_id'],
                 'url' => '/media/' . $media['public_id'],
+                'category' => $media['media_category'],
             ]], 201);
         } catch (RuntimeException $e) {
             return Response::json(['ok' => false, 'message' => $e->getMessage()], 422);
