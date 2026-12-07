@@ -9,7 +9,7 @@ final class DocumentSchema
     public const VERSION = 1;
     public const NODE_TYPES = [
         'section', 'container', 'grid', 'stack', 'text', 'heading', 'button',
-        'image', 'gallery', 'video', 'form', 'nav', 'product-grid', 'repeater', 'legacy-block',
+        'image', 'gallery', 'video', 'form', 'nav', 'product-grid', 'repeater', 'spacer', 'divider', 'shape', 'legacy-block',
     ];
 
     private const PROP_KEYS = [
@@ -27,6 +27,9 @@ final class DocumentSchema
         'nav' => ['menuId', 'orientation', 'label'],
         'product-grid' => ['collectionId', 'limit', 'columns', 'title'],
         'repeater' => ['source', 'limit', 'emptyText'],
+        'spacer' => ['height'],
+        'divider' => ['orientation', 'label'],
+        'shape' => ['shape', 'label'],
         'legacy-block' => ['blockType', 'content', 'reusableId'],
     ];
 
