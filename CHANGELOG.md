@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Visual builder canvas rendering fix
+- Replaced the imported-CMS text placeholders with server-rendered SmartStudyPro sections inside the same-origin editor canvas.
+- Reused the existing CMS block renderer for hero, features, testimonials, formats, courses, products, CTA and other imported section types instead of duplicating their templates in JavaScript.
+- Added stable node identifiers to rendered markup so imported sections remain selectable, reorderable and resizable.
+- Loaded the site's actual frontend stylesheets into the iframe canvas so imported sections use their real typography, layout and responsive presentation.
+- Added an authenticated, CSRF-protected canvas render endpoint and regression coverage for real imported section markup.
+- Kept the original CMS block rows and public rendering path unchanged.
+
+
 ### Visual site builder — Phase 4
 - Added pointer-based element reordering and drag insertion from the Add panel, with insertion targets and alignment guides.
 - Added eight-direction resize handles with 8-pixel snapping and breakpoint-specific dimensions.
