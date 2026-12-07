@@ -17,6 +17,7 @@ use App\Services\Builder\DocumentRenderer;
 use App\Services\Builder\DocumentSchema;
 use App\Services\PageService;
 use App\Services\SettingsService;
+use App\Services\ContentCollectionService;
 use RuntimeException;
 
 final class BuilderController extends Controller
@@ -42,6 +43,7 @@ final class BuilderController extends Controller
             'isSystemPage' => $isSystemPage,
             'blockTypes' => BlockRegistry::types(),
             'navMenus' => ['nav_main' => SettingsService::nav('nav_main'), 'nav_footer' => SettingsService::nav('nav_footer')],
+            'contentCollections' => (new ContentCollectionService())->list(false),
         ], 'admin');
     }
 
