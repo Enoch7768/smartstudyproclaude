@@ -16,6 +16,7 @@ T::ok(str_contains($editor->body, 'data-layer-tree'), 'editor includes a nested 
 T::ok(str_contains($editor->body, 'builder-editor.js'), 'editor loads its vanilla JavaScript module');
 T::ok(str_contains($editor->body, 'data-builder-undo'), 'editor exposes undo and redo controls');
 T::ok(str_contains($editor->body, 'data-editor-inspector'), 'editor exposes the contextual property inspector');
+T::ok(str_contains($editor->body, 'builder-inspector-panel'), 'editor gives selected elements a dedicated right-side design inspector');
 T::ok(str_contains($editor->body, 'data-theme-editor'), 'editor exposes site-wide theme controls');
 T::ok(str_contains($editor->body, 'data-builder-history'), 'editor exposes page version history');
 T::ok(str_contains($editor->body, 'data-builder-components'), 'editor exposes the reusable section library');
