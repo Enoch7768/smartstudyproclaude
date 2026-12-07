@@ -52,6 +52,9 @@ final class DocumentSchema
     public static function validate(array $document): array
     {
         $errors = [];
+        if (array_diff(array_keys($document), ['schema_version', 'page_id', 'revision', 'theme', 'nodes'])) {
+            $errors[] = 'Document contains unsupported top-level properties.';
+        }
         $version = $document['schema_version'] ?? self::VERSION;
         if ($version !== self::VERSION) {
             $errors[] = 'Unsupported document schema version.';
@@ -201,15 +204,21 @@ final class DocumentSchema
         }
         foreach ($values as $key => $value) {
             if (is_array($value)) {
-                if (!array_is_list($value) && $value !== []) {
-                    $errors[] = $path . ' contains nested objects that are not supported here.';
-                    continue;
-                }
                 if (count($value) > 100) {
                     $errors[] = $path . ' contains too many entries.';
                     continue;
                 }
-                self::validateValues($value, $path . '.' . $key, $errors, $depth + 1);
+                if (!array_is_list($value) && $value !== []) {
+                    foreach ($value as $childKey => $childValue) {
+                        if (!is_string($childKey) || !preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/', $childKey)) {
+                            $errors[] = $path . ' contains an invalid property name.';
+                            continue;
+                        }
+                        self::validateValues([$childKey => $childValue], $path . '.' . $key, $errors, $depth + 1);
+                    }
+                } else {
+                    self::validateValues($value, $path . '.' . $key, $errors, $depth + 1);
+                }
             } elseif (is_string($value)) {
                 if (strlen($value) > 10000 || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', $value)) {
                     $errors[] = $path . ' contains invalid text.';
