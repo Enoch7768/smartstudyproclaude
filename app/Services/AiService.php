@@ -100,9 +100,6 @@ final class AiService
             throw new RuntimeException('You are asking quickly. Wait a few seconds and try again.');
         }
         $limit = $this->dailyLimit();
-        if ($this->usedToday($userId) >= $limit) {
-            throw new RuntimeException('You have reached today\'s AI usage limit. It resets tomorrow.');
-        }
         if ($courseId && !db()->value("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ? AND status IN ('active','completed')", [$userId, $courseId])) {
             $courseId = null;
         }
@@ -146,11 +143,22 @@ final class AiService
             }
         }
         $payload = array_merge([['role' => 'system', 'content' => $system]], $history, [['role' => 'user', 'content' => $message]]);
+        $reservationTime = Clock::nowUtc();
+        $estimatedInput = (int) ceil(strlen((string) json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) / 3);
+        $reservedTokens = max(1, $estimatedInput + (int) config('integrations.groq.max_output_tokens'));
+        $reservationId = db()->transaction(function ($db) use ($userId, $limit, $reservedTokens, $reservationTime): int {
+            $db->run("UPDATE ai_usage SET status = 'error', input_tokens = 0, output_tokens = 0 WHERE user_id = ? AND status = 'reserved' AND created_at < datetime('now', '-15 minutes')", [$userId]);
+            $used = (int) $db->value('SELECT COALESCE(SUM(input_tokens + output_tokens), 0) FROM ai_usage WHERE user_id = ? AND usage_date = ?', [$userId, Clock::today()]);
+            if ($used + $reservedTokens > $limit) {
+                throw new RuntimeException('You have reached today\'s AI usage limit. It resets tomorrow.');
+            }
+            return $db->insert('ai_usage', ['user_id' => $userId, 'provider' => 'groq', 'model' => (string) config('integrations.groq.model'), 'status' => 'reserved', 'input_tokens' => $reservedTokens, 'output_tokens' => 0, 'usage_date' => Clock::today(), 'created_at' => $reservationTime]);
+        });
         try {
             $reply = $this->client->chat($payload);
         } catch (Throwable $e) {
             $code = $e->getMessage();
-            db()->insert('ai_usage', ['user_id' => $userId, 'provider' => 'groq', 'status' => 'error', 'usage_date' => Clock::today(), 'created_at' => Clock::nowUtc()]);
+            db()->update('ai_usage', ['status' => 'error', 'input_tokens' => 0, 'output_tokens' => 0], 'id = ? AND user_id = ?', [$reservationId, $userId]);
             Logger::warning('ai.failed', 'AI request failed', ['error' => $code]);
             if ($code === 'rate_limited') {
                 throw new RuntimeException('The AI service is busy right now. Please try again in a minute.');
@@ -164,10 +172,10 @@ final class AiService
             ]);
             $conversation = db()->one('SELECT * FROM ai_conversations WHERE id = ?', [$id]);
         }
-        db()->transaction(function ($db) use ($conversation, $message, $reply, $userId, $now) {
+        db()->transaction(function ($db) use ($conversation, $message, $reply, $userId, $now, $reservationId) {
             $db->insert('ai_messages', ['conversation_id' => $conversation['id'], 'role' => 'user', 'content' => $message, 'created_at' => $now]);
             $db->insert('ai_messages', ['conversation_id' => $conversation['id'], 'role' => 'assistant', 'content' => $reply['content'], 'model' => $reply['model'], 'input_tokens' => $reply['input_tokens'], 'output_tokens' => $reply['output_tokens'], 'created_at' => $now]);
-            $db->insert('ai_usage', ['user_id' => $userId, 'conversation_id' => $conversation['id'], 'provider' => 'groq', 'model' => $reply['model'], 'status' => 'ok', 'input_tokens' => $reply['input_tokens'], 'output_tokens' => $reply['output_tokens'], 'usage_date' => Clock::today(), 'created_at' => $now]);
+            $db->update('ai_usage', ['conversation_id' => $conversation['id'], 'model' => $reply['model'], 'status' => 'ok', 'input_tokens' => $reply['input_tokens'], 'output_tokens' => $reply['output_tokens']], 'id = ? AND user_id = ?', [$reservationId, $userId]);
             $db->update('ai_conversations', ['updated_at' => $now], 'id = ?', [$conversation['id']]);
         });
         return [
