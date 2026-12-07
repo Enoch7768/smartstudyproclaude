@@ -69,6 +69,25 @@ final class BuilderController extends Controller
         return Response::json($artifacts);
     }
 
+    public function media(Request $request): Response
+    {
+        $query = trim(mb_substr((string) $request->query('q', ''), 0, 80));
+        $params = [];
+        $where = "visibility = 'public' AND media_category = 'images'";
+        if ($query !== '') {
+            $where .= " AND (original_name LIKE ? OR COALESCE(alt_text, '') LIKE ?)";
+            $needle = '%' . str_replace(['%', '_'], '', $query) . '%';
+            $params = [$needle, $needle];
+        }
+        $rows = db()->all('SELECT public_id, original_name, alt_text FROM media_files WHERE ' . $where . ' ORDER BY id DESC LIMIT 60', $params);
+        $items = array_map(static fn (array $row): array => [
+            'name' => $row['original_name'],
+            'alt' => $row['alt_text'] ?? '',
+            'url' => '/media/' . $row['public_id'],
+        ], $rows);
+        return Response::json(['items' => $items]);
+    }
+
     public function importLegacy(Request $request, string $id): Response
     {
         try {
