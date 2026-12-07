@@ -18,7 +18,6 @@
 <script src="<?= e(asset('js/theme.js')) ?>"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<?php if ($builderCss = \App\Core\View::get('page_stylesheet')): ?><link rel="stylesheet" href="<?= e($builderCss) ?>"><?php endif; ?>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700&family=Raleway:wght@600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/brand.css')) ?>">
@@ -26,3 +25,5 @@
 <link rel="stylesheet" href="<?= e(asset('css/mentor.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/ssp-front.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/builder-render.css')) ?>">
+
+<?php if ($builderCss = \App\Core\View::get('page_stylesheet')): ?><link rel="stylesheet" href="<?= e($builderCss) ?>"><?php endif; ?>
