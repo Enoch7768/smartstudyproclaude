@@ -10,4 +10,4 @@ else: ?>
   <?php if (!empty($description)): ?><p><?= e($description) ?></p><?php endif; ?>
 </div></section>
 <?php endif; ?>
-<div class="<?= !empty($isHome) ? 'ssp-home-page' : 'ssp-cms-page' ?>"><?= !empty($document) ? DocumentRenderer::render($document) : BlockRenderer::render($blocks, !empty($isPreview)) ?></div>
+<div class="<?= !empty($isHome) ? 'ssp-home-page' : 'ssp-cms-page' ?>"><?= isset($renderedHtml) && is_string($renderedHtml) ? $renderedHtml : (!empty($document) ? DocumentRenderer::render($document) : BlockRenderer::render($blocks, !empty($isPreview))) ?></div>
