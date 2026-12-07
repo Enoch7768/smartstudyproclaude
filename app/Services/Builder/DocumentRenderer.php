@@ -93,7 +93,12 @@ final class DocumentRenderer
                 if ($src === '') return '';
                 $fit = in_array($props['fit'] ?? 'cover', ['cover', 'contain', 'fill', 'none', 'scale-down'], true) ? (string) ($props['fit'] ?? 'cover') : 'cover';
                 $position = in_array($props['position'] ?? 'center', ['left top', 'center top', 'right top', 'left center', 'center', 'right center', 'left bottom', 'center bottom', 'right bottom'], true) ? (string) ($props['position'] ?? 'center') : 'center';
-                return '<figure' . $styledAttrs . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="max-width:100%;height:auto;object-fit:' . self::escape($fit) . ';object-position:' . self::escape($position) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
+                $focalX = max(0, min(100, (float) ($props['focalX'] ?? 50)));
+                $focalY = max(0, min(100, (float) ($props['focalY'] ?? 50)));
+                $zoom = max(1, min(3, (float) ($props['zoom'] ?? 1)));
+                $frameStyle = $zoom > 1 ? 'overflow:hidden;' : '';
+                $imageStyle = 'max-width:100%;height:auto;object-fit:' . $fit . ';object-position:' . $focalX . '% ' . $focalY . '%;transform:scale(' . $zoom . ');transform-origin:' . $focalX . '% ' . $focalY . '%';
+                return '<figure' . $styledAttrs . ($frameStyle !== '' ? ' style="' . self::escape(trim($desktop . ';' . $frameStyle, ';')) . '"' : '') . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="' . self::escape($imageStyle) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
             case 'gallery':
                 $items = '';
                 foreach ((array) ($props['items'] ?? []) as $item) {
