@@ -11,6 +11,14 @@ use App\Services\ContentCollectionService;
 
 final class ContentCollectionController extends Controller
 {
+    public function index(Request $r, string $collection): Response
+    {
+        $items = (new ContentCollectionService())->publishedCollection($collection);
+        if (!$items) $this->notFound();
+        page_title($items['name']);
+        return $this->view('public/collection-index', ['collection' => $items], 'public');
+    }
+
     public function show(Request $r, string $collection, string $entry): Response
     {
         $item = (new ContentCollectionService())->publishedEntry($collection, $entry);
