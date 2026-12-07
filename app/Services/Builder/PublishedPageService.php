@@ -35,6 +35,9 @@ final class PublishedPageService
 
     public static function read(int $pageId, array $snapshot): ?array
     {
+        if (self::hasLiveBindings($snapshot)) {
+            return null;
+        }
         $artifacts = $snapshot['published_artifacts'] ?? null;
         $revision = (int) ($artifacts['revision'] ?? 0);
         if ($pageId < 1 || $revision < 1 || empty($artifacts['html_sha256']) || empty($artifacts['css_sha256'])) {
@@ -56,6 +59,29 @@ final class PublishedPageService
             'html' => (string) file_get_contents($htmlPath),
             'stylesheet' => '/assets/published-pages/page-' . $pageId . '-r' . $revision . '.css?v=' . substr($cssHash, 0, 16),
         ];
+    }
+
+    private static function hasLiveBindings(array $snapshot): bool
+    {
+        foreach ((array) ($snapshot['blocks'] ?? []) as $block) {
+            if (!empty($block['reusable_id']) || in_array((string) ($block['type'] ?? ''), ['products', 'courses'], true)) {
+                return true;
+            }
+        }
+        $scan = function (array $nodes) use (&$scan): bool {
+            foreach ($nodes as $node) {
+                if (!is_array($node)) continue;
+                $type = (string) ($node['type'] ?? '');
+                $props = (array) ($node['props'] ?? []);
+                if ($type === 'product-grid'
+                    || ($type === 'legacy-block' && (!empty($props['reusableId']) || in_array((string) ($props['blockType'] ?? ''), ['products', 'courses'], true)))) {
+                    return true;
+                }
+                if ($scan((array) ($node['children'] ?? []))) return true;
+            }
+            return false;
+        };
+        return $scan((array) ($snapshot['document']['nodes'] ?? []));
     }
 
     private static function atomicWrite(string $path, string $contents): void
