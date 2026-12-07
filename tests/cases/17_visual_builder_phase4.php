@@ -36,6 +36,9 @@ T::ok(DocumentSchema::validate($unsafe) !== [], 'unsafe resize values are reject
 $freePosition = $document;
 $freePosition['nodes'][0]['style']['desktop'] = ['position' => 'relative', 'left' => 48, 'top' => 24];
 T::eq(DocumentSchema::validate($freePosition), [], 'free canvas positioning is accepted by the page schema');
+$layoutDesign = $document;
+$layoutDesign['nodes'][0]['style']['desktop'] = ['alignItems' => 'center', 'justifyContent' => 'space-between', 'display' => 'none', 'zIndex' => 10, 'lineHeight' => 1.5];
+T::eq(DocumentSchema::validate($layoutDesign), [], 'visual alignment, visibility, layer order and typography controls are accepted');
 $unknown = $document;
 $unknown['nodes'][0]['style']['desktop']['position'] = 'fixed';
 T::ok(DocumentSchema::validate($unknown) !== [], 'unsupported positioning styles cannot be persisted');
