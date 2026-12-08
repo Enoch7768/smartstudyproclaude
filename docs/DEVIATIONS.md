@@ -1,6 +1,6 @@
 # Deviations from the specification and current implementation gaps
 
-**Updated:** 7 December 2026  
+**Updated:** 8 December 2026  
 **Repository:** `Enoch7768/smartstudyproclaude`
 
 This document records intentional architecture choices, scope changes and capabilities that are still incomplete. A feature listed as implemented is not automatically production-verified; provider sandboxes, browser/device review and deployment checks remain separate evidence.
@@ -39,3 +39,20 @@ This document records intentional architecture choices, scope changes and capabi
 - Default currency: UGX. PayPal is offered only for supported order currencies (currently USD by default).
 - Default Groq model: `openai/gpt-oss-120b`; the configured account and live provider response still need sandbox verification.
 - Privacy policy and terms remain starter copy and require a final legal review.
+
+## 8 December 2026 — Phase 1 implementation update
+
+The following production-foundation defects have been corrected on `main`:
+
+- Visitor-dependent builder header actions, footer settings and copyright output bypass shared static published-page artifacts.
+- Public builder video files are served with byte-range support; private videos remain private.
+- AI lesson retrieval and selected-course context enforce enrollment expiry. Expired enrollments are also excluded from student course and assessment listings.
+- Provisioning no longer rewrites existing legacy About/home pages or removes the Learning formats page. The old automatic page-mutation helpers were removed; content migration must be explicit and preserve administrator edits.
+- Provisioning no longer replaces the complete administrator navigation based on one legacy label.
+- AI memory deletion confirmation now uses an external script compatible with the Content Security Policy.
+- The obsolete hard-coded browser-QA administrator seeder and duplicate storefront routes were removed.
+- The visual editor warns before navigating away with unsaved changes.
+
+The latest verified baseline at this update was 928 passing PHP assertions, with PHP lint, JavaScript syntax checks and fresh SQLite migrations green. This remains automated source-level verification; browser/device, accessibility, live-provider and production-host checks remain open.
+
+The next CMS work is focused on a previewable, reversible content-migration workflow, stronger draft recovery/conflict handling and full visual composition of product/course detail templates. These remain outstanding and must not be described as Wix/Shopify parity.
