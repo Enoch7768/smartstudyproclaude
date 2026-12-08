@@ -273,7 +273,7 @@ final class SupportDeskService
         if (!in_array($decision, ['accept', 'decline'], true)) {
             throw new RuntimeException('Choose accept or decline.');
         }
-        return db()->transaction(function (Database $db) use ($publicId, $quoteId, $userId, $decision): ?array {
+        $result = db()->transaction(function (Database $db) use ($publicId, $quoteId, $userId, $decision): ?array {
             $request = $db->one('SELECT * FROM support_requests WHERE public_id = ? AND user_id = ?', [$publicId, $userId]);
             $quote = $request ? $db->one("SELECT * FROM support_quotes WHERE id = ? AND request_id = ? AND status = 'sent'", [$quoteId, $request['id']]) : null;
             if (!$request || !$quote) {
@@ -281,7 +281,7 @@ final class SupportDeskService
             }
             if ($quote['expires_at'] && $quote['expires_at'] <= Clock::nowUtc()) {
                 $db->update('support_quotes', ['status' => 'expired', 'updated_at' => Clock::nowUtc()], 'id = ?', [$quoteId]);
-                throw new RuntimeException('This quote has expired. Send us a message if you would like a new quote.');
+                return ['_expired' => true];
             }
             if ($decision === 'decline') {
                 $db->update('support_quotes', ['status' => 'declined', 'updated_at' => Clock::nowUtc()], 'id = ?', [$quoteId]);
@@ -296,6 +296,10 @@ final class SupportDeskService
             AuditService::activity('support.quote_accepted', 'support_quote', $quoteId, ['order' => $order['order_number']], $userId);
             return $order;
         });
+        if (!empty($result['_expired'])) {
+            throw new RuntimeException('This quote has expired. Send us a message if you would like a new quote.');
+        }
+        return $result;
     }
 
     public function markQuotePaid(Database $db, int $quoteId): void
