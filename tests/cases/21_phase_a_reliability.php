@@ -3,6 +3,7 @@
 use App\Services\NotificationOutboxService;
 use App\Services\NotificationService;
 use App\Support\Clock;
+use App\Services\PaymentService;
 
 final class FakeOutboxMailer
 {
@@ -72,10 +73,6 @@ db()->run("UPDATE notification_outbox SET status = 'processing', locked_by = 'cr
 $recovered = (new NotificationOutboxService())->dispatch(1);
 T::eq($recovered['sent'], 1, 'expired worker lease is recovered after a process crash');
 
-<?php
-
-
-use App\Services\PaymentService;
 
 final class FakeReconciliationPaymentService extends PaymentService
 {
