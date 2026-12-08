@@ -96,7 +96,7 @@ $privateId = Str::publicId();
 db()->insert('media_files', [
     'public_id' => $privateId,
     'original_name' => 'private-video.mp4',
-    'stored_name' => basename($relative),
+    'stored_name' => 'private-' . basename($relative),
     'storage_path' => $relative,
     'mime_type' => 'video/mp4',
     'extension' => 'mp4',
