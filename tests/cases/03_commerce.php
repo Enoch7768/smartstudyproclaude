@@ -164,6 +164,7 @@ T::eq($dpo->processWebhook([], str_repeat('x', 16385))['valid'], false, 'oversiz
 T::group('PayPal production mode and capture state normalization');
 $originalMode = (string) config('payments.paypal.mode', 'sandbox');
 $baseMethod = new ReflectionMethod(PayPalGateway::class, 'base');
+$baseMethod->setAccessible(true);
 Env::set('PAYPAL_MODE', 'production');
 Config::flush();
 T::eq($baseMethod->invoke(new PayPalGateway()), 'https://api-m.paypal.com', 'documented production mode selects the live PayPal API');
@@ -187,6 +188,7 @@ T::ok($invalidModeRejected, 'invalid PayPal mode cannot silently route live cred
 Env::set('PAYPAL_MODE', $originalMode);
 Config::flush();
 $captureMethod = new ReflectionMethod(PayPalGateway::class, 'captureResult');
+$captureMethod->setAccessible(true);
 $completedCapture = ['status' => 'COMPLETED', 'id' => 'CAP-1', 'amount' => ['currency_code' => 'USD', 'value' => '12.34']];
 T::eq($captureMethod->invoke(new PayPalGateway(), ['purchase_units' => [['payments' => ['captures' => [$completedCapture]]]]])['status'], 'successful', 'completed PayPal capture is successful');
 $pendingCapture = $completedCapture;
