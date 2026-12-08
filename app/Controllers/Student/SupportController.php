@@ -51,6 +51,9 @@ final class SupportController extends Controller
             $mediaIds = $uploads->store($files, (int) $user['id']);
             $data = $v->data();
             $data['deadline_at'] = $data['deadline_at'] ? Clock::localToUtc((string) $data['deadline_at']) : null;
+            if ($data['deadline_at'] !== null && $data['deadline_at'] <= Clock::nowUtc()) {
+                throw new RuntimeException('Choose a deadline in the future.');
+            }
             $request = (new SupportDeskService())->createRequest((int) $user['id'], $data, $mediaIds);
         } catch (RuntimeException $e) {
             (new SupportAttachmentService())->discard($mediaIds);
