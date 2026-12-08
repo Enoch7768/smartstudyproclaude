@@ -12,7 +12,7 @@
    - payment provider credentials
    - Configure DPO Pay pushPayments callback URL as `https://your-domain/payments/webhook/dpo` in the merchant account
    - leave `DEMO_PAYMENTS_ALLOWED` unset or `false`
-4. Make `storage/` writable by the web user (`chmod -R 750 storage`, owner = web user). `STORAGE_PATH` and `DB_PATH` must remain private; the application rejects public-web-root paths and unprotected project-root paths. The protected `storage/` directory has its own Apache deny rule.
+4. Make `storage/` writable by the web user (`chmod -R 750 storage`, owner = web user). This includes `database/`, `logs/`, `sessions/`, `uploads/`, `backups/`, `mail/` and `published-pages/`. `STORAGE_PATH` and `DB_PATH` must remain private; the application rejects public-web-root paths and unprotected project-root paths. The protected `storage/` directory has its own Apache deny rule.
 5. Static asset URLs include each file's modification time as a cache version. Apache serves versioned CSS, JavaScript, images, fonts and icons with a one-year immutable browser cache when `mod_headers` is available; deploy changed assets with the updated file so the version changes automatically.
 6. From SSH or the cPanel terminal, run:
    ```
@@ -21,7 +21,8 @@
    ```
    If you have no terminal, run the same files once through a temporary cron job, then remove it.
 7. Open `/admin/diagnostics` (as a developer account) and confirm every health check is green.
-8. Add a daily cron job for backups: `php /path/to/tools/backup.php --keep=14`. Also copy `storage/uploads` off the server regularly; the backup tool covers the database only.
+8. Ensure `public/assets/published-pages/` (or its parent `public/assets/`) is writable so the visual builder can publish versioned CSS. The developer diagnostics page checks this and the private HTML artifact directory.
+9. Add a daily cron job for backups: `php /path/to/tools/backup.php --keep=14`. Also copy `storage/uploads` off the server regularly; the backup tool covers the database only.
 9. Add a cron job every 15 minutes for learning and live-session reminders: `php /path/to/tools/send-reminders.php`. The script is CLI-only and records dispatch keys to prevent duplicate reminders.
 
 ## Production checklist
