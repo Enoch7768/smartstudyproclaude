@@ -73,7 +73,7 @@ final class PublishedPageService
                 if (!is_array($node)) continue;
                 $type = (string) ($node['type'] ?? '');
                 $props = (array) ($node['props'] ?? []);
-                if (in_array($type, ['product-grid', 'repeater', 'nav', 'form'], true)
+                if (in_array($type, ['product-grid', 'repeater', 'nav', 'form', 'site-actions', 'site-footer-info', 'site-copyright'], true)
                     || ($type === 'legacy-block' && (!empty($props['reusableId']) || in_array((string) ($props['blockType'] ?? ''), ['products', 'courses', 'contact'], true)))) {
                     return true;
                 }
