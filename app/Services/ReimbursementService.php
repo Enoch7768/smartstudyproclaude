@@ -79,7 +79,7 @@ final class ReimbursementService
             $db->update('reimbursements', $data, 'id = ?', [$id]);
             AuditService::admin('reimbursement.' . $to, 'reimbursement', $id, ['status' => $r['status']], ['status' => $to]);
             if ($to === 'completed') {
-                (new NotificationService())->notify((int) $r['user_id'], 'payment', 'Reimbursement completed', 'A reimbursement of ' . money((int) $r['amount_minor'], $r['currency']) . ' has been recorded for your order.', '/dashboard/orders', true);
+                (new NotificationService())->notify((int) $r['user_id'], 'payment', 'Reimbursement completed', 'A reimbursement of ' . money((int) $r['amount_minor'], $r['currency']) . ' has been recorded for your order.', '/dashboard/orders', true, 'reimbursement:' . $id . ':completed');
             }
         });
     }
