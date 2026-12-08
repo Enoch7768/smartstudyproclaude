@@ -21,8 +21,8 @@ T::contains($dev->body(), 'Slow and failed requests', 'developer diagnostics dis
 T::contains($dev->body(), 'Published page CSS output', 'diagnostics checks the public generated CSS directory');
 $reports = $dev->get('/admin/reports');
 T::eq($reports->status, 200, 'admin reports render without undefined report variables');
-T::contains($reports->body(), 'Sales by item', 'admin reports display the analytics service sales dataset');
-T::contains($reports->body(), 'Assessment performance', 'admin reports display assessment performance');
+T::contains($reports->body, 'Sales by item', 'admin reports display the analytics service sales dataset');
+T::contains($reports->body, 'Assessment performance', 'admin reports display assessment performance');
 T::contains($dev->body(), 'Storage: published-pages', 'diagnostics checks the private published HTML directory');
 T::contains($dev->body(), '/{slug}', 'developer can inspect the safe route template');
 T::lacks($dev->body(), 'private-query-value', 'diagnostics does not expose query values');
