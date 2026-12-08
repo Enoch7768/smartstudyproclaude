@@ -272,7 +272,12 @@ final class Auth
             return null;
         }
         $link = abs_url('/reset-password/' . $token);
-        app('mailer')->send($user['email'], 'Reset your ' . config('app.name') . ' password', "Hello {$user['name']},\n\nUse this link within 60 minutes to choose a new password:\n{$link}\n\nIf you did not ask for this, you can ignore this message.");
+        $sent = app('mailer')->send($user['email'], 'Reset your ' . config('app.name') . ' password', "Hello {$user['name']},\n\nUse this link within 60 minutes to choose a new password:\n{$link}\n\nIf you did not ask for this, you can ignore this message.");
+        if (!$sent) {
+            $this->db->run('UPDATE password_resets SET used_at = ? WHERE token_hash = ? AND used_at IS NULL', [Clock::nowUtc(), hash('sha256', $token)]);
+            Logger::warning('auth.password_reset_delivery_failed', 'Password reset email could not be delivered', ['user_id' => (int) $user['id']]);
+            return null;
+        }
         return $token;
     }
 
