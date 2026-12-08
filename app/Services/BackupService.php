@@ -189,6 +189,7 @@ final class BackupService
             }
             chmod($target . '/manifest.json', 0600);
             $this->assertDatabase($target . '/database/smartstudypro.sqlite');
+            $this->assertMediaFiles($target . '/database/smartstudypro.sqlite', $target);
             return ['path' => $target, 'files' => $verified['files'], 'bytes' => $verified['bytes']];
         } catch (Throwable $e) {
             $this->removeTree($target);
