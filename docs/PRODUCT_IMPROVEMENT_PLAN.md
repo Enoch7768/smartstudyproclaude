@@ -2,7 +2,7 @@
 
 **Created:** 9 December 2026  
 **Source baseline:** `78dacf4be4d092d475fbe6e9def5de3d93902bd1`  
-**Status:** Approved planning baseline; implementation not started
+**Status:** Phase A implementation in progress on `phase-a/production-reliability`; see `docs/PHASE_A_IMPLEMENTATION.md`.
 
 This plan prioritizes changes that improve student outcomes, protect revenue and data, reduce operational work, and make SmartStudyPro's promise of homework assistance and science-project innovation tangible. It preserves the existing PHP/SQLite architecture, SmartStudyPro branding, one-administrator model and current CMS.
 
@@ -17,6 +17,10 @@ This plan prioritizes changes that improve student outcomes, protect revenue and
 - Do not describe sandbox, browser or production checks as complete until actually run.
 
 ## Phase A — Transaction and recovery reliability
+
+### A1. Transactional notification outbox — implementation started
+
+The current implementation adds migration `029_create_notification_outbox.sql`, a CLI dispatcher (`tools/send-outbox.php`), bounded retry/backoff, worker leases, stable payment-order deduplication, and developer diagnostics counts. Authentication emails that require an immediate synchronous outcome remain on their existing path. Full acceptance depends on the Phase A CI run and deployment cron verification.
 
 ### A1. Transactional notification outbox
 
@@ -35,6 +39,10 @@ Persist email intent in the same database transaction as the business event. Dis
 - A worker crash after claim can be recovered after lease expiry.
 - Retry attempts are bounded and terminal failures are visible.
 - Existing email preference rules and mandatory transactional in-app notifications remain correct.
+
+### A2. Scheduled payment reconciliation — implementation started
+
+The current implementation adds migration `030_create_payment_reconciliation_locks.sql`, `PaymentService::reconcileStalePending()` and `tools/reconcile-payments.php`. The scheduled worker only selects stale PayPal/DPO payments, claims them with database-backed leases, applies a backoff to pending/error results and isolates per-payment exceptions. Manual administrator reconciliation remains available and uses the same lease mechanism.
 
 ### A2. Scheduled payment reconciliation
 
