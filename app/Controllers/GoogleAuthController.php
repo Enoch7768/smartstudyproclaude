@@ -59,7 +59,12 @@ final class GoogleAuthController extends Controller
             $guestKey = session()->get('cart_key');
             (new CartService())->mergeGuestCart(is_string($guestKey) ? $guestKey : null, (int) $result['user']['id']);
             AuditService::activity('auth.google_login', 'user', (int) $result['user']['id'], [], (int) $result['user']['id']);
-            return $this->redirect($result['user']['role'] === 'admin' ? '/admin' : '/dashboard');
+            $intended = session()->get('intended');
+            session()->forget('intended');
+            if ($result['user']['role'] === 'admin') {
+                return $this->redirect(is_string($intended) && str_starts_with($intended, '/admin') ? safe_next($intended) : '/admin');
+            }
+            return $this->redirect(safe_next(is_string($intended) ? $intended : '/dashboard'));
         } catch (Throwable $e) {
             \App\Core\Logger::warning('auth.google_failed', 'Google sign-in could not be completed', ['error' => $e->getMessage()]);
             flash('error', 'Google sign-in could not be completed. Please try again or use your email and password.');
