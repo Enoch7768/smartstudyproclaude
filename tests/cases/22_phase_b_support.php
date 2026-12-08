@@ -59,25 +59,28 @@ T::eq($admin->get('/admin/support')->status, 200, 'administrator can open the su
 
 T::group('Phase B: internal notes, student replies and status history');
 $svc = new SupportDeskService();
-$svc->reply((int) $requestWithFile['id'], $adminId, 'admin', 'Internal triage: check the exact syllabus level.', [], true);
-$svc->reply((int) $requestWithFile['id'], $adminId, 'admin', 'Thanks for sending the question. We will review the diagram and explain the forces step by step.');
+$admin->post('/admin/support/' . $requestWithFile['public_id'] . '/reply', ['body' => 'Internal triage: check the exact syllabus level.', 'visibility' => 'internal']);
+$admin->post('/admin/support/' . $requestWithFile['public_id'] . '/reply', ['body' => 'Thanks for sending the question. We will review the diagram and explain the forces step by step.', 'visibility' => 'student']);
 T::eq(count($svc->messages((int) $requestWithFile['id'])), 1, 'student message history excludes internal admin notes');
 T::eq(count($svc->messages((int) $requestWithFile['id'], true)), 2, 'admin history includes both public replies and internal notes');
 $studentHistory = $svc->history((int) $requestWithFile['id']);
 $adminHistory = $svc->history((int) $requestWithFile['id'], true);
 T::eq($studentHistory[0]['note'], null, 'student status history does not expose internal operator notes');
-$svc->setStatus($requestWithFile['public_id'], $adminId, 'needs_information', 'Please share the diagram from your assignment.');
+$admin->post('/admin/support/' . $requestWithFile['public_id'] . '/status', ['status' => 'needs_information', 'note' => 'Please share the diagram from your assignment.']);
 T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$requestWithFile['id']]), 'needs_information', 'administrator can request clarification');
 $client->post('/dashboard/support/' . $requestWithFile['public_id'] . '/reply', ['body' => 'I have attached the diagram and clarified the dimensions.']);
 T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$requestWithFile['id']]), 'submitted', 'student reply moves a clarification request back to the submitted queue');
 T::ok(count($adminHistory) >= 1, 'administrator status history includes audit context');
 
 T::group('Phase B: quote acceptance uses existing order and payment flow');
-$quoteId = $svc->createQuote($request['public_id'], $adminId, 25000, 'UGX', 'Research planning, experiment variables and a review session.');
+$admin->post('/admin/support/' . $request['public_id'] . '/quote', ['amount' => '25000', 'description' => 'Research planning, experiment variables and a review session.']);
+$quoteId = (int) db()->value('SELECT id FROM support_quotes WHERE request_id = ? ORDER BY id DESC LIMIT 1', [$request['id']]);
 $quote = db()->one('SELECT * FROM support_quotes WHERE id = ?', [$quoteId]);
 T::eq($quote['status'], 'sent', 'administrator quote is sent for student decision');
 T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$request['id']]), 'quoted', 'request status changes to quoted');
-$studentQuote = $svc->decideQuote($request['public_id'], $quoteId, $studentId, 'accept');
+$client->post('/dashboard/support/' . $request['public_id'] . '/quote/' . $quoteId, ['decision' => 'accept']);
+T::contains($client->loc(), '/dashboard/orders/', 'student quote acceptance redirects to the existing payment order');
+$studentQuote = db()->one('SELECT o.* FROM orders o JOIN support_quotes q ON q.order_id = o.id WHERE q.id = ?', [$quoteId]);
 T::eq($studentQuote['status'], 'awaiting_payment', 'accepted quote creates an ordinary payable order');
 T::eq(db()->value('SELECT status FROM support_quotes WHERE id = ?', [$quoteId]), 'accepted', 'quote records student acceptance');
 $item = db()->one('SELECT * FROM order_items WHERE order_id = ?', [$studentQuote['id']]);
@@ -124,8 +127,10 @@ $declineRequest = $svc->createRequest($studentId, [
     'title' => 'Plan a soil moisture project', 'description' => 'I would like help planning a simple soil moisture experiment with measurable results.',
     'deadline_at' => null,
 ]);
-$declineQuoteId = $svc->createQuote($declineRequest['public_id'], $adminId, 8000, 'UGX', 'Project planning consultation.');
-T::eq($svc->decideQuote($declineRequest['public_id'], $declineQuoteId, $studentId, 'decline'), null, 'student can decline a quote');
+$admin->post('/admin/support/' . $declineRequest['public_id'] . '/quote', ['amount' => '8000', 'description' => 'Project planning consultation.']);
+$declineQuoteId = (int) db()->value('SELECT id FROM support_quotes WHERE request_id = ? ORDER BY id DESC LIMIT 1', [$declineRequest['id']]);
+$client->post('/dashboard/support/' . $declineRequest['public_id'] . '/quote/' . $declineQuoteId, ['decision' => 'decline']);
+T::contains($client->loc(), '/dashboard/support/', 'student quote decline returns to the support conversation');
 T::eq(db()->value('SELECT status FROM support_quotes WHERE id = ?', [$declineQuoteId]), 'declined', 'decline decision is recorded');
 T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$declineRequest['id']]), 'submitted', 'declined quote returns the request to the queue');
 $internalPath = T::$tmp . '/internal-note.txt';
