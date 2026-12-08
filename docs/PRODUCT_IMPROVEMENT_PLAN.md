@@ -56,7 +56,9 @@ Add a CLI command for bounded batches of pending PayPal/DPO payments, with per-r
 - Long-pending payments and manual-review cases appear in diagnostics.
 - PayPal and DPO sandbox callback/reconciliation scenarios are documented and exercised before release.
 
-### A3. Complete backup and restore
+### A3. Complete backup and restore — implementation started
+
+The current implementation replaces the database-only backup script with verified backup sets containing a SQLite snapshot, private uploads, private published-page artifacts, a manifest and SHA-256 checksums. A staged restore command verifies and copies the set outside the application directory. The production restore rehearsal, off-site encrypted copy and custom-DB_PATH cutover checklist remain deployment gates.
 
 Define a backup set that includes a consistent SQLite snapshot, private uploaded files, a manifest, timestamps and checksums. Add a restore-to-new-location procedure and retention/off-site guidance.
 
