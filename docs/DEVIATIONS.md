@@ -53,6 +53,6 @@ The following production-foundation defects have been corrected on `main`:
 - The obsolete hard-coded browser-QA administrator seeder and duplicate storefront routes were removed.
 - The visual editor warns before navigating away with unsaved changes.
 
-The latest verified baseline at this update was 928 passing PHP assertions, with PHP lint, JavaScript syntax checks and fresh SQLite migrations green. This remains automated source-level verification; browser/device, accessibility, live-provider and production-host checks remain open.
+The latest verified baseline at this update was 937 passing PHP assertions, with PHP lint, JavaScript syntax checks and fresh SQLite migrations green. This remains automated source-level verification; browser/device, accessibility, live-provider and production-host checks remain open.
 
 The builder starter library now includes nine SmartStudyPro-focused sections, including live course/product collections, FAQ, contact and gallery layouts. The next CMS work is focused on a previewable, reversible content-migration workflow, stronger draft recovery/conflict handling and full visual composition of product/course detail templates. These remain outstanding and must not be described as Wix/Shopify parity.
