@@ -165,3 +165,12 @@ T::eq($logRecord['context']['api_key'] ?? null, '[redacted]', 'sensitive top-lev
 T::eq($logRecord['context']['profile']['password'] ?? null, '[redacted]', 'sensitive nested log context is redacted');
 T::ok(filesize($logPath) > $logBefore, 'structured log records are appended to the private daily log file');
 T::lacks(Logger::redactString('Bearer phase1-token-value'), 'phase1-token-value', 'bearer tokens are removed from free-form log messages');
+
+
+T::group('Phase 1 responses: consistent JSON errors and content types');
+$jsonRequest = Request::make('GET', '/api/missing', [], ['Accept' => 'application/json']);
+$jsonError = \\App\\Core\\ErrorHandler::page(404, 'Not found', null, $jsonRequest);
+T::eq($jsonError->status, 404, 'JSON error responses preserve the HTTP status');
+T::eq($jsonError->headers['Content-Type'] ?? '', 'application/json; charset=UTF-8', 'JSON error responses declare their content type');
+$jsonErrorBody = json_decode($jsonError->body, true);
+T::eq($jsonErrorBody['error']['code'] ?? null, 'HTTP_404', 'JSON errors use the stable HTTP error code');
