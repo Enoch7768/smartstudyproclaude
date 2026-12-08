@@ -56,8 +56,8 @@ foreach ($dynamicTypes as $index => $type) {
     $artifacts = PublishedPageService::write($pageId, 1, ['document' => $document]);
     $snapshot = ['document' => $document, 'published_artifacts' => $artifacts];
     T::eq(PublishedPageService::read($pageId, $snapshot), null, $type . ' is rendered per request instead of reusing visitor-sensitive HTML');
-    @unlink(BASE_PATH . '/storage/published-pages/' . $pageId . '/r1.html');
-    @rmdir(BASE_PATH . '/storage/published-pages/' . $pageId);
+    @unlink(config('storage.path') . '/published-pages/' . $pageId . '/r1.html');
+    @rmdir(config('storage.path') . '/published-pages/' . $pageId);
     @unlink(BASE_PATH . '/public/assets/published-pages/page-' . $pageId . '-r1.css');
 }
 
