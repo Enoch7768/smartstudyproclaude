@@ -84,6 +84,24 @@ try {
     $publicStorageRejected = true;
 }
 T::ok($publicStorageRejected, 'storage configuration rejects a directory inside the public web root');
+if (DIRECTORY_SEPARATOR === '/' && function_exists('symlink')) {
+    $storageLink = BASE_PATH . '/public/phase1-storage-link';
+    @unlink($storageLink);
+    $linkCreated = symlink(sys_get_temp_dir(), $storageLink);
+    T::ok($linkCreated, 'storage symlink regression fixture is created');
+    if ($linkCreated) {
+        Env::set('STORAGE_PATH', $storageLink);
+        Config::flush();
+        $symlinkStorageRejected = false;
+        try {
+            config('storage.path');
+        } catch (RuntimeException) {
+            $symlinkStorageRejected = true;
+        }
+        T::ok($symlinkStorageRejected, 'a public symlink cannot redirect private storage outside the public tree');
+        unlink($storageLink);
+    }
+}
 Env::set('STORAGE_PATH', BASE_PATH . '/private-storage');
 Config::flush();
 $projectStorageRejected = false;
