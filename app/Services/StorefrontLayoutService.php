@@ -62,8 +62,9 @@ final class StorefrontLayoutService
     public function saveCopy(array $input): void
     {
         $copy = [];
+        $current = $this->copy();
         foreach (['catalogue_heading' => 140, 'catalogue_intro' => 300, 'product_description_heading' => 100, 'product_related_heading' => 100, 'course_description_heading' => 100, 'course_outcomes_heading' => 100, 'course_requirements_heading' => 100, 'course_curriculum_heading' => 100, 'course_sessions_heading' => 100] as $key => $max) {
-            $value = trim((string) ($input[$key] ?? ''));
+            $value = trim((string) ($input[$key] ?? $current[$key] ?? ''));
             if ($value === '' || mb_strlen($value) > $max) throw new RuntimeException('Storefront copy is required and must fit its field limit.');
             $copy[$key] = $value;
         }
