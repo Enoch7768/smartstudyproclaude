@@ -86,3 +86,5 @@ The builder starter library now includes nine SmartStudyPro-focused sections, in
 
 
 - The storefront detail-template editor now exposes editable headings for product description/related resources and course overview/outcomes/requirements/curriculum/sessions. These copy values update in the unsaved live preview and are rendered by the public detail templates; purchase and enrollment controls remain system-owned. Older form submissions that omit the newer fields retain their existing/default copy rather than clearing it.
+
+- Conflict recovery now retains the draft's actual base revision independently of `localStorage`, so the recovery panel can still inspect and load the server version when browser storage is unavailable. Exported backups preserve the original base revision, and continued local edits do not rewrite that ancestry while the draft is blocked from saving.
