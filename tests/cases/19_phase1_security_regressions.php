@@ -40,9 +40,9 @@ $customNavigation = [
     ['label' => 'My Resources', 'url' => '/resources'],
     ['label' => 'Custom resource', 'url' => '/custom-resource'],
 ];
-\\App\\Services\\SettingsService::set('nav_main', $customNavigation);
-\\Database\\Seeds\\BaseSeeder::run();
-T::eq(\\App\\Services\\SettingsService::get('nav_main'), $customNavigation, 're-running provisioning preserves the complete administrator-managed navigation');
+\App\Services\SettingsService::set('nav_main', $customNavigation);
+\Database\Seeds\BaseSeeder::run();
+T::eq(\App\Services\SettingsService::get('nav_main'), $customNavigation, 're-running provisioning preserves the complete administrator-managed navigation');
 
 T::group('Phase 1 security regressions: expired course access in AI retrieval');
 T::fresh();
