@@ -87,6 +87,9 @@ final class Migrator
             @unlink($target);
             throw new RuntimeException('The pre-migration database backup is incomplete.');
         }
-        @chmod($target, 0600);
+        if (!chmod($target, 0600)) {
+            @unlink($target);
+            throw new RuntimeException('Unable to secure pre-migration backup file permissions.');
+        }
     }
 }
