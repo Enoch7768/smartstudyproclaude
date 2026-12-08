@@ -223,4 +223,11 @@ $last = (new NotificationOutboxService())->dispatch(1);
 T::eq($last['failed'], 1, 'fifth unsuccessful send is marked terminal');
 T::eq((int) db()->value('SELECT attempts FROM notification_outbox'), 5, 'outbox stops after five attempts');
 T::eq(db()->value('SELECT status FROM notification_outbox'), 'failed', 'terminal failure remains visible for operator action');
+$retryId = (int) db()->value('SELECT id FROM notification_outbox');
+T::ok((new NotificationOutboxService())->retryFailed($retryId), 'developer retry requeues a terminal failure');
+T::eq(db()->value('SELECT status FROM notification_outbox WHERE id = ?', [$retryId]), 'pending', 'manual retry resets the failed message to pending');
+T::eq((int) db()->value('SELECT attempts FROM notification_outbox WHERE id = ?', [$retryId]), 0, 'manual retry starts a fresh bounded attempt cycle');
+$fakeMailer->result = true;
+T::eq((new NotificationOutboxService())->dispatch(1)['sent'], 1, 'manually retried email can be delivered');
+
 Clock::$fixed = null;
