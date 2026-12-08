@@ -18,11 +18,9 @@ This plan prioritizes changes that improve student outcomes, protect revenue and
 
 ## Phase A — Transaction and recovery reliability
 
-### A1. Transactional notification outbox — implementation started
-
-The current implementation adds migration `029_create_notification_outbox.sql`, a CLI dispatcher (`tools/send-outbox.php`), bounded retry/backoff, worker leases, stable payment-order deduplication, and developer diagnostics counts. Authentication emails that require an immediate synchronous outcome remain on their existing path. Full acceptance depends on the Phase A CI run and deployment cron verification.
-
 ### A1. Transactional notification outbox
+
+**Implementation status:** Implemented on `phase-a/production-reliability`. Migration `029_create_notification_outbox.sql`, CLI dispatcher (`tools/send-outbox.php`), bounded retry/backoff, worker leases, stable payment-order deduplication and developer diagnostics counts are in place. Authentication emails that require an immediate synchronous outcome remain on their existing path. CI and deployment cron verification are tracked in `docs/PHASE_A_IMPLEMENTATION.md`.
 
 Persist email intent in the same database transaction as the business event. Dispatch after commit from a CLI job. Include:
 - Stable deduplication key and event payload schema.
@@ -40,11 +38,9 @@ Persist email intent in the same database transaction as the business event. Dis
 - Retry attempts are bounded and terminal failures are visible.
 - Existing email preference rules and mandatory transactional in-app notifications remain correct.
 
-### A2. Scheduled payment reconciliation — implementation started
-
-The current implementation adds migration `030_create_payment_reconciliation_locks.sql`, `PaymentService::reconcileStalePending()` and `tools/reconcile-payments.php`. The scheduled worker only selects stale PayPal/DPO payments, claims them with database-backed leases, applies a backoff to pending/error results and isolates per-payment exceptions. Manual administrator reconciliation remains available and uses the same lease mechanism.
-
 ### A2. Scheduled payment reconciliation
+
+**Implementation status:** Implemented on `phase-a/production-reliability`. Migration `030_create_payment_reconciliation_locks.sql`, `PaymentService::reconcileStalePending()` and `tools/reconcile-payments.php` are in place. The scheduled worker selects stale PayPal/DPO payments, claims them with database-backed leases, applies backoff to pending/error results and isolates per-payment exceptions. Manual administrator reconciliation remains available and uses the same lease mechanism.
 
 Add a CLI command for bounded batches of pending PayPal/DPO payments, with per-record isolation and safe logging.
 
@@ -56,11 +52,9 @@ Add a CLI command for bounded batches of pending PayPal/DPO payments, with per-r
 - Long-pending payments and manual-review cases appear in diagnostics.
 - PayPal and DPO sandbox callback/reconciliation scenarios are documented and exercised before release.
 
-### A3. Complete backup and restore — implementation started
+### A3. Complete backup and restore
 
-The current implementation replaces the database-only backup script with verified backup sets containing a SQLite snapshot, private uploads, private published-page artifacts, a manifest and SHA-256 checksums. A staged restore command verifies and copies the set outside the application directory. The production restore rehearsal, off-site encrypted copy and custom-DB_PATH cutover checklist remain deployment gates.
-
-Define a backup set that includes a consistent SQLite snapshot, private uploaded files, a manifest, timestamps and checksums. Add a restore-to-new-location procedure and retention/off-site guidance.
+**Implementation status:** Implemented on `phase-a/production-reliability`. The backup script now creates verified backup sets containing a SQLite snapshot, private uploads, private published-page artifacts, a manifest and SHA-256 checksums. A staged restore command verifies and copies the set outside the application directory. The production restore rehearsal, off-site encrypted copy and custom-`DB_PATH` cutover checklist remain deployment gates.
 
 **Acceptance criteria**
 - A backup is rejected if any required component is missing or checksum-invalid.
