@@ -72,9 +72,16 @@ T::eq(DocumentSchema::validate($imageFraming), [], 'image zoom and focal framing
 $imageFraming['nodes'][0]['props']['zoom'] = 3.1;
 T::ok(DocumentSchema::validate($imageFraming) !== [], 'image zoom is bounded to prevent extreme framing');
 $imageFraming['nodes'][0]['props']['zoom'] = 1.5;
+$imageFraming['nodes'][0]['props']['aspectRatio'] = '16 / 9';
+T::eq(DocumentSchema::validate($imageFraming), [], 'explicit landscape crop frame ratios are accepted');
+$invalidFrameRatio = $imageFraming;
+$invalidFrameRatio['nodes'][0]['props']['aspectRatio'] = '10 / 1';
+T::ok(DocumentSchema::validate($invalidFrameRatio) !== [], 'unsupported crop frame ratios are rejected');
 $imageFraming['nodes'][0]['props']['focalX'] = 101;
 T::ok(DocumentSchema::validate($imageFraming) !== [], 'image focal framing cannot exceed image bounds');
 
 $framedHtml = \App\Services\Builder\DocumentRenderer::render($imageFraming);
 T::contains($framedHtml, 'transform:scale(1.5)', 'published image output applies the selected crop zoom');
+T::contains($framedHtml, 'aspect-ratio:16 / 9', 'published image output uses the selected crop frame ratio');
+T::contains($framedHtml, 'width:100%;height:100%', 'cropped images fill the selected frame while respecting object fit');
 T::contains($framedHtml, 'object-position:100% 34%', 'renderer clamps invalid focal coordinates defensively');
