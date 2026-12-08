@@ -1,6 +1,6 @@
 <?php
 
-$path = App\\Core\\PrivatePath::resolve((string) env('DB_PATH', 'storage/database/smartstudypro.sqlite'), 'DB_PATH', true);
+$path = \\App\\Core\\PrivatePath::resolve((string) env('DB_PATH', 'storage/database/smartstudypro.sqlite'), 'DB_PATH', true);
 
 return [
     'path' => $path,
