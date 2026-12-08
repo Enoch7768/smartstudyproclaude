@@ -101,7 +101,7 @@ final class SupportDeskService
     public function attachmentForStudent(string $publicId, int $attachmentId, int $userId): ?array
     {
         return db()->one(
-            "SELECT a.*, m.* FROM support_attachments a
+            "SELECT a.*, m.*, r.id AS support_request_id FROM support_attachments a
              JOIN support_requests r ON r.id = a.request_id
              JOIN media_files m ON m.id = a.media_file_id
              WHERE r.public_id = ? AND r.user_id = ? AND a.id = ? AND a.visible_to_student = 1 AND m.visibility = 'private'",
