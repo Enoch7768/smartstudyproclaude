@@ -32,7 +32,7 @@ $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
 $now = Clock::nowUtc();
 $user = db()->one('SELECT id FROM users WHERE email = ?', [$email]);
 if ($user) {
-    db()->update('users', ['role' => 'admin', 'status' => 'active', 'password_hash' => $hash, 'updated_at' => $now], 'id = ?', [$user['id']]);
+    db()->update('users', ['role' => 'admin', 'status' => 'active', 'email_verified_at' => $now, 'password_hash' => $hash, 'updated_at' => $now], 'id = ?', [$user['id']]);
     echo "Existing account promoted to administrator and password reset.\n";
 } else {
     $id = db()->insert('users', ['public_id' => Str::publicId(), 'name' => $name, 'email' => $email, 'password_hash' => $hash, 'role' => 'admin', 'status' => 'active', 'email_verified_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
