@@ -101,7 +101,9 @@ $expiredRequest = $svc->createRequest($studentId, [
     'title' => 'Guidance with calculus revision', 'description' => 'I need help making a revision plan for differentiation and integration.',
     'deadline_at' => null,
 ]);
+Clock::$fixed = '2026-12-01 09:00:00';
 $expiredQuoteId = $svc->createQuote($expiredRequest['public_id'], $adminId, 10000, 'UGX', 'A short guided revision session.', '2026-12-01 10:00:00');
+Clock::$fixed = '2026-12-01 10:01:00';
 $expiredRejected = false;
 try {
     $svc->decideQuote($expiredRequest['public_id'], $expiredQuoteId, $studentId, 'accept');
@@ -110,6 +112,7 @@ try {
 }
 T::ok($expiredRejected, 'student cannot accept an expired quote');
 T::eq(db()->value('SELECT status FROM support_quotes WHERE id = ?', [$expiredQuoteId]), 'expired', 'expired quote state is committed before the error is shown');
+Clock::$fixed = null;
 $cancelRequest = $svc->createRequest($studentId, [
     'category' => 'homework_help', 'subject_area' => 'Chemistry', 'academic_level' => 'Senior 6',
     'title' => 'Help with organic chemistry mechanisms', 'description' => 'I need help understanding reaction mechanisms and how to identify the major product.',
