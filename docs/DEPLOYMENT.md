@@ -26,7 +26,7 @@
    If you have no terminal, run the same files once through a temporary cron job, then remove it.
 7. Open `/admin/diagnostics` (as a developer account) and confirm every health check is green.
 8. Ensure `public/assets/published-pages/` (or its parent `public/assets/`) is writable so the visual builder can publish versioned CSS. The developer diagnostics page checks this and the private HTML artifact directory.
-9. Add a daily cron job for backups: `php /path/to/tools/backup.php --keep=14`. Also copy `storage/uploads` off the server regularly; the backup tool covers the database only.
+9. Add a daily cron job for complete backup sets: `php /path/to/tools/backup.php --keep=14`. Each private backup directory contains a consistent SQLite snapshot, `storage/uploads`, `storage/published-pages` when present, a manifest and SHA-256 checksums. Verify a set with `php tools/backup.php --verify=/absolute/path/to/backup-set`. Copy completed backup directories to encrypted off-site storage; local retention alone is not disaster recovery.
 10. Add a cron job every 15 minutes for learning and live-session reminders: `php /path/to/tools/send-reminders.php`. The script is CLI-only and records dispatch keys to prevent duplicate reminders.
 11. Add a cron job every minute for transactional email delivery: `php /path/to/tools/send-outbox.php 25`. It claims a bounded batch, sends outside business transactions, retries temporary failures with backoff and records terminal failures. Monitor the outbox through developer diagnostics; do not expose this CLI script over HTTP.
 12. Add a cron job every five minutes for stale PayPal/DPO payment reconciliation: `php /path/to/tools/reconcile-payments.php 25 5`. It checks up to 25 payments at least five minutes old, uses database-backed leases to prevent overlapping workers from verifying the same payment concurrently, and backs off pending/error results. Provider credentials and webhook configuration must be tested before enabling this job.
@@ -42,7 +42,9 @@
   - PayPal webhook: `https://your-domain/payments/webhook/paypal`, set `PAYPAL_WEBHOOK_ID`
   - Subscribe the PayPal app to `CHECKOUT.ORDER.APPROVED`, `CHECKOUT.PAYMENT-APPROVAL.REVERSED`, `PAYMENT.CAPTURE.PENDING`, `PAYMENT.CAPTURE.COMPLETED`, and `PAYMENT.CAPTURE.DENIED` events.
 - [ ] A test purchase completed end to end with a small real amount, then reimbursed
-- [ ] Backup cron running and a restore tried once (copy a backup over `storage/database/smartstudypro.sqlite`)
+- [ ] Complete backup cron running; verify the manifest/checksums and copy backup sets to encrypted off-site storage
+- [ ] Restore rehearsal completed with `php tools/restore.php --source=/path/to/backup-set --target=/private/restore-stage` on a target outside the application directory; inspect SQLite integrity and uploaded files before any live cutover
+- [ ] Preserve `.env`, OAuth/payment/SMTP credentials and certificate-signing keys in a separate encrypted secrets backup; they are deliberately excluded from application backup sets
 - [ ] Reminder cron running every 15 minutes; verify a test session reminder and weekly learning reminder
 - [ ] Email outbox cron running every minute; verify a queued transactional email is sent and a failed attempt is retried
 - [ ] Payment reconciliation cron running every five minutes; verify stale pending PayPal/DPO sandbox payments and confirm diagnostics show no stuck worker leases
@@ -69,3 +71,10 @@ Google sign-in is shown on the login and registration pages only when both crede
 Email verification is required for password-created accounts and non-authoritative Google email domains. Links are single-use and expire after 24 hours. Configure production SMTP using `MAIL_DRIVER=smtp`, the host, port, username, password, encryption, and a verified `MAIL_FROM` sender. Authentication email messages use SmartStudyPro's navy-and-orange identity, logo, custom copy, responsive HTML, and a plain-text alternative.
 
 After deploying, run the normal migration command (`php tools/migrate.php`) and verify the exact callback URL in Google Cloud Console. A Google OAuth consent screen may need to be published or the test account added while the project remains in testing.
+
+
+## Backup and restore details
+
+`tools/backup.php` creates a directory backup set rather than a single SQLite file. It uses SQLite `VACUUM INTO`, checks database integrity and foreign keys, copies private uploads and private published-page artifacts, verifies that every media row in the database snapshot has its corresponding uploaded file, and writes a manifest with sizes and SHA-256 checksums. The set is finalized only after verification. Retention removes older completed backup-set directories; it does not prune partial workspaces.
+
+`tools/restore.php` verifies the manifest, inventory, checksums and SQLite integrity before staging a copy into a new directory outside the application directory. It never overwrites the live database or storage. Review the staged database and files, then perform a controlled maintenance-window cutover: preserve the current live state, copy the staged uploads/artifacts to the configured `STORAGE_PATH`, and install the staged database at the configured `DB_PATH`. If `DB_PATH` is custom, use that configured path rather than assuming the default. The restore set does not contain `.env`, provider credentials, certificate-signing keys, logs, sessions, mail logs or public assets; keep secrets in a separate encrypted backup and redeploy public assets from the verified application release.
