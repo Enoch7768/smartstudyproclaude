@@ -30,6 +30,20 @@ make_user('out@example.com', 'Outsider');
 $course = make_course('Biology 101', 'app', 0, 'UGX', 'published', 3);
 $slug = db()->value('SELECT slug FROM courses WHERE id = ?', [$course]);
 $eid = enrol_user($uid, $course);
+$expiredCourse = make_course('Expired progress course', 'app', 0, 'UGX', 'published', 1);
+$expiredEnrollment = enrol_user($uid, $expiredCourse);
+$expiredLesson = (int) db()->value("SELECT l.id FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? LIMIT 1", [$expiredCourse]);
+db()->update('enrollments', ['expires_at' => Clock::plusMinutes(-1)], 'id = ?', [$expiredEnrollment]);
+$expiredCompletion = (new LearningService())->completeLesson($expiredEnrollment, $expiredLesson);
+T::eq($expiredCompletion['ok'], false, 'expired enrollments cannot complete lessons through the learning service');
+$expiredStartBlocked = false;
+try {
+    (new LearningService())->start($expiredEnrollment, $expiredLesson);
+} catch (RuntimeException) {
+    $expiredStartBlocked = true;
+}
+T::ok($expiredStartBlocked, 'expired enrollments cannot start lessons through the learning service');
+T::eq((int) db()->value('SELECT COUNT(*) FROM lesson_progress WHERE enrollment_id = ?', [$expiredEnrollment]), 0, 'expired enrollment actions do not write lesson progress');
 $c = new Client();
 $c->login('stu@example.com');
 $out = new Client();
