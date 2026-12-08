@@ -57,7 +57,7 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 | Visual editor had no unsaved-change navigation warning | P1 reliability | Fixed: browser warning added while changes remain unsaved |
 | Duplicate storefront route registrations | P2 maintainability | Fixed: duplicate GET/POST registrations removed |
 | Static asset helper accepted parent-directory paths and versioned resources lacked an immutable browser cache policy | P1 security/performance | Fixed: traversal is rejected, cache versions resolve only inside `public/assets`, and Apache caches versioned assets for one year when `mod_headers` is enabled |
-| Configurable storage root could be placed inside the public document root | P0 privacy | Fixed: storage configuration resolves existing ancestors and rejects paths inside `public/` |
+| Configurable storage root could be placed inside the public document root or an unprotected project-root folder | P0 privacy | Fixed: storage configuration resolves existing ancestors, rejects `public/`, and permits only the protected `storage/` subtree within the project root |
 | Main branch protection is disabled | P2 operations | Open; repository metadata reported `protected: false` |
 | Shared page head loads several stylesheets and Google Fonts globally | P2 performance | Open |
 
@@ -65,15 +65,15 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 
 Latest successful main-branch CI run:
 
-- Run: [48082528337](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48082528337)
-- Commit: `49019a005feb8d3ea968fd81da34ca54d06e791c`
+- Run: [48083065328](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48083065328)
+- Commit: `4df76ee136107faf863cde3e485089baf68aea84`
 - Result: **success**
-- Automated PHP suite: **950 passed, 0 failed**
+- Automated PHP suite: **951 passed, 0 failed**
 - PHP syntax lint: passed
 - JavaScript syntax checks: passed
 - Fresh SQLite migrations/provisioning: passed
 
-Regression coverage includes published-page cache behavior, AI enrollment expiry, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding, SQLite recovery after a failed commit, asset traversal protection, immutable static caching rules and private storage root enforcement.
+Regression coverage includes published-page cache behavior, AI enrollment expiry, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding, SQLite recovery after a failed commit, asset traversal protection, immutable static caching rules and private storage root enforcement, including rejection of unprotected project-root directories.
 
 ## 6. Verification limits
 
