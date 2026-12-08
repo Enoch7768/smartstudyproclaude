@@ -65,7 +65,7 @@ T::contains($static['html'] ?? '', 'Learning that moves you forward', 'static HT
 T::contains($public->body, 'assets/published-pages/page-' . $pageId . '-r1.css', 'public page links its compiled stylesheet');
 T::contains($public->body, 'application/ld+json', 'published page includes JSON-LD structured data');
 T::contains($public->body, 'og:description', 'published page includes social sharing metadata');
-T::ok(is_file(BASE_PATH . '/storage/published-pages/' . $pageId . '/r1.html'), 'published HTML is stored outside the public web root');
+T::ok(is_file(config('storage.path') . '/published-pages/' . $pageId . '/r1.html'), 'published HTML is stored outside the public web root');
 T::ok(is_file(BASE_PATH . '/public/assets/published-pages/page-' . $pageId . '-r1.css'), 'compiled CSS is stored as a versioned public asset');
 $sitemap = $admin->get('/sitemap.xml');
 T::eq($sitemap->status, 200, 'sitemap endpoint responds successfully');
@@ -89,10 +89,10 @@ $builderRestore = $admin->post('/admin/builder/pages/' . $pageId . '/restore/1',
 T::eq($builderRestore->status, 200, 'visual editor can restore an earlier saved document version');
 T::eq(json_decode($builderRestore->body, true)['revision'], 4, 'restoring an editor version creates a new revision without rewriting history');
 T::eq((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE page_id = ?', [$pageId]), $beforeCount, 'restoring a visual document preserves its original legacy CMS records');
-@unlink(BASE_PATH . '/storage/published-pages/' . $pageId . '/r2.html');
+@unlink(config('storage.path') . '/published-pages/' . $pageId . '/r2.html');
 @unlink(BASE_PATH . '/public/assets/published-pages/page-' . $pageId . '-r2.css');
-@unlink(BASE_PATH . '/storage/published-pages/' . $pageId . '/r1.html');
-@rmdir(BASE_PATH . '/storage/published-pages/' . $pageId);
+@unlink(config('storage.path') . '/published-pages/' . $pageId . '/r1.html');
+@rmdir(config('storage.path') . '/published-pages/' . $pageId);
 @unlink(BASE_PATH . '/public/assets/published-pages/page-' . $pageId . '-r1.css');
 @rmdir(BASE_PATH . '/public/assets/published-pages');
 
@@ -139,8 +139,8 @@ $compiledCss = (string) file_get_contents(BASE_PATH . '/public/assets/published-
 T::contains($compiledCss, '@media (max-width:1024px)', 'compiled page CSS contains tablet breakpoint rules');
 T::contains($compiledCss, '@media (max-width:640px)', 'compiled page CSS contains mobile breakpoint rules');
 T::ok(is_file(BASE_PATH . '/public/assets/published-pages/page-' . $emptyPage . '-r1.css'), 'responsive CSS is persisted as its own page asset');
-@unlink(BASE_PATH . '/storage/published-pages/' . $emptyPage . '/r1.html');
-@rmdir(BASE_PATH . '/storage/published-pages/' . $emptyPage);
+@unlink(config('storage.path') . '/published-pages/' . $emptyPage . '/r1.html');
+@rmdir(config('storage.path') . '/published-pages/' . $emptyPage);
 @unlink(BASE_PATH . '/public/assets/published-pages/page-' . $emptyPage . '-r1.css');
 @rmdir(BASE_PATH . '/public/assets/published-pages');
 
