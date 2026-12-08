@@ -67,7 +67,7 @@ The CLI worker runs bounded batches of stale PayPal/DPO payments with per-record
 
 Build a student-facing support request workflow around the company's homework assistance and science-project support offer.
 
-**Implementation status:** Core workflow implemented and branch CI green; production verification gates remain. See `docs/PHASE_B_IMPLEMENTATION.md`.
+**Implementation status:** Core workflow implemented and merged into `main`; post-merge CI passed. Production verification gates remain. See `docs/PHASE_B_IMPLEMENTATION.md`.
 
 Core entities: request, category, attachment, message, status history and optional quote/order reference.
 
