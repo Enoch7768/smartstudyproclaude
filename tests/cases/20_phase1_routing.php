@@ -47,3 +47,25 @@ $transactionDb->transaction(static function (App\Core\Database $db): void {
     $db->execute('INSERT INTO phase1_children (parent_id) VALUES (?)', [1]);
 });
 T::eq((int) $transactionDb->value('SELECT COUNT(*) FROM phase1_children'), 1, 'a new transaction succeeds after a failed commit');
+
+
+T::group('Phase 1 asset delivery: cache-busted paths stay within the public asset root');
+$logoAsset = asset('images/smartstudypro-logo.png');
+T::ok(str_starts_with($logoAsset, '/assets/images/smartstudypro-logo.png?v='), 'known public assets receive a file-versioned URL');
+$unsafeAssetRejected = false;
+try {
+    asset('../.env');
+} catch (InvalidArgumentException) {
+    $unsafeAssetRejected = true;
+}
+T::ok($unsafeAssetRejected, 'parent-directory asset paths are rejected');
+$encodedUnsafeAssetRejected = false;
+try {
+    asset('%2e%2e%2f.env');
+} catch (InvalidArgumentException) {
+    $encodedUnsafeAssetRejected = true;
+}
+T::ok($encodedUnsafeAssetRejected, 'percent-encoded traversal paths are rejected');
+$assetHtaccess = file_get_contents(BASE_PATH . '/public/.htaccess');
+T::contains($assetHtaccess, 'max-age=31536000, immutable', 'Apache caches file-versioned static assets for one year');
+T::contains($assetHtaccess, 'X-Content-Type-Options "nosniff"', 'Apache static asset responses disable MIME sniffing');
