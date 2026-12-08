@@ -28,6 +28,7 @@
 8. Ensure `public/assets/published-pages/` (or its parent `public/assets/`) is writable so the visual builder can publish versioned CSS. The developer diagnostics page checks this and the private HTML artifact directory.
 9. Add a daily cron job for backups: `php /path/to/tools/backup.php --keep=14`. Also copy `storage/uploads` off the server regularly; the backup tool covers the database only.
 10. Add a cron job every 15 minutes for learning and live-session reminders: `php /path/to/tools/send-reminders.php`. The script is CLI-only and records dispatch keys to prevent duplicate reminders.
+11. Add a cron job every minute for transactional email delivery: `php /path/to/tools/send-outbox.php 25`. It claims a bounded batch, sends outside business transactions, retries temporary failures with backoff and records terminal failures. Monitor the outbox through the database/diagnostics; do not expose this CLI script over HTTP.
 
 ## Production checklist
 
@@ -42,6 +43,7 @@
 - [ ] A test purchase completed end to end with a small real amount, then reimbursed
 - [ ] Backup cron running and a restore tried once (copy a backup over `storage/database/smartstudypro.sqlite`)
 - [ ] Reminder cron running every 15 minutes; verify a test session reminder and weekly learning reminder
+- [ ] Email outbox cron running every minute; verify a queued transactional email is sent and a failed attempt is retried
 - [ ] SMTP reset email delivered to a real mailbox and the reset link successfully changes the password
 - [ ] Contact email in Settings is monitored
 
