@@ -159,6 +159,13 @@ T::ok($descriptionPosition !== false && $galleryPosition !== false && $purchaseP
 T::ok($descriptionPosition < $galleryPosition && $galleryPosition < $purchasePosition && $purchasePosition < $relatedPosition, 'product detail sections follow the configured order');
 T::contains($productPageHtml, 'Companion Notes', 'related products are selected from the same subject');
 T::contains($productPageHtml, 'More study resources', 'product detail page renders the editable related-resources heading');
+$storefrontCopy['course_description_heading'] = 'Course details that matter';
+$storefrontLayouts->saveCopy($storefrontCopy);
+$courseLayoutId = make_course('Editable course detail', 'app', 12000);
+$courseLayoutSlug = (string) db()->value('SELECT slug FROM courses WHERE id = ?', [$courseLayoutId]);
+$courseLayoutClient = new Client();
+$courseLayoutClient->get('/courses/' . $courseLayoutSlug);
+T::contains($courseLayoutClient->body(), 'Course details that matter', 'course detail page renders the editable course overview heading');
 T::contains($productPageHtml, 'Add to cart', 'custom storefront layout retains the working purchase action');
 $purchaseLocked = false;
 try {
