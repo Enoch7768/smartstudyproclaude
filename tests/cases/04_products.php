@@ -144,6 +144,9 @@ $relatedLayoutId = make_product('Companion Notes', 'physical', ['standard' => 12
 db()->update('products', ['status' => 'published', 'category' => 'Study Guides'], 'id = ?', [$relatedLayoutId]);
 db()->update('products', ['category' => 'Study Guides'], 'id = ?', [$productLayoutId]);
 $storefrontLayouts = new StorefrontLayoutService();
+$storefrontCopy = $storefrontLayouts->copy();
+$storefrontCopy['product_related_heading'] = 'More study resources';
+$storefrontLayouts->saveCopy($storefrontCopy);
 $storefrontLayouts->save('product', ['description', 'gallery', 'purchase', 'related'], ['description', 'gallery', 'purchase', 'related']);
 $storefrontClient = new Client();
 $storefrontClient->get('/products/' . $productLayoutSlug);
@@ -155,6 +158,7 @@ $relatedPosition = strpos($productPageHtml, 'ssp-product-related');
 T::ok($descriptionPosition !== false && $galleryPosition !== false && $purchasePosition !== false && $relatedPosition !== false, 'product template renders its configured commerce sections');
 T::ok($descriptionPosition < $galleryPosition && $galleryPosition < $purchasePosition && $purchasePosition < $relatedPosition, 'product detail sections follow the configured order');
 T::contains($productPageHtml, 'Companion Notes', 'related products are selected from the same subject');
+T::contains($productPageHtml, 'More study resources', 'product detail page renders the editable related-resources heading');
 T::contains($productPageHtml, 'Add to cart', 'custom storefront layout retains the working purchase action');
 $purchaseLocked = false;
 try {
