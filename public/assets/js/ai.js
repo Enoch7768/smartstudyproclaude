@@ -2,6 +2,11 @@
   'use strict';
   var form = document.getElementById('chat-form');
   if (!form) return;
+  document.querySelectorAll('form[data-confirm-submit]').forEach(function (confirmForm) {
+    confirmForm.addEventListener('submit', function (event) {
+      if (!window.confirm(confirmForm.getAttribute('data-confirm-submit') || 'Are you sure?')) event.preventDefault();
+    });
+  });
   var log = document.getElementById('chat-log');
   var input = document.getElementById('chat-input');
   var send = document.getElementById('chat-send');
