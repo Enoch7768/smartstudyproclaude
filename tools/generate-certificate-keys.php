@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
 if (!function_exists('sodium_crypto_sign_keypair')) {
     fwrite(STDERR, "PHP Sodium is required to generate certificate signing keys.\n");
     exit(1);
