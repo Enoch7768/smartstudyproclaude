@@ -91,8 +91,8 @@ The CMS browser-acceptance workflow remains intentionally retired. The visual bu
 
 This update supersedes the older verification counts and baseline commit recorded in earlier sections.
 
-- Current verified main commit at this checkpoint: `73a50ccecbd825d089d88bfe2a5c93897ef187ad`.
-- CI run: [48098840870](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48098840870).
+- Current verified main commit at this checkpoint: `98c418865b020bd14ba3a46ce9d89b0634c6fac8`.
+- CI run: [48099697300](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48098840870).
 - Result: **1030 passed, 0 failed**; PHP lint, JavaScript syntax checks, fresh SQLite migrations and built-in-server HTTP smoke checks passed.
 
 Phase 1 fixes included:
@@ -108,6 +108,7 @@ Phase 1 fixes included:
 - Stale-order cleanup accounts for recent payment initialization so an in-flight provider request is not expired prematurely.
 - Database migrations require a valid private pre-migration backup, and scheduled maintenance prunes expired rate-limit and authentication-token records.
 - Admin reporting renders sales, payment, enrolment, fulfilment and assessment datasets; CSV export and course filters use the supported query contract.
+- Assessment time limits and grace windows use the same UTC application clock.
 - The AI endpoint now distinguishes expected validation/rate/provider errors from unexpected internal failures, which are logged and returned as generic HTTP 500 responses.
 
 These are source-level fixes with automated regression coverage. They do not establish real browser acceptance, accessibility conformance, live-provider operation or production deployment readiness. The retired CMS browser-acceptance suite remains retired.
