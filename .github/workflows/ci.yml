@@ -32,6 +32,8 @@ jobs:
           done
           test "$ready" = "1"
           grep -q '"status":"ok"' /tmp/smartstudypro-health.json
+          curl -fsS http://127.0.0.1:8080/about > /tmp/smartstudypro-about.html
+          curl -fsS http://127.0.0.1:8080/courses > /dev/null
           curl -fsS http://127.0.0.1:8080/assets/css/app.css > /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/route-that-does-not-exist)" = "404"
       - name: Test suite
