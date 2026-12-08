@@ -1,6 +1,6 @@
 <span class="eyebrow">Start learning</span>
 <h1 style="font-size:2rem">Create your account</h1>
-<?php if ((new \\App\\Integrations\\GoogleOAuth())->configured()): ?>
+<?php if ((new \App\Integrations\GoogleOAuth())->configured()): ?>
 <a class="ssp-google-button" href="/auth/google"><span class="ssp-google-mark" aria-hidden="true">G</span><span>Continue with Google</span></a>
 <div class="ssp-auth-divider"><span>or use your email</span></div>
 <?php endif; ?>
