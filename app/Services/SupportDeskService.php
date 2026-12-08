@@ -284,6 +284,7 @@ final class SupportDeskService
             if ($decision === 'decline') {
                 $db->update('support_quotes', ['status' => 'declined', 'updated_at' => Clock::nowUtc()], 'id = ?', [$quoteId]);
                 $this->changeStatusWithin($db, $request, 'submitted', $userId, 'Student declined the quote');
+                AuditService::activity('support.quote_declined', 'support_quote', $quoteId, [], $userId);
                 $adminId = $db->value("SELECT id FROM users WHERE role = 'admin' AND status = 'active' LIMIT 1");
                 if ($adminId) {
                     (new NotificationService())->notify((int) $adminId, 'support', 'Student declined a quote', $request['title'], '/admin/support/' . $publicId, true, 'support-quote-declined:' . $quoteId);
