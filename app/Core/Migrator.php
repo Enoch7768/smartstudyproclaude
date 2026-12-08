@@ -71,7 +71,7 @@ final class Migrator
     private function backup(): void
     {
         $path = $this->db->path();
-        if ($this->backupDir === null || !is_file($path) || filesize($path) === 0 || $this->applied() === []) {
+        if ($this->backupDir === null || !is_file($path) || filesize($path) === 0) {
             return;
         }
         if (!is_dir($this->backupDir) && !mkdir($this->backupDir, 0750, true) && !is_dir($this->backupDir)) {
