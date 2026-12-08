@@ -28,6 +28,14 @@ try {
 }
 T::ok($systemDeleteBlocked, 'system header and footer pages cannot be deleted through the page service');
 T::ok((new App\Services\PageService())->find($systemPageId) !== null, 'blocked system page deletion preserves the global section');
+$systemMetaBlocked = false;
+try {
+    (new App\Services\PageService())->updateMeta($systemPageId, ['title' => 'Changed header', 'slug' => 'changed-header']);
+} catch (RuntimeException) {
+    $systemMetaBlocked = true;
+}
+T::ok($systemMetaBlocked, 'system page metadata cannot be changed through legacy page management');
+T::eq(db()->value('SELECT slug FROM pages WHERE id = ?', [$systemPageId]), '__site_header', 'global section identity remains stable');
 
 T::group('Phase 1 security regressions: visitor-specific published output');
 T::fresh();
