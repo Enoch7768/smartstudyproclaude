@@ -91,9 +91,9 @@ The CMS browser-acceptance workflow remains intentionally retired. The visual bu
 
 This update supersedes the older verification counts and baseline commit recorded in earlier sections.
 
-- Current verified main commit at this checkpoint: `227203a0c4c4a400d7fc4a4944a51d1cd7bc9c39`.
-- CI run: [48068271344](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48068271344).
-- Result: **922 passed, 0 failed**; PHP lint, JavaScript syntax checks and fresh SQLite migrations passed.
+- Current verified main commit at this checkpoint: `af1121681aae1d068e86d00045805b1994107c1e`.
+- CI run: [48070244972](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48068271344).
+- Result: **928 passed, 0 failed**; PHP lint, JavaScript syntax checks and fresh SQLite migrations passed.
 
 Phase 1 fixes included:
 - Visitor-dependent builder header actions, footer settings and copyright output no longer use shared static published-page artifacts.
@@ -101,6 +101,7 @@ Phase 1 fixes included:
 - AI lesson retrieval and selected-course context enforce enrollment expiry.
 - Expired enrollments are hidden from student course and assessment listings.
 - Provisioning no longer replaces the administrator's entire main navigation based on a single legacy label.
+- Provisioning no longer rewrites existing legacy About/home pages or deletes the Learning formats page automatically; obsolete mutation helpers were removed. Existing content now requires an explicit migration.
 - The visual editor warns before navigation with unsaved changes.
 
 These are source-level fixes with automated regression coverage. They do not establish real browser acceptance, accessibility conformance, live-provider operation or production deployment readiness. The retired CMS browser-acceptance suite remains retired.
