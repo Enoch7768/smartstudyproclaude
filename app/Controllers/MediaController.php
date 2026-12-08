@@ -16,7 +16,7 @@ final class MediaController extends Controller
     {
         $svc = new MediaService();
         $media = $svc->findByPublicId($publicId);
-        if (!$media || $media['visibility'] !== 'public' || $media['media_category'] !== 'images') {
+        if (!$media || $media['visibility'] !== 'public' || !in_array($media['media_category'], ['images', 'videos'], true)) {
             $this->notFound();
         }
         try {
