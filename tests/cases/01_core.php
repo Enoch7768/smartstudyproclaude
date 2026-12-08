@@ -39,6 +39,19 @@ T::ok(!$errors, 'block registry accepts internal link');
 T::ok(isset($errors['_type']), 'unknown block type rejected');
 
 T::fresh();
+$blockedBackupDir = T::$tmp . '/backup-path-blocked';
+file_put_contents($blockedBackupDir, 'not a directory');
+$migrationDir = T::$tmp . '/pending-migrations';
+mkdir($migrationDir, 0750, true);
+file_put_contents($migrationDir . '/999_backup_guard.sql', 'CREATE TABLE migration_must_not_run (id INTEGER PRIMARY KEY);');
+$migrationBlocked = false;
+try {
+    (new App\Core\Migrator(db(), $migrationDir, $blockedBackupDir))->run();
+} catch (RuntimeException) {
+    $migrationBlocked = true;
+}
+T::ok($migrationBlocked, 'a migration is blocked when its pre-migration backup cannot be created');
+T::eq(db()->value("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'migration_must_not_run'"), null, 'a failed backup never allows schema changes to proceed');
 T::lacks(App\Services\Builder\DocumentRenderer::render($unsafeBuilderUrl), 'href="/\\evil.example"', 'public renderer never emits a browser-normalized external link');
 $checkbox = form_field('agree', '<img src=x onerror=alert(1)>', ['type' => 'checkbox']);
 T::lacks($checkbox, '<img', 'checkbox labels escape untrusted HTML');
