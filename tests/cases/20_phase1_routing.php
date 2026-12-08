@@ -114,3 +114,30 @@ T::ok($projectStorageRejected, 'storage configuration rejects unprotected direct
 Env::set('STORAGE_PATH', (string) $previousStoragePath);
 Config::flush();
 T::ok(!str_starts_with((string) config('storage.path'), realpath(BASE_PATH . '/public') . DIRECTORY_SEPARATOR), 'the configured storage directory resolves outside the public web root');
+
+
+T::group('Phase 1 database configuration: SQLite files remain private');
+$previousDatabasePath = Env::get('DB_PATH', 'storage/database/smartstudypro.sqlite');
+Env::set('DB_PATH', BASE_PATH . '/public/phase1-database.sqlite');
+Config::flush();
+$publicDatabaseRejected = false;
+try {
+    config('database.path');
+} catch (RuntimeException) {
+    $publicDatabaseRejected = true;
+}
+T::ok($publicDatabaseRejected, 'database configuration rejects a SQLite file inside the public web root');
+Env::set('DB_PATH', BASE_PATH . '/database-private.sqlite');
+Config::flush();
+$projectDatabaseRejected = false;
+try {
+    config('database.path');
+} catch (RuntimeException) {
+    $projectDatabaseRejected = true;
+}
+T::ok($projectDatabaseRejected, 'database configuration rejects unprotected files inside the project root');
+Env::set('DB_PATH', ':memory:');
+Config::flush();
+T::eq(config('database.path'), ':memory:', 'the explicit in-memory database option remains supported for tests');
+Env::set('DB_PATH', (string) $previousDatabasePath);
+Config::flush();
