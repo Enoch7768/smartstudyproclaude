@@ -91,9 +91,9 @@ The CMS browser-acceptance workflow remains intentionally retired. The visual bu
 
 This update supersedes the older verification counts and baseline commit recorded in earlier sections.
 
-- Current verified main commit at this checkpoint: `af1121681aae1d068e86d00045805b1994107c1e`.
-- CI run: [48070244972](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48068271344).
-- Result: **928 passed, 0 failed**; PHP lint, JavaScript syntax checks and fresh SQLite migrations passed.
+- Current verified main commit at this checkpoint: `b29783e74b9cd074f98485e12cb8db0a1829e62e`.
+- CI run: [48071084048](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48068271344).
+- Result: **937 passed, 0 failed**; PHP lint, JavaScript syntax checks and fresh SQLite migrations passed.
 
 Phase 1 fixes included:
 - Visitor-dependent builder header actions, footer settings and copyright output no longer use shared static published-page artifacts.
