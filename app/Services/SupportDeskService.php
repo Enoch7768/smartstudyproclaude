@@ -241,7 +241,7 @@ final class SupportDeskService
 
     public function createQuote(string $publicId, int $adminId, int $amountMinor, string $currency, string $description, ?string $expiresAt = null): int
     {
-        if ($amountMinor < 1 || !preg_match('/^[A-Z]{3}$/', strtoupper($currency)) || trim($description) === '' || mb_strlen($description) > 1000) {
+        if ($amountMinor < 1 || !preg_match('/^[A-Z]{3}$/', strtoupper($currency)) || trim($description) === '' || mb_strlen($description) > 1000 || ($expiresAt !== null && $expiresAt <= Clock::nowUtc())) {
             throw new RuntimeException('Enter a valid quote amount, currency and description.');
         }
         return db()->transaction(function (Database $db) use ($publicId, $adminId, $amountMinor, $currency, $description, $expiresAt): int {
