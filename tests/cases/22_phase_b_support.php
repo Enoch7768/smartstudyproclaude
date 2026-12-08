@@ -64,6 +64,10 @@ $admin->post('/admin/support/' . $requestWithFile['public_id'] . '/reply', ['bod
 $admin->post('/admin/support/' . $requestWithFile['public_id'] . '/reply', ['body' => 'Thanks for sending the question. We will review the diagram and explain the forces step by step.', 'visibility' => 'student']);
 T::eq(count($svc->messages((int) $requestWithFile['id'])), 1, 'student message history excludes internal admin notes');
 T::eq(count($svc->messages((int) $requestWithFile['id'], true)), 2, 'admin history includes both public replies and internal notes');
+$studentThread = $client->get('/dashboard/support/' . $requestWithFile['public_id']);
+$adminThread = $admin->get('/admin/support/' . $requestWithFile['public_id']);
+T::lacks($studentThread->body, 'Internal triage: check the exact syllabus level.', 'student request page never renders internal admin notes');
+T::contains($adminThread->body, 'Internal triage: check the exact syllabus level.', 'administrator request page renders internal notes');
 $studentHistory = $svc->history((int) $requestWithFile['id']);
 $adminHistory = $svc->history((int) $requestWithFile['id'], true);
 T::eq($studentHistory[0]['note'], null, 'student status history does not expose internal operator notes');
@@ -147,6 +151,7 @@ T::eq(count($svc->attachments((int) $declineRequest['id'])), 0, 'student attachm
 T::eq($svc->attachmentForStudent($declineRequest['public_id'], (int) $internalAttachment['id'], $studentId), null, 'student cannot fetch an internal-only attachment by its ID');
 T::eq($client->get('/dashboard/support/' . $declineRequest['public_id'] . '/attachments/' . $internalAttachment['id'])->status, 404, 'student attachment download route blocks internal-only files');
 T::eq(count($svc->attachments((int) $declineRequest['id'], true)), 1, 'administrator can see internal attachments');
+T::eq($admin->get('/admin/support/' . $declineRequest['public_id'] . '/attachments/' . $internalAttachment['id'])->status, 200, 'administrator can download internal-only attachments');
 
 T::group('Phase B: support upload limits and archive rejection');
 $uploadSvc = new App\Services\SupportAttachmentService();
