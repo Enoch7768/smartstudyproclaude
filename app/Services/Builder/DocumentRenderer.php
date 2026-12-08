@@ -98,9 +98,11 @@ final class DocumentRenderer
                 $focalX = max(0, min(100, (float) ($props['focalX'] ?? $legacyX)));
                 $focalY = max(0, min(100, (float) ($props['focalY'] ?? $legacyY)));
                 $zoom = max(1, min(3, (float) ($props['zoom'] ?? 1)));
-                $frameStyle = $zoom > 1 ? 'overflow:hidden;' : '';
+                $aspectRatio = in_array($props['aspectRatio'] ?? 'auto', ['auto', '1 / 1', '4 / 3', '3 / 2', '16 / 9', '3 / 4', '2 / 3'], true) ? (string) ($props['aspectRatio'] ?? 'auto') : 'auto';
+                $frameStyle = $aspectRatio !== 'auto' ? 'aspect-ratio:' . $aspectRatio . ';overflow:hidden;' : ($zoom > 1 ? 'overflow:hidden;' : '');
                 $figureStyle = trim($desktop . ';' . $frameStyle, ';');
-                $imageStyle = 'max-width:100%;height:auto;object-fit:' . $fit . ';object-position:' . $focalX . '% ' . $focalY . '%;transform:scale(' . $zoom . ');transform-origin:' . $focalX . '% ' . $focalY . '%';
+                $imageDimensions = $aspectRatio !== 'auto' ? 'width:100%;height:100%;' : 'max-width:100%;height:auto;';
+                $imageStyle = $imageDimensions . 'object-fit:' . $fit . ';object-position:' . $focalX . '% ' . $focalY . '%;transform:scale(' . $zoom . ');transform-origin:' . $focalX . '% ' . $focalY . '%';
                 return '<figure' . $attrs . ($figureStyle !== '' ? ' style="' . self::escape($figureStyle) . '"' : '') . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="' . self::escape($imageStyle) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
             case 'gallery':
                 $items = '';
