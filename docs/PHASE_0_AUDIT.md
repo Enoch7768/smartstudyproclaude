@@ -4,7 +4,7 @@
 **Phase 0 status:** IN PROGRESS — the architecture and critical-path review is updated, but the full file-by-file pass and production-host verification are not complete.  
 **Repository:** `Enoch7768/smartstudyproclaude`  
 **Branch:** `main`  
-**Source baseline:** `73a50ccecbd825d089d88bfe2a5c93897ef187ad`
+**Source baseline:** `98c418865b020bd14ba3a46ce9d89b0634c6fac8`
 
 This checkpoint supersedes older inventory and verification notes in this file. It records source-level findings and GitHub Actions evidence. It is not a final Phase 0 sign-off and does not claim live production or interactive-browser verification.
 
@@ -74,6 +74,7 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 | Published HTML artifacts ignored the configured private storage path | P1 deployment reliability | Fixed: artifacts now use `STORAGE_PATH`; provisioning and diagnostics check private HTML and public compiled-CSS directories |
 | ZIP/Office uploads have no malware scanner or full archive validation | P1 upload safety | Open: current checks validate extension, MIME and ZIP magic only; no antivirus or archive-entry inspection is performed |
 | Admin reports view expected a different data contract and linked to unsupported CSV URLs | P2 admin usability | Fixed: reports now render the AnalyticsService datasets and use the supported `?export=...` and `course` query parameters; route/content assertions added |
+| Assessment grace-period checks used the system clock while attempt timing used the application clock | P2 test/time consistency | Fixed: both deadline and grace calculations now use the same UTC application clock |
 | Duplicate storefront route registrations | P2 maintainability | Fixed: duplicate GET/POST registrations removed |
 | Static asset helper accepted parent-directory paths and versioned resources lacked an immutable browser cache policy | P1 security/performance | Fixed: traversal is rejected, cache versions resolve only inside `public/assets`, and Apache caches versioned assets for one year when `mod_headers` is enabled |
 | Configurable storage or SQLite database paths could be placed inside the public document root or an unprotected project-root folder | P0 privacy | Fixed: shared private-path validation checks lexical and resolved paths for both storage and SQLite database paths, rejects `public/` including symlink aliases, and permits only the protected `storage/` subtree within the project root; Apache independently denies direct requests to that subtree |
@@ -84,7 +85,7 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 
 Latest successful main-branch CI run:
 
-- Run: [48098840870](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48098840870)
+- Run: [48099697300](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48099697300)
 - Commit: `73a50ccecbd825d089d88bfe2a5c93897ef187ad`
 - Result: **success**
 - Automated PHP suite: **1030 passed, 0 failed**
