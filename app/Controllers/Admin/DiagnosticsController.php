@@ -8,6 +8,8 @@ use App\Core\Controller;
 use App\Core\Migrator;
 use App\Core\Request;
 use App\Core\Response;
+use App\Services\AuditService;
+use App\Services\NotificationOutboxService;
 use Throwable;
 
 final class DiagnosticsController extends Controller
@@ -47,9 +49,24 @@ final class DiagnosticsController extends Controller
             'stalePaymentCount' => (int) db()->value("SELECT COUNT(*) FROM payments WHERE status = 'pending' AND provider IN ('paypal','dpo') AND created_at <= datetime('now','-5 minutes')"),
             'reconciliationErrors' => (int) db()->value("SELECT COUNT(*) FROM payment_reconciliation_locks WHERE last_error IS NOT NULL"),
             'latestBackup' => $latestBackup,
+            'failedOutbox' => db()->all("SELECT id, subject, attempts, created_at FROM notification_outbox WHERE status = 'failed' ORDER BY id DESC LIMIT 10"),
             'aiErrors' => (int) db()->value("SELECT COUNT(*) FROM ai_usage WHERE status = 'error' AND created_at >= datetime('now','-1 day')"),
             'env' => ['PHP' => PHP_VERSION, 'Environment' => config('app.env'), 'Debug' => config('app.debug') ? 'on' : 'off', 'Timezone' => config('app.timezone'), 'Mail driver' => config('app.mail.driver'), 'Server' => PHP_SAPI],
         ], 'admin');
+    }
+
+
+    public function retryOutbox(Request $r, string $id): Response
+    {
+        if (!ctype_digit($id)) {
+            $this->notFound();
+        }
+        $ok = (new NotificationOutboxService())->retryFailed((int) $id);
+        if ($ok) {
+            AuditService::admin('notification_outbox.retry', 'notification_outbox', (int) $id);
+        }
+        flash($ok ? 'success' : 'error', $ok ? 'Email queued for another delivery attempt.' : 'That email is no longer in a retryable failed state.');
+        return $this->redirect('/admin/diagnostics');
     }
 
     public function export(Request $r): Response
