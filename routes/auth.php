@@ -7,6 +7,9 @@ return function (Router $r): void {
     $r->get('/login', [AuthController::class, 'showLogin']);
     $r->post('/login', [AuthController::class, 'login'], ['throttle:login,40,900']);
     $r->get('/register', [AuthController::class, 'showRegister']);
+    $r->get('/verify-email', [AuthController::class, 'showVerify']);
+    $r->get('/verify-email/{token}', [AuthController::class, 'verify'], ['throttle:verify-email,30,900']);
+    $r->post('/verify-email/resend', [AuthController::class, 'resendVerification'], ['throttle:verify-resend,5,3600']);
     $r->post('/register', [AuthController::class, 'register'], ['throttle:register,15,3600']);
     $r->post('/logout', [AuthController::class, 'logout']);
     $r->get('/forgot-password', [AuthController::class, 'showForgot']);
