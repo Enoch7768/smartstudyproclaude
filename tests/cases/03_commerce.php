@@ -80,6 +80,7 @@ $c->get('/payments/return/' . $payment['public_id']);
 $c->get('/payments/return/' . $payment['public_id']);
 T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', [$uid]), 1, 'replaying the return URL does not duplicate enrolments');
 T::eq((int) db()->value("SELECT COUNT(*) FROM notifications WHERE type = 'payment'"), 1, 'only one payment notification');
+T::eq((int) db()->value('SELECT COUNT(*) FROM notification_outbox WHERE dedupe_key = ?', ['order:' . $order['id'] . ':payment-received']), 1, 'payment confirmation email is queued once despite repeated returns');
 
 $other = new Client();
 make_user('other@example.com');
