@@ -248,14 +248,14 @@ final class SupportDeskService
         }
         return db()->transaction(function (Database $db) use ($publicId, $adminId, $amountMinor, $currency, $description, $expiresAt): int {
             $request = $db->one('SELECT * FROM support_requests WHERE public_id = ?', [$publicId]);
-            if (!$request || in_array($request['status'], ['completed', 'closed'], true)) {
+            if (!$request || in_array($request['status'], ['completed', 'closed', 'awaiting_payment'], true)) {
                 throw new RuntimeException('This request cannot receive a quote.');
             }
-            $db->run("UPDATE support_quotes SET status = 'expired', updated_at = ? WHERE request_id = ? AND status = 'sent' AND expires_at IS NOT NULL AND expires_at <= ?", [$now = Clock::nowUtc(), $request['id'], $now]);
+            $now = Clock::nowUtc();
+            $db->run("UPDATE support_quotes SET status = 'expired', updated_at = ? WHERE request_id = ? AND status = 'sent' AND expires_at IS NOT NULL AND expires_at <= ?", [$now, $request['id'], $now]);
             if ($db->value("SELECT 1 FROM support_quotes WHERE request_id = ? AND status = 'sent'", [$request['id']])) {
                 throw new RuntimeException('There is already an open quote for this request.');
             }
-            $now = Clock::nowUtc();
             $quoteId = $db->insert('support_quotes', [
                 'request_id' => $request['id'], 'created_by' => $adminId, 'amount_minor' => $amountMinor,
                 'currency' => strtoupper($currency), 'description' => trim($description), 'status' => 'sent',
