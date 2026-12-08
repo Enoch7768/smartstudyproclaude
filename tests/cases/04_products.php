@@ -197,6 +197,16 @@ T::eq($try("$dir/ok.png", 'pic.png', ['documents']), 'rejected', 'category restr
 $row = db()->one('SELECT * FROM media_files ORDER BY id DESC LIMIT 1');
 T::ok(!str_contains($row['stored_name'], 'pic'), 'stored name is random, not user supplied');
 T::ok(str_starts_with($media->path($row), realpath(T::$tmp . '/storage')), 'files live in the private storage directory');
+$beforeOrphans = glob(config('storage.path') . '/uploads/images/*') ?: [];
+$failedInsert = false;
+try {
+    $media->storeFromPath("$dir/ok.png", 'orphan-check.png', 'public', 999999);
+} catch (Throwable) {
+    $failedInsert = true;
+}
+$afterOrphans = glob(config('storage.path') . '/uploads/images/*') ?: [];
+T::ok($failedInsert, 'invalid media ownership is rejected by the database');
+T::eq(count($afterOrphans), count($beforeOrphans), 'failed media record inserts remove the copied file');
 $bad = ['id' => 0, 'storage_path' => '../../etc/passwd'];
 $blocked = false;
 try {
