@@ -11,6 +11,7 @@ use App\Core\Validator;
 use App\Services\AuditService;
 use App\Services\MediaService;
 use App\Services\SupportDeskService;
+use App\Services\SupportAttachmentService;
 use App\Support\Clock;
 use App\Support\Money;
 use RuntimeException;
@@ -91,18 +92,11 @@ final class SupportController extends Controller
         $adminId = (int) auth()->id();
         $mediaIds = [];
         try {
-            foreach ($files as $file) {
-                if (strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION)) === 'zip') {
-                    throw new RuntimeException('ZIP archives are not accepted. Attach the individual documents instead.');
-                }
-                $media = (new MediaService())->fromUpload($file, 'private', $adminId, null, ['documents', 'images']);
-                $mediaIds[] = (int) $media['id'];
-            }
+            $uploads = new SupportAttachmentService();
+            $mediaIds = $uploads->store($files, $adminId);
             $svc->reply((int) $request['id'], $adminId, 'admin', $body, $mediaIds, $internal);
         } catch (RuntimeException $e) {
-            foreach ($mediaIds as $mediaId) {
-                (new MediaService())->delete($mediaId);
-            }
+            (new SupportAttachmentService())->discard($mediaIds);
             flash('error', $e->getMessage());
             return $this->redirect('/admin/support/' . $id);
         }
