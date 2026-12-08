@@ -71,3 +71,89 @@ T::ok($blocked, 'outbox worker refuses to send inside an open database transacti
 db()->run("UPDATE notification_outbox SET status = 'processing', locked_by = 'crashed-worker', locked_until = ? WHERE id = 1", [Clock::plusMinutes(-1)]);
 $recovered = (new NotificationOutboxService())->dispatch(1);
 T::eq($recovered['sent'], 1, 'expired worker lease is recovered after a process crash');
+
+<?php
+
+
+use App\Services\PaymentService;
+
+final class FakeReconciliationPaymentService extends PaymentService
+{
+    public array $outcomes = [];
+    public array $calls = [];
+
+    public function verifyAndApply(array $payment, ?string $eventId = null, ?string $eventType = null): array
+    {
+        $id = (int) $payment['id'];
+        $this->calls[] = $id;
+        $outcome = $this->outcomes[$id] ?? 'pending';
+        if ($outcome === 'throw') {
+            throw new RuntimeException('simulated provider timeout');
+        }
+        if (in_array($outcome, ['successful', 'failed'], true)) {
+            db()->update('payments', ['status' => $outcome], 'id = ?', [$id]);
+        }
+        return ['status' => $outcome];
+    }
+}
+
+T::group('Phase A: scheduled payment reconciliation leases');
+T::fresh();
+$buyerId = make_user('reconcile@example.com', 'Reconcile Buyer');
+$buyer = new Client();
+$buyer->login('reconcile@example.com');
+$createPending = function (string $title) use ($buyer): array {
+    $courseId = make_course($title, 'app', 25000);
+    $buyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $courseId]);
+    $buyer->post('/checkout', ['billing_name' => 'Reconcile Buyer', 'billing_email' => 'reconcile@example.com', 'provider' => 'demo']);
+    return db()->one('SELECT * FROM payments ORDER BY id DESC LIMIT 1');
+};
+$oldPayment = $createPending('Old pending payment');
+$freshPayment = $createPending('Recently created payment');
+db()->update('payments', ['provider' => 'paypal', 'created_at' => '2026-12-03 10:00:00'], 'id = ?', [$oldPayment['id']]);
+db()->update('payments', ['provider' => 'paypal', 'created_at' => Clock::nowUtc()], 'id = ?', [$freshPayment['id']]);
+$reconciler = new FakeReconciliationPaymentService();
+$reconciler->outcomes[(int) $oldPayment['id']] = 'pending';
+$firstBatch = $reconciler->reconcileStalePending(10, 5);
+T::eq($firstBatch['checked'], 1, 'scheduled reconciliation only selects payments older than the configured age');
+T::eq($firstBatch['pending'], 1, 'provider-pending result remains pending');
+T::eq(count($reconciler->calls), 1, 'fresh pending payment is not queried prematurely');
+$secondBatch = $reconciler->reconcileStalePending(10, 5);
+T::eq($secondBatch['checked'], 0, 'retry backoff prevents every cron run from rechecking the same pending payment');
+T::eq((int) db()->value('SELECT attempts FROM payment_reconciliation_locks WHERE payment_id = ?', [$oldPayment['id']]), 1, 'reconciliation attempt is recorded');
+db()->update('payment_reconciliation_locks', ['worker_id' => 'crashed-worker', 'locked_until' => Clock::plusMinutes(-1)], 'payment_id = ?', [$oldPayment['id']]);
+$reconciler->outcomes[(int) $oldPayment['id']] = 'successful';
+$recoveredBatch = $reconciler->reconcileStalePending(10, 5);
+T::eq($recoveredBatch['successful'], 1, 'expired reconciliation lease is recovered and verified again');
+T::eq(db()->value('SELECT status FROM payments WHERE id = ?', [$oldPayment['id']]), 'successful', 'verified payment state is persisted');
+T::eq($reconciler->reconcileStalePending(10, 5)['checked'], 0, 'successful payment is excluded from future scheduled batches');
+
+T::group('Phase A: reconciliation isolates provider errors');
+T::fresh();
+make_user('reconcile-errors@example.com', 'Reconcile Errors');
+$buyer = new Client();
+$buyer->login('reconcile-errors@example.com');
+$badPayment = (function () use ($buyer): array {
+    $courseId = make_course('Provider timeout payment', 'app', 25000);
+    $buyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $courseId]);
+    $buyer->post('/checkout', ['billing_name' => 'Buyer', 'billing_email' => 'reconcile-errors@example.com', 'provider' => 'demo']);
+    return db()->one('SELECT * FROM payments ORDER BY id DESC LIMIT 1');
+})();
+$goodPayment = (function () use ($buyer): array {
+    $courseId = make_course('Independent payment', 'app', 26000);
+    $buyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $courseId]);
+    $buyer->post('/checkout', ['billing_name' => 'Buyer', 'billing_email' => 'reconcile-errors@example.com', 'provider' => 'demo']);
+    return db()->one('SELECT * FROM payments ORDER BY id DESC LIMIT 1');
+})();
+foreach ([$badPayment, $goodPayment] as $payment) {
+    db()->update('payments', ['provider' => 'dpo', 'created_at' => '2026-12-03 10:00:00'], 'id = ?', [$payment['id']]);
+}
+$reconciler = new FakeReconciliationPaymentService();
+$reconciler->outcomes[(int) $badPayment['id']] = 'throw';
+$reconciler->outcomes[(int) $goodPayment['id']] = 'failed';
+$batch = $reconciler->reconcileStalePending(10, 5);
+T::eq($batch['checked'], 2, 'a provider exception does not abort the rest of the batch');
+T::eq($batch['errors'], 1, 'provider exception is counted for operational monitoring');
+T::eq($batch['failed'], 1, 'the next payment is still reconciled after an exception');
+T::eq(db()->value('SELECT status FROM payments WHERE id = ?', [$goodPayment['id']]), 'failed', 'independent provider result is persisted');
+T::eq(db()->value('SELECT last_error FROM payment_reconciliation_locks WHERE payment_id = ?', [$badPayment['id']]), 'provider_verification_error', 'provider failure is recorded without storing raw response data');
