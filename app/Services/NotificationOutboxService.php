@@ -71,6 +71,18 @@ final class NotificationOutboxService
         return $summary;
     }
 
+    public function retryFailed(int $id): bool
+    {
+        $now = Clock::nowUtc();
+        return db()->execute(
+            "UPDATE notification_outbox
+             SET status = 'pending', attempts = 0, next_attempt_at = ?, locked_by = NULL, locked_until = NULL,
+                 last_error = NULL, updated_at = ?
+             WHERE id = ? AND status = 'failed'",
+            [$now, $now, $id]
+        ) === 1;
+    }
+
     private function claim(string $worker): ?array
     {
         return db()->transaction(function (Database $db) use ($worker): ?array {
