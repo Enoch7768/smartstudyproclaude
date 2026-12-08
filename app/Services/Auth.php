@@ -189,19 +189,25 @@ final class Auth
 
     private function sendEmailVerification(int $userId): bool
     {
-        $user = $this->db->one('SELECT id, name, email, status FROM users WHERE id = ?', [$userId]);
-        if (!$user || $user['status'] !== 'pending_verification') {
+        $token = Str::token(32);
+        $now = Clock::nowUtc();
+        $user = $this->db->transaction(function (Database $db) use ($userId, $token, $now): ?array {
+            $user = $db->one('SELECT id, name, email, status FROM users WHERE id = ? AND status = ?', [$userId, 'pending_verification']);
+            if (!$user) {
+                return null;
+            }
+            $db->run('UPDATE email_verification_tokens SET verified_at = ? WHERE user_id = ? AND verified_at IS NULL', [$now, $userId]);
+            $db->insert('email_verification_tokens', [
+                'user_id' => $userId,
+                'token_hash' => hash('sha256', $token),
+                'expires_at' => Clock::plusMinutes(1440),
+                'created_at' => $now,
+            ]);
+            return $user;
+        });
+        if (!$user) {
             return false;
         }
-        $now = Clock::nowUtc();
-        $this->db->run('UPDATE email_verification_tokens SET verified_at = ? WHERE user_id = ? AND verified_at IS NULL', [$now, $userId]);
-        $token = Str::token(32);
-        $this->db->insert('email_verification_tokens', [
-            'user_id' => $userId,
-            'token_hash' => hash('sha256', $token),
-            'expires_at' => Clock::plusMinutes(1440),
-            'created_at' => $now,
-        ]);
         $link = abs_url('/verify-email/' . $token);
         return app('mailer')->send(
             $user['email'],
@@ -245,18 +251,26 @@ final class Auth
 
     public function requestPasswordReset(string $email): ?string
     {
-        $user = $this->db->one('SELECT id, name, email, status FROM users WHERE email = ?', [strtolower(trim($email))]);
-        if (!$user || $user['status'] !== 'active') {
+        $email = strtolower(trim($email));
+        $token = Str::token(32);
+        $now = Clock::nowUtc();
+        $user = $this->db->transaction(function (Database $db) use ($email, $token, $now): ?array {
+            $user = $db->one('SELECT id, name, email, status FROM users WHERE email = ? AND status = ?', [$email, 'active']);
+            if (!$user) {
+                return null;
+            }
+            $db->run('UPDATE password_resets SET used_at = ? WHERE user_id = ? AND used_at IS NULL', [$now, $user['id']]);
+            $db->insert('password_resets', [
+                'user_id' => $user['id'],
+                'token_hash' => hash('sha256', $token),
+                'expires_at' => Clock::plusMinutes(60),
+                'created_at' => $now,
+            ]);
+            return $user;
+        });
+        if (!$user) {
             return null;
         }
-        $this->db->run('UPDATE password_resets SET used_at = ? WHERE user_id = ? AND used_at IS NULL', [Clock::nowUtc(), $user['id']]);
-        $token = Str::token(32);
-        $this->db->insert('password_resets', [
-            'user_id' => $user['id'],
-            'token_hash' => hash('sha256', $token),
-            'expires_at' => Clock::plusMinutes(60),
-            'created_at' => Clock::nowUtc(),
-        ]);
         $link = abs_url('/reset-password/' . $token);
         app('mailer')->send($user['email'], 'Reset your ' . config('app.name') . ' password', "Hello {$user['name']},\n\nUse this link within 60 minutes to choose a new password:\n{$link}\n\nIf you did not ask for this, you can ignore this message.");
         return $token;
