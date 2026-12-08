@@ -44,7 +44,7 @@ T::eq(count($imported['document']['nodes']), $beforeCount, 'every legacy section
 T::eq($imported['document']['nodes'][0]['type'], 'legacy-block', 'legacy sections retain their original CMS renderer type');
 T::eq((int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE page_id = ?', [$pageId]), $beforeCount, 'import leaves the original CMS rows untouched');
 
-$again = $admin->post('/admin/builder/pages/' . $pageId . '/import-legacy', [], ['Accept' => 'application/json']);
+$again = $admin->post('/admin/builder/pages/' . $pageId . '/import-legacy', ['source_checksum' => $preview['source_checksum']], ['Accept' => 'application/json']);
 T::eq($again->status, 409, 'legacy content cannot be imported over an existing visual document');
 
 $document = $imported['document'];
