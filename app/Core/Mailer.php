@@ -110,7 +110,7 @@ final class Mailer
 
     private function normalizeCrlf(string $message): string
     {
-        return preg_replace("/\\r\\n|\\r|\\n/", "\\r\\n", $message) ?? $message;
+        return preg_replace_callback("/\\r\\n|\\r|\\n/", static fn (): string => "\r\n", $message) ?? $message;
     }
 
     private function command($socket, string $command, array $expected): string
