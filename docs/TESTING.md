@@ -25,7 +25,7 @@ The GitHub Actions workflow runs:
 4. An HTTP smoke test against PHP's built-in server for `/health`, a versioned static CSS asset and a clean-route 404.
 5. The complete `php tests/run.php` suite.
 
-**Latest successful main-branch run:** [CI run 48083492665](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48083492665), commit `77779cecbcd89e60870ae0270055e3dbe9d80eb7` (8 December 2026): **951 passed, 0 failed**. PHP lint, JavaScript syntax checks, fresh migrations and the full PHP suite all passed.
+**Latest successful main-branch run:** [CI run 48083492665](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48083492665), commit `77779cecbcd89e60870ae0270055e3dbe9d80eb7` (8 December 2026): **953 passed, 0 failed**. PHP lint, JavaScript syntax checks, fresh migrations and the full PHP suite all passed.
 
 ## Test scope
 
@@ -38,7 +38,7 @@ The Phase 1 regression case also verifies:
 - Provisioning preserves administrator-managed navigation.
 - Asset URLs reject raw and percent-encoded directory traversal, and cache versions are resolved only for files inside `public/assets`.
 - Apache applies one-year immutable caching and `nosniff` to versioned static assets when `mod_headers` is enabled.
-- Storage configuration rejects paths inside the public web root and unprotected paths inside the project root, including paths through existing directory ancestors.
+- Storage configuration rejects paths inside the public web root, public symlinks to private directories, and unprotected paths inside the project root, including paths through existing directory ancestors.
 
 Builder cases are PHP-level schema, service, route and editor-shell checks. They do not simulate pointer interactions in a real browser.
 
