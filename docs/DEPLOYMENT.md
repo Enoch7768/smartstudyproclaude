@@ -54,3 +54,14 @@
 ## SQLite notes
 
 SQLite handles a school-sized site comfortably. The app uses short transactions and a 5 second busy timeout. Set `DB_WAL=true` if your host's filesystem supports WAL (not network drives). If traffic outgrows SQLite, the data layer is isolated in `app/Core/Database.php`, but moving to MySQL would need the SQL reviewed (partial unique indexes and a few SQLite functions are used).
+
+
+## Google sign-in and email verification
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from a Google Cloud OAuth 2.0 **Web application** credential. Add the exact authorized redirect URI `https://your-domain.com/auth/google/callback` (replace the host with the production `APP_URL`). The application uses the server-side authorization-code flow with PKCE (S256), one-time state and nonce values, and requests only `openid email profile`. Keep the client secret in the private server environment; never expose it in frontend code or commit it.
+
+Google sign-in is shown on the login and registration pages only when both credentials are configured. The callback validates one-time state, the ID-token RS256 signature against Google's published signing certificates, issuer, audience, expiry, issue time, nonce, subject, and verified email. Gmail and Google Workspace identities can establish email ownership; other Google-verified email domains are asked to complete SmartStudyPro's own email verification. Existing accounts are linked only when Google is authoritative for the verified email. Otherwise, the user must sign in with the existing method first.
+
+Email verification is required for password-created accounts and non-authoritative Google email domains. Links are single-use and expire after 24 hours. Configure production SMTP using `MAIL_DRIVER=smtp`, the host, port, username, password, encryption, and a verified `MAIL_FROM` sender. Authentication email messages use SmartStudyPro's navy-and-orange identity, logo, custom copy, responsive HTML, and a plain-text alternative.
+
+After deploying, run the normal migration command (`php tools/migrate.php`) and verify the exact callback URL in Google Cloud Console. A Google OAuth consent screen may need to be published or the test account added while the project remains in testing.

@@ -209,11 +209,17 @@ final class Auth
             return false;
         }
         $link = abs_url('/verify-email/' . $token);
-        return app('mailer')->send(
-            $user['email'],
-            'Verify your ' . config('app.name') . ' email address',
-            "Hello {$user['name']},\n\nVerify your email address within 24 hours using this link:\n{$link}\n\nIf you did not create this account, you can ignore this message."
+        $subject = 'Confirm your SmartStudyPro email address';
+        $text = "Hello {$user['name']},\n\nYou are one step away from getting started with SmartStudyPro. Confirm your email address within 24 hours using this link:\n{$link}\n\nIf you did not create this account, you can ignore this message.";
+        $html = \App\Core\EmailTemplate::action(
+            'Let’s get your learning started',
+            'Confirm your email address to activate your SmartStudyPro account.',
+            $user['name'],
+            ['Thanks for joining SmartStudyPro. Confirm this email address to activate your account and access your learning dashboard.', 'This link is valid for 24 hours and can only be used once.'],
+            'Verify my email',
+            $link
         );
+        return app('mailer')->send($user['email'], $subject, $text, $html);
     }
 
     public function verifyEmail(string $token): bool
@@ -241,6 +247,78 @@ final class Auth
             $db->run('UPDATE email_verification_tokens SET verified_at = ? WHERE user_id = ? AND verified_at IS NULL', [$now, $userId]);
             return true;
         });
+    }
+
+    public function googleLogin(array $claims): array
+    {
+        $subject = trim((string) ($claims['sub'] ?? ''));
+        $email = strtolower(trim((string) ($claims['email'] ?? '')));
+        $name = trim((string) ($claims['name'] ?? ''));
+        $authoritative = !empty($claims['email_authoritative']);
+        if ($subject === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $name === '') {
+            return ['ok' => false, 'reason' => 'invalid_identity'];
+        }
+        $now = Clock::nowUtc();
+        $result = $this->db->transaction(function (Database $db) use ($subject, $email, $name, $authoritative, $now): array {
+            $identity = $db->one('SELECT user_id FROM user_identities WHERE provider = ? AND provider_user_id = ?', ['google', $subject]);
+            if ($identity) {
+                $user = $db->one('SELECT * FROM users WHERE id = ?', [(int) $identity['user_id']]);
+                if (!$user || in_array($user['status'], ['suspended', 'deactivated'], true)) {
+                    return ['ok' => false, 'reason' => 'inactive'];
+                }
+                if ($user['status'] === 'pending_verification') {
+                    return ['ok' => true, 'verified' => false, 'user' => $user];
+                }
+                if ($user['status'] !== 'active') {
+                    return ['ok' => false, 'reason' => 'inactive'];
+                }
+                return ['ok' => true, 'verified' => true, 'user' => $user];
+            }
+            $user = $db->one('SELECT * FROM users WHERE email = ?', [$email]);
+            if ($user) {
+                if (!$authoritative) {
+                    return ['ok' => false, 'reason' => 'email_conflict'];
+                }
+                if ($user['status'] === 'suspended' || $user['status'] === 'deactivated') {
+                    return ['ok' => false, 'reason' => 'inactive'];
+                }
+                $db->insert('user_identities', [
+                    'user_id' => $user['id'], 'provider' => 'google', 'provider_user_id' => $subject,
+                    'provider_email' => $email, 'created_at' => $now,
+                ]);
+                if ($user['status'] === 'pending_verification') {
+                    $db->update('users', ['status' => 'active', 'email_verified_at' => $now, 'updated_at' => $now], 'id = ?', [$user['id']]);
+                    $db->run('UPDATE email_verification_tokens SET verified_at = ? WHERE user_id = ? AND verified_at IS NULL', [$now, $user['id']]);
+                    $user['status'] = 'active';
+                    $user['email_verified_at'] = $now;
+                }
+                return ['ok' => true, 'verified' => true, 'user' => $user];
+            }
+            $status = $authoritative ? 'active' : 'pending_verification';
+            $id = $db->insert('users', [
+                'public_id' => Str::publicId(), 'name' => $name, 'email' => $email,
+                'password_hash' => password_hash(Str::token(48), PASSWORD_BCRYPT, ['cost' => 12]),
+                'role' => 'student', 'status' => $status,
+                'email_verified_at' => $authoritative ? $now : null,
+                'created_at' => $now, 'updated_at' => $now,
+            ]);
+            $db->insert('user_profiles', ['user_id' => $id, 'created_at' => $now, 'updated_at' => $now]);
+            $db->insert('notification_preferences', ['user_id' => $id, 'updated_at' => $now]);
+            $db->insert('user_identities', [
+                'user_id' => $id, 'provider' => 'google', 'provider_user_id' => $subject,
+                'provider_email' => $email, 'created_at' => $now,
+            ]);
+            return ['ok' => true, 'verified' => $authoritative, 'user' => $db->one('SELECT * FROM users WHERE id = ?', [$id])];
+        });
+        if (!$result['ok']) {
+            return $result;
+        }
+        if (!$result['verified']) {
+            $this->sendEmailVerification((int) $result['user']['id']);
+            return $result;
+        }
+        $this->login($result['user']);
+        return $result;
     }
 
     public function emailTaken(string $email, ?int $exceptId = null): bool
@@ -272,7 +350,17 @@ final class Auth
             return null;
         }
         $link = abs_url('/reset-password/' . $token);
-        $sent = app('mailer')->send($user['email'], 'Reset your ' . config('app.name') . ' password', "Hello {$user['name']},\n\nUse this link within 60 minutes to choose a new password:\n{$link}\n\nIf you did not ask for this, you can ignore this message.");
+        $text = "Hello {$user['name']},\n\nWe received a request to change the password on your SmartStudyPro account. Use this link within 60 minutes to choose a new password:\n{$link}\n\nIf you did not ask for this, you can ignore this message.";
+        $html = \App\Core\EmailTemplate::action(
+            'Choose a new password',
+            'A secure link to update your SmartStudyPro password.',
+            $user['name'],
+            ['We received a request to change the password for your SmartStudyPro account.', 'For your security, this link expires in 60 minutes and can only be used once. If you did not make this request, no changes will be made.'],
+            'Reset my password',
+            $link,
+            'SmartStudyPro account security'
+        );
+        $sent = app('mailer')->send($user['email'], 'Reset your SmartStudyPro password', $text, $html);
         if (!$sent) {
             $this->db->run('UPDATE password_resets SET used_at = ? WHERE token_hash = ? AND used_at IS NULL', [Clock::nowUtc(), hash('sha256', $token)]);
             Logger::warning('auth.password_reset_delivery_failed', 'Password reset email could not be delivered', ['user_id' => (int) $user['id']]);

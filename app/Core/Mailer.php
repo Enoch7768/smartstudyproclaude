@@ -9,7 +9,7 @@ use Throwable;
 
 final class Mailer
 {
-    public function send(string $to, string $subject, string $body): bool
+    public function send(string $to, string $subject, string $body, ?string $html = null): bool
     {
         $driver = strtolower((string) config('app.mail.driver', 'log'));
         $from = (string) config('app.mail.from');
@@ -17,13 +17,15 @@ final class Mailer
             || preg_match('/[\r\n]/', $subject) || preg_match('/[\r\n]/', $to)) {
             return false;
         }
+        $html ??= EmailTemplate::basic($subject, $body);
         try {
             if ($driver === 'smtp') {
-                return $this->sendSmtp($to, $subject, $body);
+                return $this->sendSmtp($to, $subject, $body, $html);
             }
             if ($driver === 'mail') {
-                $headers = 'From: ' . $this->fromHeader() . "\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
-                return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
+                $boundary = 'ssp_' . bin2hex(random_bytes(12));
+                $headers = 'From: ' . $this->fromHeader() . "\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"" . $boundary . "\"";
+                return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $this->mimeBody($body, $html, $boundary), $headers);
             }
             if ($driver !== 'log') {
                 throw new RuntimeException('Unsupported mail driver.');
@@ -33,14 +35,14 @@ final class Mailer
                 throw new RuntimeException('Mail log directory could not be created.');
             }
             $file = $dir . '/' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.txt';
-            return file_put_contents($file, "To: {$to}\nFrom: {$from}\nSubject: {$subject}\n\n{$body}\n", LOCK_EX) !== false;
+            return file_put_contents($file, "To: {$to}\nFrom: {$from}\nSubject: {$subject}\n\n{$body}\n\n--- HTML VERSION ---\n{$html}\n", LOCK_EX) !== false;
         } catch (Throwable $e) {
             Logger::warning('mail.failed', 'Mail delivery failed', ['driver' => $driver, 'error' => $e->getMessage()]);
             return false;
         }
     }
 
-    private function sendSmtp(string $to, string $subject, string $body): bool
+    private function sendSmtp(string $to, string $subject, string $body, string $html): bool
     {
         $host = trim((string) config('app.mail.host', ''));
         $port = (int) config('app.mail.port', 587);
@@ -84,10 +86,9 @@ final class Mailer
                 'To: <' . $to . '>',
                 'Subject: =?UTF-8?B?' . base64_encode($subject) . '?=',
                 'MIME-Version: 1.0',
-                'Content-Type: text/plain; charset=UTF-8',
-                'Content-Transfer-Encoding: 8bit',
+                'Content-Type: multipart/alternative; boundary="ssp_' . ($boundary = bin2hex(random_bytes(12))) . '"',
             ];
-            $message = implode("\r\n", $headers) . "\r\n\r\n" . str_replace(["\r\n", "\r"], "\n", $body);
+            $message = implode("\r\n", $headers) . "\r\n\r\n" . $this->mimeBody($body, $html, "ssp_" . $boundary);
             $message = preg_replace('/^\./m', '..', $message) ?? $message;
             $this->write($socket, str_replace("\n", "\r\n", $message) . "\r\n.\r\n");
             $this->expect($socket, [250]);
@@ -96,6 +97,14 @@ final class Mailer
         } finally {
             fclose($socket);
         }
+    }
+
+    private function mimeBody(string $text, string $html, string $boundary): string
+    {
+        return '--' . $boundary . "\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"
+            . str_replace(["\r\n", "\r"], "\n", $text) . "\r\n--" . $boundary
+            . "\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+            . chunk_split(base64_encode($html)) . '--' . $boundary . "--\r\n";
     }
 
     private function command($socket, string $command, array $expected): string
