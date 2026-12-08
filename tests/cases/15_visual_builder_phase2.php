@@ -27,7 +27,16 @@ $pages->addBlock($pageId, 'testimonials', [
 ]);
 
 $beforeCount = (int) db()->value('SELECT COUNT(*) FROM page_blocks WHERE page_id = ?', [$pageId]);
-$import = $admin->post('/admin/builder/pages/' . $pageId . '/import-legacy', [], ['Accept' => 'application/json']);
+$previewResponse = $admin->get('/admin/builder/pages/' . $pageId . '/import-legacy-preview');
+T::eq($previewResponse->status, 200, 'legacy import preview is available before conversion');
+$preview = json_decode($previewResponse->body, true);
+T::eq($preview['section_count'] ?? 0, $beforeCount, 'legacy preview reports every existing section');
+T::eq(count($preview['backup']['blocks'] ?? []), $beforeCount, 'legacy preview includes a portable source backup');
+T::ok(!db()->value('SELECT 1 FROM page_builder_documents WHERE page_id = ?', [$pageId]), 'preview does not create or change a visual document');
+$staleImport = $admin->post('/admin/builder/pages/' . $pageId . '/import-legacy', ['source_checksum' => str_repeat('0', 64)], ['Accept' => 'application/json']);
+T::eq($staleImport->status, 409, 'legacy import rejects a stale or mismatched preview checksum');
+T::ok(!db()->value('SELECT 1 FROM page_builder_documents WHERE page_id = ?', [$pageId]), 'rejected stale import leaves the page untouched');
+$import = $admin->post('/admin/builder/pages/' . $pageId . '/import-legacy', ['source_checksum' => $preview['source_checksum']], ['Accept' => 'application/json']);
 T::eq($import->status, 200, 'administrator can import existing CMS sections');
 $imported = json_decode($import->body, true);
 T::eq($imported['revision'], 1, 'legacy import creates the first visual document revision');
