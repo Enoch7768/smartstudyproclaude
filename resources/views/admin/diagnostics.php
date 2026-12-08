@@ -8,6 +8,8 @@
     <hr>
     <h4>Email outbox</h4>
     <p class="small">Queued/retry: <strong><?= (int) $outboxCounts['pending'] ?></strong> · Processing: <strong><?= (int) $outboxCounts['processing'] ?></strong> · Terminal failures: <strong><?= (int) $outboxCounts['failed'] ?></strong></p>
+    <h4>Latest backup set</h4>
+    <p class="small"><strong><?= e($latestBackup) ?></strong></p>
     <h4>Payment reconciliation</h4>
     <p class="small">Pending PayPal/DPO older than 5 minutes: <strong><?= (int) $stalePaymentCount ?></strong> · Recorded provider errors: <strong><?= (int) $reconciliationErrors ?></strong></p>
   </div>
