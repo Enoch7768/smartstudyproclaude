@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Controller;
+use App\Core\Request;
+use App\Core\Response;
+use App\Integrations\GoogleOAuth;
+use App\Services\AuditService;
+use App\Services\CartService;
+use Throwable;
+
+final class GoogleAuthController extends Controller
+{
+    public function start(Request $r): Response
+    {
+        if (auth()->user()) {
+            return $this->redirect(auth()->isAdmin() ? '/admin' : '/dashboard');
+        }
+        $google = new GoogleOAuth();
+        if (!$google->configured()) {
+            flash('error', 'Google sign-in is not available yet. You can still use your email and password.');
+            return $this->redirect('/login');
+        }
+        $state = bin2hex(random_bytes(32));
+        $nonce = bin2hex(random_bytes(32));
+        session()->put('google_oauth_state', $state);
+        session()->put('google_oauth_nonce', $nonce);
+        return $this->redirect($google->authorizationUrl($state, $nonce));
+    }
+
+    public function callback(Request $r): Response
+    {
+        $state = (string) $r->query('state', '');
+        $expectedState = session()->get('google_oauth_state');
+        $nonce = session()->get('google_oauth_nonce');
+        session()->forget('google_oauth_state');
+        session()->forget('google_oauth_nonce');
+        if (!is_string($expectedState) || !is_string($nonce) || $state === '' || !hash_equals($expectedState, $state)
+            || $r->query('error')) {
+            flash('error', 'Google sign-in was cancelled or could not be verified. Please try again.');
+            return $this->redirect('/login');
+        }
+        try {
+            $claims = (new GoogleOAuth())->exchange((string) $r->query('code', ''), $nonce);
+            $result = auth()->googleLogin($claims);
+            if (!$result['ok']) {
+                flash('error', $result['reason'] === 'email_conflict'
+                    ? 'This email already has an account. Sign in with your existing method first; we have not linked accounts automatically.'
+                    : 'This account cannot sign in right now. Please contact support if you need help.');
+                return $this->redirect('/login');
+            }
+            if (!$result['verified']) {
+                flash('success', 'Your account is nearly ready. Check your inbox for a SmartStudyPro verification link.');
+                return $this->redirect('/verify-email');
+            }
+            $guestKey = session()->get('cart_key');
+            (new CartService())->mergeGuestCart(is_string($guestKey) ? $guestKey : null, (int) $result['user']['id']);
+            AuditService::activity('auth.google_login', 'user', (int) $result['user']['id'], [], (int) $result['user']['id']);
+            return $this->redirect($result['user']['role'] === 'admin' ? '/admin' : '/dashboard');
+        } catch (Throwable $e) {
+            \App\Core\Logger::warning('auth.google_failed', 'Google sign-in could not be completed', ['error' => $e->getMessage()]);
+            flash('error', 'Google sign-in could not be completed. Please try again or use your email and password.');
+            return $this->redirect('/login');
+        }
+    }
+}
