@@ -40,7 +40,7 @@ final class SupportDeskService
             $params[] = $priority;
         }
         if ($query !== '') {
-            $where[] = "(r.public_id LIKE ? OR r.title LIKE ? OR r.subject_area LIKE ? OR u.name LIKE ? OR u.email LIKE ?)";
+            $where[] = "(r.public_id LIKE ? ESCAPE '\\' OR r.title LIKE ? ESCAPE '\\' OR r.subject_area LIKE ? ESCAPE '\\' OR u.name LIKE ? ESCAPE '\\' OR u.email LIKE ?)";
             $needle = '%' . addcslashes($query, '%_\\') . '%';
             array_push($params, $needle, $needle, $needle, $needle, $needle);
         }
