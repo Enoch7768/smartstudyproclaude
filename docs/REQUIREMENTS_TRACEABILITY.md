@@ -20,7 +20,7 @@ This is the working completion ledger. It separates implementation evidence from
 | Requirement family | Specification references | Current evidence | Status | Remaining acceptance work |
 |---|---|---|---|---|
 | Public website and discovery | PRD FR-WEB; SRS FR-PUB-001–008; App flow 4 | Public pages, course/product catalogues, details, search/filter, CMS pages and clean routes exist; smoke and catalogue tests cover key routes | Implemented / automated coverage | Browser review of populated pages, search/filter states, mobile navigation, static assets and all public page variants |
-| Authentication and accounts | PRD FR-AUTH; SRS FR-AUTH-001–010 | Registration, login, logout, password reset, profile updates, session controls, lockout, role separation and single-admin constraint are tested | Implemented / automated coverage | Email verification is a SHOULD in the SRS and remains unimplemented; verify account recovery and mail delivery in the target host |
+| Authentication and accounts | PRD FR-AUTH; SRS FR-AUTH-001–010 | Registration, login, logout, password reset, profile updates, session controls, lockout, role separation and single-admin constraint are tested | Implemented / automated coverage | Email verification is now implemented and covered by automated tests (pending registration, hashed expiring tokens, resend invalidation, generic resend response and verified login); verify real mail delivery and account recovery on the target host |
 | Student workspace | PRD FR-LEARN; SRS FR-STU-001–010; App flow 6 and 13 | Dashboard, courses, bookmarks, progress, certificates, notifications, account preferences and weekly learning goal are present and exercised | Partial | Independently verify resume position, goal/streak behavior and every student subpage in a browser at supported widths |
 | Course management and curriculum | PRD FR-COURSE; SRS FR-CRS-001–012 | Course CRUD, publication lifecycle, sections, lessons, previews, enrollment and access controls are covered by automated tests | Implemented / automated coverage | Browser verification of the complete administrator editor and student discovery-to-enrollment journey |
 | Learning delivery and progress | PRD FR-LEARN; SRS FR-LRN-001–008 | Enrollment authorization, lesson access, completion, progress, resume, bookmarks and course completion recalculation are tested | Implemented / automated coverage | Verify real lesson media and protected downloads through browser forms and supported devices |
@@ -47,7 +47,7 @@ This is the working completion ledger. It separates implementation evidence from
 
 These distinctions prevent optional enhancements from being mistaken for mandatory specification gaps:
 
-- **Email verification:** SRS FR-AUTH-007 is SHOULD, not MUST. It remains a worthwhile enhancement, not a P0 release blocker.
+- **Email verification:** SRS FR-AUTH-007 is SHOULD, not MUST. It is now implemented as an account-integrity enhancement; target-host email delivery still needs verification.
 - **Google sign-in:** not required by the PRD/SRS baseline.
 - **AI streaming:** not required by the PRD/SRS baseline; current responses are returned after completion.
 - **Drag-and-drop editing:** the SRS requires a visual page builder, but does not prescribe drag-and-drop. The existing builder uses ordered blocks and move controls.
@@ -57,7 +57,7 @@ These distinctions prevent optional enhancements from being mistaken for mandato
 
 ## Current verification baseline
 
-- Latest verified commit: `39373e4e50d9d39e2252fecc953b4537e7a2a7dd`
+- Latest verified commit: `6ec292b5d1067646f9de33b44dc3cc5cff649b04`
 - CI run: [47151003169](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/47151003169)
 - Result: PHP lint passed, fresh database migrations passed, **525 automated assertions passed, 0 failed**.
 - This does not replace live provider, browser, accessibility, load, backup/restore or production-host testing. Those remain explicit release gates.
