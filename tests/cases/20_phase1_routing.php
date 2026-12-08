@@ -156,6 +156,7 @@ Logger::info('phase1.test', 'Structured logging regression', [
     'profile' => ['password' => 'phase1-password-value'],
     'event' => 'asset-cache-check',
 ]);
+clearstatcache(true, $logPath);
 $logContents = (string) file_get_contents($logPath);
 $logLines = array_values(array_filter(explode("\n", trim($logContents))));
 $logRecord = json_decode((string) end($logLines), true);
