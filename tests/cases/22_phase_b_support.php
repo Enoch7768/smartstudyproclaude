@@ -141,6 +141,7 @@ $internalAttachment = db()->one('SELECT * FROM support_attachments WHERE media_f
 T::eq((int) $internalAttachment['visible_to_student'], 0, 'internal note attachment is hidden from student history');
 T::eq(count($svc->attachments((int) $declineRequest['id'])), 0, 'student attachment list excludes internal files');
 T::eq($svc->attachmentForStudent($declineRequest['public_id'], (int) $internalAttachment['id'], $studentId), null, 'student cannot fetch an internal-only attachment by its ID');
+T::eq($client->get('/dashboard/support/' . $declineRequest['public_id'] . '/attachments/' . $internalAttachment['id'])->status, 404, 'student attachment download route blocks internal-only files');
 T::eq(count($svc->attachments((int) $declineRequest['id'], true)), 1, 'administrator can see internal attachments');
 
 T::group('Phase B: support upload limits and archive rejection');
