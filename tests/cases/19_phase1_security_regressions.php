@@ -74,7 +74,8 @@ T::contains($assessmentList->body, 'Current Course Assessment', 'assessments for
 
 T::group('Phase 1 CSP reliability: AI memory confirmation');
 T::fresh();
-make_user('phase1-ai-ui@example.com');
+$aiUiUser = make_user('phase1-ai-ui@example.com');
+(new \App\Services\AiMemoryService())->save($aiUiUser, 'learning_goal', 'Finish a learning module');
 $aiStudent = new Client();
 $aiStudent->login('phase1-ai-ui@example.com');
 $aiPage = $aiStudent->get('/dashboard/ai');
