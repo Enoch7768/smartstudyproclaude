@@ -141,3 +141,7 @@ Config::flush();
 T::eq(config('database.path'), ':memory:', 'the explicit in-memory database option remains supported for tests');
 Env::set('DB_PATH', (string) $previousDatabasePath);
 Config::flush();
+
+$storageHtaccess = file_get_contents(BASE_PATH . '/storage/.htaccess');
+T::contains($storageHtaccess, 'Require all denied', 'private storage has its own Apache access-deny rule');
+T::contains(file_get_contents(BASE_PATH . '/.htaccess'), 'storage', 'project-root Apache rules also block direct storage access');
