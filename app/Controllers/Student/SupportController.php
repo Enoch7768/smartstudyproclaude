@@ -10,6 +10,7 @@ use App\Core\Response;
 use App\Core\Validator;
 use App\Services\AuditService;
 use App\Services\MediaService;
+use App\Services\SupportAttachmentService;
 use App\Services\SupportDeskService;
 use App\Support\Clock;
 use RuntimeException;
@@ -43,27 +44,16 @@ final class SupportController extends Controller
             return $this->fail($v->errors(), $r->post, '/dashboard/support/new');
         }
         $files = $r->fileList('attachments');
-        if (count($files) > 5) {
-            flash('error', 'Attach up to five files to one request.');
-            return $this->redirect('/dashboard/support/new');
-        }
         $user = $this->user();
         $mediaIds = [];
         try {
-            foreach ($files as $file) {
-                if (strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION)) === 'zip') {
-                    throw new RuntimeException('ZIP archives are not accepted. Attach the individual documents instead.');
-                }
-                $media = (new MediaService())->fromUpload($file, 'private', (int) $user['id'], null, ['documents', 'images']);
-                $mediaIds[] = (int) $media['id'];
-            }
+            $uploads = new SupportAttachmentService();
+            $mediaIds = $uploads->store($files, (int) $user['id']);
             $data = $v->data();
             $data['deadline_at'] = $data['deadline_at'] ? Clock::localToUtc((string) $data['deadline_at']) : null;
             $request = (new SupportDeskService())->createRequest((int) $user['id'], $data, $mediaIds);
         } catch (RuntimeException $e) {
-            foreach ($mediaIds as $id) {
-                (new MediaService())->delete($id);
-            }
+            (new SupportAttachmentService())->discard($mediaIds);
             flash('error', $e->getMessage());
             return $this->redirect('/dashboard/support/new');
         }
@@ -104,18 +94,11 @@ final class SupportController extends Controller
         $user = $this->user();
         $mediaIds = [];
         try {
-            foreach ($files as $file) {
-                if (strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION)) === 'zip') {
-                    throw new RuntimeException('ZIP archives are not accepted. Attach the individual documents instead.');
-                }
-                $media = (new MediaService())->fromUpload($file, 'private', (int) $user['id'], null, ['documents', 'images']);
-                $mediaIds[] = (int) $media['id'];
-            }
+            $uploads = new SupportAttachmentService();
+            $mediaIds = $uploads->store($files, (int) $user['id']);
             $svc->reply((int) $request['id'], (int) $user['id'], 'student', $body, $mediaIds);
         } catch (RuntimeException $e) {
-            foreach ($mediaIds as $mediaId) {
-                (new MediaService())->delete($mediaId);
-            }
+            (new SupportAttachmentService())->discard($mediaIds);
             flash('error', $e->getMessage());
             return $this->redirect('/dashboard/support/' . $id);
         }
