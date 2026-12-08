@@ -103,11 +103,15 @@ final class GoogleOAuth
         $keys = $response['json']['keys'] ?? [];
         foreach (is_array($keys) ? $keys : [] as $key) {
             if (($key['kid'] ?? '') !== $keyId || ($key['alg'] ?? 'RS256') !== 'RS256'
-                || ($key['use'] ?? 'sig') !== 'sig' || empty($key['x5c'][0])) {
+                || ($key['use'] ?? 'sig') !== 'sig' || ($key['kty'] ?? '') !== 'RSA'
+                || empty($key['n']) || empty($key['e'])) {
                 continue;
             }
-            $certificate = "-----BEGIN CERTIFICATE-----\n" . chunk_split((string) $key['x5c'][0], 64, "\n") . "-----END CERTIFICATE-----";
-            $publicKey = openssl_pkey_get_public($certificate);
+            $rsa = self::derSequence(self::derInteger(self::decodePart((string) $key['n'])) . self::derInteger(self::decodePart((string) $key['e'])));
+            $algorithm = hex2bin('300d06092a864886f70d0101010500');
+            $subjectPublicKey = self::derSequence($algorithm . "\x03" . self::derLength(strlen($rsa) + 1) . "\x00" . $rsa);
+            $pem = "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($subjectPublicKey), 64, "\n") . "-----END PUBLIC KEY-----";
+            $publicKey = openssl_pkey_get_public($pem);
             if ($publicKey === false) {
                 return false;
             }
@@ -119,6 +123,33 @@ final class GoogleOAuth
             return openssl_verify($parts[0] . '.' . $parts[1], $signature, $publicKey, OPENSSL_ALGO_SHA256) === 1;
         }
         return false;
+    }
+
+    private static function derInteger(string $value): string
+    {
+        $value = ltrim($value, "\x00");
+        if ($value === '' || (ord($value[0]) & 0x80) !== 0) {
+            $value = "\x00" . $value;
+        }
+        return "\x02" . self::derLength(strlen($value)) . $value;
+    }
+
+    private static function derSequence(string $value): string
+    {
+        return "\x30" . self::derLength(strlen($value)) . $value;
+    }
+
+    private static function derLength(int $length): string
+    {
+        if ($length < 128) {
+            return chr($length);
+        }
+        $encoded = '';
+        while ($length > 0) {
+            $encoded = chr($length & 255) . $encoded;
+            $length >>= 8;
+        }
+        return chr(128 | strlen($encoded)) . $encoded;
     }
 
     private static function decodePart(string $value): string
