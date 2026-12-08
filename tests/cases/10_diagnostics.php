@@ -19,7 +19,7 @@ $dev->login('dev@example.com');
 $dev->get('/admin/diagnostics');
 T::contains($dev->body(), 'Slow and failed requests', 'developer diagnostics displays request summaries');
 T::contains($dev->body(), 'Published page CSS output', 'diagnostics checks the public generated CSS directory');
-$reports = $admin->get('/admin/reports');
+$reports = $dev->get('/admin/reports');
 T::eq($reports->status, 200, 'admin reports render without undefined report variables');
 T::contains($reports->body(), 'Sales by item', 'admin reports display the analytics service sales dataset');
 T::contains($reports->body(), 'Assessment performance', 'admin reports display assessment performance');
