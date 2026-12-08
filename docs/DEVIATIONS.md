@@ -17,12 +17,13 @@ This document records intentional architecture choices, scope changes and capabi
 - The visual CMS was elevated to a P0 product requirement. The current editor includes a responsive document canvas, element insertion/reordering, drag/drop, nesting, direct selection, inline text editing, rich text, resizing, responsive previews, autosave, undo/redo, revision history, media selection, starter layouts and reusable sections.
 - Visual page publication and revision restoration use the builder document as the authoritative published representation once a page is imported. Unconverted legacy pages retain a temporary compatibility editor so their content can be migrated safely.
 - The global theme panel now saves to the shared site-theme record and applies brand, accent, surface, text, typography and contrast-aware button text across the public site and builder canvas.
+- New registrations remain pending until email verification. Verification tokens are stored as hashes, expire after 24 hours, are invalidated on resend, and unknown-address resend responses do not reveal account existence.
 - Builder navigation reads saved site menus; product grids and repeaters can render live published products or courses; contact forms include visitor-specific CSRF tokens.
 - The legacy CMS browser smoke test and CMS browser-acceptance workflows were retired at the user's direction. Focused PHP builder schema/service/API checks remain. Do not reintroduce the retired browser acceptance workflow.
 
 ## Not implemented or still partial
 
-- Enforced email verification at sign-up. Supporting schema exists, but the flow is not mandatory.
+
 - Google sign-in.
 - A dedicated SMTP client and saved-address-book management screen. Current mail delivery uses the configured PHP mail/log driver.
 - Automatic provider refunds through PayPal or DPO. The auditable online-only reimbursement workflow exists; gateway refund execution is not automatic.
@@ -51,7 +52,7 @@ The following production-foundation defects have been corrected on `main`:
 - Provisioning no longer replaces the complete administrator navigation based on one legacy label.
 - AI memory deletion confirmation now uses an external script compatible with the Content Security Policy.
 - The obsolete hard-coded browser-QA administrator seeder and duplicate storefront routes were removed.
-- The visual editor warns before navigating away with unsaved changes.
+- The visual editor warns before navigating away with unsaved changes and now stores page-specific browser drafts. Same-revision drafts can be restored after a reload; stale-revision drafts are protected from saving over newer server content and can be exported or discarded.
 
 Captured request paths are no longer percent-decoded before route matching. Route parameters are decoded once at the router boundary, preventing double-encoded path separators from becoming path delimiters.
 
@@ -63,6 +64,6 @@ Shared private-path validation now protects both STORAGE_PATH and DB_PATH. It re
 
 Storage paths inside the repository are also restricted: only the protected `storage/` subtree is permitted within the project root. Custom storage locations must be outside the project directory, which keeps the root-document-root deployment mode from exposing arbitrary private folders. Validation checks both the configured path and its resolved target, so a symlink under `public/` cannot redirect private storage to an external directory.
 
-The latest verified baseline at this update is 968 passing PHP assertions, with PHP lint, JavaScript syntax checks and fresh SQLite migrations green ([CI run 48086269532](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48086269532), commit `888aade1a1a1af689eec4fded8ca34bf36b23309`). The CI pipeline also starts PHP's built-in server and checks the `/health` route, a static CSS asset and a clean-route 404. This remains an HTTP smoke test, not browser/device, accessibility, live-provider or production-host acceptance; those checks remain open.
+The latest verified baseline at this update is 985 passing PHP assertions, with PHP lint, JavaScript syntax checks, fresh SQLite migrations and the PHP built-in-server smoke checks green ([CI run 48090600796](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48090600796), commit `6ec292b5d1067646f9de33b44dc3cc5cff649b04`). The CI pipeline also starts PHP's built-in server and checks the `/health` route, a static CSS asset and a clean-route 404. This remains an HTTP smoke test, not browser/device, accessibility, live-provider or production-host acceptance; those checks remain open.
 
-The builder starter library now includes nine SmartStudyPro-focused sections, including live course/product collections, FAQ, contact and gallery layouts. The next CMS work is focused on a previewable, reversible content-migration workflow, stronger draft recovery/conflict handling and full visual composition of product/course detail templates. These remain outstanding and must not be described as Wix/Shopify parity.
+The builder starter library now includes nine SmartStudyPro-focused sections, including live course/product collections, FAQ, contact and gallery layouts. The next CMS work is focused on a previewable, reversible content-migration workflow, full visual composition of product/course detail templates. These remain outstanding and must not be described as Wix/Shopify parity.
