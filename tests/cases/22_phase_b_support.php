@@ -47,7 +47,7 @@ $requestWithFile = (new SupportDeskService())->createRequest($studentId, [
 $attachment = db()->one('SELECT * FROM support_attachments WHERE request_id = ?', [$requestWithFile['id']]);
 T::eq($media['visibility'], 'private', 'support attachment is stored as private media');
 T::eq((int) $attachment['visible_to_student'], 1, 'student-uploaded evidence is visible to its owner');
-T::eq($client->get('/dashboard/support/' . $requestWithFile['public_id'] . '/attachments/' . $attachment['id'])->status, 404, 'a different student cannot download another student attachment');
+T::eq($other->get('/dashboard/support/' . $requestWithFile['public_id'] . '/attachments/' . $attachment['id'])->status, 404, 'a different student cannot download another student attachment');
 T::eq($other->get('/dashboard/support/' . $requestWithFile['public_id'] . '/attachments/' . $attachment['id'])->status, 404, 'attachment route enforces request ownership');
 $ownerDownload = $client->get('/dashboard/support/' . $requestWithFile['public_id'] . '/attachments/' . $attachment['id']);
 T::eq($ownerDownload->status, 200, 'request owner can download their private attachment');
