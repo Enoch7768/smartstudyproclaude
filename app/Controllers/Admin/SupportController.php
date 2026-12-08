@@ -8,7 +8,6 @@ use App\Core\Controller;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Validator;
-use App\Services\AuditService;
 use App\Services\MediaService;
 use App\Services\SupportDeskService;
 use App\Support\Clock;
@@ -132,7 +131,6 @@ final class SupportController extends Controller
                 $d['expires_at'] ? Clock::localToUtc($d['expires_at']) : null
             );
             flash('success', 'Quote sent to the student.');
-            AuditService::admin('support.quote_created', 'support_quote', $quoteId);
         } catch (RuntimeException $e) {
             flash('error', $e->getMessage());
         }
