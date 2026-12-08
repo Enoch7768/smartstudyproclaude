@@ -33,6 +33,8 @@ $preview = json_decode($previewResponse->body, true);
 T::eq($preview['section_count'] ?? 0, $beforeCount, 'legacy preview reports every existing section');
 T::eq(count($preview['backup']['blocks'] ?? []), $beforeCount, 'legacy preview includes a portable source backup');
 T::ok(!db()->value('SELECT 1 FROM page_builder_documents WHERE page_id = ?', [$pageId]), 'preview does not create or change a visual document');
+$missingPreview = $admin->post('/admin/builder/pages/' . $pageId . '/import-legacy', [], ['Accept' => 'application/json']);
+T::eq($missingPreview->status, 422, 'legacy import requires a completed preview checksum');
 $staleImport = $admin->post('/admin/builder/pages/' . $pageId . '/import-legacy', ['source_checksum' => str_repeat('0', 64)], ['Accept' => 'application/json']);
 T::eq($staleImport->status, 409, 'legacy import rejects a stale or mismatched preview checksum');
 T::ok(!db()->value('SELECT 1 FROM page_builder_documents WHERE page_id = ?', [$pageId]), 'rejected stale import leaves the page untouched');
