@@ -125,7 +125,7 @@ final class BuilderDocumentService
     }
 
 
-    public function importLegacy(int $pageId, ?int $userId): array
+    public function previewLegacy(int $pageId): array
     {
         $page = (new PageService())->find($pageId);
         if (!$page) {
@@ -137,6 +137,58 @@ final class BuilderDocumentService
         $blocks = (new PageService())->draftForRender($pageId);
         if (!$blocks) {
             throw new RuntimeException('There are no legacy CMS sections to import.', 422);
+        }
+        $document = $this->legacyDocument($blocks);
+        $errors = DocumentSchema::validate($document);
+        if ($errors) {
+            throw new RuntimeException(implode(' ', $errors), 422);
+        }
+        $types = \App\Services\BlockRegistry::types();
+        $sections = [];
+        foreach ($blocks as $index => $block) {
+            $type = (string) ($block['type'] ?? '');
+            $content = (array) ($block['content'] ?? []);
+            $sections[] = [
+                'position' => $index + 1,
+                'type' => $type,
+                'label' => (string) ($types[$type]['label'] ?? $type),
+                'title' => trim((string) ($content['heading'] ?? $content['title'] ?? $content['label'] ?? '')),
+                'has_reusable_source' => (int) ($block['reusable_id'] ?? 0) > 0,
+            ];
+        }
+        $snapshot = json_encode($blocks, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($snapshot === false) {
+            throw new RuntimeException('The existing page content could not be checked.', 500);
+        }
+        return [
+            'page' => ['id' => $pageId, 'title' => $page['title'], 'slug' => $page['slug']],
+            'section_count' => count($sections),
+            'sections' => $sections,
+            'source_checksum' => hash('sha256', $snapshot),
+            'valid' => true,
+            'preserves_legacy_content' => true,
+        ];
+    }
+
+    public function importLegacy(int $pageId, ?int $userId, ?string $expectedChecksum = null): array
+    {
+        $page = (new PageService())->find($pageId);
+        if (!$page) {
+            throw new RuntimeException('Page not found.', 404);
+        }
+        if (db()->value('SELECT 1 FROM page_builder_documents WHERE page_id = ?', [$pageId])) {
+            throw new RuntimeException('This page already has a visual document.', 409);
+        }
+        $blocks = (new PageService())->draftForRender($pageId);
+        if (!$blocks) {
+            throw new RuntimeException('There are no legacy CMS sections to import.', 422);
+        }
+        $snapshot = json_encode($blocks, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($snapshot === false) {
+            throw new RuntimeException('The existing page content could not be checked.', 500);
+        }
+        if ($expectedChecksum !== null && !hash_equals(hash('sha256', $snapshot), $expectedChecksum)) {
+            throw new RuntimeException('The existing page changed after preview. Review the updated content before importing.', 409);
         }
         return $this->save($pageId, 0, $this->legacyDocument($blocks), $userId, true);
     }
