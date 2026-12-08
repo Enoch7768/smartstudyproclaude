@@ -8,6 +8,27 @@ use App\Services\FulfilmentService;
 use App\Support\Clock;
 use App\Support\Str;
 
+T::group('Phase 1 integrity: global site sections cannot be deleted');
+T::fresh();
+$systemPageId = db()->insert('pages', [
+    'public_id' => App\Support\Str::publicId(),
+    'title' => 'Site header',
+    'slug' => '__site_header',
+    'page_type' => 'page',
+    'status' => 'published',
+    'is_system' => 1,
+    'created_at' => App\Support\Clock::nowUtc(),
+    'updated_at' => App\Support\Clock::nowUtc(),
+]);
+$systemDeleteBlocked = false;
+try {
+    (new App\Services\PageService())->delete($systemPageId);
+} catch (RuntimeException) {
+    $systemDeleteBlocked = true;
+}
+T::ok($systemDeleteBlocked, 'system header and footer pages cannot be deleted through the page service');
+T::ok((new App\Services\PageService())->find($systemPageId) !== null, 'blocked system page deletion preserves the global section');
+
 T::group('Phase 1 security regressions: visitor-specific published output');
 T::fresh();
 $dynamicTypes = ['site-actions', 'site-footer-info', 'site-copyright'];
