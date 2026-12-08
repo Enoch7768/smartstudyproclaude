@@ -4,6 +4,7 @@ use App\Services\NotificationOutboxService;
 use App\Services\NotificationService;
 use App\Support\Clock;
 use App\Services\PaymentService;
+use App\Integrations\Payments\PaymentGatewayInterface;
 use App\Services\BackupService;
 use App\Services\MediaService;
 
@@ -76,24 +77,24 @@ $recovered = (new NotificationOutboxService())->dispatch(1);
 T::eq($recovered['sent'], 1, 'expired worker lease is recovered after a process crash');
 
 
-final class FakeReconciliationPaymentService extends PaymentService
+final class FakeReconciliationGateway implements PaymentGatewayInterface
 {
     public array $outcomes = [];
-    public array $calls = [];
 
-    public function verifyAndApply(array $payment, ?string $eventId = null, ?string $eventType = null): array
+    public function name(): string { return 'paypal'; }
+    public function label(): string { return 'Fake PayPal'; }
+    public function configured(): bool { return true; }
+    public function supportsCurrency(string $currency): bool { return true; }
+    public function initialize(array $payment): array { return []; }
+    public function verify(string $reference): array
     {
-        $id = (int) $payment['id'];
-        $this->calls[] = $id;
-        $outcome = $this->outcomes[$id] ?? 'pending';
+        $outcome = $this->outcomes[$reference] ?? ['status' => 'pending'];
         if ($outcome === 'throw') {
             throw new RuntimeException('simulated provider timeout');
         }
-        if (in_array($outcome, ['successful', 'failed'], true)) {
-            db()->update('payments', ['status' => $outcome], 'id = ?', [$id]);
-        }
-        return ['status' => $outcome];
+        return $outcome;
     }
+    public function processWebhook(array $headers, string $body): array { return []; }
 }
 
 T::group('Phase A: scheduled payment reconciliation leases');
@@ -111,17 +112,18 @@ $oldPayment = $createPending('Old pending payment');
 $freshPayment = $createPending('Recently created payment');
 db()->update('payments', ['provider' => 'paypal', 'created_at' => '2026-12-03 10:00:00'], 'id = ?', [$oldPayment['id']]);
 db()->update('payments', ['provider' => 'paypal', 'created_at' => Clock::nowUtc()], 'id = ?', [$freshPayment['id']]);
-$reconciler = new FakeReconciliationPaymentService();
-$reconciler->outcomes[(int) $oldPayment['id']] = 'pending';
+$fakeGateway = new FakeReconciliationGateway();
+$fakeGateway->outcomes[$oldPayment['provider_reference']] = ['status' => 'pending'];
+$reconciler = new PaymentService(gateways: ['paypal' => $fakeGateway]);
 $firstBatch = $reconciler->reconcileStalePending(10, 5);
 T::eq($firstBatch['checked'], 1, 'scheduled reconciliation only selects payments older than the configured age');
 T::eq($firstBatch['pending'], 1, 'provider-pending result remains pending');
-T::eq(count($reconciler->calls), 1, 'fresh pending payment is not queried prematurely');
+T::eq(count($fakeGateway->outcomes), 1, 'fresh pending payment is not queried prematurely');
 $secondBatch = $reconciler->reconcileStalePending(10, 5);
 T::eq($secondBatch['checked'], 0, 'retry backoff prevents every cron run from rechecking the same pending payment');
 T::eq((int) db()->value('SELECT attempts FROM payment_reconciliation_locks WHERE payment_id = ?', [$oldPayment['id']]), 1, 'reconciliation attempt is recorded');
 db()->update('payment_reconciliation_locks', ['worker_id' => 'crashed-worker', 'locked_until' => Clock::plusMinutes(-1)], 'payment_id = ?', [$oldPayment['id']]);
-$reconciler->outcomes[(int) $oldPayment['id']] = 'successful';
+$fakeGateway->outcomes[$oldPayment['provider_reference']] = ['status' => 'successful', 'amount_minor' => (int) $oldPayment['amount_minor'], 'currency' => $oldPayment['currency'], 'transaction_reference' => 'FAKE-RECONCILED'];
 $recoveredBatch = $reconciler->reconcileStalePending(10, 5);
 T::eq($recoveredBatch['successful'], 1, 'expired reconciliation lease is recovered and verified again');
 T::eq(db()->value('SELECT status FROM payments WHERE id = ?', [$oldPayment['id']]), 'successful', 'verified payment state is persisted');
@@ -147,9 +149,10 @@ $goodPayment = (function () use ($buyer): array {
 foreach ([$badPayment, $goodPayment] as $payment) {
     db()->update('payments', ['provider' => 'dpo', 'created_at' => '2026-12-03 10:00:00'], 'id = ?', [$payment['id']]);
 }
-$reconciler = new FakeReconciliationPaymentService();
-$reconciler->outcomes[(int) $badPayment['id']] = 'throw';
-$reconciler->outcomes[(int) $goodPayment['id']] = 'failed';
+$fakeGateway = new FakeReconciliationGateway();
+$fakeGateway->outcomes[$badPayment['provider_reference']] = 'throw';
+$fakeGateway->outcomes[$goodPayment['provider_reference']] = ['status' => 'failed', 'reason' => 'declined'];
+$reconciler = new PaymentService(gateways: ['dpo' => $fakeGateway]);
 $batch = $reconciler->reconcileStalePending(10, 5);
 T::eq($batch['checked'], 2, 'a provider exception does not abort the rest of the batch');
 T::eq($batch['errors'], 1, 'provider exception is counted for operational monitoring');
