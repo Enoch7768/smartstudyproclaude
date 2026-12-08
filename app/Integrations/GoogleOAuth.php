@@ -61,6 +61,9 @@ final class GoogleOAuth
             throw new RuntimeException('Google returned an unsupported identity token.');
         }
         $claims = json_decode(self::decodePart($parts[1]), true);
+        if (!is_array($claims)) {
+            throw new RuntimeException('Google returned invalid identity claims.');
+        }
         $now = time();
         $audience = $claims['aud'] ?? null;
         $clientId = (string) config('integrations.google.client_id');
@@ -87,7 +90,7 @@ final class GoogleOAuth
         $host = substr(strrchr($email, '@') ?: '', 1);
         $claims['email'] = $email;
         $workspaceDomain = strtolower(trim((string) ($claims['hd'] ?? '')));
-        $claims['email_authoritative'] = $host === 'gmail.com' || ($workspaceDomain !== '' && hash_equals($workspaceDomain, $host));
+        $claims['email_authoritative'] = in_array($host, ['gmail.com', 'googlemail.com'], true) || ($workspaceDomain !== '' && hash_equals($workspaceDomain, $host));
         $claims['name'] = trim((string) ($claims['name'] ?? '')) ?: strstr($email, '@', true);
         return $claims;
     }
