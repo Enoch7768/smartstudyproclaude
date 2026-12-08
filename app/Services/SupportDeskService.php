@@ -131,6 +131,9 @@ final class SupportDeskService
             throw new RuntimeException('Choose a valid support type.');
         }
         return db()->transaction(function (Database $db) use ($userId, $data, $mediaIds): array {
+            if (!$db->value("SELECT 1 FROM users WHERE id = ? AND role = 'student' AND status = 'active'", [$userId])) {
+                throw new RuntimeException('Only an active student account can open a support request.');
+            }
             $now = Clock::nowUtc();
             $id = $db->insert('support_requests', [
                 'public_id' => Str::publicId(),
@@ -178,6 +181,10 @@ final class SupportDeskService
             if (!$request || $request['status'] === 'closed') {
                 throw new RuntimeException('This request is closed.');
             }
+            if (($role === 'student' && (int) $request['user_id'] !== $actorId)
+                || ($role === 'admin' && !$db->value("SELECT 1 FROM users WHERE id = ? AND role = 'admin' AND status = 'active'", [$actorId]))) {
+                throw new RuntimeException('You cannot reply to this request.');
+            }
             $now = Clock::nowUtc();
             $messageId = $db->insert('support_messages', [
                 'request_id' => $requestId,
@@ -213,6 +220,9 @@ final class SupportDeskService
             throw new RuntimeException('Choose a valid status.');
         }
         db()->transaction(function (Database $db) use ($publicId, $actorId, $status, $note): void {
+            if (!$db->value("SELECT 1 FROM users WHERE id = ? AND role = 'admin' AND status = 'active'", [$actorId])) {
+                throw new RuntimeException('Administrator access is required.');
+            }
             $request = $db->one('SELECT * FROM support_requests WHERE public_id = ?', [$publicId]);
             if (!$request) {
                 throw new RuntimeException('Support request not found.');
@@ -231,6 +241,9 @@ final class SupportDeskService
         if (!in_array($priority, self::PRIORITIES, true)) {
             throw new RuntimeException('Choose a valid priority.');
         }
+        if (!db()->value("SELECT 1 FROM users WHERE id = ? AND role = 'admin' AND status = 'active'", [$actorId])) {
+            throw new RuntimeException('Administrator access is required.');
+        }
         $request = db()->one('SELECT * FROM support_requests WHERE public_id = ?', [$publicId]);
         if (!$request) {
             throw new RuntimeException('Support request not found.');
@@ -245,6 +258,9 @@ final class SupportDeskService
             throw new RuntimeException('Enter a valid quote amount, currency and description.');
         }
         return db()->transaction(function (Database $db) use ($publicId, $adminId, $amountMinor, $currency, $description, $expiresAt): int {
+            if (!$db->value("SELECT 1 FROM users WHERE id = ? AND role = 'admin' AND status = 'active'", [$adminId])) {
+                throw new RuntimeException('Administrator access is required.');
+            }
             $request = $db->one('SELECT * FROM support_requests WHERE public_id = ?', [$publicId]);
             if (!$request || in_array($request['status'], ['completed', 'closed', 'awaiting_payment'], true)) {
                 throw new RuntimeException('This request cannot receive a quote.');
