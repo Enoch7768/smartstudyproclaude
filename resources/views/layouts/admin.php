@@ -8,7 +8,7 @@ $navGroups = [
         ['/admin/courses', 'Courses', 'book', false],
         ['/admin/sessions', 'Live sessions', 'calendar', false],
         ['/admin/users', 'Students', 'users', false],
-        ['/admin/support', 'Academic support', 'messages-square', false],
+        ['/admin/support', 'Academic support', 'message', false],
     ],
     'Commerce' => [
         ['/admin/products', 'Products', 'package', false],
