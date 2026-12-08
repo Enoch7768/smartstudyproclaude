@@ -1,0 +1,140 @@
+<?php
+
+use App\Services\MediaService;
+use App\Services\PaymentService;
+use App\Services\SupportDeskService;
+use App\Support\Clock;
+
+T::group('Phase B: student academic support workflow');
+T::fresh();
+$adminId = make_user('support-admin@example.com', 'Support Admin', 'admin');
+$studentId = make_user('support-student@example.com', 'Support Student');
+$otherId = make_user('support-other@example.com', 'Other Student');
+$client = new Client();
+$client->login('support-student@example.com');
+T::eq($client->get('/dashboard/support')->status, 200, 'authenticated student can open the support desk');
+T::eq($client->get('/dashboard/support/new')->status, 200, 'student can open the new request form');
+$client->post('/dashboard/support', [
+    'category' => 'science_project',
+    'subject_area' => 'Biology',
+    'academic_level' => 'Senior 5',
+    'title' => 'Help planning a water filtration project',
+    'description' => 'I am designing a low-cost water filtration experiment and need help planning variables and measurements.',
+    'deadline_at' => '',
+]);
+$request = db()->one('SELECT * FROM support_requests ORDER BY id DESC LIMIT 1');
+T::ok($request !== null, 'student request is persisted');
+T::eq($request['status'], 'submitted', 'new requests begin in submitted status');
+T::eq((int) $request['user_id'], $studentId, 'request is owned by the authenticated student');
+T::eq($client->loc(), '/dashboard/support/' . $request['public_id'], 'student is redirected to the private request thread');
+T::eq($client->get('/dashboard/support/' . $request['public_id'])->status, 200, 'student can open their own request');
+T::eq((new SupportDeskService())->findForStudent($request['public_id'], $otherId), null, 'another student cannot load the request by public ID');
+$other = new Client();
+$other->login('support-other@example.com');
+T::eq($other->get('/dashboard/support/' . $request['public_id'])->status, 404, 'another student receives not found for a private request');
+T::eq($other->get('/dashboard/support')->status, 200, 'another student can only see their own empty request list');
+
+T::group('Phase B: private support attachments and ownership');
+$source = T::$tmp . '/support-brief.txt';
+file_put_contents($source, 'Student experiment notes for support desk testing.');
+$media = (new MediaService())->storeFromPath($source, 'experiment-brief.txt', 'private', $studentId, null, ['documents']);
+$requestWithFile = (new SupportDeskService())->createRequest($studentId, [
+    'category' => 'homework_help', 'subject_area' => 'Physics', 'academic_level' => 'Senior 4',
+    'title' => 'Help with a mechanics question',
+    'description' => 'I need help understanding the forces acting on a block on an inclined plane.',
+    'deadline_at' => null,
+], [(int) $media['id']]);
+$attachment = db()->one('SELECT * FROM support_attachments WHERE request_id = ?', [$requestWithFile['id']]);
+T::eq($media['visibility'], 'private', 'support attachment is stored as private media');
+T::eq((int) $attachment['visible_to_student'], 1, 'student-uploaded evidence is visible to its owner');
+T::eq($client->get('/dashboard/support/' . $requestWithFile['public_id'] . '/attachments/' . $attachment['id'])->status, 404, 'a different student cannot download another student attachment');
+T::eq($other->get('/dashboard/support/' . $requestWithFile['public_id'] . '/attachments/' . $attachment['id'])->status, 404, 'attachment route enforces request ownership');
+$ownerDownload = $client->get('/dashboard/support/' . $requestWithFile['public_id'] . '/attachments/' . $attachment['id']);
+T::eq($ownerDownload->status, 200, 'request owner can download their private attachment');
+T::ok($ownerDownload->filePath !== null, 'authorized attachment response streams the private file');
+$admin = new Client();
+$admin->login('support-admin@example.com');
+T::eq($admin->get('/admin/support/' . $requestWithFile['public_id'] . '/attachments/' . $attachment['id'])->status, 200, 'administrator can access request evidence');
+T::eq($admin->get('/admin/support')->status, 200, 'administrator can open the support queue');
+
+T::group('Phase B: internal notes, student replies and status history');
+$svc = new SupportDeskService();
+$svc->reply((int) $requestWithFile['id'], $adminId, 'admin', 'Internal triage: check the exact syllabus level.', [], true);
+$svc->reply((int) $requestWithFile['id'], $adminId, 'admin', 'Thanks for sending the question. We will review the diagram and explain the forces step by step.');
+T::eq(count($svc->messages((int) $requestWithFile['id'])), 1, 'student message history excludes internal admin notes');
+T::eq(count($svc->messages((int) $requestWithFile['id'], true)), 2, 'admin history includes both public replies and internal notes');
+$studentHistory = $svc->history((int) $requestWithFile['id']);
+$adminHistory = $svc->history((int) $requestWithFile['id'], true);
+T::eq($studentHistory[0]['note'], null, 'student status history does not expose internal operator notes');
+$svc->setStatus($requestWithFile['public_id'], $adminId, 'needs_information', 'Please share the diagram from your assignment.');
+T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$requestWithFile['id']]), 'needs_information', 'administrator can request clarification');
+$client->post('/dashboard/support/' . $requestWithFile['public_id'] . '/reply', ['body' => 'I have attached the diagram and clarified the dimensions.']);
+T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$requestWithFile['id']]), 'submitted', 'student reply moves a clarification request back to the submitted queue');
+T::ok(count($adminHistory) >= 1, 'administrator status history includes audit context');
+
+T::group('Phase B: quote acceptance uses existing order and payment flow');
+$quoteId = $svc->createQuote($request['public_id'], $adminId, 25000, 'UGX', 'Research planning, experiment variables and a review session.');
+$quote = db()->one('SELECT * FROM support_quotes WHERE id = ?', [$quoteId]);
+T::eq($quote['status'], 'sent', 'administrator quote is sent for student decision');
+T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$request['id']]), 'quoted', 'request status changes to quoted');
+$studentQuote = $svc->decideQuote($request['public_id'], $quoteId, $studentId, 'accept');
+T::eq($studentQuote['status'], 'awaiting_payment', 'accepted quote creates an ordinary payable order');
+T::eq(db()->value('SELECT status FROM support_quotes WHERE id = ?', [$quoteId]), 'accepted', 'quote records student acceptance');
+$item = db()->one('SELECT * FROM order_items WHERE order_id = ?', [$studentQuote['id']]);
+T::eq($item['item_kind_snapshot'], 'support:service', 'order uses the support service fulfillment type');
+T::eq((int) $studentQuote['total_minor'], 25000, 'support order total equals the quoted amount');
+$payment = (new PaymentService())->initiate($studentQuote, 'demo')['payment'];
+(new App\Integrations\Payments\DemoGateway())->resolve($payment['provider_reference'], 'successful');
+$result = (new PaymentService())->verifyAndApply($payment);
+T::eq($result['status'], 'successful', 'existing demo provider verifies the support order payment');
+T::eq(db()->value('SELECT status FROM support_quotes WHERE id = ?', [$quoteId]), 'paid', 'payment fulfillment marks the support quote paid');
+T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$request['id']]), 'in_progress', 'verified payment moves academic work into progress');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$studentQuote['id']]), 'paid', 'support service order is fulfilled by existing order pipeline');
+$student->get('/dashboard/orders/' . $studentQuote['public_id']);
+
+T::group('Phase B: quote expiry and cancellation consistency');
+$expiredRequest = $svc->createRequest($studentId, [
+    'category' => 'academic_guidance', 'subject_area' => 'Mathematics', 'academic_level' => 'Diploma',
+    'title' => 'Guidance with calculus revision', 'description' => 'I need help making a revision plan for differentiation and integration.',
+    'deadline_at' => null,
+]);
+$expiredQuoteId = $svc->createQuote($expiredRequest['public_id'], $adminId, 10000, 'UGX', 'A short guided revision session.', '2026-12-01 10:00:00');
+$expiredRejected = false;
+try {
+    $svc->decideQuote($expiredRequest['public_id'], $expiredQuoteId, $studentId, 'accept');
+} catch (RuntimeException $e) {
+    $expiredRejected = str_contains($e->getMessage(), 'expired');
+}
+T::ok($expiredRejected, 'student cannot accept an expired quote');
+T::eq(db()->value('SELECT status FROM support_quotes WHERE id = ?', [$expiredQuoteId]), 'expired', 'expired quote state is committed before the error is shown');
+$cancelRequest = $svc->createRequest($studentId, [
+    'category' => 'homework_help', 'subject_area' => 'Chemistry', 'academic_level' => 'Senior 6',
+    'title' => 'Help with organic chemistry mechanisms', 'description' => 'I need help understanding reaction mechanisms and how to identify the major product.',
+    'deadline_at' => null,
+]);
+$cancelQuoteId = $svc->createQuote($cancelRequest['public_id'], $adminId, 15000, 'UGX', 'Guided explanation of the reaction mechanisms.');
+$cancelOrder = $svc->decideQuote($cancelRequest['public_id'], $cancelQuoteId, $studentId, 'accept');
+T::ok((new App\Services\OrderService())->cancelUnpaid((int) $cancelOrder['id']), 'student can cancel an unpaid support quote order');
+T::eq(db()->value('SELECT status FROM support_quotes WHERE id = ?', [$cancelQuoteId]), 'cancelled', 'cancelling the unpaid order cancels its quote');
+T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$cancelRequest['id']]), 'submitted', 'cancelled quote order returns request to the support queue');
+
+T::group('Phase B: quote decline and internal attachment visibility');
+$declineRequest = $svc->createRequest($studentId, [
+    'category' => 'science_project', 'subject_area' => 'Agriculture', 'academic_level' => 'Senior 3',
+    'title' => 'Plan a soil moisture project', 'description' => 'I would like help planning a simple soil moisture experiment with measurable results.',
+    'deadline_at' => null,
+]);
+$declineQuoteId = $svc->createQuote($declineRequest['public_id'], $adminId, 8000, 'UGX', 'Project planning consultation.');
+T::eq($svc->decideQuote($declineRequest['public_id'], $declineQuoteId, $studentId, 'decline'), null, 'student can decline a quote');
+T::eq(db()->value('SELECT status FROM support_quotes WHERE id = ?', [$declineQuoteId]), 'declined', 'decline decision is recorded');
+T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$declineRequest['id']]), 'submitted', 'declined quote returns the request to the queue');
+$internalPath = T::$tmp . '/internal-note.txt';
+file_put_contents($internalPath, 'Internal review notes only.');
+$internalMedia = (new MediaService())->storeFromPath($internalPath, 'internal-note.txt', 'private', $adminId, null, ['documents']);
+$svc->reply((int) $declineRequest['id'], $adminId, 'admin', 'Private triage attachment.', [(int) $internalMedia['id']], true);
+$internalAttachment = db()->one('SELECT * FROM support_attachments WHERE media_file_id = ?', [$internalMedia['id']]);
+T::eq((int) $internalAttachment['visible_to_student'], 0, 'internal note attachment is hidden from student history');
+T::eq(count($svc->attachments((int) $declineRequest['id'])), 0, 'student attachment list excludes internal files');
+T::eq(count($svc->attachments((int) $declineRequest['id'], true)), 1, 'administrator can see internal attachments');
+
+Clock::$fixed = null;
