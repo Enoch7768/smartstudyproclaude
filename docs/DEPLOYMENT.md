@@ -12,7 +12,7 @@
    - payment provider credentials
    - Configure DPO Pay pushPayments callback URL as `https://your-domain/payments/webhook/dpo` in the merchant account
    - leave `DEMO_PAYMENTS_ALLOWED` unset or `false`
-4. Make `storage/` writable by the web user (`chmod -R 750 storage`, owner = web user). `STORAGE_PATH` must remain outside `public/`; the application rejects a path that resolves inside the public web root.
+4. Make `storage/` writable by the web user (`chmod -R 750 storage`, owner = web user). `STORAGE_PATH` and `DB_PATH` must remain private; the application rejects public-web-root paths and unprotected project-root paths. The protected `storage/` directory has its own Apache deny rule.
 5. Static asset URLs include each file's modification time as a cache version. Apache serves versioned CSS, JavaScript, images, fonts and icons with a one-year immutable browser cache when `mod_headers` is available; deploy changed assets with the updated file so the version changes automatically.
 6. From SSH or the cPanel terminal, run:
    ```
