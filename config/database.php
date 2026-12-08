@@ -1,9 +1,6 @@
 <?php
 
-$path = (string) env('DB_PATH', 'storage/database/smartstudypro.sqlite');
-if ($path !== ':memory:' && !preg_match('#^(/|[A-Za-z]:[\\\\/])#', $path)) {
-    $path = BASE_PATH . '/' . $path;
-}
+$path = App\\Core\\PrivatePath::resolve((string) env('DB_PATH', 'storage/database/smartstudypro.sqlite'), 'DB_PATH', true);
 
 return [
     'path' => $path,
