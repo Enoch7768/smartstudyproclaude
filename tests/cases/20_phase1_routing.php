@@ -6,6 +6,7 @@ use App\Core\Request;
 use App\Core\Router;
 use App\Core\Config;
 use App\Core\Env;
+use App\Core\Logger;
 
 T::group('Phase 1 routing: encoded path segments are decoded once');
 
@@ -150,7 +151,7 @@ T::contains(file_get_contents(BASE_PATH . '/.htaccess'), 'storage', 'project-roo
 T::group('Phase 1 logging: structured records redact sensitive values');
 $logPath = config('storage.path') . '/logs/app-' . gmdate('Y-m-d') . '.log';
 $logBefore = is_file($logPath) ? filesize($logPath) : 0;
-\\App\\Core\\Logger::info('phase1.test', 'Structured logging regression', [
+Logger::info('phase1.test', 'Structured logging regression', [
     'api_key' => 'phase1-secret-value',
     'profile' => ['password' => 'phase1-password-value'],
     'event' => 'asset-cache-check',
@@ -162,4 +163,4 @@ T::eq($logRecord['level'] ?? null, 'info', 'structured log records preserve the 
 T::eq($logRecord['context']['api_key'] ?? null, '[redacted]', 'sensitive top-level log context is redacted');
 T::eq($logRecord['context']['profile']['password'] ?? null, '[redacted]', 'sensitive nested log context is redacted');
 T::ok(filesize($logPath) > $logBefore, 'structured log records are appended to the private daily log file');
-T::lacks(\\App\\Core\\Logger::redactString('Bearer phase1-token-value'), 'phase1-token-value', 'bearer tokens are removed from free-form log messages');
+T::lacks(Logger::redactString('Bearer phase1-token-value'), 'phase1-token-value', 'bearer tokens are removed from free-form log messages');
