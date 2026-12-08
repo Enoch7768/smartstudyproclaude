@@ -13,15 +13,16 @@
    - Configure DPO Pay pushPayments callback URL as `https://your-domain/payments/webhook/dpo` in the merchant account
    - leave `DEMO_PAYMENTS_ALLOWED` unset or `false`
 4. Make `storage/` writable by the web user (`chmod -R 750 storage`, owner = web user).
-5. From SSH or the cPanel terminal, run:
+5. Static asset URLs include each file's modification time as a cache version. Apache serves versioned CSS, JavaScript, images, fonts and icons with a one-year immutable browser cache when `mod_headers` is available; deploy changed assets with the updated file so the version changes automatically.
+6. From SSH or the cPanel terminal, run:
    ```
    php tools/provision.php
    php tools/create-admin.php --email=you@example.com --name="Your Name"
    ```
    If you have no terminal, run the same files once through a temporary cron job, then remove it.
-6. Open `/admin/diagnostics` (as a developer account) and confirm every health check is green.
-7. Add a daily cron job for backups: `php /path/to/tools/backup.php --keep=14`. Also copy `storage/uploads` off the server regularly; the backup tool covers the database only.
-8. Add a cron job every 15 minutes for learning and live-session reminders: `php /path/to/tools/send-reminders.php`. The script is CLI-only and records dispatch keys to prevent duplicate reminders.
+7. Open `/admin/diagnostics` (as a developer account) and confirm every health check is green.
+8. Add a daily cron job for backups: `php /path/to/tools/backup.php --keep=14`. Also copy `storage/uploads` off the server regularly; the backup tool covers the database only.
+9. Add a cron job every 15 minutes for learning and live-session reminders: `php /path/to/tools/send-reminders.php`. The script is CLI-only and records dispatch keys to prevent duplicate reminders.
 
 ## Production checklist
 
