@@ -72,6 +72,15 @@ T::lacks($assessmentList->body, 'Expired Course Assessment', 'expired course ass
 T::contains($assessmentList->body, 'Current Course Assessment', 'assessments for unexpired enrollments remain visible');
 
 
+T::group('Phase 1 CSP reliability: AI memory confirmation');
+T::fresh();
+make_user('phase1-ai-ui@example.com');
+$aiStudent = new Client();
+$aiStudent->login('phase1-ai-ui@example.com');
+$aiPage = $aiStudent->get('/dashboard/ai');
+T::contains($aiPage->body, 'data-confirm-submit="Delete all saved AI memories?"', 'AI memory clearing uses an external-script confirmation hook');
+T::lacks($aiPage->body, 'onsubmit=', 'AI memory clearing does not rely on a CSP-blocked inline event handler');
+
 T::group('Phase 1 reliability regressions: public video media delivery');
 T::fresh();
 $uploaderId = make_user('phase1-media@example.com', 'Media Uploader', 'admin');
