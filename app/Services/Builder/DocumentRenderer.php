@@ -17,7 +17,7 @@ final class DocumentRenderer
         'lineHeight'=>'line-height','letterSpacing'=>'letter-spacing','textAlign'=>'text-align','textTransform'=>'text-transform','color'=>'color',
         'backgroundColor'=>'background-color','borderColor'=>'border-color','borderWidth'=>'border-width','borderStyle'=>'border-style',
         'borderRadius'=>'border-radius','boxShadow'=>'box-shadow','display'=>'display','flexDirection'=>'flex-direction','flexWrap'=>'flex-wrap',
-        'alignItems'=>'align-items','justifyContent'=>'justify-content','gridTemplateColumns'=>'grid-template-columns','gridTemplateRows'=>'grid-template-rows',
+        'alignItems'=>'align-items','justifyContent'=>'justify-content','gridTemplateColumns'=>'grid-template-columns','gridTemplateRows'=>'grid-template-rows','gridColumn'=>'grid-column','gridRow'=>'grid-row','gridAutoRows'=>'grid-auto-rows',
         'objectFit'=>'object-fit','objectPosition'=>'object-position','opacity'=>'opacity','overflow'=>'overflow','position'=>'position',
         'top'=>'top','right'=>'right','bottom'=>'bottom','left'=>'left','zIndex'=>'z-index',
     ];

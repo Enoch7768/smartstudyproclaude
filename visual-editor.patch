@@ -1,0 +1,148 @@
+diff --git a/app/Services/Builder/DocumentRenderer.php b/app/Services/Builder/DocumentRenderer.php
+index 690600b..6fec39e 100644
+--- a/app/Services/Builder/DocumentRenderer.php
++++ b/app/Services/Builder/DocumentRenderer.php
+@@ -17,7 +17,7 @@ final class DocumentRenderer
+         'lineHeight'=>'line-height','letterSpacing'=>'letter-spacing','textAlign'=>'text-align','textTransform'=>'text-transform','color'=>'color',
+         'backgroundColor'=>'background-color','borderColor'=>'border-color','borderWidth'=>'border-width','borderStyle'=>'border-style',
+         'borderRadius'=>'border-radius','boxShadow'=>'box-shadow','display'=>'display','flexDirection'=>'flex-direction','flexWrap'=>'flex-wrap',
+-        'alignItems'=>'align-items','justifyContent'=>'justify-content','gridTemplateColumns'=>'grid-template-columns','gridTemplateRows'=>'grid-template-rows',
++        'alignItems'=>'align-items','justifyContent'=>'justify-content','gridTemplateColumns'=>'grid-template-columns','gridTemplateRows'=>'grid-template-rows','gridColumn'=>'grid-column','gridRow'=>'grid-row','gridAutoRows'=>'grid-auto-rows',
+         'objectFit'=>'object-fit','objectPosition'=>'object-position','opacity'=>'opacity','overflow'=>'overflow','position'=>'position',
+         'top'=>'top','right'=>'right','bottom'=>'bottom','left'=>'left','zIndex'=>'z-index',
+     ];
+diff --git a/app/Services/Builder/DocumentSchema.php b/app/Services/Builder/DocumentSchema.php
+index c1903b3..014bb1c 100644
+--- a/app/Services/Builder/DocumentSchema.php
++++ b/app/Services/Builder/DocumentSchema.php
+@@ -44,7 +44,7 @@ final class DocumentSchema
+         'lineHeight', 'letterSpacing', 'textAlign', 'textTransform',
+         'color', 'backgroundColor', 'borderColor', 'borderWidth', 'borderStyle',
+         'borderRadius', 'boxShadow', 'display', 'flexDirection', 'flexWrap',
+-        'alignItems', 'justifyContent', 'gridTemplateColumns', 'gridTemplateRows',
++        'alignItems', 'justifyContent', 'gridTemplateColumns', 'gridTemplateRows', 'gridColumn', 'gridRow', 'gridAutoRows',
+         'objectFit', 'objectPosition', 'opacity', 'overflow', 'position',
+         'top', 'right', 'bottom', 'left', 'zIndex',
+     ];
+@@ -285,6 +285,15 @@ final class DocumentSchema
+         if ($property === 'textAlign') {
+             return in_array($value, ['left', 'center', 'right', 'justify', 'start', 'end'], true);
+         }
++        if ($property === 'gridColumn') {
++            return is_string($value) && preg_match('/^([1-9]|1[0-2]) \/ span ([1-9]|1[0-2])$/D', $value, $m) === 1 && $m[1] + $m[2] <= 13;
++        }
++        if ($property === 'gridRow') {
++            return is_string($value) && preg_match('/^[1-9][0-9]{0,2} \/ span [1-9][0-9]?$/D', $value) === 1;
++        }
++        if ($property === 'gridAutoRows') {
++            return $value === 'minmax(40px,auto)';
++        }
+         if ($property === 'display') {
+             return in_array($value, ['block', 'inline', 'inline-block', 'flex', 'grid', 'none'], true);
+         }
+diff --git a/public/assets/js/builder-editor.js b/public/assets/js/builder-editor.js
+index 8ed50c4..45eed58 100644
+--- a/public/assets/js/builder-editor.js
++++ b/public/assets/js/builder-editor.js
+@@ -80,6 +80,7 @@ const scheduleThemeSave=()=>{if(themeSaveTimer)clearTimeout(themeSaveTimer);them
+ const setThemeToken=(key,value)=>{themeDraft[key]=value;themeUpdates[key]=value;scheduleThemeSave()};
+ const saveTheme=async()=>{if(themeSaving||!Object.keys(themeUpdates).length)return;themeSaving=true;const updates={...themeUpdates};themeUpdates={};try{const response=await fetch('/admin/builder/theme',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({base_revision:Number(siteTheme.revision||1),tokens:updates})}),data=await response.json();if(response.status===409){const latestResponse=await fetch('/admin/builder/theme',{credentials:'same-origin',headers:{Accept:'application/json'}}),latest=await latestResponse.json();if(!latestResponse.ok)throw new Error(latest.message||'Could not reload the site theme');siteTheme=latest.theme;themeDraft={...siteTheme.tokens,...updates,...themeUpdates};themeUpdates={...updates,...themeUpdates};setStatus('Theme changed elsewhere. Saving your changes…');scheduleThemeSave();return}if(!response.ok)throw new Error(data.message||'Site theme could not be saved');siteTheme=data.theme;themeDraft={...siteTheme.tokens,...themeUpdates};renderedKey=null;render();setStatus('Site theme saved');if(Object.keys(themeUpdates).length)scheduleThemeSave()}catch(error){themeUpdates={...updates,...themeUpdates};themeDraft={...siteTheme.tokens,...themeUpdates};setStatus(error.message,true)}finally{themeSaving=false}};
+ const renderThemePanel=()=>{if(!themePanel)return;themePanel.replaceChildren();const tokens=themeDraft,colors=[['Brand colour','color.brand','#0C086B'],['Accent colour','color.accent','#E66A00'],['Text colour','color.text','#20212A'],['Muted text','color.muted','#646875'],['Page background','color.surface','#FFFFFF'],['Alternate surface','color.surfaceAlt','#F3F4F6'],['Border colour','color.border','#E3E4E8']];colors.forEach(([label,key,fallback])=>themePanel.append(colorControl(label,tokens[key]||fallback,value=>setThemeToken(key,value))));const fonts=document.createElement('div');fonts.className='inspector-group';const title=document.createElement('h3');title.textContent='Typography';fonts.append(title);const choices=[{label:'Plus Jakarta Sans',value:'Plus Jakarta Sans, sans-serif'},{label:'Outfit',value:'Outfit, sans-serif'},{label:'System',value:'system-ui, sans-serif'},{label:'Editorial',value:'Georgia, serif'},{label:'Arial',value:'Arial, sans-serif'}];fonts.append(choiceControl('Body font',choices,tokens['font.body']||'Plus Jakarta Sans, sans-serif',value=>setThemeToken('font.body',value)));fonts.append(choiceControl('Heading font',choices,tokens['font.heading']||'Outfit, sans-serif',value=>setThemeToken('font.heading',value)));themePanel.append(fonts);const saveButton=document.createElement('button');saveButton.type='button';saveButton.className='primary';saveButton.textContent='Save theme';saveButton.addEventListener('click',saveTheme);themePanel.append(saveButton)};
++let mediaRequestVersion=0;
+ const loadMedia=async query=>{if(!mediaResults)return;const requestVersion=++mediaRequestVersion;mediaResults.replaceChildren();const loading=document.createElement('p');loading.className='muted';loading.textContent='Loading your images…';mediaResults.append(loading);try{const response=await fetch('/admin/builder/media?q='+encodeURIComponent(query||'')+'&category='+encodeURIComponent(mediaCategory),{credentials:'same-origin',headers:{Accept:'application/json'}}),data=await response.json();if(requestVersion!==mediaRequestVersion)return;if(!response.ok)throw new Error(data.message||'Could not load images');mediaResults.replaceChildren();if(!data.items?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No public images found. Upload images to your media library and they will appear here.';mediaResults.append(empty);return}data.items.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='builder-media-item';const image=item.category==='videos'?document.createElement('video'):document.createElement('img');image.src=item.url;if(item.category==='videos'){image.muted=true;image.preload='metadata'}else{image.alt=item.alt||item.name;image.loading='lazy'}const name=document.createElement('span');name.textContent=item.name;button.append(image,name);button.addEventListener('click',()=>{const handler=mediaSelectionHandler;mediaSelectionHandler=null;if(handler)handler(item);else{const id=selected;change('Choose image',state=>{const node=find(state.nodes,id);if(node){node.props=node.props||{};node.props.src=item.url;if(!node.props.alt)node.props.alt=item.alt||item.name}});select(id)}mediaDialog.close()});mediaResults.append(button)})}catch(error){const message=document.createElement('p');message.className='muted';message.textContent=error.message;mediaResults.append(message)}};
+ const loadHistory=async()=>{if(!historyPanel)return;historyPanel.replaceChildren();const loading=document.createElement('p');loading.className='muted';loading.textContent='Loading saved versions…';historyPanel.append(loading);try{const response=await fetch('/admin/builder/pages/'+pageId+'/revisions',{credentials:'same-origin',headers:{Accept:'application/json'}}),data=await response.json();if(!response.ok)throw new Error(data.message||'Could not load page history');historyPanel.replaceChildren();if(!data.revisions?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No saved versions yet. Your first save will appear here.';historyPanel.append(empty);return}data.revisions.forEach(item=>{const card=document.createElement('article');card.className='builder-history-item';const title=document.createElement('strong');title.textContent='Version '+item.revision;const date=document.createElement('span');date.textContent=item.created_at?new Date(item.created_at.replace(' ','T')+'Z').toLocaleString():'Saved version';const restore=document.createElement('button');restore.type='button';restore.textContent='Restore this version';restore.disabled=Number(item.revision)===revision;restore.addEventListener('click',async()=>{if(dirty){await save();if(dirty||blocked)return}if(!window.confirm('Restore version '+item.revision+'? Your current draft will be kept in history.'))return;restore.disabled=true;setStatus('Restoring version…');try{const result=await fetch('/admin/builder/pages/'+pageId+'/restore/'+item.revision,{method:'POST',credentials:'same-origin',headers:{Accept:'application/json','X-CSRF-Token':csrf}}),body=await result.json();if(!result.ok)throw new Error(body.message||'Restore failed');location.reload()}catch(error){setStatus(error.message,true);restore.disabled=false}});card.append(title,date,restore);historyPanel.append(card)})}catch(error){historyPanel.replaceChildren();const message=document.createElement('p');message.className='muted';message.textContent=error.message;historyPanel.append(message)}};
+ const refreshNodeIds=node=>{node.id=makeId();(node.children||[]).forEach(refreshNodeIds);return node};
+@@ -215,6 +216,77 @@ const initFrame=()=>{
+ };
+ root.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain','builder-node:'+b.dataset.add);e.dataTransfer.effectAllowed='copy'}));
+ frame.addEventListener('load',initFrame,{once:true});frame.srcdoc='<!doctype html><html><head></head><body></body></html>';
++frame.addEventListener('load',()=>{
++ const d=frame.contentDocument,crumbs=document.createElement('nav');crumbs.setAttribute('aria-label','Selected element path');
++ crumbs.style.cssText='display:flex;gap:4px;overflow-x:auto';
++ const bar=document.createElement('div');bar.style.cssText='position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:8px;max-width:60vw;padding:6px;border-radius:8px;background:#fff;color:#111;box-shadow:0 2px 12px #0003';
++ bar.append(crumbs);document.body.append(bar);
++ const css=d.createElement('style');css.textContent='[data-node-id]:hover:not(.selected){outline:1px dashed #0c78d1}.ssp-pad{position:absolute;z-index:100020;width:28px;height:8px;margin:-4px 0 0 -14px;border-radius:4px;background:#16a36a;cursor:ns-resize;touch-action:none}.ssp-pad.x{width:8px;height:28px;margin:-14px 0 0 -4px;cursor:ew-resize}';d.head.append(css);
++ const path=id=>{const out=[];for(let k=id;k;k=parentId(doc.nodes,k)){const n=find(doc.nodes,k);if(!n)break;out.unshift(n)}return out};
++ const drawCrumbs=()=>{crumbs.replaceChildren(...path(selected).map(n=>{const b=document.createElement('button');b.type='button';b.textContent=(labels[n.type]||n.type)+' ›';b.addEventListener('click',()=>select(n.id));return b}))};
++ const drawPadding=el=>{
++  const node=find(doc.nodes,selected);if(!node||node.locked||!canContain(node))return;
++  [['Top',.35,0,0,1],['Bottom',.65,1,0,-1],['Left',0,.5,1,0],['Right',1,.5,-1,0]].forEach(([side,fx,fy,sx,sy])=>{
++   const h=d.createElement('div'),key='padding'+side,r=el.getBoundingClientRect(),cs=d.defaultView.getComputedStyle(el),start=parseFloat(cs[key])||0;
++   h.dataset.editorUi='padding';h.className='ssp-pad'+(sx?' x':'');h.title='Drag to change '+side.toLowerCase()+' spacing';
++   h.style.left=(r.left+d.defaultView.scrollX+r.width*fx+sx*start)+'px';h.style.top=(r.top+d.defaultView.scrollY+r.height*fy+sy*start)+'px';
++   h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);const x=e.clientX,y=e.clientY,id=selected;let value=start;
++    h.onpointermove=m=>{value=Math.max(0,Math.round((start+(m.clientX-x)*sx+(m.clientY-y)*sy)/4)*4);el.style[key]=value+'px';h.title=value+'px'};
++    h.onpointerup=()=>{h.onpointermove=h.onpointerup=null;if(value===start)return;change('Adjust spacing',state=>{const n=find(state.nodes,id);if(!n)return;n.style=n.style||{};n.style[breakpoint]=n.style[breakpoint]||{};n.style[breakpoint][key]=value})};
++   });
++   d.body.append(h);
++  });
++ };
++ let shown=null;
++ new MutationObserver(()=>{const bar=d.querySelector('[data-editor-ui="context-toolbar"]');if(bar===shown)return;shown=bar;d.querySelectorAll('[data-editor-ui="padding"]').forEach(x=>x.remove());drawCrumbs();const el=d.querySelector('[data-node-id].selected');if(bar&&el)drawPadding(el)}).observe(d.body,{childList:true,subtree:true});
++ const editText=el=>el.dispatchEvent(new d.defaultView.MouseEvent('dblclick',{bubbles:true}));
++ let wasSelected=null;
++ d.addEventListener('pointerdown',e=>{wasSelected=e.target.closest('[data-node-id].selected')},true);
++ d.addEventListener('click',e=>{const el=e.target.closest('[data-node-id]');if(!el||el!==wasSelected||el.isContentEditable||e.target.closest('[data-editor-ui]'))return;const n=find(doc.nodes,el.dataset.nodeId);if(n&&!n.locked&&['heading','text'].includes(n.type))editText(el)},true);
++ d.addEventListener('dblclick',e=>{const el=e.target.closest('[data-node-id]'),n=el&&find(doc.nodes,el.dataset.nodeId);if(n&&!n.locked&&n.type==='image'){e.preventDefault();select(n.id);openMediaPicker()}});
++ const upload=async file=>{const form=new FormData();form.append('_csrf',csrf);form.append('category','images');form.append('file',file);const r=await fetch('/admin/builder/media',{method:'POST',credentials:'same-origin',headers:{Accept:'application/json'},body:form}),data=await r.json();if(!r.ok)throw new Error(data.message||'Image upload failed');return data.item||data};
++ const placeImage=async(file,targetId)=>{setStatus('Uploading '+file.name+'…');try{const item=await upload(file);if(!item.url)throw new Error('Upload returned no image address');const target=targetId?find(doc.nodes,targetId):null,node=target?.type==='image'?null:defaults('image');
++  change('Place image',state=>{const t=targetId?find(state.nodes,targetId):null,n=node||t;if(!n)return;n.props=n.props||{};n.props.src=item.url;n.props.alt=item.alt||item.name||file.name;if(!node)return;if(canContain(t))t.children.push(n);else{const at=t?locate(state.nodes,targetId):null;if(at)at.list.splice(at.index+1,0,n);else state.nodes.push(n)}});select(node?node.id:targetId)}catch(error){setStatus(error.message,true)}};
++ d.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});
++ d.addEventListener('drop',e=>{const file=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(!file)return;e.preventDefault();placeImage(file,e.target.closest('[data-node-id]')?.dataset.nodeId||null)});
++ d.addEventListener('paste',e=>{if(e.target.closest?.('[contenteditable="true"]'))return;const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(file){e.preventDefault();placeImage(file,selected)}});
++ const isSlide=n=>n&&n.type==='section'&&n.style?.desktop?.display==='grid';
++ const cell=s=>String(s||'').split(' / span ').map(Number);
++ const desk=n=>{n.style=n.style||{};if(!n.style.desktop||Array.isArray(n.style.desktop))n.style.desktop={};return n.style.desktop};
++ const slideButton=document.createElement('button');slideButton.type='button';slideButton.textContent='Free layout (slide)';
++ slideButton.addEventListener('click',()=>{const id=selected,n=id&&find(doc.nodes,id);if(!n||n.type!=='section'||isSlide(n)){setStatus('Select a section that is not already a slide',true);return}
++  change('Convert to slide',state=>{const s=find(state.nodes,id);Object.assign(desk(s),{display:'grid',gridTemplateColumns:'repeat(12,minmax(0,1fr))',gridAutoRows:'minmax(40px,auto)'});if(!s.style.mobile||Array.isArray(s.style.mobile))s.style.mobile={};s.style.mobile.display='block';s.children.forEach((c,i)=>Object.assign(desk(c),{gridColumn:'1 / span 12',gridRow:(i*2+1)+' / span 2'}))})});
++ bar.append(slideButton);
++ const place=(id,col,row,w,h)=>change('Place on slide',state=>{const p=find(state.nodes,parentId(state.nodes,id)),n=find(state.nodes,id);w=Math.max(1,Math.min(12,w));col=Math.max(1,Math.min(13-w,col));Object.assign(desk(n),{gridColumn:col+' / span '+w,gridRow:Math.max(1,Math.min(999,row))+' / span '+Math.max(1,Math.min(99,h))});delete n.style.desktop.left;delete n.style.desktop.top;
++  p.children.sort((a,b)=>cell(a.style?.desktop?.gridRow)[0]-cell(b.style?.desktop?.gridRow)[0]||cell(a.style?.desktop?.gridColumn)[0]-cell(b.style?.desktop?.gridColumn)[0])});
++ const box=n=>{const [c=1,w=12]=cell(n.style?.desktop?.gridColumn),[r=1,h=2]=cell(n.style?.desktop?.gridRow);return {c,w,r,h}};
++ d.addEventListener('pointerdown',e=>{
++  const el=e.target.closest('[data-node-id]');if(!el||e.button!==0||breakpoint!=='desktop'||el.isContentEditable||e.target.closest('[data-editor-ui]:not([data-editor-ui="handles"])'))return;
++  const id=el.dataset.nodeId,n=find(doc.nodes,id),parent=find(doc.nodes,parentId(doc.nodes,id));if(!isSlide(parent)||n.locked)return;
++  e.stopPropagation();wasSelected=el.classList.contains('selected')?el:null;
++  const resize=!!e.target.closest('[data-resize]'),host=el.parentElement,col=host.clientWidth/12,start=box(n),x=e.clientX,y=e.clientY;let next=null;
++  const move=m=>{const dx=Math.round((m.clientX-x)/col),dy=Math.round((m.clientY-y)/40);if(!next&&Math.hypot(m.clientX-x,m.clientY-y)<5)return;next={...start};if(resize){next.w=Math.max(1,Math.min(13-start.c,start.w+dx));next.h=Math.max(1,start.h+dy)}else{next.c=Math.max(1,Math.min(13-start.w,start.c+dx));next.r=Math.max(1,start.r+dy)}
++   el.style.gridColumn=next.c+' / span '+next.w;el.style.gridRow=next.r+' / span '+next.h;host.style.backgroundImage='repeating-linear-gradient(90deg,#0c78d133 0 1px,transparent 1px calc(100%/12))'};
++  const up=()=>{d.removeEventListener('pointermove',move);d.removeEventListener('pointerup',up);host.style.backgroundImage='';if(next){place(id,next.c,next.r,next.w,next.h);select(id)}};
++  d.addEventListener('pointermove',move);d.addEventListener('pointerup',up);
++ },true);
++ const nudge=e=>{const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!step||e.altKey||e.ctrlKey||e.metaKey||breakpoint!=='desktop'||!selected||e.target.closest?.('input,textarea,select,[contenteditable="true"]')||!isSlide(find(doc.nodes,parentId(doc.nodes,selected))))return;e.preventDefault();const b=box(find(doc.nodes,selected));place(selected,b.c+step[0],b.r+step[1],b.w,b.h)};
++ d.addEventListener('keydown',nudge);document.addEventListener('keydown',e=>{if(e.isTrusted)nudge(e)});
++ const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},write=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v));setStatus('Copied')}catch(e){setStatus('Copy failed',true)}};
++ const keys=e=>{
++  if(e.target.closest?.('input,textarea,select,[contenteditable="true"]'))return false;
++  const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey,at=selected?locate(doc.nodes,selected):null;
++  if(k==='escape'&&at){const up=parentId(doc.nodes,selected);if(up)select(up);return true}
++  if(e.altKey&&at&&(k==='arrowup'||k==='arrowdown')){const id=selected,step=k==='arrowup'?-1:1;change('Reorder element',state=>{const c=locate(state.nodes,id),to=c.index+step;if(to<0||to>=c.list.length)return;c.list.splice(to,0,c.list.splice(c.index,1)[0])});return true}
++  if(mod&&e.altKey&&at){if(e.code==='KeyC'){write('ssp-style',at.node.style||{});return true}if(e.code==='KeyV'){const style=read('ssp-style'),id=selected;if(style)change('Paste style',state=>{find(state.nodes,id).style=copy(style)});return true}}
++  if(mod&&!e.altKey&&k==='c'&&at&&!String((e.view||window).getSelection())){write('ssp-node',at.node);return true}
++  if(mod&&!e.altKey&&k==='v'){const node=read('ssp-node');if(!node)return false;const fresh=n=>{n.id=makeId();(n.children||[]).forEach(fresh)};fresh(node);const id=selected;change('Paste element',state=>{const c=id?locate(state.nodes,id):null;if(c)c.list.splice(c.index+1,0,node);else state.nodes.push(node)});select(node.id);return true}
++  return false;
++ };
++ document.addEventListener('keydown',e=>{if(keys(e))e.preventDefault()});
++ d.addEventListener('keydown',e=>{if(e.target.closest?.('[contenteditable="true"]'))return;if(keys(e)){e.preventDefault();return}
++  if(!document.body.dispatchEvent(new KeyboardEvent('keydown',{bubbles:true,key:e.key,code:e.code,ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey,cancelable:true})))e.preventDefault()});
++},{once:true});
+ historyButtons();renderTree();renderInspector();renderThemePanel();
+ const importer=root.querySelector('[data-import-legacy]');
+ if(importer)importer.addEventListener('click',async()=>{const message=root.querySelector('[data-import-status]');importer.disabled=true;message.textContent='Importing sections…';try{const body=new URLSearchParams({_csrf:csrf}),r=await fetch('/admin/builder/pages/'+pageId+'/import-legacy',{method:'POST',credentials:'same-origin',headers:{Accept:'application/json'},body}),data=await r.json();if(!r.ok)throw new Error(data.message||'Import failed');location.reload()}catch(e){message.textContent=e.message;importer.disabled=false}});
+diff --git a/tests/cases/18_visual_builder_slide.php b/tests/cases/18_visual_builder_slide.php
+new file mode 100644
+index 0000000..40e9d6f
+--- /dev/null
++++ b/tests/cases/18_visual_builder_slide.php
+@@ -0,0 +1,10 @@
++<?php
++use App\Services\Builder\DocumentSchema;
++
++T::group('Visual builder: slide grid placement');
++$valid = new ReflectionMethod(DocumentSchema::class, 'validStyleValue');
++$ok = fn(string $k, $v): bool => (bool) $valid->invoke(null, $k, $v);
++T::ok($ok('gridColumn', '3 / span 4'), 'accepts a column placement');
++T::ok(!$ok('gridColumn', '10 / span 6'), 'rejects a placement past column 12');
++T::ok($ok('gridRow', '5 / span 2'), 'accepts a row placement');
++T::ok(!$ok('gridRow', '1;color:red'), 'rejects CSS injection');

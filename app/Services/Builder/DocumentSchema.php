@@ -44,7 +44,7 @@ final class DocumentSchema
         'lineHeight', 'letterSpacing', 'textAlign', 'textTransform',
         'color', 'backgroundColor', 'borderColor', 'borderWidth', 'borderStyle',
         'borderRadius', 'boxShadow', 'display', 'flexDirection', 'flexWrap',
-        'alignItems', 'justifyContent', 'gridTemplateColumns', 'gridTemplateRows',
+        'alignItems', 'justifyContent', 'gridTemplateColumns', 'gridTemplateRows', 'gridColumn', 'gridRow', 'gridAutoRows',
         'objectFit', 'objectPosition', 'opacity', 'overflow', 'position',
         'top', 'right', 'bottom', 'left', 'zIndex',
     ];
@@ -284,6 +284,15 @@ final class DocumentSchema
         }
         if ($property === 'textAlign') {
             return in_array($value, ['left', 'center', 'right', 'justify', 'start', 'end'], true);
+        }
+        if ($property === 'gridColumn') {
+            return is_string($value) && preg_match('/^([1-9]|1[0-2]) \/ span ([1-9]|1[0-2])$/D', $value, $m) === 1 && $m[1] + $m[2] <= 13;
+        }
+        if ($property === 'gridRow') {
+            return is_string($value) && preg_match('/^[1-9][0-9]{0,2} \/ span [1-9][0-9]?$/D', $value) === 1;
+        }
+        if ($property === 'gridAutoRows') {
+            return $value === 'minmax(40px,auto)';
         }
         if ($property === 'display') {
             return in_array($value, ['block', 'inline', 'inline-block', 'flex', 'grid', 'none'], true);
