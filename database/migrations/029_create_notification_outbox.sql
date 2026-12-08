@@ -1,7 +1,7 @@
 CREATE TABLE notification_outbox (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     dedupe_key TEXT NOT NULL UNIQUE,
-    user_id INTEGER REFERENCES users (id) ON DELETE SET NULL,
+    user_id INTEGER REFERENCES users (id) ON DELETE CASCADE,
     recipient_email TEXT NOT NULL,
     recipient_name TEXT NOT NULL,
     subject TEXT NOT NULL,
