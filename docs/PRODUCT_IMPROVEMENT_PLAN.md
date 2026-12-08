@@ -42,7 +42,7 @@ Persist email intent in the same database transaction as the business event. Dis
 
 **Implementation status:** Implemented and merged into `main` via PR #16. Migration `030_create_payment_reconciliation_locks.sql`, `PaymentService::reconcileStalePending()` and `tools/reconcile-payments.php` are in place. The scheduled worker selects stale PayPal/DPO payments, claims them with database-backed leases, applies backoff to pending/error results and isolates per-payment exceptions. Manual administrator reconciliation remains available and uses the same lease mechanism.
 
-Add a CLI command for bounded batches of pending PayPal/DPO payments, with per-record isolation and safe logging.
+The CLI worker runs bounded batches of stale PayPal/DPO payments with per-record isolation, leased claims, safe logging and retry backoff.
 
 **Acceptance criteria**
 - Scheduled execution can overlap without processing the same payment concurrently.
