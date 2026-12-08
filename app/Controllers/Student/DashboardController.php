@@ -84,7 +84,7 @@ final class DashboardController extends Controller
         $u = $this->user();
         $rows = db()->all(
             "SELECT a.*, c.title AS course_title, c.slug AS course_slug FROM assessments a JOIN courses c ON c.id = a.course_id
-             JOIN enrollments e ON e.course_id = c.id AND e.user_id = ? AND e.status IN ('active','completed')
+             JOIN enrollments e ON e.course_id = c.id AND e.user_id = ? AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?)
              WHERE a.status = 'published' ORDER BY c.title, a.id",
             [$u['id']]
         );
