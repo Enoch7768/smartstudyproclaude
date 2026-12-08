@@ -101,7 +101,7 @@ function form_field(string $name, string $label, array $o = []): string
     $html = '<div class="field' . ($error ? ' has-error' : '') . ($type === 'checkbox' ? ' check' : '') . '">';
     if ($type === 'checkbox') {
         $checked = ($value === '1' || $value === 1 || $value === true || $value === 'on') ? ' checked' : '';
-        $html .= '<input type="hidden" name="' . e($name) . '" value="0"><label for="' . e($id) . '"><input type="checkbox" id="' . e($id) . '" name="' . e($name) . '" value="1"' . $checked . $attrs . '> <span>' . e($label) . '</span></label>';
+        $html .= '<input type="hidden" name="' . e($name) . '" value="0"><label for="' . e($id) . '"><input type="checkbox" id="' . e($id) . '" name="' . e($name) . '" value="1"' . $checked . $attrs . '> <span>' . (!empty($o['html']) ? $label : e($label)) . '</span></label>';
     } else {
         $html .= '<label for="' . e($id) . '">' . e($label) . $req . '</label>';
         if ($type === 'textarea') {
