@@ -101,7 +101,7 @@ final class OrderController extends Controller
             }
         });
         if (in_array($d['status'], ['dispatched', 'delivered'], true)) {
-            (new NotificationService())->notify((int) $order['user_id'], 'order', $d['status'] === 'dispatched' ? 'Your order is on its way' : 'Your order was delivered', 'Order ' . $order['order_number'] . ' is now ' . $d['status'] . '.', '/dashboard/orders/' . $order['public_id'], true);
+            (new NotificationService())->notify((int) $order['user_id'], 'order', $d['status'] === 'dispatched' ? 'Your order is on its way' : 'Your order was delivered', 'Order ' . $order['order_number'] . ' is now ' . $d['status'] . '.', '/dashboard/orders/' . $order['public_id'], true, 'shipment:' . $shipment['id'] . ':' . $d['status']);
         }
         AuditService::admin('shipment.' . $d['status'], 'order', (int) $order['id'], ['status' => $shipment['status']], $d);
         flash('success', 'Shipment updated.');
