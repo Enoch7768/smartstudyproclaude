@@ -363,12 +363,14 @@ T::contains($admin->body(), 'Product listing page', 'administrator can open the 
 T::contains($admin->body(), 'data-layout-editor', 'storefront sections are presented as reorderable controls');
 T::contains($admin->body(), 'data-storefront-preview-stage', 'storefront editor embeds a live preview');
 T::contains($admin->body(), 'data-storefront-preview-width="mobile"', 'storefront preview supports mobile viewport sizing');
+T::contains($admin->body(), 'Course overview heading', 'storefront editor exposes course detail copy controls');
+T::contains($admin->body(), 'Related products heading', 'storefront editor exposes related-product copy controls');
 $admin->post('/admin/storefront', [
     'catalogue_order' => ['results', 'filters'],
     'catalogue_visible' => ['results'],
     'product_order' => ['description', 'gallery', 'purchase', 'related'],
     'product_visible' => ['description', 'gallery', 'purchase', 'related'],
-    'copy' => ['catalogue_heading' => 'Study resources', 'catalogue_intro' => 'Find books and learning materials.', 'product_description_heading' => 'About this resource'],
+    'copy' => ['catalogue_heading' => 'Study resources', 'catalogue_intro' => 'Find books and learning materials.', 'product_description_heading' => 'About this resource', 'product_related_heading' => 'More to explore', 'course_description_heading' => 'Course details'],
 ]);
 $catalogueLayout = (new StorefrontLayoutService())->get('catalogue');
 $productLayout = (new App\Services\StorefrontLayoutService())->get('product');
@@ -377,6 +379,8 @@ T::eq(array_column($productLayout, 'id'), ['description', 'gallery', 'purchase',
 T::ok($productLayout[2]['visible'], 'purchase panel remains visible in the storefront layout');
 T::eq((new StorefrontLayoutService())->copy()['catalogue_heading'], 'Study resources', 'storefront catalogue copy is saved');
 T::eq((new StorefrontLayoutService())->copy()['product_description_heading'], 'About this resource', 'product detail copy is saved');
+T::eq((new StorefrontLayoutService())->copy()['product_related_heading'], 'More to explore', 'related-product heading copy is saved');
+T::eq((new StorefrontLayoutService())->copy()['course_description_heading'], 'Course details', 'course detail heading copy is saved');
 $admin->get('/products');
 T::contains($admin->body(), 'ssp-catalogue-layout', 'public catalogue uses the configured storefront layout');
 $student->login('student@example.com');
