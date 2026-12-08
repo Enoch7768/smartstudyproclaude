@@ -26,7 +26,7 @@ if ($publicRoot !== false && $resolvedProbe !== false) {
     $tail = ltrim(substr($path, strlen($probe)), '/\\\\');
     $resolvedPath = rtrim($resolvedProbe, '/\\\\');
     if ($tail !== '') {
-        $resolvedPath .= DIRECTORY_SEPARATOR . str_replace(['/', '\\\\'], DIRECTORY_SEPARATOR, $tail);
+        $resolvedPath .= DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $tail);
     }
     if ($resolvedPath === $publicRoot || str_starts_with($resolvedPath, rtrim($publicRoot, '/\\\\') . DIRECTORY_SEPARATOR)) {
         throw new RuntimeException('STORAGE_PATH must be outside the public web directory.');
