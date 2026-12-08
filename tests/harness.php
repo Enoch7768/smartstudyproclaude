@@ -192,7 +192,7 @@ final class Client
 function make_user(string $email, string $name = 'Test User', string $role = 'student', string $status = 'active', string $password = 'password123'): int
 {
     $now = Clock::nowUtc();
-    $id = db()->insert('users', ['public_id' => Str::publicId(), 'name' => $name, 'email' => $email, 'password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 4]), 'role' => $role, 'status' => $status, 'created_at' => $now, 'updated_at' => $now]);
+    $id = db()->insert('users', ['public_id' => Str::publicId(), 'name' => $name, 'email' => $email, 'password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 4]), 'role' => $role, 'status' => $status, 'email_verified_at' => $status === 'active' ? $now : null, 'created_at' => $now, 'updated_at' => $now]);
     db()->insert('user_profiles', ['user_id' => $id, 'created_at' => $now, 'updated_at' => $now]);
     db()->insert('notification_preferences', ['user_id' => $id, 'updated_at' => $now]);
     return $id;
