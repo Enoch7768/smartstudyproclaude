@@ -50,7 +50,6 @@ if ($resolvedProbe !== false) {
     if ($tail !== '') {
         $resolvedPath .= DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $tail);
     }
-    $publicPrefix = $publicRoot !== false ? rtrim(str_replace('\\', '/', $publicRoot), '/') . '/' : null;
     $resolvedLexical = $normalize($resolvedPath);
     if ($publicRoot !== false && $within($resolvedLexical, $normalize($publicRoot))) {
         throw new RuntimeException('STORAGE_PATH must be outside the public web directory.');
