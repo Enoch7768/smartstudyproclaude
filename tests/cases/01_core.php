@@ -45,6 +45,8 @@ T::lacks($checkbox, '<img', 'checkbox labels escape untrusted HTML');
 T::contains($checkbox, '&lt;img', 'checkbox labels remain readable after escaping');
 $trustedCheckbox = form_field('terms', '<a href="/terms">terms</a>', ['type' => 'checkbox', 'html' => true]);
 T::contains($trustedCheckbox, '<a href="/terms">terms</a>', 'trusted template checkbox labels can include intentional links');
+T::lacks(App\Support\Markup::render('[External](/\\evil.example)'), 'href=', 'rich text rejects browser-normalized backslash links');
+T::lacks(App\Support\Markup::render('[External](/%5cevil.example)'), 'href=', 'rich text rejects encoded backslash links');
 $c = new Client();
 T::eq($c->get('/')->status, 200, 'home page renders');
 T::contains($c->body(), 'Build understanding. Put ideas into action.', 'home page content comes from CMS seed');
