@@ -4,7 +4,7 @@
 **Phase 0 status:** IN PROGRESS — the architecture and critical-path review is updated, but the full file-by-file pass and production-host verification are not complete.  
 **Repository:** `Enoch7768/smartstudyproclaude`  
 **Branch:** `main`  
-**Source baseline:** `a4df80fd4347469a126597edc088ee056a7c1520`
+**Source baseline:** `a2a1c65dbe6e3899fad42f839db6eaa44f43806c`
 
 This checkpoint supersedes older inventory and verification notes in this file. It records source-level findings and GitHub Actions evidence. It is not a final Phase 0 sign-off and does not claim live production or interactive-browser verification.
 
@@ -59,7 +59,7 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 | Visual editor had no durable browser recovery after a tab close or crash | P1 reliability | Fixed: page-specific local drafts persist during edits; same-revision drafts can be restored and stale-revision drafts are locked for export/discard without overwriting the server |
 | New accounts could sign in without proving control of their email address | P1 account integrity | Fixed: registration remains pending until a hashed, expiring email-verification token is confirmed; resend invalidates previous tokens and uses a non-enumerating response |
 | Expired enrollments remained in AI personalization and scheduled reminder context | P1 access consistency | Fixed: AI memory context, learning reminders and live-session reminders now exclude expired enrollments |
-| Repurchasing a course after its enrollment expired reused the expired enrollment row | P1 commerce integrity | Fixed: expired/suspended rows are closed before a fresh enrollment is created; regression-tested |
+| Repurchasing a course after its enrollment expired reused the expired enrollment row | P1 commerce integrity | Fixed: expired active/completed rows are closed before renewal; suspended enrollments remain suspended and are blocked at cart and fulfilment boundaries |
 | Learning progress services did not independently recheck enrollment expiry | P1 access consistency | Fixed: lesson start, completion and bookmarking validate published content and current enrollment state at the service boundary |
 | Stale-order cleanup ignored a payment currently being initialized | P2 payment reliability | Fixed: recent `initiated` and `pending` payment attempts both protect the order from stale cleanup |
 | Relative builder and rich-text links could contain backslashes normalized by browsers into external URLs | P1 link safety | Fixed: schema validation and both renderers reject literal and encoded backslashes |
@@ -81,10 +81,10 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 
 Latest successful main-branch CI run:
 
-- Run: [48095624451](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48095624451)
+- Run: [48096903867](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48096903867)
 - Commit: `6ec292b5d1067646f9de33b44dc3cc5cff649b04`
 - Result: **success**
-- Automated PHP suite: **1017 passed, 0 failed**
+- Automated PHP suite: **1023 passed, 0 failed**
 - PHP syntax lint: passed
 - JavaScript syntax checks: passed
 - Fresh SQLite migrations/provisioning: passed
