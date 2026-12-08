@@ -19,7 +19,7 @@
 
 - `style-src` allows `'unsafe-inline'` because progress bars and generated covers use inline style attributes. Scripts remain locked to the site's own files.
 - "Read online" uses the browser's PDF viewer. This stops casual copying of the file but it is not DRM; a determined user can still save what they can view.
-- Email goes through PHP `mail()` or a log folder. There is no SMTP client, so deliverability depends on your host. Email address verification is not enforced at sign-up.
+- Email verification is enforced at sign-up using expiring, single-use tokens stored as SHA-256 hashes. Email delivery goes through PHP `mail()` or a log folder; there is no SMTP client, so deliverability depends on your host.
 - No two-factor authentication and no CAPTCHA (a honeypot and rate limits protect the contact form).
 - Rate limits and sessions are stored locally (SQLite and files), which suits a single server.
 - Completing a reimbursement records the decision; it does not move money through PayPal or DPO.
