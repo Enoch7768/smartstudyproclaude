@@ -4,6 +4,8 @@ use App\Services\NotificationOutboxService;
 use App\Services\NotificationService;
 use App\Support\Clock;
 use App\Services\PaymentService;
+use App\Services\BackupService;
+use App\Services\MediaService;
 
 final class FakeOutboxMailer
 {
@@ -154,3 +156,45 @@ T::eq($batch['errors'], 1, 'provider exception is counted for operational monito
 T::eq($batch['failed'], 1, 'the next payment is still reconciled after an exception');
 T::eq(db()->value('SELECT status FROM payments WHERE id = ?', [$goodPayment['id']]), 'failed', 'independent provider result is persisted');
 T::eq(db()->value('SELECT last_error FROM payment_reconciliation_locks WHERE payment_id = ?', [$badPayment['id']]), 'provider_verification_error', 'provider failure is recorded without storing raw response data');
+
+
+T::group('Phase A: complete backup verification and staged restore');
+T::fresh();
+$sourceFile = T::$tmp . '/source-note.txt';
+file_put_contents($sourceFile, 'Private course handout for backup verification.');
+$media = (new MediaService())->storeFromPath($sourceFile, 'course-note.txt', 'private', null);
+$publishedDir = config('storage.path') . '/published-pages';
+if (!is_dir($publishedDir)) {
+    mkdir($publishedDir, 0750, true);
+}
+file_put_contents($publishedDir . '/page-fragment.html', '<main>Published page snapshot</main>');
+$backupService = new BackupService();
+$created = $backupService->create(3);
+T::ok(is_dir($created['path']), 'backup is created as a private backup-set directory');
+T::eq($created['files'], 3, 'backup manifest includes database, uploaded media and private published-page artifact');
+$verified = $backupService->verify($created['path']);
+T::eq($verified['files'], 3, 'backup verifies its complete file inventory and checksums');
+$restoreTarget = T::$tmp . '/restored-smartstudypro';
+$restored = $backupService->restore($created['path'], $restoreTarget);
+T::eq($restored['files'], 3, 'restore stages every manifest file outside the live application');
+T::eq(file_get_contents($restoreTarget . '/' . $media['storage_path']), 'Private course handout for backup verification.', 'private uploaded file is restored byte-for-byte');
+T::eq(file_get_contents($restoreTarget . '/published-pages/page-fragment.html'), '<main>Published page snapshot</main>', 'private published-page artifact is restored');
+$restoredPdo = new PDO('sqlite:' . $restoreTarget . '/database/smartstudypro.sqlite');
+T::eq((string) $restoredPdo->query('PRAGMA integrity_check')->fetchColumn(), 'ok', 'restored SQLite database passes integrity_check');
+T::eq((int) $restoredPdo->query('SELECT COUNT(*) FROM media_files')->fetchColumn(), 1, 'restored database retains media metadata');
+$tampered = $created['path'] . '/' . $media['storage_path'];
+file_put_contents($tampered, 'tampered');
+$checksumRejected = false;
+try {
+    $backupService->verify($created['path']);
+} catch (RuntimeException $e) {
+    $checksumRejected = str_contains($e->getMessage(), 'checksum or size mismatch');
+}
+T::ok($checksumRejected, 'backup verification rejects a changed uploaded file');
+$unsafeTargetRejected = false;
+try {
+    $backupService->restore($created['path'], BASE_PATH . '/storage/restore-must-not-touch-live');
+} catch (RuntimeException $e) {
+    $unsafeTargetRejected = str_contains($e->getMessage(), 'outside the application directory');
+}
+T::ok($unsafeTargetRejected, 'restore refuses to overwrite or stage inside the live application directory');
