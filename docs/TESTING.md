@@ -24,7 +24,7 @@ The GitHub Actions workflow runs:
 3. A fresh SQLite migration/provisioning run.
 4. The complete `php tests/run.php` suite.
 
-**Latest successful main-branch run:** [CI run 48068271344](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48068271344), commit `227203a0c4c4a400d7fc4a4944a51d1cd7bc9c39` (8 December 2026): **922 passed, 0 failed**. PHP lint, JavaScript syntax checks, fresh migrations and the full PHP suite all passed.
+**Latest successful main-branch run:** [CI run 48070244972](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48068271344), commit `af1121681aae1d068e86d00045805b1994107c1e` (8 December 2026): **928 passed, 0 failed**. PHP lint, JavaScript syntax checks, fresh migrations and the full PHP suite all passed.
 
 ## Test scope
 
