@@ -10,7 +10,6 @@ use App\Core\Response;
 use App\Core\Validator;
 use App\Services\AuditService;
 use App\Services\CartService;
-use App\Services\NotificationService;
 
 final class AuthController extends Controller
 {
