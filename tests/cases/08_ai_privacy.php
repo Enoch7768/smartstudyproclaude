@@ -51,3 +51,18 @@ $memory->save($first, 'learning_preference', 'Use diagrams when explaining syste
 $memory->update($first, (int) $memory->memories($first)[0]['id'], 'learning_goal', 'Complete the web development course');
 T::contains($memory->memories($first)[0]['memory_text'], 'web development', 'A user can update their own saved memory');
 T::eq($memory->memories($second)[0]['memory_text'], 'Learning basic algebra', 'Updating memory does not affect another user');
+
+T::group('AI companion: message flow persists conversations and usage');
+T::fresh();
+$aiUser = make_user('ai-flow@example.com', 'AI Flow Student');
+$fakeGroq = new class extends App\Integrations\AI\GroqClient {
+    public function configured(): bool { return true; }
+    public function chat(array $messages): array {
+        return ['content' => 'A focused test reply.', 'input_tokens' => 24, 'output_tokens' => 12, 'model' => 'test-model'];
+    }
+};
+$aiResult = (new App\Services\AiService($fakeGroq))->ask($aiUser, 'Explain photosynthesis', null, null);
+T::eq($aiResult['reply'], 'A focused test reply.', 'AI message flow returns the provider response');
+T::ok((bool) db()->value('SELECT 1 FROM ai_conversations WHERE public_id = ? AND user_id = ?', [$aiResult['conversation'], $aiUser]), 'AI message flow creates a user-owned conversation');
+T::eq((int) db()->value('SELECT COUNT(*) FROM ai_messages WHERE conversation_id = (SELECT id FROM ai_conversations WHERE public_id = ?)', [$aiResult['conversation']]), 2, 'AI message flow stores both sides of the exchange');
+T::eq((int) db()->value("SELECT COUNT(*) FROM ai_usage WHERE user_id = ? AND status = 'ok'", [$aiUser]), 1, 'AI message flow finalizes its usage reservation');
