@@ -320,7 +320,7 @@ final class DocumentSchema
     private static function safeUrl(string $url): bool
     {
         $url = trim($url);
-        if ($url === '' || str_starts_with($url, '//') || preg_match('/[\x00-\x20]/', $url)) {
+        if ($url === '' || str_starts_with($url, '//') || str_contains($url, '\\') || preg_match('/%5c/i', $url) || preg_match('/[\x00-\x20]/', $url)) {
             return false;
         }
         if (str_starts_with($url, '/') || str_starts_with($url, '#')) {
