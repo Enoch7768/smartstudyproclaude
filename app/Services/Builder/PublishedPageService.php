@@ -22,7 +22,7 @@ final class PublishedPageService
             $html = BlockRenderer::render((array) ($snapshot['blocks'] ?? []), false);
             $css = '';
         }
-        $htmlPath = BASE_PATH . '/storage/published-pages/' . $pageId . '/r' . $revision . '.html';
+        $htmlPath = rtrim((string) config('storage.path'), '/\\') . '/published-pages/' . $pageId . '/r' . $revision . '.html';
         $cssPath = BASE_PATH . '/public/assets/published-pages/page-' . $pageId . '-r' . $revision . '.css';
         self::atomicWrite($htmlPath, $html);
         self::atomicWrite($cssPath, $css);
@@ -43,7 +43,7 @@ final class PublishedPageService
         if ($pageId < 1 || $revision < 1 || empty($artifacts['html_sha256']) || empty($artifacts['css_sha256'])) {
             return null;
         }
-        $htmlPath = BASE_PATH . '/storage/published-pages/' . $pageId . '/r' . $revision . '.html';
+        $htmlPath = rtrim((string) config('storage.path'), '/\\') . '/published-pages/' . $pageId . '/r' . $revision . '.html';
         $cssPath = BASE_PATH . '/public/assets/published-pages/page-' . $pageId . '-r' . $revision . '.css';
         if (!is_file($htmlPath) || !is_file($cssPath)) {
             return null;
