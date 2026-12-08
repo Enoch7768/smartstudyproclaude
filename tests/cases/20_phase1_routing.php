@@ -175,3 +175,17 @@ T::eq($jsonError->status, 404, 'JSON error responses preserve the HTTP status');
 T::eq($jsonError->headers['Content-Type'] ?? '', 'application/json; charset=UTF-8', 'JSON error responses declare their content type');
 $jsonErrorBody = json_decode($jsonError->body, true);
 T::eq($jsonErrorBody['error']['code'] ?? null, 'HTTP_404', 'JSON errors use the stable HTTP error code');
+
+
+T::group('Phase 1 errors: production responses do not expose exception details');
+$previousEnvironment = Env::get('APP_ENV', 'local');
+$previousDebug = Env::get('APP_DEBUG', true);
+Env::set('APP_ENV', 'production');
+Env::set('APP_DEBUG', 'true');
+Config::flush();
+$productionError = ErrorHandler::render(new RuntimeException('phase1-internal-error-marker'), Request::make('GET', '/private-error'));
+T::eq($productionError->status, 500, 'unexpected production exceptions return HTTP 500');
+T::lacks($productionError->body, 'phase1-internal-error-marker', 'production error pages never expose internal exception messages');
+Env::set('APP_ENV', (string) $previousEnvironment);
+Env::set('APP_DEBUG', (string) $previousDebug);
+Config::flush();
