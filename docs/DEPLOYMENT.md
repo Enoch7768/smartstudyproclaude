@@ -23,7 +23,7 @@
 7. Open `/admin/diagnostics` (as a developer account) and confirm every health check is green.
 8. Ensure `public/assets/published-pages/` (or its parent `public/assets/`) is writable so the visual builder can publish versioned CSS. The developer diagnostics page checks this and the private HTML artifact directory.
 9. Add a daily cron job for backups: `php /path/to/tools/backup.php --keep=14`. Also copy `storage/uploads` off the server regularly; the backup tool covers the database only.
-9. Add a cron job every 15 minutes for learning and live-session reminders: `php /path/to/tools/send-reminders.php`. The script is CLI-only and records dispatch keys to prevent duplicate reminders.
+10. Add a cron job every 15 minutes for learning and live-session reminders: `php /path/to/tools/send-reminders.php`. The script is CLI-only and records dispatch keys to prevent duplicate reminders.
 
 ## Production checklist
 
