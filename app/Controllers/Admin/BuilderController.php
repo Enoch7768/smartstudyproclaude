@@ -277,10 +277,21 @@ final class BuilderController extends Controller
         }
     }
 
-    public function importLegacy(Request $request, string $id): Response
+    public function previewLegacyImport(Request $request, string $id): Response
     {
         try {
-            $result = (new BuilderDocumentService())->importLegacy((int) $id, auth()->id());
+            return Response::json((new BuilderDocumentService())->previewLegacy((int) $id));
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+        }
+    }
+
+    public function importLegacy(Request $request, string $id): Response
+    {
+        $payload = $request->isJson() ? $request->json() : $request->post;
+        $checksum = isset($payload['source_checksum']) ? (string) $payload['source_checksum'] : null;
+        try {
+            $result = (new BuilderDocumentService())->importLegacy((int) $id, auth()->id(), $checksum);
             AuditService::admin('builder.document.import_legacy', 'page', (int) $id, null, ['revision' => $result['revision'], 'checksum' => $result['checksum']]);
             return Response::json(['ok' => true] + $result);
         } catch (RuntimeException $e) {
