@@ -37,6 +37,7 @@ T::eq(db()->value('SELECT status FROM notification_outbox WHERE dedupe_key = ?',
 
 T::group('Phase A: outbox retry and crash recovery');
 T::fresh();
+Clock::$fixed = '2026-12-03 12:00:00';
 $userId = make_user('retry@example.com', 'Retry Student');
 $fakeMailer = new FakeOutboxMailer();
 $fakeMailer->result = false;
