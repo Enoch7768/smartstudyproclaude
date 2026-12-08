@@ -90,7 +90,9 @@ final class Mailer
             ];
             $message = implode("\r\n", $headers) . "\r\n\r\n" . $this->mimeBody($body, $html, "ssp_" . $boundary);
             $message = preg_replace('/^\./m', '..', $message) ?? $message;
-            $this->write($socket, str_replace("\n", "\r\n", $message) . "\r\n.\r\n");
+            $message = $this->normalizeCrlf($message);
+            $message = preg_replace('/^\\./m', '..', $message) ?? $message;
+            $this->write($socket, $message . "\r\n.\r\n");
             $this->expect($socket, [250]);
             $this->command($socket, 'QUIT', [221]);
             return true;
@@ -105,6 +107,11 @@ final class Mailer
             . str_replace(["\r\n", "\r"], "\n", $text) . "\r\n--" . $boundary
             . "\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
             . chunk_split(base64_encode($html)) . '--' . $boundary . "--\r\n";
+    }
+
+    private function normalizeCrlf(string $message): string
+    {
+        return preg_replace("/\\r\\n|\\r|\\n/", "\\r\\n", $message) ?? $message;
     }
 
     private function command($socket, string $command, array $expected): string
