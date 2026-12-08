@@ -157,7 +157,7 @@ final class BackupService
         }
         $normalizedTarget = rtrim(str_replace('\\', '/', $target), '/');
         $normalizedBase = rtrim(str_replace('\\', '/', $base), '/');
-        if (DIRECTORY_SEPARATOR === '\\\\') {
+        if (DIRECTORY_SEPARATOR === chr(92)) {
             $normalizedTarget = strtolower($normalizedTarget);
             $normalizedBase = strtolower($normalizedBase);
         }
