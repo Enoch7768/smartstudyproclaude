@@ -52,7 +52,7 @@ A production restore rehearsal and encrypted off-site copy are still operational
 
 ## Verification still required
 
-- Latest full CI checkpoint: [run 48177595602](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48177595602) — 1,122 assertions passed, 0 failed; PHP/JavaScript lint, 30 migrations and HTTP smoke checks passed. The final documentation-only commits still need their own green run.
+- Latest branch-head CI: [run 48178140496](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48178140496) — 1,122 assertions passed, 0 failed; PHP/JavaScript lint, 30 migrations and HTTP smoke checks passed.
 - Configure cron on the target host for `send-outbox.php` and `reconcile-payments.php`.
 - Verify actual SMTP delivery and retry behavior with a controlled test mailbox.
 - Verify PayPal and DPO sandbox payment reconciliation and webhook races.
