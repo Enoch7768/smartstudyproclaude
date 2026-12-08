@@ -26,7 +26,7 @@ final class Request
         $path = (string) parse_url($uri, PHP_URL_PATH);
         return new self(
             strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'),
-            self::normalizePath(rawurldecode($path)),
+            self::normalizePath($path),
             $_GET,
             $_POST,
             $_FILES,
