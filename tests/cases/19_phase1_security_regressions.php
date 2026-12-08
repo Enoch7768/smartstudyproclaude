@@ -109,6 +109,17 @@ $aiPage = $aiStudent->get('/dashboard/ai');
 T::contains($aiPage->body, 'data-confirm-submit="Delete all saved AI memories?"', 'AI memory clearing uses an external-script confirmation hook');
 T::lacks($aiPage->body, 'onsubmit=', 'AI memory clearing does not rely on a CSP-blocked inline event handler');
 
+T::group('Phase 1 CMS: expanded SmartStudyPro starter sections');
+$builderScript = file_get_contents(BASE_PATH . '/public/assets/js/builder-editor.js');
+$builderView = file_get_contents(BASE_PATH . '/resources/views/admin/builder/editor.php');
+foreach (['courses', 'products', 'faq', 'contact', 'gallery'] as $template) {
+    T::contains($builderView, 'data-template="' . $template . '"', $template . ' starter section is available in the visual editor');
+}
+T::contains($builderScript, "source:'courses'", 'course collection template binds to published courses');
+T::contains($builderScript, "title:'Featured learning resources'", 'product collection template uses the live product grid');
+T::contains($builderScript, "formId:'contact'", 'contact starter section uses the protected contact form component');
+T::contains($builderScript, "items:[]", 'gallery starter section begins with an editable image collection');
+
 T::group('Phase 1 reliability regressions: public video media delivery');
 T::fresh();
 $uploaderId = make_user('phase1-media@example.com', 'Media Uploader', 'admin');
