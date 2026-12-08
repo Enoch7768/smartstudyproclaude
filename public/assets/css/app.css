@@ -685,3 +685,10 @@ a:hover { color: var(--accent); }
 
 .credential-check-status.invalid { color:#a12622; background:#fff0ee; border-color:#e8b4ae; }
 .credential-check-status.legacy { color:#75551a; background:#fff8e7; border-color:#e8d5a5; }
+
+/* Branded social sign-in */
+.ssp-google-button{display:flex;align-items:center;justify-content:center;gap:.8rem;width:100%;min-height:48px;margin:1.1rem 0 .9rem;padding:.7rem 1rem;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font-weight:700;text-decoration:none;transition:border-color .18s,box-shadow .18s,transform .18s}
+.ssp-google-button:hover{border-color:var(--primary);color:var(--primary);box-shadow:0 4px 14px rgba(12,8,107,.1);transform:translateY(-1px)}
+.ssp-google-mark{display:grid;place-items:center;width:22px;height:22px;border:1px solid #dadce0;border-radius:50%;background:#fff;color:#4285f4;font:700 15px Arial,sans-serif}
+.ssp-auth-divider{display:flex;align-items:center;gap:1rem;margin:1rem 0;color:var(--muted);font-size:.78rem}
+.ssp-auth-divider:before,.ssp-auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}
