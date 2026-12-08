@@ -32,7 +32,11 @@ final class PayPalGateway implements PaymentGatewayInterface
 
     private function base(): string
     {
-        return config('payments.paypal.mode') === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+        return match (strtolower(trim((string) config('payments.paypal.mode', 'sandbox')))) {
+            'live', 'production' => 'https://api-m.paypal.com',
+            'sandbox', 'test' => 'https://api-m.sandbox.paypal.com',
+            default => throw new RuntimeException('PAYPAL_MODE must be sandbox or live.'),
+        };
     }
 
     private function token(): string
@@ -83,6 +87,34 @@ final class PayPalGateway implements PaymentGatewayInterface
         return ['redirect_url' => $url, 'provider_reference' => $res['json']['id']];
     }
 
+    private function captureResult(array $data): array
+    {
+        $capture = $data['purchase_units'][0]['payments']['captures'][0] ?? null;
+        if (!is_array($capture)) {
+            return ['status' => 'pending'];
+        }
+        $captureStatus = strtoupper((string) ($capture['status'] ?? ''));
+        if ($captureStatus === 'PENDING') {
+            return ['status' => 'pending'];
+        }
+        if (in_array($captureStatus, ['DENIED', 'DECLINED', 'REFUNDED', 'PARTIALLY_REFUNDED'], true)) {
+            return ['status' => 'failed', 'reason' => 'PayPal capture status: ' . $captureStatus];
+        }
+        if ($captureStatus !== 'COMPLETED') {
+            return ['status' => 'pending'];
+        }
+        if (empty($capture['id'])) {
+            return ['status' => 'failed', 'reason' => 'PayPal completed capture did not include a transaction reference.'];
+        }
+        $currency = strtoupper((string) ($capture['amount']['currency_code'] ?? ''));
+        return [
+            'status' => 'successful',
+            'amount_minor' => Money::toMinor((string) ($capture['amount']['value'] ?? '0'), $currency),
+            'currency' => $currency,
+            'transaction_reference' => (string) $capture['id'],
+        ];
+    }
+
     public function verify(string $reference): array
     {
         $order = $this->call('GET', '/v2/checkout/orders/' . rawurlencode($reference));
@@ -99,17 +131,7 @@ final class PayPalGateway implements PaymentGatewayInterface
         }
         $status = $data['status'] ?? '';
         if ($status === 'COMPLETED') {
-            $cap = $data['purchase_units'][0]['payments']['captures'][0] ?? null;
-            if (!$cap || ($cap['status'] ?? '') !== 'COMPLETED') {
-                return ['status' => 'pending'];
-            }
-            $currency = strtoupper((string) ($cap['amount']['currency_code'] ?? ''));
-            return [
-                'status' => 'successful',
-                'amount_minor' => Money::toMinor((string) ($cap['amount']['value'] ?? '0'), $currency),
-                'currency' => $currency,
-                'transaction_reference' => $cap['id'] ?? null,
-            ];
+            return $this->captureResult($data);
         }
         if (in_array($status, ['CREATED', 'PAYER_ACTION_REQUIRED', 'SAVED'], true)) {
             return ['status' => 'pending'];
@@ -121,7 +143,7 @@ final class PayPalGateway implements PaymentGatewayInterface
     {
         $webhookId = (string) config('payments.paypal.webhook_id');
         $event = json_decode($body, true);
-        if ($webhookId === '' || !is_array($event)) {
+        if ($webhookId === '' || !is_array($event) || empty($event['id']) || empty($event['event_type'])) {
             return ['valid' => false];
         }
         $h = array_change_key_case($headers, CASE_LOWER);
@@ -140,6 +162,9 @@ final class PayPalGateway implements PaymentGatewayInterface
             return ['valid' => false];
         }
         $orderId = $event['resource']['supplementary_data']['related_ids']['order_id'] ?? ($event['resource']['id'] ?? null);
-        return ['valid' => true, 'event_id' => (string) ($event['id'] ?? ''), 'event_type' => (string) ($event['event_type'] ?? ''), 'provider_reference' => $orderId];
+        if (!is_string($orderId) || $orderId === '') {
+            return ['valid' => false];
+        }
+        return ['valid' => true, 'event_id' => (string) $event['id'], 'event_type' => (string) $event['event_type'], 'provider_reference' => $orderId];
     }
 }
