@@ -32,6 +32,18 @@ foreach ($dynamicTypes as $index => $type) {
     @unlink(BASE_PATH . '/public/assets/published-pages/page-' . $pageId . '-r1.css');
 }
 
+T::group('Phase 1 data preservation: provisioning keeps custom navigation');
+T::fresh();
+$customNavigation = [
+    ['label' => 'Home', 'url' => '/'],
+    ['label' => 'Academic Support', 'url' => '/support'],
+    ['label' => 'My Resources', 'url' => '/resources'],
+    ['label' => 'Custom resource', 'url' => '/custom-resource'],
+];
+\\App\\Services\\SettingsService::set('nav_main', $customNavigation);
+\\Database\\Seeds\\BaseSeeder::run();
+T::eq(\\App\\Services\\SettingsService::get('nav_main'), $customNavigation, 're-running provisioning preserves the complete administrator-managed navigation');
+
 T::group('Phase 1 security regressions: expired course access in AI retrieval');
 T::fresh();
 $userId = make_user('phase1-ai@example.com');
