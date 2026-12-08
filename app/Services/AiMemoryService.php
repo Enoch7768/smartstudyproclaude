@@ -86,9 +86,9 @@ final class AiMemoryService
                         COALESCE(cp.completed_lessons, 0) AS completed_lessons, COALESCE(cp.total_lessons, 0) AS total_lessons
                  FROM enrollments e JOIN courses c ON c.id = e.course_id
                  LEFT JOIN course_progress cp ON cp.enrollment_id = e.id
-                 WHERE e.user_id = ? AND e.status IN ('active', 'completed')
+                 WHERE e.user_id = ? AND e.status IN ('active', 'completed') AND (e.expires_at IS NULL OR e.expires_at > ?)
                  ORDER BY COALESCE(cp.last_accessed_at, e.enrolled_at) DESC LIMIT 8",
-                [$userId]
+                [$userId, Clock::nowUtc()]
             );
             foreach ($courses as $course) {
                 $lines[] = 'Enrolled course: ' . $course['title'] . '; category: ' . ($course['category'] ?: 'General')
