@@ -56,6 +56,9 @@ final class PageController extends Controller
         if (!$page) {
             $this->notFound();
         }
+        if ((int) ($page['is_system'] ?? 0) === 1) {
+            return $this->redirect($page['slug'] === '__site_header' ? '/admin/builder/site/header' : '/admin/builder/site/footer');
+        }
         if (db()->value('SELECT 1 FROM page_builder_documents WHERE page_id = ?', [(int) $page['id']])) {
             return $this->redirect('/admin/builder/pages/' . (int) $page['id']);
         }
@@ -75,6 +78,10 @@ final class PageController extends Controller
         $page = $svc->find((int) $id);
         if (!$page) {
             $this->notFound();
+        }
+        if ((int) ($page['is_system'] ?? 0) === 1) {
+            flash('error', 'Global site sections must be edited in the visual builder.');
+            return $this->redirect($page['slug'] === '__site_header' ? '/admin/builder/site/header' : '/admin/builder/site/footer');
         }
         $v = Validator::make($r->post, ['title' => 'required|max:140', 'slug' => 'required|slug|max:80', 'seo_title' => 'nullable|max:70', 'seo_description' => 'nullable|max:170']);
         if ($v->fails()) {
