@@ -69,7 +69,7 @@ resources/views    templates, layouts, CMS blocks
 database/          SQL migrations and the base seeder
 tools/             CLI: provision, migrate, create-admin, backup, seed-demo
 tests/             test harness and cases
-storage/           private: database, uploads, logs, sessions, backups, mail
+storage/           private: database, uploads, logs, sessions, backups, mail, published-pages
 docs/              deployment, security, testing, deviations
 ```
 
