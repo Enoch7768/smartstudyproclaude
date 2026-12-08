@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Core\Request;
 use App\Core\Router;
+use App\Core\Config;
+use App\Core\Env;
 
 T::group('Phase 1 routing: encoded path segments are decoded once');
 
@@ -74,7 +76,7 @@ T::contains($assetHtaccess, 'X-Content-Type-Options "nosniff"', 'Apache static a
 T::group('Phase 1 storage configuration: private data cannot be placed under the public root');
 $previousStoragePath = Env::get('STORAGE_PATH', 'storage');
 Env::set('STORAGE_PATH', BASE_PATH . '/public/phase1-private-storage');
-App\\Core\\Config::flush();
+Config::flush();
 $publicStorageRejected = false;
 try {
     config('storage.path');
@@ -83,5 +85,5 @@ try {
 }
 T::ok($publicStorageRejected, 'storage configuration rejects a directory inside the public web root');
 Env::set('STORAGE_PATH', (string) $previousStoragePath);
-App\\Core\\Config::flush();
+Config::flush();
 T::ok(!str_starts_with((string) config('storage.path'), realpath(BASE_PATH . '/public') . DIRECTORY_SEPARATOR), 'the configured storage directory resolves outside the public web root');
