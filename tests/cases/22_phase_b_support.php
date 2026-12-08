@@ -26,6 +26,8 @@ $request = db()->one('SELECT * FROM support_requests ORDER BY id DESC LIMIT 1');
 T::ok($request !== null, 'student request is persisted');
 T::eq($request['status'], 'submitted', 'new requests begin in submitted status');
 T::eq((int) $request['user_id'], $studentId, 'request is owned by the authenticated student');
+T::eq((int) db()->value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = 'support' AND title = 'New academic support request'", [$adminId]), 1, 'new request creates an administrator in-app alert');
+T::eq((int) db()->value("SELECT COUNT(*) FROM notification_outbox WHERE dedupe_key = ?", ['support:' . $request['id'] . ':created']), 1, 'new request queues an administrator email through the transactional outbox');
 T::eq($client->loc(), '/dashboard/support/' . $request['public_id'], 'student is redirected to the private request thread');
 T::eq($client->get('/dashboard/support/' . $request['public_id'])->status, 200, 'student can open their own request');
 T::eq((new SupportDeskService())->findForStudent($request['public_id'], $otherId), null, 'another student cannot load the request by public ID');
