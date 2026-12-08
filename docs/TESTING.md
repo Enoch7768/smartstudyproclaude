@@ -25,7 +25,7 @@ The GitHub Actions workflow runs:
 4. An HTTP smoke test against PHP's built-in server for `/health`, database-backed `/about` and `/courses` pages, a static CSS asset and a clean-route 404.
 5. The complete `php tests/run.php` suite.
 
-**Latest successful main-branch run at the Phase 0 baseline:** [CI run 48147086297](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48147086297), commit `78dacf4be4d092d475fbe6e9def5de3d93902bd1` (8 December 2026): **1,074 passed, 0 failed**. PHP lint, JavaScript syntax checks, fresh migrations/provisioning, built-in-server smoke checks and the full PHP suite all passed. Re-check the Actions page for later runs before relying on this as the current release result.
+**Latest successful Phase A branch run:** [CI run 48177595602](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48177595602), commit `4abd4e53f4145c644ba9d47121fddb90eb8b634a` (9 December 2026): **1,122 passed, 0 failed**. PHP syntax lint, JavaScript syntax checks, fresh migrations (30 applied), built-in-server smoke checks and the full PHP suite all passed. Later commits in the Phase A branch still require a final green run before merge.
 
 ## Test scope
 
@@ -61,3 +61,6 @@ Record these as explicit verification gaps. Do not describe CI as proof of brows
 ## Phase 0 baseline note
 
 The Phase 0 audit records the exact source tree inventory and known verification limits in `docs/PHASE_0_AUDIT.md`. The test count is PHP assertions from the custom harness, not a count of independent end-to-end browser tests.
+
+
+The Phase A regression file covers transactional email queueing, deduplication, bounded retry and manual retry, worker lease recovery, stale payment reconciliation leases, provider-error isolation, complete backup manifests/checksums, staged restore, media-file consistency, private published artifacts and generated builder CSS.
