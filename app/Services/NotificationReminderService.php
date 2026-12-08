@@ -20,11 +20,12 @@ final class NotificationReminderService
              FROM live_sessions ls
              JOIN courses c ON c.id = ls.course_id
              JOIN live_session_attendees a ON a.live_session_id = ls.id AND a.status = 'registered'
+             JOIN enrollments e ON e.user_id = a.user_id AND e.course_id = ls.course_id AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?)
              WHERE ls.status = 'scheduled'
                AND ls.starts_at > datetime(?, '+23 hours')
                AND ls.starts_at <= datetime(?, '+24 hours')
              ORDER BY ls.starts_at",
-            [$now, $now]
+            [$now, $now, $now]
         );
         foreach ($sessions24 as $session) {
             $time = $this->sessionTime($session['starts_at'], $session['timezone']);
@@ -44,11 +45,12 @@ final class NotificationReminderService
              FROM live_sessions ls
              JOIN courses c ON c.id = ls.course_id
              JOIN live_session_attendees a ON a.live_session_id = ls.id AND a.status = 'registered'
+             JOIN enrollments e ON e.user_id = a.user_id AND e.course_id = ls.course_id AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?)
              WHERE ls.status = 'scheduled'
                AND ls.starts_at > datetime(?, '+30 minutes')
                AND ls.starts_at <= datetime(?, '+60 minutes')
              ORDER BY ls.starts_at",
-            [$now, $now]
+            [$now, $now, $now]
         );
         foreach ($sessions1 as $session) {
             $time = $this->sessionTime($session['starts_at'], $session['timezone']);
@@ -70,10 +72,11 @@ final class NotificationReminderService
              JOIN courses c ON c.id = e.course_id
              LEFT JOIN course_progress cp ON cp.enrollment_id = e.id
              WHERE e.status = 'active'
+               AND (e.expires_at IS NULL OR e.expires_at > ?)
                AND COALESCE(cp.last_accessed_at, e.enrolled_at) <= datetime(?, '-7 days')
              ORDER BY COALESCE(cp.last_accessed_at, e.enrolled_at), e.id
              LIMIT 500",
-            [$now]
+            [$now, $now]
         );
         $seen = [];
         foreach ($inactive as $row) {
