@@ -17,6 +17,7 @@ final class BackupService
     private const FORMAT = 'smartstudypro-backup';
     private const VERSION = 1;
     private const INCLUDED_DIRECTORIES = ['uploads', 'published-pages'];
+    private const INCLUDED_PUBLIC_DIRECTORIES = ['public-assets/published-pages'];
 
     public function create(int $keep = 14): array
     {
@@ -57,6 +58,11 @@ final class BackupService
             ]];
             foreach (self::INCLUDED_DIRECTORIES as $directory) {
                 $source = $storage . '/' . $directory;
+                $destination = $working . '/' . $directory;
+                $this->copyTree($source, $destination, $directory, $files);
+            }
+            foreach (self::INCLUDED_PUBLIC_DIRECTORIES as $directory) {
+                $source = BASE_PATH . '/public/' . substr($directory, strlen('public-assets/'));
                 $destination = $working . '/' . $directory;
                 $this->copyTree($source, $destination, $directory, $files);
             }
@@ -179,9 +185,9 @@ final class BackupService
                     throw new RuntimeException('Restored file failed checksum validation: ' . $relative);
                 }
             }
-            foreach (self::INCLUDED_DIRECTORIES as $directory) {
-                if (!is_dir($target . '/' . $directory)) {
-                    mkdir($target . '/' . $directory, 0700, true);
+            foreach (array_merge(self::INCLUDED_DIRECTORIES, self::INCLUDED_PUBLIC_DIRECTORIES) as $directory) {
+                if (!is_dir($target . '/' . $directory) && !mkdir($target . '/' . $directory, 0700, true) && !is_dir($target . '/' . $directory)) {
+                    throw new RuntimeException('Unable to create an empty restored directory.');
                 }
             }
             if (!copy($sourceRoot . '/manifest.json', $target . '/manifest.json')) {
@@ -320,7 +326,8 @@ final class BackupService
         }
         return $path === 'database/smartstudypro.sqlite'
             || str_starts_with($path, 'uploads/')
-            || str_starts_with($path, 'published-pages/');
+            || str_starts_with($path, 'published-pages/')
+            || str_starts_with($path, 'public-assets/published-pages/');
     }
 
     private function prune(string $root, int $keep): void
