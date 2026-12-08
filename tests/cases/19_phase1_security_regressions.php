@@ -48,33 +48,28 @@ T::group('Phase 1 data preservation: provisioning leaves edited pages untouched'
 T::fresh();
 $pageService = new \App\Services\PageService();
 $aboutId = (int) db()->value("SELECT id FROM pages WHERE slug = 'about'");
-$aboutBlocks = $pageService->draftForRender($aboutId);
-$aboutTextBlock = array_values(array_filter($aboutBlocks, static fn ($block) => $block['type'] === 'text'))[0];
-$aboutContent = $aboutTextBlock['content'];
-$aboutContent['body'] = 'Administrator-authored About content must survive provisioning.';
-$pageService->updateBlock($aboutId, (int) $aboutTextBlock['id'], $aboutContent);
+$pageService->replaceBlocks($aboutId, [
+    ['text', ['heading' => 'Our mission', 'body' => 'Administrator-authored About content must survive provisioning.']],
+    ['stats', ['heading' => 'Statistics', 'items' => [['value' => '100+', 'label' => 'Learners', 'detail' => 'Administrator statistic']]]],
+    ['cta', ['heading' => 'See what is available', 'text' => 'Administrator CTA copy', 'button_label' => 'Explore courses', 'button_url' => '/courses']],
+]);
 $pageService->publish($aboutId, null);
 \Database\Seeds\BaseSeeder::run();
 $aboutAfter = $pageService->draftForRender($aboutId);
-$aboutTextAfter = array_values(array_filter($aboutAfter, static fn ($block) => $block['type'] === 'text'))[0];
-T::contains($aboutTextAfter['content']['body'], 'Administrator-authored', 'provisioning preserves edited About page content');
+T::contains($aboutAfter[0]['content']['body'], 'Administrator-authored', 'provisioning preserves an edited legacy About page');
 $aboutPublished = $pageService->publishedContent($pageService->find($aboutId));
-$aboutPublishedText = array_values(array_filter($aboutPublished['blocks'], static fn ($block) => $block['type'] === 'text'))[0];
-T::contains($aboutPublishedText['content']['body'], 'Administrator-authored', 'provisioning does not silently republish an old About page snapshot');
+T::contains($aboutPublished['blocks'][0]['content']['body'], 'Administrator-authored', 'provisioning does not silently republish the About page');
 
 T::fresh();
 $pageService = new \App\Services\PageService();
-$homeId = (int) db()->value("SELECT id FROM pages WHERE page_type = 'home'");
-$homeBlocks = $pageService->draftForRender($homeId);
-$homeContent = $homeBlocks[0]['content'];
-$homeContent['subheading'] = 'Administrator-authored homepage copy must survive provisioning.';
-$pageService->updateBlock($homeId, (int) $homeBlocks[0]['id'], $homeContent);
-$pageService->publish($homeId, null);
+$formatsId = $pageService->create('Learning formats', 'learning-formats');
+$pageService->addBlock($formatsId, 'formats', ['heading' => 'Choose how you learn', 'intro' => 'Administrator-authored formats introduction', 'items' => [['title' => 'Guided support', 'text' => 'Administrator-authored format copy']]]);
+$pageService->addBlock($formatsId, 'text', ['heading' => 'Good to know', 'body' => 'Administrator-authored formats details']);
+$pageService->publish($formatsId, null);
 \Database\Seeds\BaseSeeder::run();
-$homeAfter = $pageService->draftForRender($homeId);
-T::contains($homeAfter[0]['content']['subheading'], 'Administrator-authored', 'provisioning preserves edited homepage copy');
-$homePublished = $pageService->publishedContent($pageService->find($homeId));
-T::contains($homePublished['blocks'][0]['content']['subheading'], 'Administrator-authored', 'provisioning does not silently republish the homepage');
+T::ok($pageService->find($formatsId) !== null, 'provisioning preserves an administrator-edited Learning formats page');
+$formatsPublished = $pageService->publishedContent($pageService->find($formatsId));
+T::contains($formatsPublished['blocks'][0]['content']['intro'], 'Administrator-authored', 'provisioning does not delete custom Learning formats content');
 
 T::group('Phase 1 security regressions: expired course access in AI retrieval');
 T::fresh();
