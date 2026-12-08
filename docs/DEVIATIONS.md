@@ -47,7 +47,7 @@ The following production-foundation defects have been corrected on `main`:
 
 - Visitor-dependent builder header actions, footer settings and copyright output bypass shared static published-page artifacts.
 - Visual editor drafts persist in page-scoped browser storage; stale-revision drafts remain protected and can be exported or discarded without silently overwriting server content.
-- Expired enrollments are excluded from AI personalization, scheduled reminders and learning-progress mutations; repurchasing after expiry creates a fresh enrollment.
+- Expired enrollments are excluded from AI personalization, scheduled reminders and learning-progress mutations; repurchasing after expiry creates a fresh enrollment, while suspended enrollments remain blocked from checkout and fulfillment.
 - Stale-order cleanup now respects recently initiated payment attempts.
 - Published HTML artifacts use the configured private storage path, and diagnostics/provisioning now check the private HTML and public compiled-CSS destinations.
 - Unexpected AI controller/runtime failures now return a generic HTTP 500 rather than being misreported as client validation errors.
@@ -69,6 +69,6 @@ Shared private-path validation now protects both STORAGE_PATH and DB_PATH. It re
 
 Storage paths inside the repository are also restricted: only the protected `storage/` subtree is permitted within the project root. Custom storage locations must be outside the project directory, which keeps the root-document-root deployment mode from exposing arbitrary private folders. Validation checks both the configured path and its resolved target, so a symlink under `public/` cannot redirect private storage to an external directory.
 
-The latest verified baseline at this update is 1017 passing PHP assertions, with PHP lint, JavaScript syntax checks, fresh SQLite migrations and the PHP built-in-server smoke checks green ([CI run 48095624451](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48095624451), commit `a4df80fd4347469a126597edc088ee056a7c1520`). The CI pipeline also starts PHP's built-in server and checks the `/health` route, a static CSS asset and a clean-route 404. This remains an HTTP smoke test, not browser/device, accessibility, live-provider or production-host acceptance; those checks remain open.
+The latest verified baseline at this update is 1023 passing PHP assertions, with PHP lint, JavaScript syntax checks, fresh SQLite migrations and the PHP built-in-server smoke checks green ([CI run 48096903867](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48095624451), commit `a2a1c65dbe6e3899fad42f839db6eaa44f43806c`). The CI pipeline also starts PHP's built-in server and checks the `/health` route, a static CSS asset and a clean-route 404. This remains an HTTP smoke test, not browser/device, accessibility, live-provider or production-host acceptance; those checks remain open.
 
 The builder starter library now includes nine SmartStudyPro-focused sections, including live course/product collections, FAQ, contact and gallery layouts. The next CMS work is focused on a previewable, reversible content-migration workflow, full visual composition of product/course detail templates. These remain outstanding and must not be described as Wix/Shopify parity.
