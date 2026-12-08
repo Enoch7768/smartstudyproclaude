@@ -28,7 +28,14 @@ return [
         'linkedin' => (string) env('SOCIAL_LINKEDIN', ''),
     ],
     'mail' => [
-        'driver' => env('MAIL_DRIVER', 'log'),
+        'driver' => env('MAIL_DRIVER', env('APP_ENV', 'production') === 'production' ? 'smtp' : 'log'),
         'from' => env('MAIL_FROM', 'no-reply@smartstudypro.local'),
+        'from_name' => env('MAIL_FROM_NAME', env('APP_NAME', 'SmartStudyPro')),
+        'host' => env('MAIL_HOST', ''),
+        'port' => (int) env('MAIL_PORT', 587),
+        'username' => env('MAIL_USERNAME', ''),
+        'password' => env('MAIL_PASSWORD', ''),
+        'encryption' => env('MAIL_ENCRYPTION', 'tls'),
+        'timeout' => (int) env('MAIL_TIMEOUT', 20),
     ],
 ];

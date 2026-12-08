@@ -7,7 +7,9 @@
 3. Copy `.env.example` to `.env` and set at least:
    - `APP_ENV=production`, `APP_DEBUG=false`
    - `APP_URL=https://your-domain` (https is required for secure cookies and HSTS)
-   - `MAIL_DRIVER=mail` (or keep `log` until mail is set up) and `MAIL_FROM`
+   - `MAIL_DRIVER=smtp`, `MAIL_FROM`, and `MAIL_FROM_NAME`
+   - `MAIL_HOST`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION=tls`, and `MAIL_TIMEOUT=20` (use port 465 with `MAIL_ENCRYPTION=ssl` when required by your provider)
+   - Use SMTP credentials for a mailbox on your domain; keep the password only in the server-side `.env`, never in Git. Production defaults to SMTP when `MAIL_DRIVER` is omitted; local/test environments default to the log driver.
    - `DEVELOPER_EMAILS=you@example.com`
    - payment provider credentials
    - Configure DPO Pay pushPayments callback URL as `https://your-domain/payments/webhook/dpo` in the merchant account
@@ -37,6 +39,7 @@
 - [ ] A test purchase completed end to end with a small real amount, then reimbursed
 - [ ] Backup cron running and a restore tried once (copy a backup over `storage/database/smartstudypro.sqlite`)
 - [ ] Reminder cron running every 15 minutes; verify a test session reminder and weekly learning reminder
+- [ ] SMTP reset email delivered to a real mailbox and the reset link successfully changes the password
 - [ ] Contact email in Settings is monitored
 
 ## Updating
