@@ -171,7 +171,7 @@ final class BuilderDocumentService
         ];
     }
 
-    public function importLegacy(int $pageId, ?int $userId, ?string $expectedChecksum = null): array
+    public function importLegacy(int $pageId, ?int $userId, string $expectedChecksum): array
     {
         $page = (new PageService())->find($pageId);
         if (!$page) {
@@ -188,7 +188,7 @@ final class BuilderDocumentService
         if ($snapshot === false) {
             throw new RuntimeException('The existing page content could not be checked.', 500);
         }
-        if ($expectedChecksum !== null && !hash_equals(hash('sha256', $snapshot), $expectedChecksum)) {
+        if (!preg_match('/^[a-f0-9]{64}$/D', $expectedChecksum) || !hash_equals(hash('sha256', $snapshot), $expectedChecksum)) {
             throw new RuntimeException('The existing page changed after preview. Review the updated content before importing.', 409);
         }
         return $this->save($pageId, 0, $this->legacyDocument($blocks), $userId, true);
