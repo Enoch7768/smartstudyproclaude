@@ -83,3 +83,6 @@ The builder starter library now includes nine SmartStudyPro-focused sections, in
 - Import requires the preview checksum when supplied and rejects a stale snapshot with HTTP 409. This prevents conversion from proceeding against content that changed after the administrator reviewed it.
 - The visual editor now requires an explicit review step, downloads the source backup before conversion, and creates the visual document as a copy. Original `page_blocks` and page revision records remain preserved; no destructive migration or silent overwrite is performed.
 - Focused PHP builder service/API coverage verifies preview is read-only, the backup contains every source section, stale checksums are rejected, and successful import retains the original records. This does not restore the retired browser-based CMS acceptance suite.
+
+
+- The storefront detail-template editor now exposes editable headings for product description/related resources and course overview/outcomes/requirements/curriculum/sessions. These copy values update in the unsaved live preview and are rendered by the public detail templates; purchase and enrollment controls remain system-owned. Older form submissions that omit the newer fields retain their existing/default copy rather than clearing it.
