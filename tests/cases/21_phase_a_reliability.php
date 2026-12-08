@@ -169,6 +169,13 @@ $sourceFile = T::$tmp . '/source-note.txt';
 file_put_contents($sourceFile, 'Private course handout for backup verification.');
 $media = (new MediaService())->storeFromPath($sourceFile, 'course-note.txt', 'private', null);
 $publishedDir = config('storage.path') . '/published-pages';
+$publicPublishedDir = BASE_PATH . '/public/assets/published-pages';
+if (!is_dir($publicPublishedDir)) {
+    mkdir($publicPublishedDir, 0750, true);
+}
+$publicCssName = 'phase-a-backup-test-' . bin2hex(random_bytes(4)) . '.css';
+$publicCssPath = $publicPublishedDir . '/' . $publicCssName;
+file_put_contents($publicCssPath, '.phase-a-test{display:block}');
 if (!is_dir($publishedDir)) {
     mkdir($publishedDir, 0750, true);
 }
@@ -176,7 +183,7 @@ file_put_contents($publishedDir . '/page-fragment.html', '<main>Published page s
 $backupService = new BackupService();
 $created = $backupService->create(3);
 T::ok(is_dir($created['path']), 'backup is created as a private backup-set directory');
-T::ok($created['files'] >= 3, 'backup manifest includes database, uploaded media and private published-page artifact');
+T::ok($created['files'] >= 4, 'backup manifest includes database, uploaded media, private artifacts and published builder CSS');
 $verified = $backupService->verify($created['path']);
 T::eq($verified['files'], $created['files'], 'backup verifies its complete file inventory and checksums');
 $restoreTarget = T::$tmp . '/restored-smartstudypro';
@@ -184,6 +191,8 @@ $restored = $backupService->restore($created['path'], $restoreTarget);
 T::eq($restored['files'], $created['files'], 'restore stages every manifest file outside the live application');
 T::eq(file_get_contents($restoreTarget . '/' . $media['storage_path']), 'Private course handout for backup verification.', 'private uploaded file is restored byte-for-byte');
 T::eq(file_get_contents($restoreTarget . '/published-pages/page-fragment.html'), '<main>Published page snapshot</main>', 'private published-page artifact is restored');
+T::eq(file_get_contents($restoreTarget . '/public-assets/published-pages/' . $publicCssName), '.phase-a-test{display:block}', 'published builder CSS is restored with the backup set');
+unlink($publicCssPath);
 $restoredPdo = new PDO('sqlite:' . $restoreTarget . '/database/smartstudypro.sqlite');
 T::eq((string) $restoredPdo->query('PRAGMA integrity_check')->fetchColumn(), 'ok', 'restored SQLite database passes integrity_check');
 T::eq((int) $restoredPdo->query('SELECT COUNT(*) FROM media_files')->fetchColumn(), 1, 'restored database retains media metadata');
