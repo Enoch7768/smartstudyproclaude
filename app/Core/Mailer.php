@@ -9,7 +9,7 @@ use Throwable;
 
 final class Mailer
 {
-    public function send(string $to, string $subject, string $body): bool
+    public function send(string $to, string $subject, string $body, ?string $html = null): bool
     {
         $driver = strtolower((string) config('app.mail.driver', 'log'));
         $from = (string) config('app.mail.from');
@@ -17,13 +17,15 @@ final class Mailer
             || preg_match('/[\r\n]/', $subject) || preg_match('/[\r\n]/', $to)) {
             return false;
         }
+        $html ??= EmailTemplate::basic($subject, $body);
         try {
             if ($driver === 'smtp') {
                 return $this->sendSmtp($to, $subject, $body);
             }
             if ($driver === 'mail') {
-                $headers = 'From: ' . $this->fromHeader() . "\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
-                return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
+                $boundary = 'ssp_' . bin2hex(random_bytes(12));
+                $headers = 'From: ' . $this->fromHeader() . "\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"" . $boundary . "\"";
+                return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $this->mimeBody($body, $html, $boundary), $headers);
             }
             if ($driver !== 'log') {
                 throw new RuntimeException('Unsupported mail driver.');
@@ -33,7 +35,7 @@ final class Mailer
                 throw new RuntimeException('Mail log directory could not be created.');
             }
             $file = $dir . '/' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.txt';
-            return file_put_contents($file, "To: {$to}\nFrom: {$from}\nSubject: {$subject}\n\n{$body}\n", LOCK_EX) !== false;
+            return file_put_contents($file, "To: {$to}\nFrom: {$from}\nSubject: {$subject}\n\n{$body}\n\n--- HTML VERSION ---\n{$html}\n", LOCK_EX) !== false;
         } catch (Throwable $e) {
             Logger::warning('mail.failed', 'Mail delivery failed', ['driver' => $driver, 'error' => $e->getMessage()]);
             return false;
