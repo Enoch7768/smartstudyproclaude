@@ -2,7 +2,7 @@
 
 **Created:** 9 December 2026  
 **Source baseline:** `78dacf4be4d092d475fbe6e9def5de3d93902bd1`  
-**Status:** Phase A implementation in progress on `phase-a/production-reliability`; see `docs/PHASE_A_IMPLEMENTATION.md`.
+**Status:** Phase A implementation merged into `main` via [PR #16](https://github.com/Enoch7768/smartstudyproclaude/pull/16); production verification gates remain. See `docs/PHASE_A_IMPLEMENTATION.md`.
 
 This plan prioritizes changes that improve student outcomes, protect revenue and data, reduce operational work, and make SmartStudyPro's promise of homework assistance and science-project innovation tangible. It preserves the existing PHP/SQLite architecture, SmartStudyPro branding, one-administrator model and current CMS.
 
@@ -20,7 +20,7 @@ This plan prioritizes changes that improve student outcomes, protect revenue and
 
 ### A1. Transactional notification outbox
 
-**Implementation status:** Implemented on `phase-a/production-reliability`. Migration `029_create_notification_outbox.sql`, CLI dispatcher (`tools/send-outbox.php`), bounded retry/backoff, worker leases, stable payment-order deduplication and developer diagnostics counts are in place. Authentication emails that require an immediate synchronous outcome remain on their existing path. CI and deployment cron verification are tracked in `docs/PHASE_A_IMPLEMENTATION.md`.
+**Implementation status:** Implemented and merged into `main` via PR #16. Migration `029_create_notification_outbox.sql`, CLI dispatcher (`tools/send-outbox.php`), bounded retry/backoff, worker leases, stable payment-order deduplication and developer diagnostics counts are in place. Authentication emails that require an immediate synchronous outcome remain on their existing path. CI and deployment cron verification are tracked in `docs/PHASE_A_IMPLEMENTATION.md`.
 
 Persist email intent in the same database transaction as the business event. Dispatch after commit from a CLI job. Include:
 - Stable deduplication key and event payload schema.
