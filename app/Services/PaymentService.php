@@ -17,12 +17,15 @@ use Throwable;
 
 final class PaymentService
 {
-    public function __construct(private FulfilmentService $fulfilment = new FulfilmentService(), private OrderService $orders = new OrderService())
+    public function __construct(private FulfilmentService $fulfilment = new FulfilmentService(), private OrderService $orders = new OrderService(), private array $gateways = [])
     {
     }
 
     public function gateway(string $name): PaymentGatewayInterface
     {
+        if (isset($this->gateways[$name]) && $this->gateways[$name] instanceof PaymentGatewayInterface) {
+            return $this->gateways[$name];
+        }
         return match ($name) {
             'demo' => new DemoGateway(),
             'paypal' => new PayPalGateway(),
