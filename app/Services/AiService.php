@@ -56,10 +56,10 @@ final class AiService
         if (!$terms) {
             return [];
         }
-        $params = [$userId];
+        $params = [$userId, Clock::nowUtc()];
         $sql = "SELECT l.id, l.title, l.content, s.title AS section_title, c.title AS course_title, c.slug AS course_slug, l.slug AS lesson_slug
                 FROM lessons l JOIN course_sections s ON s.id = l.section_id JOIN courses c ON c.id = s.course_id
-                JOIN enrollments e ON e.course_id = c.id AND e.user_id = ? AND e.status IN ('active','completed')
+                JOIN enrollments e ON e.course_id = c.id AND e.user_id = ? AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?)
                 WHERE l.status = 'published' AND c.status = 'published' AND l.content_type = 'text' AND l.content IS NOT NULL";
         if ($courseId) {
             $sql .= ' AND c.id = ?';
@@ -100,7 +100,7 @@ final class AiService
             throw new RuntimeException('You are asking quickly. Wait a few seconds and try again.');
         }
         $limit = $this->dailyLimit();
-        if ($courseId && !db()->value("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ? AND status IN ('active','completed')", [$userId, $courseId])) {
+        if ($courseId && !(new CourseService())->activeEnrollment($userId, $courseId)) {
             $courseId = null;
         }
         $conversation = $conversationPublicId ? $this->conversation($conversationPublicId, $userId) : null;
