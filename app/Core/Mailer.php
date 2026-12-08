@@ -20,7 +20,7 @@ final class Mailer
         $html ??= EmailTemplate::basic($subject, $body);
         try {
             if ($driver === 'smtp') {
-                return $this->sendSmtp($to, $subject, $body);
+                return $this->sendSmtp($to, $subject, $body, $html);
             }
             if ($driver === 'mail') {
                 $boundary = 'ssp_' . bin2hex(random_bytes(12));
@@ -42,7 +42,7 @@ final class Mailer
         }
     }
 
-    private function sendSmtp(string $to, string $subject, string $body): bool
+    private function sendSmtp(string $to, string $subject, string $body, string $html): bool
     {
         $host = trim((string) config('app.mail.host', ''));
         $port = (int) config('app.mail.port', 587);
