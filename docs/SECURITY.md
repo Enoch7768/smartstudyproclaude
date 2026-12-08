@@ -8,8 +8,8 @@
 - Login: generic error messages, constant-time-ish handling of unknown accounts, per-account and per-IP lockout (5 and 20 failures per 15 minutes), throttles on registration, password reset, cart, checkout, uploads and AI.
 - Authorisation: server-side on every route. Guests, students, the administrator and developers are checked by middleware, and resource ownership (orders, payments, attempts, certificates) is checked in controllers. The database permits exactly one administrator.
 - Money: integer minor units only. Prices are resolved on the server at checkout. Payments are only trusted after the provider confirms them through its API, with amount and currency matched to the order. Provider events are de-duplicated. The demo gateway is forced off when `APP_ENV=production`.
-- Files: allow-listed extensions, content sniffing (`finfo`), image decoding check, random stored names, stored outside the web root, served only through controllers that check entitlement, `nosniff`, no execution. Path traversal is blocked.
-- Output: all output is escaped; CMS and lesson text pass through a small safe markup renderer (no raw HTML, only http(s) or site-relative links).
+- Files: allow-listed extensions, content sniffing (`finfo`), image decoding check, random stored names, stored outside the web root, served only through controllers that check entitlement, `nosniff`, no execution. Path traversal is blocked. Failed database persistence removes the copied file.
+- Output: user-controlled output is escaped; CMS and lesson text pass through a small safe markup renderer (no raw HTML, only http(s) or site-relative links). Trusted template markup is opt-in and must never contain user-controlled content.
 - Headers: CSP (scripts from self only, no inline scripts or handlers), X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS on https.
 - SQL: PDO prepared statements throughout, with typed binding.
 - Logs: structured, secrets redacted (passwords, tokens, keys, bearer values). Errors show a support reference, never a stack trace in production.
@@ -18,9 +18,13 @@
 ## Known limits and decisions
 
 - `style-src` allows `'unsafe-inline'` because progress bars and generated covers use inline style attributes. Scripts remain locked to the site's own files.
+- ZIP and Office uploads are checked by extension, MIME and ZIP magic bytes only. There is no antivirus scan or full archive-structure inspection; treat uploaded archives as untrusted and add a host-provided malware scanner or disable archive uploads before accepting public uploads.
 - "Read online" uses the browser's PDF viewer. This stops casual copying of the file but it is not DRM; a determined user can still save what they can view.
 - Email verification is enforced at sign-up using expiring, single-use tokens stored as SHA-256 hashes. Email delivery goes through PHP `mail()` or a log folder; there is no SMTP client, so deliverability depends on your host.
 - No two-factor authentication and no CAPTCHA (a honeypot and rate limits protect the contact form).
+- No self-service account export or deletion workflow; personal-data requests must currently be handled by the site team.
+- Certificate issuance requires PHP Sodium for Ed25519 signing. Verification can display the record without cryptographic confirmation if Sodium is unavailable, but signing is not available.
+- The automated SQLite backup tool does not include uploaded files and there is no automated restore workflow; back up `storage/uploads` separately and rehearse restoration.
 - Rate limits and sessions are stored locally (SQLite and files), which suits a single server.
 - Completing a reimbursement records the decision; it does not move money through PayPal or DPO.
 - The PayPal, DPO, Groq, Zoom and Google integrations were written from the providers' documentation and could not be run against the live services here. Test each in its sandbox before launch.
