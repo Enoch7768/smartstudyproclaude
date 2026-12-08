@@ -26,6 +26,14 @@ T::lacks($memory->promptContext($first), 'basic algebra', 'User context remains 
 $memory->delete($first, (int) $memory->memories($first)[0]['id']);
 T::eq(count($memory->memories($first)), 0, 'A user can delete an individual memory');
 
+$memory->updateSettings($first, true, true);
+$courseId = make_course('AI Context Expiry Course', 'app', 0, 'UGX', 'published', 0);
+(new App\Services\FulfilmentService())->enrol(db(), $first, $courseId, null, 'AI Context Expiry Course');
+T::contains($memory->promptContext($first), 'AI Context Expiry Course', 'Personalized AI context includes a currently valid enrollment');
+db()->run('UPDATE enrollments SET expires_at = ? WHERE user_id = ? AND course_id = ?', [App\Support\Clock::plusMinutes(-1), $first, $courseId]);
+T::lacks($memory->promptContext($first), 'AI Context Expiry Course', 'Expired enrollments are excluded from personalized AI context');
+$memory->updateSettings($first, false, true);
+
 $memory->save($first, 'learning_goal', 'Finish the introductory course');
 $memory->clear($first);
 T::eq(count($memory->memories($first)), 0, 'A user can clear all saved memories');
