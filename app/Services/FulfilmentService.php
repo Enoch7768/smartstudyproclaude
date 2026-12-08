@@ -48,8 +48,11 @@ final class FulfilmentService
     {
         $existing = $db->one("SELECT id, order_item_id, status, expires_at FROM enrollments WHERE user_id = ? AND course_id = ? AND status IN ('active','completed','suspended') ORDER BY id DESC LIMIT 1", [$userId, $courseId]);
         if ($existing) {
+            if ($existing['status'] === 'suspended') {
+                throw new RuntimeException('This course enrollment is suspended. Contact support before purchasing access again.');
+            }
             $expired = $existing['expires_at'] !== null && $existing['expires_at'] <= Clock::nowUtc();
-            if (!$expired && $existing['status'] !== 'suspended') {
+            if (!$expired) {
                 if ($orderItemId && !$existing['order_item_id']) {
                     $db->update('enrollments', ['order_item_id' => $orderItemId, 'updated_at' => Clock::nowUtc()], 'id = ?', [$existing['id']]);
                 }
