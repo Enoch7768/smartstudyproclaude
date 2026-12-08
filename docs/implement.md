@@ -159,9 +159,9 @@ Verified and implemented on the main branch:
 - Route parameters are decoded once, preventing double-encoded separators from changing route structure.
 - Static asset URLs reject traversal and resolve file-version cache keys only inside public/assets.
 - Apache applies immutable caching and nosniff to versioned static assets when mod_headers is enabled.
-- Storage configuration rejects paths inside the public web root and unprotected directories inside the project root; the protected storage subtree and external private paths remain supported.
+- Shared private-path validation rejects public-web-root paths and unprotected project-root paths for both STORAGE_PATH and DB_PATH, checks lexical paths and resolved symlink targets, and preserves the protected storage subtree, external private paths and the explicit in-memory test database option.
 - CI starts the PHP built-in server and checks /health, a static CSS asset and a clean-route 404.
-- The PHP suite reports 951 passing assertions with no failures; CI also runs PHP lint, JavaScript syntax checks and fresh SQLite migrations.
+- The PHP suite reports 956 passing assertions with no failures; CI also runs PHP lint, JavaScript syntax checks, fresh SQLite migrations and a built-in-server HTTP smoke test.
 
 Still open before Phase 1 can be declared complete:
 
