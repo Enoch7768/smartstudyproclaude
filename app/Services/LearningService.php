@@ -44,7 +44,7 @@ final class LearningService
         db()->transaction(function (Database $db) use ($enrollmentId, $lessonId): void {
             $now = Clock::nowUtc();
             $enrollment = $db->one("SELECT id, course_id FROM enrollments WHERE id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)", [$enrollmentId, $now]);
-            if (!$enrollment || !$db->value("SELECT 1 FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE l.id = ? AND s.course_id = ? AND l.status = 'published'", [$lessonId, $enrollment['course_id']])) {
+            if (!$enrollment || !$db->value("SELECT 1 FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE l.id = ? AND s.course_id = ? AND l.status = 'published' AND l.status = 'published'", [$lessonId, $enrollment['course_id']])) {
                 throw new \RuntimeException('This lesson is not available to the enrollment.');
             }
             $db->run(
