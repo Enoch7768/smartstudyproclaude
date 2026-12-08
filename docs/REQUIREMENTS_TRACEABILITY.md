@@ -91,9 +91,9 @@ The CMS browser-acceptance workflow remains intentionally retired. The visual bu
 
 This update supersedes the older verification counts and baseline commit recorded in earlier sections.
 
-- Current verified main commit at this checkpoint: `a4df80fd4347469a126597edc088ee056a7c1520`.
-- CI run: [48095624451](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48095624451).
-- Result: **1017 passed, 0 failed**; PHP lint, JavaScript syntax checks, fresh SQLite migrations and built-in-server HTTP smoke checks passed.
+- Current verified main commit at this checkpoint: `a2a1c65dbe6e3899fad42f839db6eaa44f43806c`.
+- CI run: [48096903867](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48095624451).
+- Result: **1023 passed, 0 failed**; PHP lint, JavaScript syntax checks, fresh SQLite migrations and built-in-server HTTP smoke checks passed.
 
 Phase 1 fixes included:
 - Visitor-dependent builder header actions, footer settings and copyright output no longer use shared static published-page artifacts.
@@ -104,7 +104,7 @@ Phase 1 fixes included:
 - Provisioning no longer rewrites existing legacy About/home pages or deletes the Learning formats page automatically; obsolete mutation helpers were removed. Existing content now requires an explicit migration.
 - The visual editor warns before navigation with unsaved changes and recovers page-specific browser drafts. If the server revision has advanced, the local draft is locked against saving and can be exported or discarded rather than silently overwriting the newer page.
 - Registration requires email verification before an account becomes active; verification tokens are hashed, expiring and invalidated when resent, and resend responses do not disclose whether an address exists.
-- AI personalization, scheduled reminders and learning-progress mutations exclude expired enrollments; renewed course purchases create a fresh enrollment.
+- AI personalization, scheduled reminders and learning-progress mutations exclude expired enrollments; renewed course purchases create a fresh enrollment, while administrative suspensions cannot be bypassed by repurchase.
 - Stale-order cleanup accounts for recent payment initialization so an in-flight provider request is not expired prematurely.
 - The AI endpoint now distinguishes expected validation/rate/provider errors from unexpected internal failures, which are logged and returned as generic HTTP 500 responses.
 
