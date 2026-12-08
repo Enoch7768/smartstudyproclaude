@@ -96,6 +96,9 @@ final class Auth
             Logger::info('auth.failed', 'Failed sign-in attempt', ['ip' => $ip]);
             return ['ok' => false, 'reason' => 'invalid'];
         }
+        if ($row['status'] === 'pending_verification') {
+            return ['ok' => false, 'reason' => 'unverified'];
+        }
         if ($row['status'] !== 'active') {
             return ['ok' => false, 'reason' => 'inactive'];
         }
@@ -155,20 +158,83 @@ final class Auth
     public function register(array $data): int
     {
         $now = Clock::nowUtc();
-        $id = $this->db->insert('users', [
-            'public_id' => Str::publicId(),
-            'name' => $data['name'],
-            'email' => strtolower($data['email']),
-            'password_hash' => password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]),
-            'phone' => $data['phone'] ?? null,
-            'role' => 'student',
-            'status' => 'active',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $this->db->insert('user_profiles', ['user_id' => $id, 'created_at' => $now, 'updated_at' => $now]);
-        $this->db->insert('notification_preferences', ['user_id' => $id, 'updated_at' => $now]);
+        $id = $this->db->transaction(function (Database $db) use ($data, $now): int {
+            $id = $db->insert('users', [
+                'public_id' => Str::publicId(),
+                'name' => $data['name'],
+                'email' => strtolower($data['email']),
+                'password_hash' => password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]),
+                'phone' => $data['phone'] ?? null,
+                'role' => 'student',
+                'status' => 'pending_verification',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $db->insert('user_profiles', ['user_id' => $id, 'created_at' => $now, 'updated_at' => $now]);
+            $db->insert('notification_preferences', ['user_id' => $id, 'updated_at' => $now]);
+            return $id;
+        });
+        $this->sendEmailVerification($id);
         return $id;
+    }
+
+    public function resendEmailVerification(string $email): bool
+    {
+        $user = $this->db->one('SELECT id, status FROM users WHERE email = ?', [strtolower(trim($email))]);
+        if (!$user || $user['status'] !== 'pending_verification') {
+            return false;
+        }
+        return $this->sendEmailVerification((int) $user['id']);
+    }
+
+    private function sendEmailVerification(int $userId): bool
+    {
+        $user = $this->db->one('SELECT id, name, email, status FROM users WHERE id = ?', [$userId]);
+        if (!$user || $user['status'] !== 'pending_verification') {
+            return false;
+        }
+        $now = Clock::nowUtc();
+        $this->db->run('UPDATE email_verification_tokens SET verified_at = ? WHERE user_id = ? AND verified_at IS NULL', [$now, $userId]);
+        $token = Str::token(32);
+        $this->db->insert('email_verification_tokens', [
+            'user_id' => $userId,
+            'token_hash' => hash('sha256', $token),
+            'expires_at' => Clock::plusMinutes(1440),
+            'created_at' => $now,
+        ]);
+        $link = abs_url('/verify-email/' . $token);
+        return app('mailer')->send(
+            $user['email'],
+            'Verify your ' . config('app.name') . ' email address',
+            "Hello {$user['name']},\n\nVerify your email address within 24 hours using this link:\n{$link}\n\nIf you did not create this account, you can ignore this message."
+        );
+    }
+
+    public function verifyEmail(string $token): bool
+    {
+        if (!preg_match('/^[a-f0-9]{64}$/i', $token)) {
+            return false;
+        }
+        return $this->db->transaction(function (Database $db) use ($token): bool {
+            $now = Clock::nowUtc();
+            $row = $db->one(
+                'SELECT t.user_id FROM email_verification_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ? AND t.verified_at IS NULL AND t.expires_at > ? AND u.status = ?',
+                [hash('sha256', $token), $now, 'pending_verification']
+            );
+            if (!$row) {
+                return false;
+            }
+            $userId = (int) $row['user_id'];
+            $updated = $db->execute(
+                'UPDATE users SET status = ?, email_verified_at = ?, updated_at = ? WHERE id = ? AND status = ?',
+                ['active', $now, $now, $userId, 'pending_verification']
+            );
+            if ($updated !== 1) {
+                return false;
+            }
+            $db->run('UPDATE email_verification_tokens SET verified_at = ? WHERE user_id = ? AND verified_at IS NULL', [$now, $userId]);
+            return true;
+        });
     }
 
     public function emailTaken(string $email, ?int $exceptId = null): bool
