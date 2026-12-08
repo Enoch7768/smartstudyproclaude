@@ -96,6 +96,7 @@ final class AuthController extends Controller
     public function showVerify(Request $r): Response
     {
         page_title('Verify your email');
+        \\App\\Core\\View::set('noindex', true);
         return $this->view('auth/verify-email', [], 'auth');
     }
 
