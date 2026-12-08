@@ -65,16 +65,16 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 
 Latest successful main-branch CI run:
 
-- Run: [48085155789](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48085155789)
-- Commit: `5a39df56228e1753f71cc621de7bd36ce54aa27e`
+- Run: [48085700236](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48085700236)
+- Commit: `ce9d555c653cbdecf58cabc7fb98797c299fdf52`
 - Result: **success**
-- Automated PHP suite: **958 passed, 0 failed**
+- Automated PHP suite: **963 passed, 0 failed**
 - PHP syntax lint: passed
 - JavaScript syntax checks: passed
 - Fresh SQLite migrations/provisioning: passed
 - PHP built-in server HTTP smoke test (`/health`, static CSS, clean-route 404): passed
 
-Regression coverage includes published-page cache behavior, AI enrollment expiry, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding, SQLite recovery after a failed commit, asset traversal protection, immutable static caching rules and private storage and SQLite path enforcement, including rejection of unprotected project-root directories and public symlink aliases, plus Apache deny rules for direct storage access.
+Regression coverage includes published-page cache behavior, AI enrollment expiry, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding, SQLite recovery after a failed commit, structured log redaction, asset traversal protection, immutable static caching rules and private storage and SQLite path enforcement, including rejection of unprotected project-root directories and public symlink aliases, plus Apache deny rules for direct storage access.
 
 ## 6. Verification limits
 
