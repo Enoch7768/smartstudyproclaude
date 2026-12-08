@@ -57,6 +57,10 @@ Captured request paths are no longer percent-decoded before route matching. Rout
 
 SQLite transaction nesting now remains consistent when a deferred foreign-key constraint rejects `COMMIT`; the failed transaction is rolled back and the connection can start a new transaction. Regression coverage verifies this recovery path.
 
-The latest verified baseline at this update is 943 passing PHP assertions, with PHP lint, JavaScript syntax checks and fresh SQLite migrations green ([CI run 48073571775](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48073571775), commit `729afe05c661148b23105954cc4981376cf9fef5`). This remains automated source-level verification; browser/device, accessibility, live-provider and production-host checks remain open.
+Static asset URLs now reject raw and percent-encoded parent-directory traversal and resolve cache versions only for files inside `public/assets`. Apache applies a one-year immutable cache and `nosniff` to versioned static resources when `mod_headers` is enabled.
+
+Storage configuration rejects directories inside the public web root, including non-existent nested paths below an existing public directory. The configured path is resolved through its nearest existing ancestor before the check.
+
+The latest verified baseline at this update is 950 passing PHP assertions, with PHP lint, JavaScript syntax checks and fresh SQLite migrations green ([CI run 48082528337](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48082528337), commit `49019a005feb8d3ea968fd81da34ca54d06e791c`). This remains automated source-level verification; browser/device, accessibility, live-provider and production-host checks remain open.
 
 The builder starter library now includes nine SmartStudyPro-focused sections, including live course/product collections, FAQ, contact and gallery layouts. The next CMS work is focused on a previewable, reversible content-migration workflow, stronger draft recovery/conflict handling and full visual composition of product/course detail templates. These remain outstanding and must not be described as Wix/Shopify parity.
