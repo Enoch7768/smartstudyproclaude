@@ -135,6 +135,30 @@ $svc->reply((int) $declineRequest['id'], $adminId, 'admin', 'Private triage atta
 $internalAttachment = db()->one('SELECT * FROM support_attachments WHERE media_file_id = ?', [$internalMedia['id']]);
 T::eq((int) $internalAttachment['visible_to_student'], 0, 'internal note attachment is hidden from student history');
 T::eq(count($svc->attachments((int) $declineRequest['id'])), 0, 'student attachment list excludes internal files');
+T::eq($svc->attachmentForStudent($declineRequest['public_id'], (int) $internalAttachment['id'], $studentId), null, 'student cannot fetch an internal-only attachment by its ID');
 T::eq(count($svc->attachments((int) $declineRequest['id'], true)), 1, 'administrator can see internal attachments');
+
+T::group('Phase B: support upload limits and archive rejection');
+$uploadSvc = new App\Services\SupportAttachmentService();
+$zipPath = T::$tmp . '/unsafe.zip';
+file_put_contents($zipPath, 'not an archive');
+$zipRejected = false;
+try {
+    $uploadSvc->store([['name' => 'unsafe.zip', 'tmp_name' => $zipPath, 'size' => filesize($zipPath)]], $studentId);
+} catch (RuntimeException $e) {
+    $zipRejected = str_contains($e->getMessage(), 'ZIP archives are not accepted');
+}
+T::ok($zipRejected, 'ZIP archive attachments are rejected before storage');
+$largePath = T::$tmp . '/large.pdf';
+$large = fopen($largePath, 'wb');
+ftruncate($large, 10485761);
+fclose($large);
+$largeRejected = false;
+try {
+    $uploadSvc->store([['name' => 'large.pdf', 'tmp_name' => $largePath, 'size' => filesize($largePath)]], $studentId);
+} catch (RuntimeException $e) {
+    $largeRejected = str_contains($e->getMessage(), 'smaller than 10 MB');
+}
+T::ok($largeRejected, 'oversized support attachments are rejected before media inspection');
 
 Clock::$fixed = null;
