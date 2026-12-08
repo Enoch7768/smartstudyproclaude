@@ -165,6 +165,7 @@ final class BuilderDocumentService
             'section_count' => count($sections),
             'sections' => $sections,
             'source_checksum' => hash('sha256', $snapshot),
+            'backup' => ['version' => 1, 'page_id' => $pageId, 'created_at' => Clock::nowUtc(), 'source_checksum' => hash('sha256', $snapshot), 'blocks' => $blocks],
             'valid' => true,
             'preserves_legacy_content' => true,
         ];
