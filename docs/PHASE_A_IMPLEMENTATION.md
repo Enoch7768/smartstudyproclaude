@@ -15,7 +15,8 @@ Implemented:
 - Five attempts maximum with 1, 5, 15, 60 and 360 minute retry intervals.
 - Five-minute worker leases and recovery of expired leases.
 - Terminal failure state and redacted transport failure code.
-- Developer diagnostics counts for pending/retry, processing and failed outbox records.
+- Developer-only manual retry control with audit logging; deleting a user cascades to their queued email so pending messages are not sent after account deletion.
+- Developer diagnostics counts for pending/retry, processing and failed outbox records, plus the latest completed backup set.
 - Regression tests for transaction boundary, deduplication, retry, lease recovery and refusal to dispatch inside a transaction.
 
 Delivery semantics are at-least-once. SMTP cannot provide exactly-once delivery if the worker crashes after the remote server accepts the message but before local success is recorded. Stable event keys prevent duplicate queue records, not every possible duplicate delivery.
