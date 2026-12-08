@@ -75,3 +75,11 @@ Storage paths inside the repository are also restricted: only the protected `sto
 The latest verified baseline at this update is 1030 passing PHP assertions, with PHP lint, JavaScript syntax checks, fresh SQLite migrations and the PHP built-in-server smoke checks green ([CI run 48099697300](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48098840870), commit `98c418865b020bd14ba3a46ce9d89b0634c6fac8`). The CI pipeline also starts PHP's built-in server and checks the `/health` route, a static CSS asset and a clean-route 404. This remains an HTTP smoke test, not browser/device, accessibility, live-provider or production-host acceptance; those checks remain open.
 
 The builder starter library now includes nine SmartStudyPro-focused sections, including live course/product collections, FAQ, contact and gallery layouts. The next CMS work is focused on a previewable, reversible content-migration workflow, full visual composition of product/course detail templates. These remain outstanding and must not be described as Wix/Shopify parity.
+
+
+## 8 December 2026 — Preview-first legacy page conversion
+
+- Legacy CMS pages now expose a read-only import preview with section order, type labels, headings and reusable-source indicators. Preview returns a portable JSON backup of the original page-block snapshot and a SHA-256 source checksum.
+- Import requires the preview checksum when supplied and rejects a stale snapshot with HTTP 409. This prevents conversion from proceeding against content that changed after the administrator reviewed it.
+- The visual editor now requires an explicit review step, downloads the source backup before conversion, and creates the visual document as a copy. Original `page_blocks` and page revision records remain preserved; no destructive migration or silent overwrite is performed.
+- Focused PHP builder service/API coverage verifies preview is read-only, the backup contains every source section, stale checksums are rejected, and successful import retains the original records. This does not restore the retired browser-based CMS acceptance suite.
