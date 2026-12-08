@@ -312,5 +312,32 @@ frame.addEventListener('load',()=>{
 },{once:true});
 historyButtons();renderTree();renderInspector();renderThemePanel();recoverDraft();
 const importer=root.querySelector('[data-import-legacy]');
-if(importer)importer.addEventListener('click',async()=>{const message=root.querySelector('[data-import-status]');importer.disabled=true;message.textContent='Importing sections…';try{const body=new URLSearchParams({_csrf:csrf}),r=await fetch('/admin/builder/pages/'+pageId+'/import-legacy',{method:'POST',credentials:'same-origin',headers:{Accept:'application/json'},body}),data=await r.json();if(!r.ok)throw new Error(data.message||'Import failed');location.reload()}catch(e){message.textContent=e.message;importer.disabled=false}});
+if(importer){
+ const message=root.querySelector('[data-import-status]'),preview=root.querySelector('[data-import-preview]');let previewData=null;
+ importer.addEventListener('click',async()=>{
+  importer.disabled=true;message.textContent='Checking the existing sections…';
+  try{
+   const response=await fetch('/admin/builder/pages/'+pageId+'/import-legacy-preview',{credentials:'same-origin',headers:{Accept:'application/json'}}),data=await response.json();
+   if(!response.ok||!data.valid||!data.backup)throw new Error(data.message||'The existing page could not be previewed safely.');
+   previewData=data;preview.replaceChildren();preview.hidden=false;
+   const heading=document.createElement('h3');heading.textContent=data.section_count+' existing section'+(data.section_count===1?'':'s')+' found';
+   const note=document.createElement('p');note.textContent='The visual editor will create a copy of these sections. Your original CMS sections remain available and unchanged.';
+   const list=document.createElement('ol');list.className='import-preview-list';
+   data.sections.forEach(section=>{const item=document.createElement('li'),name=document.createElement('strong'),detail=document.createElement('span');name.textContent=section.title||section.label;detail.textContent=section.label+(section.has_reusable_source?' · linked reusable content':'');item.append(name,detail);list.append(item)});
+   const confirm=document.createElement('button');confirm.type='button';confirm.className='primary';confirm.textContent='Download source backup and create visual copy';
+   confirm.addEventListener('click',async()=>{
+    confirm.disabled=true;importer.disabled=true;message.textContent='Preparing your source backup…';
+    try{
+     const raw=JSON.stringify(previewData.backup,null,2),blob=new Blob([raw],{type:'application/json'}),href=URL.createObjectURL(blob),link=document.createElement('a');
+     link.href=href;link.download='smartstudypro-legacy-page-'+pageId+'-backup.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),1500);
+     message.textContent='Backup downloaded. Creating the visual-editor copy…';
+     const body=new URLSearchParams({_csrf:csrf,source_checksum:previewData.source_checksum}),result=await fetch('/admin/builder/pages/'+pageId+'/import-legacy',{method:'POST',credentials:'same-origin',headers:{Accept:'application/json'},body}),saved=await result.json();
+     if(!result.ok)throw new Error(saved.message||'Import failed. Your original content remains unchanged.');
+     message.textContent='Import complete. Opening the visual editor…';location.reload();
+    }catch(error){message.textContent=error.message;confirm.disabled=false;importer.disabled=false}
+   });
+   preview.append(heading,note,list,confirm);message.textContent='Review the sections below. Nothing has been changed yet.';importer.textContent='Refresh preview';importer.disabled=false;
+  }catch(error){message.textContent=error.message;importer.disabled=false}
+ });
+}
 }
