@@ -1,12 +1,41 @@
 <?php
 
-$path = (string) env('STORAGE_PATH', 'storage');
+$path = trim((string) env('STORAGE_PATH', 'storage'));
+if ($path === '') {
+    throw new RuntimeException('STORAGE_PATH must point to a private writable directory.');
+}
 if (!preg_match('#^(/|[A-Za-z]:[\\\\/])#', $path)) {
     $path = BASE_PATH . '/' . $path;
 }
+$path = rtrim($path, '/\\\\');
+if ($path === '') {
+    throw new RuntimeException('STORAGE_PATH must not be a filesystem root.');
+}
+
+$publicRoot = realpath(BASE_PATH . '/public');
+$probe = $path;
+while (!file_exists($probe)) {
+    $parent = dirname($probe);
+    if ($parent === $probe) {
+        break;
+    }
+    $probe = $parent;
+}
+$resolvedProbe = realpath($probe);
+if ($publicRoot !== false && $resolvedProbe !== false) {
+    $tail = ltrim(substr($path, strlen($probe)), '/\\\\');
+    $resolvedPath = rtrim($resolvedProbe, '/\\\\');
+    if ($tail !== '') {
+        $resolvedPath .= DIRECTORY_SEPARATOR . str_replace(['/', '\\\\'], DIRECTORY_SEPARATOR, $tail);
+    }
+    if ($resolvedPath === $publicRoot || str_starts_with($resolvedPath, rtrim($publicRoot, '/\\\\') . DIRECTORY_SEPARATOR)) {
+        throw new RuntimeException('STORAGE_PATH must be outside the public web directory.');
+    }
+    $path = $resolvedPath;
+}
 
 return [
-    'path' => rtrim($path, '/\\'),
+    'path' => $path,
     'max_upload_bytes' => 50 * 1024 * 1024,
     'allowed' => [
         'pdf' => ['application/pdf'],
