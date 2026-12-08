@@ -73,6 +73,7 @@ final class GoogleOAuth
         if (!is_array($claims)
             || !in_array($issuer, ['https://accounts.google.com', 'accounts.google.com'], true)
             || !$validAudience
+            || (isset($claims['azp']) && !hash_equals($clientId, (string) $claims['azp']))
             || (int) ($claims['exp'] ?? 0) <= $now
             || (int) ($claims['iat'] ?? 0) > $now + 60
             || (int) ($claims['iat'] ?? 0) < $now - 7200
@@ -105,7 +106,7 @@ final class GoogleOAuth
                 || ($key['use'] ?? 'sig') !== 'sig' || empty($key['x5c'][0])) {
                 continue;
             }
-            $certificate = "-----BEGIN CERTIFICATE-----\\n" . chunk_split((string) $key['x5c'][0], 64, "\\n") . "-----END CERTIFICATE-----";
+            $certificate = "-----BEGIN CERTIFICATE-----\n" . chunk_split((string) $key['x5c'][0], 64, "\n") . "-----END CERTIFICATE-----";
             $publicKey = openssl_pkey_get_public($certificate);
             if ($publicKey === false) {
                 return false;
