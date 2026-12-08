@@ -20,12 +20,15 @@
 - `style-src` allows `'unsafe-inline'` because progress bars and generated covers use inline style attributes. Scripts remain locked to the site's own files.
 - ZIP and Office uploads are checked by extension, MIME and ZIP magic bytes only. There is no antivirus scan or full archive-structure inspection; treat uploaded archives as untrusted and add a host-provided malware scanner or disable archive uploads before accepting public uploads.
 - "Read online" uses the browser's PDF viewer. This stops casual copying of the file but it is not DRM; a determined user can still save what they can view.
-- Email verification is enforced at sign-up using expiring, single-use tokens stored as SHA-256 hashes. Email delivery goes through PHP `mail()` or a log folder; there is no SMTP client, so deliverability depends on your host.
-- No two-factor authentication and no CAPTCHA (a honeypot and rate limits protect the contact form).
+- Email verification is enforced at sign-up using expiring, single-use tokens stored as SHA-256 hashes. The native mailer supports SMTP with TLS/SSL, PHP `mail()` and a local log driver. Production SMTP configuration, sender-domain authentication and mailbox delivery must be verified on the target host.
+- Google OpenID Connect uses PKCE, one-time state/nonce and ID-token signature/claim validation; production OAuth consent/client settings still require verification.
+- No administrator multi-factor authentication and no CAPTCHA (a honeypot and rate limits protect the contact form).
 - No self-service account export or deletion workflow; personal-data requests must currently be handled by the site team.
 - Certificate issuance requires PHP Sodium for Ed25519 signing. Verification can display the record without cryptographic confirmation if Sodium is unavailable, but signing is not available.
-- The automated SQLite backup tool does not include uploaded files and there is no automated restore workflow; back up `storage/uploads` separately and rehearse restoration.
+- The automated SQLite backup tool does not include uploaded files and there is no automated restore workflow; back up `storage/uploads` separately and rehearse restoration to a separate location before production use.
+- Selected transactional emails are sent synchronously from fulfillment code. A durable outbox/retry worker is not yet implemented, so SMTP latency can extend a payment-processing database transaction.
+- Pending payment reconciliation is currently administrator-triggered; a scheduled CLI reconciliation job and automated stale-payment alerting are not yet implemented.
 - Rate limits and sessions are stored locally (SQLite and files), which suits a single server.
 - Completing a reimbursement records the decision; it does not move money through PayPal or DPO.
-- The PayPal, DPO, Groq, Zoom and Google integrations were written from the providers' documentation and could not be run against the live services here. Test each in its sandbox before launch.
+- PayPal, DPO, Groq, Zoom, Google OAuth and SMTP integrations have not been verified against the production accounts in this audit. Run provider-specific sandbox/connection tests before launch.
 - Starter privacy policy and terms are placeholders and are not legal advice.
