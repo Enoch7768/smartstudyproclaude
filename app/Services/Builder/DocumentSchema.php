@@ -20,7 +20,7 @@ final class DocumentSchema
         'text' => ['text', 'richText', 'tag', 'align'],
         'heading' => ['text', 'richText', 'level', 'tag', 'align'],
         'button' => ['text', 'label', 'url', 'target', 'variant'],
-        'image' => ['src', 'alt', 'caption', 'fit', 'position', 'width', 'height', 'zoom', 'focalX', 'focalY'],
+        'image' => ['src', 'alt', 'caption', 'fit', 'position', 'width', 'height', 'aspectRatio', 'zoom', 'focalX', 'focalY'],
         'gallery' => ['items', 'columns', 'gap'],
         'video' => ['src', 'poster', 'title', 'provider'],
         'form' => ['formId', 'title', 'submitLabel'],
@@ -194,6 +194,7 @@ final class DocumentSchema
             if ($type === 'divider' && isset($props['orientation']) && !in_array($props['orientation'], ['horizontal', 'vertical'], true)) $errors[] = $path . ' has an invalid divider orientation.';
             if ($type === 'shape' && isset($props['shape']) && !in_array($props['shape'], ['rectangle', 'circle', 'pill'], true)) $errors[] = $path . ' has an invalid shape type.';
             if ($type === 'image' && isset($props['position']) && !in_array($props['position'], ['left top', 'center top', 'right top', 'left center', 'center', 'right center', 'left bottom', 'center bottom', 'right bottom'], true)) $errors[] = $path . ' has an invalid image focal point.';
+            if ($type === 'image' && isset($props['aspectRatio']) && !in_array($props['aspectRatio'], ['auto', '1 / 1', '4 / 3', '3 / 2', '16 / 9', '3 / 4', '2 / 3'], true)) $errors[] = $path . ' has an invalid image frame ratio.';
             if ($type === 'image') {
                 foreach (['zoom' => [1, 3], 'focalX' => [0, 100], 'focalY' => [0, 100]] as $key => [$min, $max]) {
                     if (isset($props[$key]) && (!is_numeric($props[$key]) || (float) $props[$key] < $min || (float) $props[$key] > $max)) $errors[] = $path . ' has an invalid image framing value.';
