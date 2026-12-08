@@ -56,19 +56,6 @@ final class BaseSeeder
             return false;
         }
 
-        $labels = array_map(static fn ($item) => (string) ($item['label'] ?? ''), $navigation);
-        $legacySections = array_intersect($labels, ['Academic Support', 'Science & Innovation', 'Resources']);
-        if ($legacySections) {
-            SettingsService::set('nav_main', [
-                ['label' => 'Home', 'url' => '/'],
-                ['label' => 'About', 'url' => '/about'],
-                ['label' => 'Courses', 'url' => '/courses'],
-                ['label' => 'Products', 'url' => '/products'],
-                ['label' => 'Contact', 'url' => '/contact'],
-            ]);
-            return true;
-        }
-
         $changed = false;
         foreach ($navigation as &$item) {
             if (($item['url'] ?? '') === '/about' && ($item['label'] ?? '') === 'About Us') {
