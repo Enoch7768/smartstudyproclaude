@@ -26,10 +26,13 @@ final class GoogleAuthController extends Controller
         }
         $state = bin2hex(random_bytes(32));
         $nonce = bin2hex(random_bytes(32));
+        $verifier = rtrim(strtr(base64_encode(random_bytes(48)), '+/', '-_'), '=');
+        $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
         session()->put('google_oauth_state', $state);
         session()->put('google_oauth_nonce', $nonce);
+        session()->put('google_oauth_verifier', $verifier);
         session()->put('google_oauth_started_at', time());
-        return $this->redirect($google->authorizationUrl($state, $nonce));
+        return $this->redirect($google->authorizationUrl($state, $nonce, $challenge));
     }
 
     public function callback(Request $r): Response
@@ -37,17 +40,19 @@ final class GoogleAuthController extends Controller
         $state = (string) $r->query('state', '');
         $expectedState = session()->get('google_oauth_state');
         $nonce = session()->get('google_oauth_nonce');
+        $verifier = session()->get('google_oauth_verifier');
         $startedAt = (int) session()->get('google_oauth_started_at', 0);
         session()->forget('google_oauth_state');
         session()->forget('google_oauth_nonce');
+        session()->forget('google_oauth_verifier');
         session()->forget('google_oauth_started_at');
-        if (!is_string($expectedState) || !is_string($nonce) || $startedAt < time() - 600 || $state === '' || !hash_equals($expectedState, $state)
+        if (!is_string($expectedState) || !is_string($nonce) || !is_string($verifier) || $startedAt < time() - 600 || $state === '' || !hash_equals($expectedState, $state)
             || $r->query('error')) {
             flash('error', 'Google sign-in was cancelled or could not be verified. Please try again.');
             return $this->redirect('/login');
         }
         try {
-            $claims = (new GoogleOAuth())->exchange((string) $r->query('code', ''), $nonce);
+            $claims = (new GoogleOAuth())->exchange((string) $r->query('code', ''), $nonce, $verifier);
             $result = auth()->googleLogin($claims);
             if (!$result['ok']) {
                 flash('error', $result['reason'] === 'email_conflict'
