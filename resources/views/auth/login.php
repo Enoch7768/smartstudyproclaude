@@ -1,7 +1,7 @@
 <span class="eyebrow">Welcome back</span>
 <h1 style="font-size:2rem">Sign in</h1>
 <?php if (!empty($expired)): ?><div class="alert alert-info"><?= icon('info') ?><div>Your session expired. Please sign in again.</div></div><?php endif; ?>
-<?php if ((new \\App\\Integrations\\GoogleOAuth())->configured()): ?>
+<?php if ((new \App\Integrations\GoogleOAuth())->configured()): ?>
 <a class="ssp-google-button" href="/auth/google"><span class="ssp-google-mark" aria-hidden="true">G</span><span>Continue with Google</span></a>
 <div class="ssp-auth-divider"><span>or use your email</span></div>
 <?php endif; ?>
