@@ -157,6 +157,10 @@ final class BackupService
         }
         $normalizedTarget = rtrim(str_replace('\\', '/', $target), '/');
         $normalizedBase = rtrim(str_replace('\\', '/', $base), '/');
+        if (DIRECTORY_SEPARATOR === '\\\\') {
+            $normalizedTarget = strtolower($normalizedTarget);
+            $normalizedBase = strtolower($normalizedBase);
+        }
         if ($normalizedTarget === $normalizedBase || str_starts_with($normalizedTarget, $normalizedBase . '/')) {
             throw new RuntimeException('Restore target must be outside the application directory.');
         }
