@@ -81,6 +81,10 @@ final class DiagnosticsController extends Controller
         } catch (Throwable $e) {
             $add('Migrations up to date', false, $e->getMessage());
         }
+        $publishedDir = BASE_PATH . '/public/assets/published-pages';
+        $publishedParent = dirname($publishedDir);
+        $publishedWritable = is_dir($publishedDir) ? is_writable($publishedDir) : (is_dir($publishedParent) && is_writable($publishedParent));
+        $add('Published page CSS output', $publishedWritable, $publishedWritable ? 'Writable' : 'Not writable; publishing pages may fail');
         foreach (['logs', 'sessions', 'uploads', 'backups', 'mail'] as $d) {
             $p = config('storage.path') . '/' . $d;
             $add('Storage: ' . $d, is_dir($p) && is_writable($p), is_writable($p) ? 'Writable' : 'Not writable');
