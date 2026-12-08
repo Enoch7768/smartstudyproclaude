@@ -308,7 +308,7 @@ final class DocumentRenderer
     private static function safeUrl(string $url): string
     {
         $url = trim($url);
-        if ($url === '' || preg_match('/[\\x00-\\x20]/', $url) || str_starts_with($url, '//')) return '';
+        if ($url === '' || str_contains($url, '\\') || preg_match('/%5c/i', $url) || preg_match('/[\\x00-\\x20]/', $url) || str_starts_with($url, '//')) return '';
         if (str_starts_with($url, '/') || str_starts_with($url, '#')) return $url;
         return in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['https','mailto','tel'], true) ? $url : '';
     }
