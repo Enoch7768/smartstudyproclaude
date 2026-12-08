@@ -57,7 +57,7 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 | Visual editor had no unsaved-change navigation warning | P1 reliability | Fixed: browser warning added while changes remain unsaved |
 | Duplicate storefront route registrations | P2 maintainability | Fixed: duplicate GET/POST registrations removed |
 | Static asset helper accepted parent-directory paths and versioned resources lacked an immutable browser cache policy | P1 security/performance | Fixed: traversal is rejected, cache versions resolve only inside `public/assets`, and Apache caches versioned assets for one year when `mod_headers` is enabled |
-| Configurable storage root could be placed inside the public document root or an unprotected project-root folder | P0 privacy | Fixed: storage configuration resolves existing ancestors, rejects `public/`, and permits only the protected `storage/` subtree within the project root |
+| Configurable storage root could be placed inside the public document root or an unprotected project-root folder | P0 privacy | Fixed: storage configuration checks both lexical and resolved paths, rejects `public/` including symlink aliases, and permits only the protected `storage/` subtree within the project root |
 | Main branch protection is disabled | P2 operations | Open; repository metadata reported `protected: false` |
 | Shared page head loads several stylesheets and Google Fonts globally | P2 performance | Open |
 
@@ -65,16 +65,16 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 
 Latest successful main-branch CI run:
 
-- Run: [48083492665](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48083492665)
-- Commit: `77779cecbcd89e60870ae0270055e3dbe9d80eb7`
+- Run: [48084179512](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48084179512)
+- Commit: `aba1bbcd711cc269036a0d42000917e107a90449`
 - Result: **success**
-- Automated PHP suite: **951 passed, 0 failed**
+- Automated PHP suite: **953 passed, 0 failed**
 - PHP syntax lint: passed
 - JavaScript syntax checks: passed
 - Fresh SQLite migrations/provisioning: passed
 - PHP built-in server HTTP smoke test (`/health`, static CSS, clean-route 404): passed
 
-Regression coverage includes published-page cache behavior, AI enrollment expiry, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding, SQLite recovery after a failed commit, asset traversal protection, immutable static caching rules and private storage root enforcement, including rejection of unprotected project-root directories.
+Regression coverage includes published-page cache behavior, AI enrollment expiry, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding, SQLite recovery after a failed commit, asset traversal protection, immutable static caching rules and private storage root enforcement, including rejection of unprotected project-root directories and public symlink aliases.
 
 ## 6. Verification limits
 
