@@ -4,7 +4,7 @@
 **Phase 0 status:** IN PROGRESS — the architecture and critical-path review is updated, but the full file-by-file pass and production-host verification are not complete.  
 **Repository:** `Enoch7768/smartstudyproclaude`  
 **Branch:** `main`  
-**Source baseline:** `4b02e78b14620bff6fd21bd94c5791368ed9eec5`
+**Source baseline:** `a4df80fd4347469a126597edc088ee056a7c1520`
 
 This checkpoint supersedes older inventory and verification notes in this file. It records source-level findings and GitHub Actions evidence. It is not a final Phase 0 sign-off and does not claim live production or interactive-browser verification.
 
@@ -60,6 +60,8 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 | New accounts could sign in without proving control of their email address | P1 account integrity | Fixed: registration remains pending until a hashed, expiring email-verification token is confirmed; resend invalidates previous tokens and uses a non-enumerating response |
 | Expired enrollments remained in AI personalization and scheduled reminder context | P1 access consistency | Fixed: AI memory context, learning reminders and live-session reminders now exclude expired enrollments |
 | Repurchasing a course after its enrollment expired reused the expired enrollment row | P1 commerce integrity | Fixed: expired/suspended rows are closed before a fresh enrollment is created; regression-tested |
+| Learning progress services did not independently recheck enrollment expiry | P1 access consistency | Fixed: lesson start, completion and bookmarking validate published content and current enrollment state at the service boundary |
+| Stale-order cleanup ignored a payment currently being initialized | P2 payment reliability | Fixed: recent `initiated` and `pending` payment attempts both protect the order from stale cleanup |
 | Relative builder and rich-text links could contain backslashes normalized by browsers into external URLs | P1 link safety | Fixed: schema validation and both renderers reject literal and encoded backslashes |
 | Checkbox labels in the shared form helper emitted raw markup | P1 output safety | Fixed: labels are escaped by default; trusted static template markup requires an explicit opt-in |
 | Failed media record persistence could leave an orphaned copied file | P2 storage hygiene | Fixed: copied files and partial records are cleaned up when persistence fails |
@@ -79,16 +81,16 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 
 Latest successful main-branch CI run:
 
-- Run: [48094825555](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48094825555)
+- Run: [48095624451](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48095624451)
 - Commit: `6ec292b5d1067646f9de33b44dc3cc5cff649b04`
 - Result: **success**
-- Automated PHP suite: **1013 passed, 0 failed**
+- Automated PHP suite: **1017 passed, 0 failed**
 - PHP syntax lint: passed
 - JavaScript syntax checks: passed
 - Fresh SQLite migrations/provisioning: passed
 - PHP built-in server HTTP smoke test (`/health`, static CSS, clean-route 404): passed
 
-Regression coverage includes published-page cache behavior, AI enrollment expiry and privacy context, expired enrollment renewal and reminder filtering, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding, SQLite recovery after a failed commit, structured log redaction, JSON error response consistency, production error detail suppression, asset traversal protection, immutable static caching rules and private storage and SQLite path enforcement, including rejection of unprotected project-root directories and public symlink aliases, plus Apache deny rules for direct storage access, email-verification token lifecycle, atomic password reset, global system page protection, safe rich-text URLs, media cleanup and rate-limit isolation.
+Regression coverage includes published-page cache behavior, AI enrollment expiry and privacy context, expired enrollment renewal and reminder filtering, learning-service expiry enforcement, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding, SQLite recovery after a failed commit, structured log redaction, JSON error response consistency, production error detail suppression, asset traversal protection, immutable static caching rules and private storage and SQLite path enforcement, including rejection of unprotected project-root directories and public symlink aliases, plus Apache deny rules for direct storage access, email-verification token lifecycle, atomic password reset, global system page protection, safe rich-text URLs, media cleanup and rate-limit isolation and stale-order payment initialization.
 
 ## 6. Phase 0 closure status and verification limits
 
