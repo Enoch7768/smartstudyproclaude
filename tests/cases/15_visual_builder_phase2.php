@@ -159,7 +159,9 @@ T::ok(is_file(BASE_PATH . '/public/assets/published-pages/page-' . $emptyPage . 
 $sharedPage = (new PageService())->create('Shared section', 'shared-section');
 $sharedBlockId = (new PageService())->addBlock($sharedPage, 'text', ['heading' => 'Shared heading', 'body' => 'Original shared copy']);
 (new PageService())->saveAsReusable($sharedPage, $sharedBlockId, 'Shared introduction', $sharedUserId);
-$sharedImport = $sharedAdmin->post('/admin/builder/pages/' . $sharedPage . '/import-legacy', [], ['Accept' => 'application/json']);
+$sharedPreviewResponse = $sharedAdmin->get('/admin/builder/pages/' . $sharedPage . '/import-legacy-preview');
+$sharedPreview = json_decode($sharedPreviewResponse->body, true);
+$sharedImport = $sharedAdmin->post('/admin/builder/pages/' . $sharedPage . '/import-legacy', ['source_checksum' => $sharedPreview['source_checksum']], ['Accept' => 'application/json']);
 T::eq($sharedImport->status, 200, 'reusable legacy sections can be imported');
 (new PageService())->updateBlock($sharedPage, $sharedBlockId, ['heading' => 'Shared heading', 'body' => 'Updated shared copy']);
 $sharedDocument = (new BuilderDocumentService())->get($sharedPage)['document'];
