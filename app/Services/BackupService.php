@@ -47,6 +47,9 @@ final class BackupService
             }
             db()->pdo()->exec("VACUUM INTO '" . str_replace("'", "''", $databaseFile) . "'");
             $this->assertDatabase($databaseFile);
+            if (!chmod($databaseFile, 0600)) {
+                throw new RuntimeException('Unable to secure the backup database permissions.');
+            }
             $files = [[
                 'path' => 'database/smartstudypro.sqlite',
                 'size' => filesize($databaseFile),
@@ -57,6 +60,7 @@ final class BackupService
                 $destination = $working . '/' . $directory;
                 $this->copyTree($source, $destination, $directory, $files);
             }
+            $this->assertMediaFiles($databaseFile, $working);
             usort($files, fn (array $a, array $b): int => strcmp($a['path'], $b['path']));
             $manifest = [
                 'format' => self::FORMAT,
@@ -236,7 +240,9 @@ final class BackupService
             if (!is_string($before) || !is_string($after) || !is_string($copied) || !hash_equals($before, $after) || !hash_equals($before, $copied)) {
                 throw new RuntimeException('A source file changed while the backup was being created.');
             }
-            chmod($destinationPath, 0600);
+            if (!chmod($destinationPath, 0600)) {
+                throw new RuntimeException('Unable to secure a copied backup file.');
+            }
             $files[] = ['path' => $prefix . '/' . $relative, 'size' => filesize($destinationPath), 'sha256' => $copied];
         }
     }
@@ -259,6 +265,21 @@ final class BackupService
             $files[] = $prefix . '/' . $relative;
         }
         return $files;
+    }
+
+    private function assertMediaFiles(string $databasePath, string $backupRoot): void
+    {
+        $pdo = new PDO('sqlite:' . $databasePath, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        foreach ($pdo->query('SELECT storage_path FROM media_files')->fetchAll(PDO::FETCH_COLUMN) as $relative) {
+            $relative = (string) $relative;
+            if (!$this->safeRelativePath($relative) || !str_starts_with($relative, 'uploads/')) {
+                throw new RuntimeException('Database references an unsupported private media path.');
+            }
+            $path = $backupRoot . '/' . $relative;
+            if (!is_file($path) || is_link($path)) {
+                throw new RuntimeException('A media file referenced by the database is missing from the backup: ' . $relative);
+            }
+        }
     }
 
     private function assertDatabase(string $path): void
