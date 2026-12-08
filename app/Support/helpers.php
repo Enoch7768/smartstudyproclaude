@@ -67,9 +67,17 @@ function abs_url(string $path = '/'): string
 
 function asset(string $path): string
 {
-    $file = BASE_PATH . '/public/assets/' . ltrim($path, '/');
-    $version = is_file($file) ? (string) filemtime($file) : '1';
-    return '/assets/' . ltrim($path, '/') . '?v=' . $version;
+    $path = str_replace('\\\\', '/', ltrim($path, '/'));
+    $decoded = rawurldecode($path);
+    if ($path === '' || str_contains($decoded, "\\0") || preg_match('#(^|/)\\.{1,2}(/|$)|[\\x00-\\x1F\\x7F]#', $decoded)) {
+        throw new InvalidArgumentException('Asset paths must stay inside the public assets directory.');
+    }
+    $root = realpath(BASE_PATH . '/public/assets');
+    $file = realpath(BASE_PATH . '/public/assets/' . $path);
+    $version = $root && $file && is_file($file) && str_starts_with($file, $root . DIRECTORY_SEPARATOR)
+        ? (string) filemtime($file)
+        : '1';
+    return '/assets/' . $path . '?v=' . $version;
 }
 
 function redirect(string $to, int $status = 302): Response
