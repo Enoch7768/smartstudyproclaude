@@ -2,7 +2,7 @@
 
 **Branch:** `phase-b/academic-support-desk`  
 **Base:** `35f5002fcc2815fbc3eafeaf1eb3eef64adb2ae8`  
-**Status:** Core implementation complete; final CI and release checks in progress
+**Status:** Core implementation complete; branch CI green; production verification gates remain
 
 ## Objective
 
@@ -51,6 +51,8 @@ Deliver a first-party student support workflow for homework assistance, science-
 Migration `031_create_academic_support.sql` adds support requests, messages, status history, private attachments and quotes. The student-facing request ID is a random public ID; database IDs are never used as authorization tokens.
 
 ## Current automated coverage
+
+Latest successful branch CI: [run 48185748424](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48185748424) — **1,179 assertions passed, 0 failed**. PHP lint, JavaScript lint, fresh migrations and built-in-server smoke checks passed.
 
 The Phase B regression suite covers request creation and ownership, student/admin routes, private attachments, internal-note secrecy, status history, replies, quote creation and decisions, expiry, unpaid-order cancellation, existing demo-payment fulfillment, upload size/type limits and media-library deletion protection.
 
