@@ -2,7 +2,7 @@
 
 **Branch:** `phase-a/production-reliability`  
 **Base:** `eaf2fa8c6bd87d47914f2a98b21589693bfb3327`  
-**Status:** In progress
+**Status:** Implementation complete; production verification gates remain
 
 ## A1 — Transactional notification outbox
 
@@ -38,7 +38,7 @@ Implemented:
 ## A3 — Complete backup and restore
 
 Implemented:
-- `BackupService` creates a private backup-set directory using SQLite `VACUUM INTO` plus copies of `storage/uploads` and `storage/published-pages`.
+- `BackupService` creates a private backup-set directory using SQLite `VACUUM INTO` plus copies of `storage/uploads`, `storage/published-pages` and generated `public/assets/published-pages` builder CSS.
 - Manifest records every file's relative path, size and SHA-256 checksum.
 - SQLite integrity and foreign-key checks run before a set is accepted.
 - Every `media_files.storage_path` referenced by the database snapshot must exist in the copied uploads tree; a mismatch aborts the backup.
@@ -46,15 +46,16 @@ Implemented:
 - Backup directories/files receive restrictive permissions; retention prunes only completed backup-set directories.
 - `php tools/backup.php --verify=/path/to/set` verifies inventory, checksums and SQLite integrity.
 - `php tools/restore.php --source=/path/to/set --target=/path/outside/application` stages a verified copy without touching live storage or the live database.
-- Regression tests cover database integrity, media consistency, uploaded files, private published-page artifacts, checksum tampering and refusal to restore inside the application directory.
+- Regression tests cover database integrity, media consistency, private uploads, private published-page artifacts, generated builder CSS, checksum tampering, unmanifested files and refusal to restore inside the application directory.
 
 A production restore rehearsal and encrypted off-site copy are still operational release gates.
 
 ## Verification still required
 
-- CI for the latest branch head must pass.
+- Latest full CI checkpoint: [run 48177595602](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48177595602) — 1,122 assertions passed, 0 failed; PHP/JavaScript lint, 30 migrations and HTTP smoke checks passed. The final documentation-only commits still need their own green run.
 - Configure cron on the target host for `send-outbox.php` and `reconcile-payments.php`.
 - Verify actual SMTP delivery and retry behavior with a controlled test mailbox.
 - Verify PayPal and DPO sandbox payment reconciliation and webhook races.
 - Validate cron overlap and SQLite busy behavior on the target hosting environment.
-- Complete backup/restore implementation and rehearse it in a separate environment before calling Phase A complete.
+- Rehearse backup/restore in a separate environment, including custom `DB_PATH` and public CSS permissions, before production use.
+- Copy completed backup sets to encrypted off-site storage and verify retention.
