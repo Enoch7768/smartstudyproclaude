@@ -3,7 +3,7 @@
 **Audit completed:** 8 December 2026  
 **Repository:** `Enoch7768/smartstudyproclaude`  
 **Branch:** `main`  
-**Source baseline:** `af1121681aae1d068e86d00045805b1994107c1e`
+**Source baseline:** `b29783e74b9cd074f98485e12cb8db0a1829e62e`
 
 This report supersedes older audit and verification notes in this file. It records source-level findings and GitHub Actions evidence. It does not claim live production or interactive-browser verification.
 
@@ -31,7 +31,7 @@ The repository includes authentication and security middleware; 26 database migr
 
 ## 3. CMS assessment
 
-The visual builder includes a same-origin iframe canvas, element selection, drag/reorder, direct text editing, responsive previews, resizing, a contextual content/design inspector, media selection, reusable sections, theme editing, revisions and publishing.
+The visual builder includes a same-origin iframe canvas, element selection, drag/reorder, direct text editing, responsive previews, resizing, a contextual content/design inspector, media selection, reusable sections, theme editing, revisions, publishing and nine SmartStudyPro starter sections, including live course/product collections, FAQ, contact and gallery sections.
 
 It is not yet Wix/Shopify parity. Remaining gaps include:
 - A deliberate, explicit migration workflow from legacy blocks to visual documents.
@@ -63,10 +63,10 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 
 Latest successful main-branch CI run for the source baseline:
 
-- Run: [48070244972](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48070244972)
-- Commit: `af1121681aae1d068e86d00045805b1994107c1e`
+- Run: [48071084048](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48071084048)
+- Commit: `b29783e74b9cd074f98485e12cb8db0a1829e62e`
 - Result: **success**
-- Automated PHP suite: **928 passed, 0 failed**
+- Automated PHP suite: **937 passed, 0 failed**
 - PHP syntax lint: passed
 - JavaScript syntax checks: passed
 - Fresh SQLite migrations/provisioning: passed
