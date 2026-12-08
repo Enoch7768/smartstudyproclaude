@@ -17,5 +17,22 @@ jobs:
         run: find public/assets/js -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Migrate a fresh database
         run: cp .env.example .env && php tools/provision.php
+      - name: Smoke-test PHP built-in server
+        run: |
+          php -S 127.0.0.1:8080 -t public public/index.php > /tmp/smartstudypro-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/health > /tmp/smartstudypro-health.json; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = "1"
+          grep -q '"status":"ok"' /tmp/smartstudypro-health.json
+          curl -fsS http://127.0.0.1:8080/assets/css/app.css > /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/route-that-does-not-exist)" = "404"
       - name: Test suite
         run: php tests/run.php
