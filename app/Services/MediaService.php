@@ -207,6 +207,9 @@ final class MediaService
             'SELECT 1 FROM lessons WHERE media_id = ?',
             'SELECT 1 FROM product_files WHERE media_file_id = ?',
         ];
+        if (db()->value("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'support_attachments'")) {
+            $checks[] = 'SELECT 1 FROM support_attachments WHERE media_file_id = ?';
+        }
         foreach ($checks as $sql) {
             if (db()->value($sql, [$id])) {
                 return true;
