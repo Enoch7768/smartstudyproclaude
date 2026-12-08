@@ -303,6 +303,14 @@
     var list = editor.querySelector('[data-layout-list]');
     if (!list) return;
     var dragged = null;
+    var status = editor.querySelector('[data-layout-status]');
+    var announce = function (row) {
+      if (!status || !row) return;
+      var rows = Array.prototype.slice.call(list.querySelectorAll('[data-layout-row]'));
+      var index = rows.indexOf(row);
+      var label = row.querySelector('.ssp-admin-layout-name strong');
+      status.textContent = (label ? label.textContent : 'Section') + ' moved to position ' + (index + 1) + ' of ' + rows.length + '.';
+    };
     var sync = function () {
       var rows = Array.prototype.slice.call(list.querySelectorAll('[data-layout-row]'));
       rows.forEach(function (row, index) {
@@ -322,6 +330,7 @@
       if (!sibling) return;
       list.insertBefore(up ? row : sibling, up ? sibling : row);
       sync();
+      announce(row);
     });
     list.addEventListener('dragstart', function (event) {
       var row = event.target.closest('[data-layout-row]');
@@ -341,8 +350,10 @@
     });
     list.addEventListener('dragend', function () {
       if (dragged) dragged.classList.remove('is-dragging');
+      var moved = dragged;
       dragged = null;
       sync();
+      announce(moved);
     });
     list.querySelectorAll('.ssp-admin-layout-handle').forEach(function (handle) {
       handle.addEventListener('pointerdown', function (event) {
@@ -364,10 +375,12 @@
         sync();
       });
       var finish = function (event) {
+        var moved = dragged;
         if (dragged) dragged.classList.remove('is-dragging');
         dragged = null;
         if (handle.hasPointerCapture && handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
         sync();
+        announce(moved);
       };
       handle.addEventListener('pointerup',finish);
       handle.addEventListener('pointercancel',finish);
