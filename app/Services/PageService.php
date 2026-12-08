@@ -485,6 +485,9 @@ final class PageService
     public function delete(int $pageId): void
     {
         $page = $this->find($pageId);
+        if ($page && (int) ($page['is_system'] ?? 0) === 1) {
+            throw new RuntimeException('Global site sections cannot be deleted from page management.');
+        }
         if ($page && $page['page_type'] === 'home') {
             throw new RuntimeException('The homepage cannot be deleted.');
         }
