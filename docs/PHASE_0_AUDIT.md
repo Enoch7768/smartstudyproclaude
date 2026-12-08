@@ -10,13 +10,13 @@ This checkpoint supersedes older inventory and verification notes in this file. 
 
 ## 1. Repository inventory
 
-The recursive Git tree at the source baseline contains 387 tracked files:
+The recursive Git tree at the source baseline contains 330 tracked files across 57 directories (387 tree entries):
 
 | Area | Files |
 |---|---:|
 | Application source under `app/` | 113 |
 | Database migrations | 27 |
-| PHP views under `resources/views/` | 98 |
+| PHP views under `resources/views/` | 88 |
 | Public JavaScript assets | 7 |
 | Public CSS assets | 16 |
 | Tests and harness | 23 |
