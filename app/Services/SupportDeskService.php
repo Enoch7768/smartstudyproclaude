@@ -122,7 +122,7 @@ final class SupportDeskService
 
     public function quotes(int $requestId): array
     {
-        return db()->all('SELECT * FROM support_quotes WHERE request_id = ? ORDER BY id DESC', [$requestId]);
+        return db()->all('SELECT q.*, o.public_id AS order_public_id, o.order_number FROM support_quotes q LEFT JOIN orders o ON o.id = q.order_id WHERE q.request_id = ? ORDER BY q.id DESC', [$requestId]);
     }
 
     public function createRequest(int $userId, array $data, array $mediaIds = []): array
@@ -251,6 +251,7 @@ final class SupportDeskService
             if (!$request || in_array($request['status'], ['completed', 'closed'], true)) {
                 throw new RuntimeException('This request cannot receive a quote.');
             }
+            $db->run("UPDATE support_quotes SET status = 'expired', updated_at = ? WHERE request_id = ? AND status = 'sent' AND expires_at IS NOT NULL AND expires_at <= ?", [$now = Clock::nowUtc(), $request['id'], $now]);
             if ($db->value("SELECT 1 FROM support_quotes WHERE request_id = ? AND status = 'sent'", [$request['id']])) {
                 throw new RuntimeException('There is already an open quote for this request.');
             }
