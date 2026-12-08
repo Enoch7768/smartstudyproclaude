@@ -43,7 +43,14 @@ final class MediaService
             throw new RuntimeException('This kind of file cannot be used here.');
         }
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mime = $finfo ? (string) finfo_file($finfo, $tmpPath) : '';
+        if (!$finfo) {
+            throw new RuntimeException('File type inspection is unavailable.');
+        }
+        try {
+            $mime = (string) finfo_file($finfo, $tmpPath);
+        } finally {
+            finfo_close($finfo);
+        }
         if (!in_array($mime, $allowed[$extension], true)) {
             throw new RuntimeException('The file content does not match its file type.');
         }
@@ -65,21 +72,33 @@ final class MediaService
         }
         chmod($target, 0640);
         $name = mb_substr(preg_replace('/[^\p{L}\p{N}._ -]/u', '_', basename($originalName)) ?? 'file', 0, 150);
-        $id = db()->insert('media_files', [
-            'public_id' => Str::publicId(),
-            'original_name' => $name,
-            'stored_name' => $stored,
-            'storage_path' => $relative,
-            'mime_type' => $mime,
-            'extension' => $extension,
-            'size_bytes' => $size,
-            'media_category' => $category,
-            'visibility' => $visibility,
-            'alt_text' => $alt,
-            'uploaded_by' => $userId,
-            'created_at' => Clock::nowUtc(),
-        ]);
-        return db()->one('SELECT * FROM media_files WHERE id = ?', [$id]);
+        $id = null;
+        try {
+            $id = db()->insert('media_files', [
+                'public_id' => Str::publicId(),
+                'original_name' => $name,
+                'stored_name' => $stored,
+                'storage_path' => $relative,
+                'mime_type' => $mime,
+                'extension' => $extension,
+                'size_bytes' => $size,
+                'media_category' => $category,
+                'visibility' => $visibility,
+                'alt_text' => $alt,
+                'uploaded_by' => $userId,
+                'created_at' => Clock::nowUtc(),
+            ]);
+            return db()->one('SELECT * FROM media_files WHERE id = ?', [$id]) ?? throw new RuntimeException('The saved media item could not be reloaded.');
+        } catch (\Throwable $e) {
+            @unlink($target);
+            if ($id !== null) {
+                try {
+                    db()->run('DELETE FROM media_files WHERE id = ?', [$id]);
+                } catch (\Throwable) {
+                }
+            }
+            throw $e;
+        }
     }
 
     private function looksLikeZip(string $path): bool
