@@ -86,6 +86,7 @@ for ($i = 0; $i < 5; $i++) {
 $c->login('amina@example.com', 'secret-pass-1');
 $c->follow();
 T::contains($c->body(), 'Too many sign-in attempts', 'account is locked after repeated failures even with the right password');
+make_user('hack@example.com', 'Other account', 'student', 'active', 'secret-pass-1');
 $c = new Client();
 $c->ip = '10.9.9.9';
 $c->login('hack@example.com', 'secret-pass-1');
