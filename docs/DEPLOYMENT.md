@@ -58,7 +58,7 @@ SQLite handles a school-sized site comfortably. The app uses short transactions 
 
 ## Google sign-in and email verification
 
-Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from a Google Cloud OAuth 2.0 **Web application** credential. Add the exact authorized redirect URI `https://your-domain.com/auth/google/callback` (replace the host with the production `APP_URL`). The application uses the server-side authorization-code flow and requests only `openid email profile`. Keep the client secret in the private server environment; never expose it in frontend code or commit it.
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from a Google Cloud OAuth 2.0 **Web application** credential. Add the exact authorized redirect URI `https://your-domain.com/auth/google/callback` (replace the host with the production `APP_URL`). The application uses the server-side authorization-code flow with PKCE (S256), one-time state and nonce values, and requests only `openid email profile`. Keep the client secret in the private server environment; never expose it in frontend code or commit it.
 
 Google sign-in is shown on the login and registration pages only when both credentials are configured. The callback validates one-time state, the ID-token RS256 signature against Google's published signing certificates, issuer, audience, expiry, issue time, nonce, subject, and verified email. Gmail and Google Workspace identities can establish email ownership; other Google-verified email domains are asked to complete SmartStudyPro's own email verification. Existing accounts are linked only when Google is authoritative for the verified email. Otherwise, the user must sign in with the existing method first.
 
