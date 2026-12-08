@@ -80,6 +80,7 @@ T::eq($recovered['sent'], 1, 'expired worker lease is recovered after a process 
 final class FakeReconciliationGateway implements PaymentGatewayInterface
 {
     public array $outcomes = [];
+    public array $calls = [];
 
     public function name(): string { return 'paypal'; }
     public function label(): string { return 'Fake PayPal'; }
@@ -88,6 +89,7 @@ final class FakeReconciliationGateway implements PaymentGatewayInterface
     public function initialize(array $payment): array { return []; }
     public function verify(string $reference): array
     {
+        $this->calls[] = $reference;
         $outcome = $this->outcomes[$reference] ?? ['status' => 'pending'];
         if ($outcome === 'throw') {
             throw new RuntimeException('simulated provider timeout');
@@ -118,7 +120,7 @@ $reconciler = new PaymentService(gateways: ['paypal' => $fakeGateway]);
 $firstBatch = $reconciler->reconcileStalePending(10, 5);
 T::eq($firstBatch['checked'], 1, 'scheduled reconciliation only selects payments older than the configured age');
 T::eq($firstBatch['pending'], 1, 'provider-pending result remains pending');
-T::eq(count($fakeGateway->outcomes), 1, 'fresh pending payment is not queried prematurely');
+T::eq(count($fakeGateway->calls), 1, 'fresh pending payment is not queried prematurely');
 $secondBatch = $reconciler->reconcileStalePending(10, 5);
 T::eq($secondBatch['checked'], 0, 'retry backoff prevents every cron run from rechecking the same pending payment');
 T::eq((int) db()->value('SELECT attempts FROM payment_reconciliation_locks WHERE payment_id = ?', [$oldPayment['id']]), 1, 'reconciliation attempt is recorded');
