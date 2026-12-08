@@ -56,6 +56,8 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 | Obsolete QA utility created an admin with a known password | P1 operational security | Fixed: `tools/seed-browser-admin.php` removed |
 | Visual editor had no unsaved-change navigation warning | P1 reliability | Fixed: browser warning added while changes remain unsaved |
 | Duplicate storefront route registrations | P2 maintainability | Fixed: duplicate GET/POST registrations removed |
+| Static asset helper accepted parent-directory paths and versioned resources lacked an immutable browser cache policy | P1 security/performance | Fixed: traversal is rejected, cache versions resolve only inside `public/assets`, and Apache caches versioned assets for one year when `mod_headers` is enabled |
+| Configurable storage root could be placed inside the public document root | P0 privacy | Fixed: storage configuration resolves existing ancestors and rejects paths inside `public/` |
 | Main branch protection is disabled | P2 operations | Open; repository metadata reported `protected: false` |
 | Shared page head loads several stylesheets and Google Fonts globally | P2 performance | Open |
 
