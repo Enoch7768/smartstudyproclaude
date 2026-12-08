@@ -123,12 +123,10 @@ final class BackupService
         if (!isset($listed['database/smartstudypro.sqlite'])) {
             throw new RuntimeException('Backup database is not listed in the manifest.');
         }
-        $actual = ['database/smartstudypro.sqlite'];
-        foreach (self::INCLUDED_DIRECTORIES as $directory) {
-            $actual = array_merge($actual, $this->listFiles($root . '/' . $directory, $directory));
-        }
+        $actual = $this->listAllFiles($root);
         sort($actual);
         $expected = array_keys($listed);
+        $expected[] = 'manifest.json';
         sort($expected);
         if ($actual !== $expected) {
             throw new RuntimeException('Backup file inventory does not match its manifest.');
@@ -202,6 +200,9 @@ final class BackupService
         if (is_link($source)) {
             throw new RuntimeException('Backup source directory cannot be a symbolic link: ' . $prefix);
         }
+        if (file_exists($source) && !is_dir($source)) {
+            throw new RuntimeException('Backup source path exists but is not a directory: ' . $prefix);
+        }
         if (!is_dir($source)) {
             if (!mkdir($destination, 0700, true) && !is_dir($destination)) {
                 throw new RuntimeException('Unable to create empty backup directory: ' . $prefix);
@@ -245,6 +246,23 @@ final class BackupService
             }
             $files[] = ['path' => $prefix . '/' . $relative, 'size' => filesize($destinationPath), 'sha256' => $copied];
         }
+    }
+
+    private function listAllFiles(string $root): array
+    {
+        $files = [];
+        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+        foreach ($iterator as $item) {
+            if ($item->isLink() || !$item->isFile()) {
+                throw new RuntimeException('Backup contains a symbolic link or non-regular file.');
+            }
+            $relative = str_replace('\\\\', '/', substr($item->getPathname(), strlen(rtrim($root, '/\\\\')) + 1));
+            if ($relative !== 'manifest.json' && !$this->safeRelativePath($relative)) {
+                throw new RuntimeException('Backup contains an unexpected file path.');
+            }
+            $files[] = $relative;
+        }
+        return $files;
     }
 
     private function listFiles(string $root, string $prefix): array
