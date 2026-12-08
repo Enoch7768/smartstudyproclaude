@@ -37,6 +37,12 @@ final class StorefrontLayoutService
             'catalogue_heading' => 'Products',
             'catalogue_intro' => 'Explore educational books, study guides and digital learning materials. Each product page explains the available access or delivery options.',
             'product_description_heading' => 'Made to be used.',
+            'product_related_heading' => 'Related resources',
+            'course_description_heading' => 'About this course',
+            'course_outcomes_heading' => "What you'll leave knowing",
+            'course_requirements_heading' => "What you'll need",
+            'course_curriculum_heading' => 'Inside the course',
+            'course_sessions_heading' => 'Upcoming sessions',
         ];
         $stored = db()->value('SELECT setting_value FROM site_settings WHERE setting_key = ?', ['storefront_copy']);
         $decoded = is_string($stored) ? json_decode($stored, true) : null;
@@ -56,7 +62,7 @@ final class StorefrontLayoutService
     public function saveCopy(array $input): void
     {
         $copy = [];
-        foreach (['catalogue_heading' => 140, 'catalogue_intro' => 300, 'product_description_heading' => 100] as $key => $max) {
+        foreach (['catalogue_heading' => 140, 'catalogue_intro' => 300, 'product_description_heading' => 100, 'product_related_heading' => 100, 'course_description_heading' => 100, 'course_outcomes_heading' => 100, 'course_requirements_heading' => 100, 'course_curriculum_heading' => 100, 'course_sessions_heading' => 100] as $key => $max) {
             $value = trim((string) ($input[$key] ?? ''));
             if ($value === '' || mb_strlen($value) > $max) throw new RuntimeException('Storefront copy is required and must fit its field limit.');
             $copy[$key] = $value;
