@@ -78,10 +78,10 @@ final class SupportDeskService
         );
     }
 
-    public function history(int $requestId): array
+    public function history(int $requestId, bool $includeNotes = false): array
     {
         return db()->all(
-            'SELECT h.*, COALESCE(u.name, \'System\') AS actor_name
+            'SELECT h.id, h.request_id, h.actor_user_id, h.from_status, h.to_status, ' . ($includeNotes ? 'h.note' : 'NULL AS note') . ', h.created_at, COALESCE(u.name, \'System\') AS actor_name
              FROM support_status_history h LEFT JOIN users u ON u.id = h.actor_user_id
              WHERE h.request_id = ? ORDER BY h.id',
             [$requestId]
