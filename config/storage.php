@@ -7,12 +7,13 @@ if ($path === '') {
 if (!preg_match('#^(/|[A-Za-z]:[\\\\/])#', $path)) {
     $path = BASE_PATH . '/' . $path;
 }
-$path = rtrim($path, '/\\\\');
+$path = rtrim($path, '/\\');
 if ($path === '') {
     throw new RuntimeException('STORAGE_PATH must not be a filesystem root.');
 }
 
 $publicRoot = realpath(BASE_PATH . '/public');
+$baseRoot = realpath(BASE_PATH);
 $probe = $path;
 while (!file_exists($probe)) {
     $parent = dirname($probe);
@@ -22,14 +23,21 @@ while (!file_exists($probe)) {
     $probe = $parent;
 }
 $resolvedProbe = realpath($probe);
-if ($publicRoot !== false && $resolvedProbe !== false) {
-    $tail = ltrim(substr($path, strlen($probe)), '/\\\\');
-    $resolvedPath = rtrim($resolvedProbe, '/\\\\');
+if ($resolvedProbe !== false) {
+    $tail = ltrim(substr($path, strlen($probe)), '/\\');
+    $resolvedPath = rtrim($resolvedProbe, '/\\');
     if ($tail !== '') {
         $resolvedPath .= DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $tail);
     }
-    if ($resolvedPath === $publicRoot || str_starts_with($resolvedPath, rtrim($publicRoot, '/\\\\') . DIRECTORY_SEPARATOR)) {
+    $publicPrefix = $publicRoot !== false ? rtrim($publicRoot, '/\\') . DIRECTORY_SEPARATOR : null;
+    if ($publicRoot !== false && ($resolvedPath === $publicRoot || str_starts_with($resolvedPath, $publicPrefix))) {
         throw new RuntimeException('STORAGE_PATH must be outside the public web directory.');
+    }
+    $protectedStorage = rtrim((string) $baseRoot, '/\\') . DIRECTORY_SEPARATOR . 'storage';
+    $insideProject = $baseRoot !== false && ($resolvedPath === $baseRoot || str_starts_with($resolvedPath, rtrim($baseRoot, '/\\') . DIRECTORY_SEPARATOR));
+    $insideProtectedStorage = $resolvedPath === $protectedStorage || str_starts_with($resolvedPath, $protectedStorage . DIRECTORY_SEPARATOR);
+    if ($insideProject && !$insideProtectedStorage) {
+        throw new RuntimeException('STORAGE_PATH inside the project must use the protected storage directory.');
     }
     $path = $resolvedPath;
 }
