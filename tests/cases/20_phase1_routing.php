@@ -7,6 +7,7 @@ use App\Core\Router;
 use App\Core\Config;
 use App\Core\Env;
 use App\Core\Logger;
+use App\Core\ErrorHandler;
 
 T::group('Phase 1 routing: encoded path segments are decoded once');
 
@@ -169,7 +170,7 @@ T::lacks(Logger::redactString('Bearer phase1-token-value'), 'phase1-token-value'
 
 T::group('Phase 1 responses: consistent JSON errors and content types');
 $jsonRequest = Request::make('GET', '/api/missing', [], ['Accept' => 'application/json']);
-$jsonError = \\App\\Core\\ErrorHandler::page(404, 'Not found', null, $jsonRequest);
+$jsonError = ErrorHandler::page(404, 'Not found', null, $jsonRequest);
 T::eq($jsonError->status, 404, 'JSON error responses preserve the HTTP status');
 T::eq($jsonError->headers['Content-Type'] ?? '', 'application/json; charset=UTF-8', 'JSON error responses declare their content type');
 $jsonErrorBody = json_decode($jsonError->body, true);
