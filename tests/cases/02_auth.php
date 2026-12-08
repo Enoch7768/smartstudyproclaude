@@ -162,9 +162,16 @@ T::contains($c->body(), 'verify your email address', 'unverified sign-in explain
 $c->post('/verify-email/resend', ['email' => 'amina@example.com']);
 $verificationFiles = glob(T::$tmp . '/storage/mail/*.txt') ?: [];
 T::eq(count($verificationFiles), 2, 'a pending account can request a replacement verification email');
-preg_match('#/verify-email/([a-f0-9]{64})#', (string) file_get_contents($verificationFiles[1]), $replacementMatch);
-$replacementToken = $replacementMatch[1] ?? '';
-T::ok($replacementToken !== '', 'replacement verification email contains a token');
+$activeVerification = db()->one('SELECT token_hash FROM email_verification_tokens WHERE user_id = ? AND verified_at IS NULL ORDER BY id DESC LIMIT 1', [$u['id']]);
+$replacementToken = '';
+foreach ($verificationFiles as $verificationFile) {
+    if (preg_match('#/verify-email/([a-f0-9]{64})#', (string) file_get_contents($verificationFile), $replacementMatch)
+        && hash('sha256', $replacementMatch[1]) === ($activeVerification['token_hash'] ?? null)) {
+        $replacementToken = $replacementMatch[1];
+        break;
+    }
+}
+T::ok($replacementToken !== '', 'replacement verification email contains the active token');
 T::ok((bool) db()->value('SELECT verified_at FROM email_verification_tokens WHERE token_hash = ?', [hash('sha256', $verificationToken)]), 'resending invalidates the previous verification token');
 $c->post('/verify-email/resend', ['email' => 'unknown@example.com']);
 T::contains($c->flashText(), 'If that address needs verification', 'verification resend does not disclose whether an email exists');
