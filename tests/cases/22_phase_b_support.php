@@ -90,7 +90,7 @@ T::eq($result['status'], 'successful', 'existing demo provider verifies the supp
 T::eq(db()->value('SELECT status FROM support_quotes WHERE id = ?', [$quoteId]), 'paid', 'payment fulfillment marks the support quote paid');
 T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$request['id']]), 'in_progress', 'verified payment moves academic work into progress');
 T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$studentQuote['id']]), 'paid', 'support service order is fulfilled by existing order pipeline');
-$student->get('/dashboard/orders/' . $studentQuote['public_id']);
+$client->get('/dashboard/orders/' . $studentQuote['public_id']);
 
 T::group('Phase B: quote expiry and cancellation consistency');
 $expiredRequest = $svc->createRequest($studentId, [
