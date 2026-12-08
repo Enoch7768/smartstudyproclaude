@@ -156,6 +156,7 @@ Verified and implemented on the main branch:
 
 - Environment configuration, central bootstrap, clean URL routing and the PDO/SQLite foundation are in place.
 - SQLite transaction nesting recovers correctly after a failed deferred-constraint commit.
+- Centralized error responses preserve HTTP status/content type, suppress exception details in production, and structured logs redact nested secrets and bearer tokens.
 - Route parameters are decoded once, preventing double-encoded separators from changing route structure.
 - Static asset URLs reject traversal and resolve file-version cache keys only inside public/assets.
 - Apache applies immutable caching and nosniff to versioned static assets when mod_headers is enabled.
