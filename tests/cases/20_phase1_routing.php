@@ -145,3 +145,21 @@ Config::flush();
 $storageHtaccess = file_get_contents(BASE_PATH . '/storage/.htaccess');
 T::contains($storageHtaccess, 'Require all denied', 'private storage has its own Apache access-deny rule');
 T::contains(file_get_contents(BASE_PATH . '/.htaccess'), 'storage', 'project-root Apache rules also block direct storage access');
+
+
+T::group('Phase 1 logging: structured records redact sensitive values');
+$logPath = config('storage.path') . '/logs/app-' . gmdate('Y-m-d') . '.log';
+$logBefore = is_file($logPath) ? filesize($logPath) : 0;
+\\App\\Core\\Logger::info('phase1.test', 'Structured logging regression', [
+    'api_key' => 'phase1-secret-value',
+    'profile' => ['password' => 'phase1-password-value'],
+    'event' => 'asset-cache-check',
+]);
+$logContents = (string) file_get_contents($logPath);
+$logLines = array_values(array_filter(explode("\n", trim($logContents))));
+$logRecord = json_decode((string) end($logLines), true);
+T::eq($logRecord['level'] ?? null, 'info', 'structured log records preserve the severity');
+T::eq($logRecord['context']['api_key'] ?? null, '[redacted]', 'sensitive top-level log context is redacted');
+T::eq($logRecord['context']['profile']['password'] ?? null, '[redacted]', 'sensitive nested log context is redacted');
+T::ok(filesize($logPath) > $logBefore, 'structured log records are appended to the private daily log file');
+T::lacks(\\App\\Core\\Logger::redactString('Bearer phase1-token-value'), 'phase1-token-value', 'bearer tokens are removed from free-form log messages');
