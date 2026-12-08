@@ -263,7 +263,13 @@ final class Auth
             $identity = $db->one('SELECT user_id FROM user_identities WHERE provider = ? AND provider_user_id = ?', ['google', $subject]);
             if ($identity) {
                 $user = $db->one('SELECT * FROM users WHERE id = ?', [(int) $identity['user_id']]);
-                if (!$user || $user['status'] !== 'active') {
+                if (!$user || in_array($user['status'], ['suspended', 'deactivated'], true)) {
+                    return ['ok' => false, 'reason' => 'inactive'];
+                }
+                if ($user['status'] === 'pending_verification') {
+                    return ['ok' => true, 'verified' => false, 'user' => $user];
+                }
+                if ($user['status'] !== 'active') {
                     return ['ok' => false, 'reason' => 'inactive'];
                 }
                 return ['ok' => true, 'verified' => true, 'user' => $user];
