@@ -194,6 +194,16 @@ try {
     $unsafeTargetRejected = str_contains($e->getMessage(), 'outside the application directory');
 }
 T::ok($unsafeTargetRejected, 'restore refuses to overwrite or stage inside the live application directory');
+$unexpected = $created['path'] . '/unexpected.txt';
+file_put_contents($unexpected, 'not part of the manifest');
+$inventoryRejected = false;
+try {
+    $backupService->verify($created['path']);
+} catch (RuntimeException $e) {
+    $inventoryRejected = str_contains($e->getMessage(), 'inventory does not match');
+}
+T::ok($inventoryRejected, 'backup verification rejects unmanifested files');
+unlink($unexpected);
 $tampered = $created['path'] . '/' . $media['storage_path'];
 file_put_contents($tampered, 'tampered');
 $checksumRejected = false;
