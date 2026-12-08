@@ -61,10 +61,13 @@ final class DiagnosticsController extends Controller
         if (!ctype_digit($id)) {
             $this->notFound();
         }
-        $ok = (new NotificationOutboxService())->retryFailed((int) $id);
-        if ($ok) {
-            AuditService::admin('notification_outbox.retry', 'notification_outbox', (int) $id);
-        }
+        $ok = db()->transaction(function () use ($id): bool {
+            $retried = (new NotificationOutboxService())->retryFailed((int) $id);
+            if ($retried) {
+                AuditService::admin('notification_outbox.retry', 'notification_outbox', (int) $id);
+            }
+            return $retried;
+        });
         flash($ok ? 'success' : 'error', $ok ? 'Email queued for another delivery attempt.' : 'That email is no longer in a retryable failed state.');
         return $this->redirect('/admin/diagnostics');
     }
