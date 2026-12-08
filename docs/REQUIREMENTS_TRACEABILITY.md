@@ -91,9 +91,9 @@ The CMS browser-acceptance workflow remains intentionally retired. The visual bu
 
 This update supersedes the older verification counts and baseline commit recorded in earlier sections.
 
-- Current verified main commit at this checkpoint: `4b02e78b14620bff6fd21bd94c5791368ed9eec5`.
-- CI run: [48094825555](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48094825555).
-- Result: **1013 passed, 0 failed**; PHP lint, JavaScript syntax checks, fresh SQLite migrations and built-in-server HTTP smoke checks passed.
+- Current verified main commit at this checkpoint: `a4df80fd4347469a126597edc088ee056a7c1520`.
+- CI run: [48095624451](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48095624451).
+- Result: **1017 passed, 0 failed**; PHP lint, JavaScript syntax checks, fresh SQLite migrations and built-in-server HTTP smoke checks passed.
 
 Phase 1 fixes included:
 - Visitor-dependent builder header actions, footer settings and copyright output no longer use shared static published-page artifacts.
@@ -104,7 +104,8 @@ Phase 1 fixes included:
 - Provisioning no longer rewrites existing legacy About/home pages or deletes the Learning formats page automatically; obsolete mutation helpers were removed. Existing content now requires an explicit migration.
 - The visual editor warns before navigation with unsaved changes and recovers page-specific browser drafts. If the server revision has advanced, the local draft is locked against saving and can be exported or discarded rather than silently overwriting the newer page.
 - Registration requires email verification before an account becomes active; verification tokens are hashed, expiring and invalidated when resent, and resend responses do not disclose whether an address exists.
-- AI personalization and scheduled reminders exclude expired enrollments; renewed course purchases create a fresh enrollment.
+- AI personalization, scheduled reminders and learning-progress mutations exclude expired enrollments; renewed course purchases create a fresh enrollment.
+- Stale-order cleanup accounts for recent payment initialization so an in-flight provider request is not expired prematurely.
 - The AI endpoint now distinguishes expected validation/rate/provider errors from unexpected internal failures, which are logged and returned as generic HTTP 500 responses.
 
 These are source-level fixes with automated regression coverage. They do not establish real browser acceptance, accessibility conformance, live-provider operation or production deployment readiness. The retired CMS browser-acceptance suite remains retired.
