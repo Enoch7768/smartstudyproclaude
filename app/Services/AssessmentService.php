@@ -95,7 +95,8 @@ final class AssessmentService
     private function overGrace(array $assessment, array $attempt): bool
     {
         $end = (new DateTimeImmutable($attempt['started_at'], new DateTimeZone('UTC')))->getTimestamp() + ((int) $assessment['time_limit_minutes'] * 60) + 60;
-        return time() > $end;
+        $now = (new DateTimeImmutable(Clock::nowUtc(), new DateTimeZone('UTC')))->getTimestamp();
+        return $now > $end;
     }
 
     public function grade(array $attempt, array $answers, bool $expired = false): array
