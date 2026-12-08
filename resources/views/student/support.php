@@ -1,6 +1,6 @@
-<div class="page-head ssp-student-page-head"><div><p class="eyebrow">SMARTSTUDYPRO · STUDENT SERVICES</p><h1>Academic support</h1><p class="muted">Get focused help with homework, science projects and academic challenges.</p></div><a class="btn btn-primary" href="/dashboard/support/new"><?= icon('plus') ?> New request</a></div>
+<div class="page-head ssp-student-page-head"><div><p class="eyebrow">SMARTSTUDYPRO · STUDENT SERVICES</p><h1>Academic support</h1><p class="muted">Get focused help with homework, science projects and academic challenges.</p></div><a class="btn btn-primary" href="/dashboard/support/new"><?= icon('edit') ?> New request</a></div>
 <?php if (!$requests): ?>
-  <?php component('empty', ['title' => 'No support requests yet', 'text' => 'When you need a hand, send us the details and keep the whole conversation here.', 'icon' => 'messages-square', 'action_url' => '/dashboard/support/new', 'action_label' => 'Request support']); ?>
+  <?php component('empty', ['title' => 'No support requests yet', 'text' => 'When you need a hand, send us the details and keep the whole conversation here.', 'icon' => 'message', 'action_url' => '/dashboard/support/new', 'action_label' => 'Request support']); ?>
 <?php else: ?>
   <div class="stack">
     <?php foreach ($requests as $item): ?>
