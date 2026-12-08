@@ -211,7 +211,7 @@ final class Auth
         $link = abs_url('/verify-email/' . $token);
         $subject = 'Confirm your SmartStudyPro email address';
         $text = "Hello {$user['name']},\n\nYou are one step away from getting started with SmartStudyPro. Confirm your email address within 24 hours using this link:\n{$link}\n\nIf you did not create this account, you can ignore this message.";
-        $html = \\App\\Core\\EmailTemplate::action(
+        $html = \App\Core\EmailTemplate::action(
             'Let’s get your learning started',
             'Confirm your email address to activate your SmartStudyPro account.',
             $user['name'],
@@ -345,7 +345,7 @@ final class Auth
         }
         $link = abs_url('/reset-password/' . $token);
         $text = "Hello {$user['name']},\n\nWe received a request to change the password on your SmartStudyPro account. Use this link within 60 minutes to choose a new password:\n{$link}\n\nIf you did not ask for this, you can ignore this message.";
-        $html = \\App\\Core\\EmailTemplate::action(
+        $html = \App\Core\EmailTemplate::action(
             'Choose a new password',
             'A secure link to update your SmartStudyPro password.',
             $user['name'],
