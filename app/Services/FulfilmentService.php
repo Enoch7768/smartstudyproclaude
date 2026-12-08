@@ -46,12 +46,16 @@ final class FulfilmentService
 
     public function enrol(Database $db, int $userId, int $courseId, ?int $orderItemId, string $courseTitle): int
     {
-        $existing = $db->one("SELECT id, order_item_id FROM enrollments WHERE user_id = ? AND course_id = ? AND status IN ('active','completed','suspended')", [$userId, $courseId]);
+        $existing = $db->one("SELECT id, order_item_id, status, expires_at FROM enrollments WHERE user_id = ? AND course_id = ? AND status IN ('active','completed','suspended') ORDER BY id DESC LIMIT 1", [$userId, $courseId]);
         if ($existing) {
-            if ($orderItemId && !$existing['order_item_id']) {
-                $db->update('enrollments', ['order_item_id' => $orderItemId, 'updated_at' => Clock::nowUtc()], 'id = ?', [$existing['id']]);
+            $expired = $existing['expires_at'] !== null && $existing['expires_at'] <= Clock::nowUtc();
+            if (!$expired && $existing['status'] !== 'suspended') {
+                if ($orderItemId && !$existing['order_item_id']) {
+                    $db->update('enrollments', ['order_item_id' => $orderItemId, 'updated_at' => Clock::nowUtc()], 'id = ?', [$existing['id']]);
+                }
+                return (int) $existing['id'];
             }
-            return (int) $existing['id'];
+            $db->update('enrollments', ['status' => 'expired', 'updated_at' => Clock::nowUtc()], 'id = ?', [$existing['id']]);
         }
         $now = Clock::nowUtc();
         $id = $db->insert('enrollments', ['user_id' => $userId, 'course_id' => $courseId, 'order_item_id' => $orderItemId, 'status' => 'active', 'enrolled_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
