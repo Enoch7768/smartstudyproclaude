@@ -1,11 +1,11 @@
 # SmartStudyPro — Implementation Plan
 
-**Document:** `IMPLEMENTATION_PLAN.md`  
+**Document:** `docs/implement.md`  
 **Version:** 1.0  
-**Status:** Proposed  
+**Status:** In progress — Phase 1 application foundation  
 **Product:** SmartStudyPro  
-**Repository:** `Enoch7768/smartbase`  
-**Primary runtime:** PHP 8+  
+**Repository:** `Enoch7768/smartstudyproclaude`  
+**Primary runtime:** PHP 8.2+  
 **Database:** SQLite through PDO  
 **Frontend:** HTML, CSS, vanilla JavaScript  
 **Timezone:** Africa/Kampala
