@@ -168,3 +168,17 @@ T::ok($newEnrollment !== $oldEnrollment, 'a repurchase creates a fresh enrollmen
 T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$oldEnrollment]), 'expired', 'the expired enrollment is closed before renewal');
 T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$newEnrollment]), 'active', 'the renewed enrollment grants active access');
 T::eq((int) (new App\Services\CourseService())->activeEnrollment($uid, $renewalCourse)['id'], $newEnrollment, 'the new enrollment is the one used for course access');
+T::group('Commerce: suspended enrollments cannot be bypassed by repurchase');
+[$c, $suspendedUser] = shop();
+$suspendedCourse = make_course('Suspended Course', 'app', 0);
+$suspendedEnrollment = (new App\Services\FulfilmentService())->enrol(db(), $suspendedUser, $suspendedCourse, null, 'Suspended Course');
+db()->update('enrollments', ['status' => 'suspended'], 'id = ?', [$suspendedEnrollment]);
+$suspendedBlocked = false;
+try {
+    (new App\Services\FulfilmentService())->enrol(db(), $suspendedUser, $suspendedCourse, null, 'Suspended Course');
+} catch (RuntimeException) {
+    $suspendedBlocked = true;
+}
+T::ok($suspendedBlocked, 'a suspended enrollment cannot be bypassed by creating another enrollment');
+T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$suspendedEnrollment]), 'suspended', 'the administrative suspension remains in force');
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ? AND course_id = ?', [$suspendedUser, $suspendedCourse]), 1, 'repurchase does not create a second enrollment while suspended');
