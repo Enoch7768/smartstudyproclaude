@@ -29,6 +29,13 @@ T::eq((int) $request['user_id'], $studentId, 'request is owned by the authentica
 T::eq($client->loc(), '/dashboard/support/' . $request['public_id'], 'student is redirected to the private request thread');
 T::eq($client->get('/dashboard/support/' . $request['public_id'])->status, 200, 'student can open their own request');
 T::eq((new SupportDeskService())->findForStudent($request['public_id'], $otherId), null, 'another student cannot load the request by public ID');
+$spoofedReplyRejected = false;
+try {
+    (new SupportDeskService())->reply((int) $request['id'], $otherId, 'student', 'Attempt to reply to another student request.');
+} catch (RuntimeException $e) {
+    $spoofedReplyRejected = str_contains($e->getMessage(), 'cannot reply');
+}
+T::ok($spoofedReplyRejected, 'service enforces request ownership even if a controller passes another student ID');
 $other = new Client();
 $other->login('support-other@example.com');
 T::eq($other->get('/dashboard/support/' . $request['public_id'])->status, 404, 'another student receives not found for a private request');
