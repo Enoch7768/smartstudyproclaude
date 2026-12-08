@@ -8,7 +8,7 @@
   <?= form_field('phone', 'Phone (optional)', ['type' => 'tel', 'autocomplete' => 'tel']) ?>
   <?= form_field('password', 'Password', ['type' => 'password', 'required' => true, 'autocomplete' => 'new-password', 'help' => 'At least 8 characters.']) ?>
   <?= form_field('password_confirmation', 'Confirm password', ['type' => 'password', 'required' => true, 'autocomplete' => 'new-password']) ?>
-  <?= form_field('terms', 'I agree to the <a href="/terms" target="_blank" rel="noopener">terms</a> and <a href="/privacy" target="_blank" rel="noopener">privacy policy</a>', ['type' => 'checkbox', 'required' => true]) ?>
+  <?= form_field('terms', 'I agree to the <a href="/terms" target="_blank" rel="noopener">terms</a> and <a href="/privacy" target="_blank" rel="noopener">privacy policy</a>', ['type' => 'checkbox', 'required' => true, 'html' => true]) ?>
   <button class="btn btn-primary btn-block btn-lg" type="submit">Create account</button>
 </form>
 <p class="small" style="margin-top:1rem">Already have an account? <a href="/login">Sign in</a></p>
