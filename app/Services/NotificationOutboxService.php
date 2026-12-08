@@ -46,26 +46,27 @@ final class NotificationOutboxService
             } catch (Throwable) {
                 $sent = false;
             }
+            $now = Clock::nowUtc();
             if ($sent) {
                 db()->update('notification_outbox', [
-                    'status' => 'sent', 'sent_at' => Clock::nowUtc(), 'locked_by' => null, 'locked_until' => null,
-                    'last_error' => null, 'updated_at' => Clock::nowUtc(),
+                    'status' => 'sent', 'sent_at' => $now, 'locked_by' => null, 'locked_until' => null,
+                    'last_error' => null, 'updated_at' => $now,
                 ], 'id = ? AND status = ? AND locked_by = ?', [$item['id'], 'processing', $worker]);
                 $summary['sent']++;
-            } else {
-                $attempts = (int) $item['attempts'];
-                $terminal = $attempts >= self::MAX_ATTEMPTS;
-                $retryAt = Clock::plusMinutes(self::RETRY_MINUTES[min($attempts - 1, count(self::RETRY_MINUTES) - 1)]);
-                db()->update('notification_outbox', [
-                    'status' => $terminal ? 'failed' : 'retry',
-                    'next_attempt_at' => $retryAt,
-                    'locked_by' => null,
-                    'locked_until' => null,
-                    'last_error' => 'mail_transport_failed',
-                    'updated_at' => Clock::nowUtc(),
-                ], 'id = ? AND status = ? AND locked_by = ?', [$item['id'], 'processing', $worker]);
-                $summary[$terminal ? 'failed' : 'retried']++;
+                continue;
             }
+            $attempts = (int) $item['attempts'];
+            $terminal = $attempts >= self::MAX_ATTEMPTS;
+            $retryAt = Clock::plusMinutes(self::RETRY_MINUTES[min($attempts - 1, count(self::RETRY_MINUTES) - 1)]);
+            db()->update('notification_outbox', [
+                'status' => $terminal ? 'failed' : 'retry',
+                'next_attempt_at' => $retryAt,
+                'locked_by' => null,
+                'locked_until' => null,
+                'last_error' => 'mail_transport_failed',
+                'updated_at' => $now,
+            ], 'id = ? AND status = ? AND locked_by = ?', [$item['id'], 'processing', $worker]);
+            $summary[$terminal ? 'failed' : 'retried']++;
         }
         return $summary;
     }
@@ -74,13 +75,17 @@ final class NotificationOutboxService
     {
         return db()->transaction(function (Database $db) use ($worker): ?array {
             $now = Clock::nowUtc();
+            $db->run(
+                "UPDATE notification_outbox SET status = 'failed', locked_by = NULL, locked_until = NULL, last_error = 'worker_lease_expired_after_max_attempts', updated_at = ?
+                 WHERE status = 'processing' AND attempts >= ? AND locked_until <= ?",
+                [$now, self::MAX_ATTEMPTS, $now]
+            );
             $item = $db->one(
                 "SELECT * FROM notification_outbox
-                 WHERE attempts < ?
-                   AND ((status IN ('pending','retry') AND next_attempt_at <= ?)
-                     OR (status = 'processing' AND locked_until <= ?))
+                 WHERE (status IN ('pending','retry') AND attempts < ? AND next_attempt_at <= ?)
+                    OR (status = 'processing' AND attempts < ? AND locked_until <= ?)
                  ORDER BY id LIMIT 1",
-                [self::MAX_ATTEMPTS, $now, $now]
+                [self::MAX_ATTEMPTS, $now, self::MAX_ATTEMPTS, $now]
             );
             if (!$item) {
                 return null;
