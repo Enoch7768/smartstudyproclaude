@@ -187,5 +187,5 @@ $productionError = ErrorHandler::render(new RuntimeException('phase1-internal-er
 T::eq($productionError->status, 500, 'unexpected production exceptions return HTTP 500');
 T::lacks($productionError->body, 'phase1-internal-error-marker', 'production error pages never expose internal exception messages');
 Env::set('APP_ENV', (string) $previousEnvironment);
-Env::set('APP_DEBUG', (string) $previousDebug);
+Env::set('APP_DEBUG', is_bool($previousDebug) ? ($previousDebug ? 'true' : 'false') : (string) $previousDebug);
 Config::flush();
