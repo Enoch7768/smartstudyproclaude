@@ -38,6 +38,7 @@
 - [ ] Privacy policy and terms reviewed by a qualified person and edited in Pages
 - [ ] Payment provider is in live mode, return URL and webhook URL set in the provider dashboard
   - PayPal webhook: `https://your-domain/payments/webhook/paypal`, set `PAYPAL_WEBHOOK_ID`
+  - Subscribe the PayPal app to `CHECKOUT.ORDER.APPROVED`, `CHECKOUT.PAYMENT-APPROVAL.REVERSED`, `PAYMENT.CAPTURE.PENDING`, `PAYMENT.CAPTURE.COMPLETED`, and `PAYMENT.CAPTURE.DENIED` events.
 - [ ] A test purchase completed end to end with a small real amount, then reimbursed
 - [ ] Backup cron running and a restore tried once (copy a backup over `storage/database/smartstudypro.sqlite`)
 - [ ] Reminder cron running every 15 minutes; verify a test session reminder and weekly learning reminder
