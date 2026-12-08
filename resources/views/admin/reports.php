@@ -7,13 +7,17 @@ declare(strict_types=1);
         <h1>Reports</h1>
         <p class="muted">Sales, payments, course completion, fulfilment and assessment performance.</p>
     </div>
-    <a class="button button-secondary" href="<?= e(url('/admin/reports/export') . '?' . http_build_query(['from' => $from, 'to' => $to, 'course_id' => $courseId])) ?>">Export CSV</a>
+    <nav class="report-export-links" aria-label="Export reports">
+        <?php foreach (['sales' => 'Sales', 'payments' => 'Payments', 'enrollments' => 'Enrolments', 'assessments' => 'Assessments'] as $kind => $label): ?>
+            <a class="button button-secondary" href="<?= e(url('/admin/reports') . '?' . http_build_query(['export' => $kind, 'from' => $from, 'to' => $to, 'course' => $courseId])) ?>"><?= e($label) ?> CSV</a>
+        <?php endforeach; ?>
+    </nav>
 </section>
 <form class="card filters" method="get" action="<?= e(url('/admin/reports')) ?>">
     <div class="form-grid">
         <label>From<input type="date" name="from" value="<?= e($from) ?>" required></label>
         <label>To<input type="date" name="to" value="<?= e($to) ?>" required></label>
-        <label>Course<select name="course_id">
+        <label>Course<select name="course">
             <option value="">All courses</option>
             <?php foreach ($courses as $course): ?>
                 <option value="<?= (int) $course['id'] ?>" <?= (int) $courseId === (int) $course['id'] ? 'selected' : '' ?>><?= e($course['title']) ?></option>
