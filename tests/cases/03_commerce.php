@@ -2,6 +2,9 @@
 
 use App\Integrations\Payments\DemoGateway;
 use App\Integrations\Payments\DpoGateway;
+use App\Integrations\Payments\PayPalGateway;
+use App\Core\Config;
+use App\Core\Env;
 use App\Services\CartService;
 use App\Services\PaymentService;
 use App\Services\OrderService;
