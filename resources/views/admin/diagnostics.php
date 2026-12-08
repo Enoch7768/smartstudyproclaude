@@ -8,6 +8,10 @@
     <hr>
     <h4>Email outbox</h4>
     <p class="small">Queued/retry: <strong><?= (int) $outboxCounts['pending'] ?></strong> · Processing: <strong><?= (int) $outboxCounts['processing'] ?></strong> · Terminal failures: <strong><?= (int) $outboxCounts['failed'] ?></strong></p>
+    <?php if ($failedOutbox): ?><h4>Failed transactional emails</h4>
+    <ul class="stack" style="list-style:none;padding:0;margin:.5rem 0 1rem">
+      <?php foreach ($failedOutbox as $mail): ?><li class="small row between"><span>#<?= (int) $mail['id'] ?> · <?= e($mail['subject']) ?> · <?= (int) $mail['attempts'] ?> attempts</span><form method="post" action="/admin/diagnostics/outbox/<?= (int) $mail['id'] ?>/retry"><?= csrf_field() ?><button class="btn btn-sm" type="submit">Retry</button></form></li><?php endforeach; ?>
+    </ul><?php endif; ?>
     <h4>Latest backup set</h4>
     <p class="small"><strong><?= e($latestBackup) ?></strong></p>
     <h4>Payment reconciliation</h4>
