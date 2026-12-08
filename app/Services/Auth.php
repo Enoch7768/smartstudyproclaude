@@ -93,7 +93,7 @@ final class Auth
         if (!$row || !$valid) {
             $this->limiter->hit($accountKey, $window);
             $this->limiter->hit($ipKey, $window);
-            Logger::info('auth.failed', 'Failed sign-in attempt', ['ip' => $ip]);
+            Logger::info('auth.failed', 'Failed sign-in attempt', ['ip_hash' => substr(hash('sha256', $ip . '|' . config('app.url')), 0, 32)]);
             return ['ok' => false, 'reason' => 'invalid'];
         }
         if ($row['status'] === 'pending_verification') {
