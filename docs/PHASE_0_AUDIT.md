@@ -85,7 +85,7 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 Latest successful main-branch CI run:
 
 - Run: [48098840870](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48098840870)
-- Commit: `6ec292b5d1067646f9de33b44dc3cc5cff649b04`
+- Commit: `73a50ccecbd825d089d88bfe2a5c93897ef187ad`
 - Result: **success**
 - Automated PHP suite: **1030 passed, 0 failed**
 - PHP syntax lint: passed
@@ -93,11 +93,11 @@ Latest successful main-branch CI run:
 - Fresh SQLite migrations/provisioning: passed
 - PHP built-in server HTTP smoke test (`/health`, static CSS, clean-route 404): passed
 
-Regression coverage includes published-page cache behavior, AI enrollment expiry and privacy context, expired enrollment renewal and reminder filtering, learning-service expiry enforcement, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding, SQLite recovery after a failed commit, structured log redaction, JSON error response consistency, production error detail suppression, asset traversal protection, immutable static caching rules and private storage and SQLite path enforcement, including rejection of unprotected project-root directories and public symlink aliases, plus Apache deny rules for direct storage access, email-verification token lifecycle, atomic password reset, global system page protection, safe rich-text URLs, media cleanup and rate-limit isolation and stale-order payment initialization.
+Regression coverage includes published-page cache behavior, AI enrollment expiry and privacy context, expired enrollment renewal and reminder filtering, learning-service expiry enforcement, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding, SQLite recovery after a failed commit, structured log redaction, JSON error response consistency, production error detail suppression, asset traversal protection, immutable static caching rules and private storage and SQLite path enforcement, including rejection of unprotected project-root directories and public symlink aliases, plus Apache deny rules for direct storage access, email-verification token lifecycle and cleanup, atomic password-reset issuance/consumption, global system page protection, safe rich-text URLs, media cleanup, rate-limit cleanup, stale-order payment initialization, mandatory migration backups and admin reports route/data rendering.
 
 ## 6. Phase 0 closure status and verification limits
 
-The comprehensive file-by-file review is still open. This checkpoint has reviewed the core runtime, major controllers/services, integrations, middleware, support utilities, critical migrations, representative views/assets, tests and deployment scripts; it has not yet completed an individual review of every tracked file. Remaining audit work includes the rest of the PHP views and CSS assets, all remaining service/controller edge paths, complete migration-to-model reconciliation, backup/restore rehearsal and production exception-path review.
+The comprehensive file-by-file review is still open. This checkpoint has reviewed the core runtime, major controllers/services, integrations, middleware, support utilities, critical migrations, tests and deployment scripts. All 88 PHP views have had their output expressions and template-variable contracts scanned; a complete contextual, line-by-line review of every tracked file and the CSS assets remains open. Remaining audit work includes the remaining service/controller edge paths, complete migration-to-model reconciliation, backup/restore rehearsal and production exception-path review.
 
 Open operational/privacy gaps include no self-service account export/deletion, no automated provider refunds, no SMTP client, no backup restore automation, and a PHP Sodium requirement for certificate signing. Main branch protection is also still disabled. ZIP/Office malware scanning remains an upload-safety gap.
 
