@@ -40,7 +40,7 @@ Persist email intent in the same database transaction as the business event. Dis
 
 ### A2. Scheduled payment reconciliation
 
-**Implementation status:** Implemented on `phase-a/production-reliability`. Migration `030_create_payment_reconciliation_locks.sql`, `PaymentService::reconcileStalePending()` and `tools/reconcile-payments.php` are in place. The scheduled worker selects stale PayPal/DPO payments, claims them with database-backed leases, applies backoff to pending/error results and isolates per-payment exceptions. Manual administrator reconciliation remains available and uses the same lease mechanism.
+**Implementation status:** Implemented and merged into `main` via PR #16. Migration `030_create_payment_reconciliation_locks.sql`, `PaymentService::reconcileStalePending()` and `tools/reconcile-payments.php` are in place. The scheduled worker selects stale PayPal/DPO payments, claims them with database-backed leases, applies backoff to pending/error results and isolates per-payment exceptions. Manual administrator reconciliation remains available and uses the same lease mechanism.
 
 Add a CLI command for bounded batches of pending PayPal/DPO payments, with per-record isolation and safe logging.
 
@@ -54,7 +54,7 @@ Add a CLI command for bounded batches of pending PayPal/DPO payments, with per-r
 
 ### A3. Complete backup and restore
 
-**Implementation status:** Implemented on `phase-a/production-reliability`. The backup script now creates verified backup sets containing a SQLite snapshot, private uploads, private published-page artifacts, generated builder CSS, a manifest and SHA-256 checksums. A staged restore command verifies and copies the set outside the application directory. The production restore rehearsal, off-site encrypted copy and custom-`DB_PATH` cutover checklist remain deployment gates.
+**Implementation status:** Implemented and merged into `main` via PR #16. The backup script now creates verified backup sets containing a SQLite snapshot, private uploads, private published-page artifacts, generated builder CSS, a manifest and SHA-256 checksums. A staged restore command verifies and copies the set outside the application directory. The production restore rehearsal, off-site encrypted copy and custom-`DB_PATH` cutover checklist remain deployment gates.
 
 **Acceptance criteria**
 - A backup is rejected if any required component is missing or checksum-invalid.
@@ -66,6 +66,8 @@ Add a CLI command for bounded batches of pending PayPal/DPO payments, with per-r
 ## Phase B — Academic Support Desk
 
 Build a student-facing support request workflow around the company's homework assistance and science-project support offer.
+
+**Implementation status:** In progress on `phase-b/academic-support-desk`; see `docs/PHASE_B_IMPLEMENTATION.md`.
 
 Core entities: request, category, attachment, message, status history and optional quote/order reference.
 
