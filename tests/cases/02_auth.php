@@ -191,3 +191,49 @@ try {
     $threw = true;
 }
 T::ok($threw, 'database refuses a second administrator');
+
+
+T::group('Auth: Google identity linking');
+T::fresh();
+$googleClaims = [
+    'sub' => 'google-subject-001',
+    'email' => 'google.student@gmail.com',
+    'name' => 'Google Student',
+    'email_authoritative' => true,
+];
+$googleResult = auth()->googleLogin($googleClaims);
+T::ok($googleResult['ok'] && $googleResult['verified'], 'verified Google identity creates a verified account');
+T::eq(db()->value('SELECT status FROM users WHERE email = ?', ['google.student@gmail.com']), 'active', 'authoritative Google email activates account');
+T::ok((bool) db()->value('SELECT 1 FROM user_identities WHERE provider = ? AND provider_user_id = ?', ['google', 'google-subject-001']), 'Google subject is stored as a provider identity');
+T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['google.student@gmail.com']), 1, 'Google identity creates only one user');
+$googleAgain = auth()->googleLogin($googleClaims);
+T::ok($googleAgain['ok'], 'returning Google identity signs in to the same account');
+T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['google.student@gmail.com']), 1, 'returning Google identity does not create another account');
+T::eq((int) db()->value('SELECT COUNT(*) FROM user_identities WHERE user_id = ?', [$googleResult['user']['id']]), 1, 'provider identity is not duplicated');
+
+T::fresh();
+$untrustedGoogle = auth()->googleLogin([
+    'sub' => 'google-external-002',
+    'email' => 'learner@school.example',
+    'name' => 'External Learner',
+    'email_authoritative' => false,
+]);
+T::ok($untrustedGoogle['ok'] && !$untrustedGoogle['verified'], 'non-authoritative Google email remains pending verification');
+T::eq(db()->value('SELECT status FROM users WHERE email = ?', ['learner@school.example']), 'pending_verification', 'non-authoritative Google email cannot bypass email verification');
+T::ok(empty(session()->get('uid')), 'pending Google account receives no authenticated session');
+T::eq(count(glob(T::$tmp . '/storage/mail/*.txt') ?: []), 1, 'pending Google account receives verification email');
+$googleMail = (string) file_get_contents((glob(T::$tmp . '/storage/mail/*.txt') ?: [])[0]);
+T::contains($googleMail, '<!doctype html>', 'authentication email includes a responsive HTML version');
+T::contains($googleMail, 'SmartStudyPro', 'authentication email carries SmartStudyPro brand identity');
+T::contains($googleMail, 'Verify my email', 'verification email includes a clear branded action');
+
+T::fresh();
+make_user('existing@example.com', 'Existing User');
+$conflict = auth()->googleLogin([
+    'sub' => 'google-untrusted-existing',
+    'email' => 'existing@example.com',
+    'name' => 'Existing User',
+    'email_authoritative' => false,
+]);
+T::ok(!$conflict['ok'] && $conflict['reason'] === 'email_conflict', 'non-authoritative Google identity cannot silently link to an existing account');
+T::eq((int) db()->value('SELECT COUNT(*) FROM user_identities'), 0, 'rejected Google identity is not linked');
