@@ -24,14 +24,19 @@ This document records intentional architecture choices, scope changes and capabi
 ## Not implemented or still partial
 
 
-- Google sign-in.
-- A dedicated SMTP client and saved-address-book management screen. Current mail delivery uses the configured PHP mail/log driver.
+- Google OpenID Connect sign-in is implemented with authorization-code flow, PKCE, one-time state/nonce, ID-token signature/claim validation and guarded account linking. Production OAuth consent/client configuration still requires verification.
+- A native SMTP transport is implemented without third-party packages, alongside local log and PHP mail drivers. Delivery still requires target-host SMTP configuration and real mailbox verification; a saved-address-book management screen is not present.
 - Automatic provider refunds through PayPal or DPO. The auditable online-only reimbursement workflow exists; gateway refund execution is not automatic.
-- Fully independent provider webhook reconciliation for all payment outcomes. Return verification and administrator re-checks exist; live PayPal/DPO sandbox behavior still requires verification.
+- Scheduled payment reconciliation is not yet implemented. Pending payments can be rechecked through the administrator route; a CLI cron job, alerting and PayPal/DPO sandbox verification remain outstanding.
+- Transactional email delivery is synchronous in selected fulfillment paths; a database-backed outbox with retry/backoff and deduplication is not yet implemented.
 - Course reviews/ratings, coupons/discounts and tax rules.
 - AI streaming. Responses arrive when the provider completes.
 - Full Wix/Shopify site-builder parity. Global header/footer now have visual editing surfaces, including configurable actions, menus and footer content. Dedicated course/product page-template composition, advanced data binding, and manual browser/device/accessibility review remain outstanding.
 - Account export and self-service account deletion.
+- Administrator multi-factor authentication.
+- Complete database-plus-upload backup sets and a rehearsed restore workflow; the current SQLite backup tool requires uploads to be copied separately.
+- ZIP/Office archive-entry inspection and malware scanning; current checks validate extension, MIME and ZIP signature only.
+- Academic Support Desk/case tracking; the public contact form sends email but does not create a student-visible support case.
 - Production browser/device, keyboard-only, screen-reader and WCAG 2.2 AA verification.
 
 ## Confirmed brand and integration defaults
@@ -72,7 +77,7 @@ Shared private-path validation now protects both STORAGE_PATH and DB_PATH. It re
 
 Storage paths inside the repository are also restricted: only the protected `storage/` subtree is permitted within the project root. Custom storage locations must be outside the project directory, which keeps the root-document-root deployment mode from exposing arbitrary private folders. Validation checks both the configured path and its resolved target, so a symlink under `public/` cannot redirect private storage to an external directory.
 
-The latest verified baseline at this update is 1049 passing PHP assertions, with PHP lint, JavaScript syntax checks, fresh SQLite migrations and the PHP built-in-server smoke checks green ([CI run 48110345468](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48110345468), commit `0c080f50944bc86cf45bb192efe72d22349a71ba`). The CI pipeline also starts PHP's built-in server and checks the `/health` route, a static CSS asset and a clean-route 404. This remains an HTTP smoke test, not browser/device, accessibility, live-provider or production-host acceptance; those checks remain open.
+The earlier verified baseline at this update was 1049 passing PHP assertions, with PHP lint, JavaScript syntax checks, fresh SQLite migrations and the PHP built-in-server smoke checks green ([CI run 48110345468](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48110345468), commit `0c080f50944bc86cf45bb192efe72d22349a71ba`). The CI pipeline also starts PHP's built-in server and checks the `/health` route, a static CSS asset and a clean-route 404. This remains an HTTP smoke test, not browser/device, accessibility, live-provider or production-host acceptance; those checks remain open.
 
 The builder starter library now includes nine SmartStudyPro-focused sections, including live course/product collections, FAQ, contact and gallery layouts. The next CMS work is focused on a previewable, reversible content-migration workflow, full visual composition of product/course detail templates. These remain outstanding and must not be described as Wix/Shopify parity.
 
@@ -90,3 +95,11 @@ The builder starter library now includes nine SmartStudyPro-focused sections, in
 - Conflict recovery now retains the draft's actual base revision independently of `localStorage`, so the recovery panel can still inspect and load the server version when browser storage is unavailable. Exported backups preserve the original base revision, and continued local edits do not rewrite that ancestry while the draft is blocked from saving.
 
 - Visual image blocks now include validated natural, square, landscape and portrait crop-frame presets. The renderer applies the chosen aspect ratio with object-fit, focal positioning and bounded zoom; unsupported ratios are rejected by the document schema. Freeform crop editing and device/browser verification remain open.
+
+
+## 9 December 2026 — Phase 0 source baseline reconciliation
+
+- Audited main commit: `78dacf4be4d092d475fbe6e9def5de3d93902bd1`; CI run [48147086297](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48147086297) passed with 1,074 assertions and no failures.
+- Corrected the implementation inventory: native SMTP and Google OpenID Connect are implemented; their live account configuration and delivery remain release verification tasks.
+- Newly recorded operational gaps: no scheduled payment reconciliation CLI, no transactional email outbox, no complete upload-inclusive backup/restore process, no administrator MFA, no account export/deletion, no archive inspection/malware scan and no student-visible support case workflow.
+- The full prioritized roadmap and measurable acceptance criteria are in `docs/PRODUCT_IMPROVEMENT_PLAN.md`.
