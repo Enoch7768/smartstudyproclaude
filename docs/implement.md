@@ -150,6 +150,25 @@ Deliverables:
 - Production configuration does not expose sensitive details.
 - Application startup works using the PHP built-in development server.
 
+**Phase 1 progress — 8 December 2026**
+
+Verified and implemented on the main branch:
+
+- Environment configuration, central bootstrap, clean URL routing and the PDO/SQLite foundation are in place.
+- SQLite transaction nesting recovers correctly after a failed deferred-constraint commit.
+- Route parameters are decoded once, preventing double-encoded separators from changing route structure.
+- Static asset URLs reject traversal and resolve file-version cache keys only inside public/assets.
+- Apache applies immutable caching and nosniff to versioned static assets when mod_headers is enabled.
+- Storage configuration rejects paths inside the public web root and unprotected directories inside the project root; the protected storage subtree and external private paths remain supported.
+- CI starts the PHP built-in server and checks /health, a static CSS asset and a clean-route 404.
+- The PHP suite reports 951 passing assertions with no failures; CI also runs PHP lint, JavaScript syntax checks and fresh SQLite migrations.
+
+Still open before Phase 1 can be declared complete:
+
+- Verify Apache/cPanel behavior for both supported document-root layouts on a real host.
+- Perform a real backup-and-restore drill and verify private upload recovery.
+- Verify storage permissions, log retention and session behavior under the production web-server user.
+- Complete the remaining production-startup and operational checks; CI smoke coverage is not a substitute for production-host verification.
 ### Phase 2 — Security and authentication
 
 **Objective:** Establish secure identity, sessions, and authorization.
