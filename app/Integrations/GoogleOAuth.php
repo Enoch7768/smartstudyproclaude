@@ -53,15 +53,20 @@ final class GoogleOAuth
             throw new RuntimeException('Google did not return a valid sign-in response.');
         }
         $parts = explode('.', $token);
-        if (count($parts) !== 3) {
+        if (count($parts) !== 3 || !$this->verifySignature($parts)) {
             throw new RuntimeException('Google returned an invalid identity token.');
+        }
+        $header = json_decode(self::decodePart($parts[0]), true);
+        if (!is_array($header) || ($header['alg'] ?? '') !== 'RS256') {
+            throw new RuntimeException('Google returned an unsupported identity token.');
         }
         $claims = json_decode(self::decodePart($parts[1]), true);
         $now = time();
         $audience = $claims['aud'] ?? null;
+        $clientId = (string) config('integrations.google.client_id');
         $validAudience = is_string($audience)
-            ? hash_equals((string) config('integrations.google.client_id'), $audience)
-            : (is_array($audience) && in_array((string) config('integrations.google.client_id'), $audience, true));
+            ? hash_equals($clientId, $audience)
+            : (is_array($audience) && in_array($clientId, $audience, true) && hash_equals($clientId, (string) ($claims['azp'] ?? '')));
         $issuer = $claims['iss'] ?? '';
         $email = strtolower(trim((string) ($claims['email'] ?? '')));
         $verified = ($claims['email_verified'] ?? false) === true || ($claims['email_verified'] ?? '') === 'true';
@@ -80,9 +85,39 @@ final class GoogleOAuth
         }
         $host = substr(strrchr($email, '@') ?: '', 1);
         $claims['email'] = $email;
-        $claims['email_authoritative'] = $host === 'gmail.com' || trim((string) ($claims['hd'] ?? '')) !== '';
+        $workspaceDomain = strtolower(trim((string) ($claims['hd'] ?? '')));
+        $claims['email_authoritative'] = $host === 'gmail.com' || ($workspaceDomain !== '' && hash_equals($workspaceDomain, $host));
         $claims['name'] = trim((string) ($claims['name'] ?? '')) ?: strstr($email, '@', true);
         return $claims;
+    }
+
+    private function verifySignature(array $parts): bool
+    {
+        $header = json_decode(self::decodePart($parts[0]), true);
+        $keyId = is_array($header) ? (string) ($header['kid'] ?? '') : '';
+        if ($keyId === '' || ($header['alg'] ?? '') !== 'RS256') {
+            return false;
+        }
+        $response = HttpClient::request('GET', 'https://www.googleapis.com/oauth2/v3/certs', ['Accept' => 'application/json'], null, 10);
+        $keys = $response['json']['keys'] ?? [];
+        foreach (is_array($keys) ? $keys : [] as $key) {
+            if (($key['kid'] ?? '') !== $keyId || ($key['alg'] ?? 'RS256') !== 'RS256'
+                || ($key['use'] ?? 'sig') !== 'sig' || empty($key['x5c'][0])) {
+                continue;
+            }
+            $certificate = "-----BEGIN CERTIFICATE-----\\n" . chunk_split((string) $key['x5c'][0], 64, "\\n") . "-----END CERTIFICATE-----";
+            $publicKey = openssl_pkey_get_public($certificate);
+            if ($publicKey === false) {
+                return false;
+            }
+            $details = openssl_pkey_get_details($publicKey);
+            if (!is_array($details) || ($details['type'] ?? null) !== OPENSSL_KEYTYPE_RSA || (int) ($details['bits'] ?? 0) < 2048) {
+                return false;
+            }
+            $signature = self::decodePart($parts[2]);
+            return openssl_verify($parts[0] . '.' . $parts[1], $signature, $publicKey, OPENSSL_ALGO_SHA256) === 1;
+        }
+        return false;
     }
 
     private static function decodePart(string $value): string
