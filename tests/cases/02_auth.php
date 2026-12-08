@@ -86,10 +86,10 @@ for ($i = 0; $i < 5; $i++) {
 $c->login('amina@example.com', 'secret-pass-1');
 $c->follow();
 T::contains($c->body(), 'Too many sign-in attempts', 'account is locked after repeated failures even with the right password');
-make_user('hack@example.com', 'Other account', 'student', 'active', 'secret-pass-1');
+make_user('independent-lock-test@example.test', 'Other account', 'student', 'active', 'secret-pass-1');
 $c = new Client();
 $c->ip = '10.9.9.9';
-$c->login('hack@example.com', 'secret-pass-1');
+$c->login('independent-lock-test@example.test', 'secret-pass-1');
 T::eq($c->loc(), '/dashboard', 'other accounts are not affected by the lock');
 
 T::fresh();
