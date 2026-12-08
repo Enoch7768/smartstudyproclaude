@@ -171,7 +171,15 @@ foreach ($verificationFiles as $verificationFile) {
 }
 T::eq(count($verificationTokens), 2, 'both verification emails contain a token');
 T::ok((bool) db()->value('SELECT verified_at FROM email_verification_tokens WHERE token_hash = ?', [hash('sha256', $firstVerificationToken)]), 'resending invalidates the previous verification token');
-$verificationToken = $verificationTokens[1] ?? '';
+$activeVerification = db()->one('SELECT token_hash FROM email_verification_tokens WHERE user_id = ? AND verified_at IS NULL ORDER BY id DESC LIMIT 1', [$u['id']]);
+$verificationToken = '';
+foreach ($verificationTokens as $candidateToken) {
+    if (hash('sha256', $candidateToken) === ($activeVerification['token_hash'] ?? null)) {
+        $verificationToken = $candidateToken;
+        break;
+    }
+}
+T::ok($verificationToken !== '', 'the resend flow leaves exactly one active token');
 $verificationResponse = $c->get('/verify-email/' . $verificationToken);
 T::eq($verificationResponse->status, 302, 'a valid verification link redirects after activation');
 T::eq($c->loc(), '/login', 'verified students are sent to sign in');
