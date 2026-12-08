@@ -34,7 +34,7 @@ final class CertificateService
             'certificate_number' => $number, 'course_title_snapshot' => $enrollment['course_title'], 'student_name_snapshot' => $enrollment['user_name'],
             'issued_at' => $now, 'signature_payload' => $payloadJson, 'signature' => $signature, 'signature_key_id' => $keys['key_id'], 'created_at' => $now,
         ]);
-        (new NotificationService())->notify((int) $enrollment['user_id'], 'certificate', 'Your certificate is ready', 'You completed ' . $enrollment['course_title'] . '. View and print your certificate.', '/dashboard/certificates', true);
+        (new NotificationService())->notify((int) $enrollment['user_id'], 'certificate', 'Your certificate is ready', 'You completed ' . $enrollment['course_title'] . '. View and print your certificate.', '/dashboard/certificates', true, 'certificate:' . $id . ':issued');
         return $db->one('SELECT * FROM certificates WHERE id = ?', [$id]);
     }
 

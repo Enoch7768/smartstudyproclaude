@@ -2,7 +2,7 @@
 
 **Created:** 9 December 2026  
 **Source baseline:** `78dacf4be4d092d475fbe6e9def5de3d93902bd1`  
-**Status:** Approved planning baseline; implementation not started
+**Status:** Phase A implementation in progress on `phase-a/production-reliability`; see `docs/PHASE_A_IMPLEMENTATION.md`.
 
 This plan prioritizes changes that improve student outcomes, protect revenue and data, reduce operational work, and make SmartStudyPro's promise of homework assistance and science-project innovation tangible. It preserves the existing PHP/SQLite architecture, SmartStudyPro branding, one-administrator model and current CMS.
 
@@ -19,6 +19,8 @@ This plan prioritizes changes that improve student outcomes, protect revenue and
 ## Phase A — Transaction and recovery reliability
 
 ### A1. Transactional notification outbox
+
+**Implementation status:** Implemented on `phase-a/production-reliability`. Migration `029_create_notification_outbox.sql`, CLI dispatcher (`tools/send-outbox.php`), bounded retry/backoff, worker leases, stable payment-order deduplication and developer diagnostics counts are in place. Authentication emails that require an immediate synchronous outcome remain on their existing path. CI and deployment cron verification are tracked in `docs/PHASE_A_IMPLEMENTATION.md`.
 
 Persist email intent in the same database transaction as the business event. Dispatch after commit from a CLI job. Include:
 - Stable deduplication key and event payload schema.
@@ -38,6 +40,8 @@ Persist email intent in the same database transaction as the business event. Dis
 
 ### A2. Scheduled payment reconciliation
 
+**Implementation status:** Implemented on `phase-a/production-reliability`. Migration `030_create_payment_reconciliation_locks.sql`, `PaymentService::reconcileStalePending()` and `tools/reconcile-payments.php` are in place. The scheduled worker selects stale PayPal/DPO payments, claims them with database-backed leases, applies backoff to pending/error results and isolates per-payment exceptions. Manual administrator reconciliation remains available and uses the same lease mechanism.
+
 Add a CLI command for bounded batches of pending PayPal/DPO payments, with per-record isolation and safe logging.
 
 **Acceptance criteria**
@@ -50,7 +54,7 @@ Add a CLI command for bounded batches of pending PayPal/DPO payments, with per-r
 
 ### A3. Complete backup and restore
 
-Define a backup set that includes a consistent SQLite snapshot, private uploaded files, a manifest, timestamps and checksums. Add a restore-to-new-location procedure and retention/off-site guidance.
+**Implementation status:** Implemented on `phase-a/production-reliability`. The backup script now creates verified backup sets containing a SQLite snapshot, private uploads, private published-page artifacts, generated builder CSS, a manifest and SHA-256 checksums. A staged restore command verifies and copies the set outside the application directory. The production restore rehearsal, off-site encrypted copy and custom-`DB_PATH` cutover checklist remain deployment gates.
 
 **Acceptance criteria**
 - A backup is rejected if any required component is missing or checksum-invalid.

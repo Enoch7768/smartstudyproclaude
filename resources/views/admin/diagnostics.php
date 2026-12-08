@@ -4,7 +4,19 @@
 <div class="table-wrap" style="margin-bottom:2rem"><table class="table"><tbody><?php foreach ($checks as $c): ?><tr><td><?= $c['ok'] ? status_badge('successful') : status_badge('failed') ?></td><td><?= e($c['name']) ?></td><td class="small muted"><?= e($c['detail']) ?></td></tr><?php endforeach; ?></tbody></table></div>
 <div class="grid cols-2" style="margin-bottom:2rem">
   <div class="card"><h3>Environment</h3><dl class="kv"><?php foreach ($env as $k => $v): ?><dt><?= e($k) ?></dt><dd><?= e((string) $v) ?></dd><?php endforeach; ?></dl></div>
-  <div class="card"><h3>Payment and AI signals</h3><?php if ($failedPayments): ?><ul style="list-style:none;padding:0;margin:0 0 1rem" class="stack"><?php foreach ($failedPayments as $p): ?><li class="small"><?= status_badge($p['status']) ?> <?= e($p['order_number']) ?> · <?= e($p['provider']) ?> · <?= e((string) $p['failure_reason']) ?></li><?php endforeach; ?></ul><?php else: ?><p class="muted small">No failed or pending payments.</p><?php endif; ?><p class="small">AI provider errors in 24h: <strong><?= (int) $aiErrors ?></strong></p></div>
+  <div class="card"><h3>Payment and AI signals</h3><?php if ($failedPayments): ?><ul style="list-style:none;padding:0;margin:0 0 1rem" class="stack"><?php foreach ($failedPayments as $p): ?><li class="small"><?= status_badge($p['status']) ?> <?= e($p['order_number']) ?> · <?= e($p['provider']) ?> · <?= e((string) $p['failure_reason']) ?></li><?php endforeach; ?></ul><?php else: ?><p class="muted small">No failed or pending payments.</p><?php endif; ?><p class="small">AI provider errors in 24h: <strong><?= (int) $aiErrors ?></strong></p>
+    <hr>
+    <h4>Email outbox</h4>
+    <p class="small">Queued/retry: <strong><?= (int) $outboxCounts['pending'] ?></strong> · Processing: <strong><?= (int) $outboxCounts['processing'] ?></strong> · Terminal failures: <strong><?= (int) $outboxCounts['failed'] ?></strong></p>
+    <?php if ($failedOutbox): ?><h4>Failed transactional emails</h4>
+    <ul class="stack" style="list-style:none;padding:0;margin:.5rem 0 1rem">
+      <?php foreach ($failedOutbox as $mail): ?><li class="small row between"><span>#<?= (int) $mail['id'] ?> · <?= e($mail['subject']) ?> · <?= (int) $mail['attempts'] ?> attempts</span><form method="post" action="/admin/diagnostics/outbox/<?= (int) $mail['id'] ?>/retry"><?= csrf_field() ?><button class="btn btn-sm" type="submit">Retry</button></form></li><?php endforeach; ?>
+    </ul><?php endif; ?>
+    <h4>Latest backup set</h4>
+    <p class="small"><strong><?= e($latestBackup) ?></strong></p>
+    <h4>Payment reconciliation</h4>
+    <p class="small">Pending PayPal/DPO older than 5 minutes: <strong><?= (int) $stalePaymentCount ?></strong> · Recorded provider errors: <strong><?= (int) $reconciliationErrors ?></strong></p>
+  </div>
 </div>
 <h2 style="font-size:1.25rem">Slow and failed requests</h2>
 <p class="small muted">Only requests that failed or took at least 750 ms are retained. Routes are recorded as templates; no query values or request/response bodies are captured.</p>

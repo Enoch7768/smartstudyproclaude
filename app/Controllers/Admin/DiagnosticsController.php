@@ -8,6 +8,8 @@ use App\Core\Controller;
 use App\Core\Migrator;
 use App\Core\Request;
 use App\Core\Response;
+use App\Services\AuditService;
+use App\Services\NotificationOutboxService;
 use Throwable;
 
 final class DiagnosticsController extends Controller
@@ -26,6 +28,9 @@ final class DiagnosticsController extends Controller
             $where[] = 'level = ?';
             $params[] = $level;
         }
+        $backupSets = glob(config('storage.path') . '/backups/smartstudypro-*', GLOB_ONLYDIR) ?: [];
+        rsort($backupSets, SORT_STRING);
+        $latestBackup = $backupSets ? basename($backupSets[0]) : 'No completed backup set';
         $logs = db()->all('SELECT * FROM system_logs' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY id DESC LIMIT 60', $params);
         foreach ($logs as &$l) {
             $l['ctx'] = json_decode((string) $l['context_json'], true) ?: [];
@@ -36,9 +41,35 @@ final class DiagnosticsController extends Controller
             'checks' => $this->checks(), 'logs' => $logs, 'ref' => $ref, 'level' => $level,
             'requestSummaries' => db()->all('SELECT request_id, method, route, response_status, duration_ms, content_type, created_at FROM request_summaries ORDER BY id DESC LIMIT 50'),
             'failedPayments' => db()->all("SELECT p.public_id, p.provider, p.status, p.failure_reason, p.created_at, o.order_number FROM payments p JOIN orders o ON o.id = p.order_id WHERE p.status IN ('failed','pending') ORDER BY p.id DESC LIMIT 10"),
+            'outboxCounts' => [
+                'pending' => (int) db()->value("SELECT COUNT(*) FROM notification_outbox WHERE status IN ('pending','retry')"),
+                'processing' => (int) db()->value("SELECT COUNT(*) FROM notification_outbox WHERE status = 'processing'"),
+                'failed' => (int) db()->value("SELECT COUNT(*) FROM notification_outbox WHERE status = 'failed'"),
+            ],
+            'stalePaymentCount' => (int) db()->value("SELECT COUNT(*) FROM payments WHERE status = 'pending' AND provider IN ('paypal','dpo') AND created_at <= datetime('now','-5 minutes')"),
+            'reconciliationErrors' => (int) db()->value("SELECT COUNT(*) FROM payment_reconciliation_locks WHERE last_error IS NOT NULL"),
+            'latestBackup' => $latestBackup,
+            'failedOutbox' => db()->all("SELECT id, subject, attempts, created_at FROM notification_outbox WHERE status = 'failed' ORDER BY id DESC LIMIT 10"),
             'aiErrors' => (int) db()->value("SELECT COUNT(*) FROM ai_usage WHERE status = 'error' AND created_at >= datetime('now','-1 day')"),
             'env' => ['PHP' => PHP_VERSION, 'Environment' => config('app.env'), 'Debug' => config('app.debug') ? 'on' : 'off', 'Timezone' => config('app.timezone'), 'Mail driver' => config('app.mail.driver'), 'Server' => PHP_SAPI],
         ], 'admin');
+    }
+
+
+    public function retryOutbox(Request $r, string $id): Response
+    {
+        if (!ctype_digit($id)) {
+            $this->notFound();
+        }
+        $ok = db()->transaction(function () use ($id): bool {
+            $retried = (new NotificationOutboxService())->retryFailed((int) $id);
+            if ($retried) {
+                AuditService::admin('notification_outbox.retry', 'notification_outbox', (int) $id);
+            }
+            return $retried;
+        });
+        flash($ok ? 'success' : 'error', $ok ? 'Email queued for another delivery attempt.' : 'That email is no longer in a retryable failed state.');
+        return $this->redirect('/admin/diagnostics');
     }
 
     public function export(Request $r): Response

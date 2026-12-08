@@ -17,12 +17,15 @@ use Throwable;
 
 final class PaymentService
 {
-    public function __construct(private FulfilmentService $fulfilment = new FulfilmentService(), private OrderService $orders = new OrderService())
+    public function __construct(private FulfilmentService $fulfilment = new FulfilmentService(), private OrderService $orders = new OrderService(), private array $gateways = [])
     {
     }
 
     public function gateway(string $name): PaymentGatewayInterface
     {
+        if (isset($this->gateways[$name]) && $this->gateways[$name] instanceof PaymentGatewayInterface) {
+            return $this->gateways[$name];
+        }
         return match ($name) {
             'demo' => new DemoGateway(),
             'paypal' => new PayPalGateway(),
@@ -199,13 +202,85 @@ final class PaymentService
 
     public function reconcilePending(): array
     {
-        $summary = ['checked' => 0, 'successful' => 0, 'failed' => 0, 'pending' => 0];
-        foreach (db()->all("SELECT * FROM payments WHERE status = 'pending' AND provider != 'free' ORDER BY id LIMIT 50") as $payment) {
+        return $this->reconcileBatch(50, 0, ['paypal', 'dpo', 'demo']);
+    }
+
+    public function reconcileStalePending(int $limit = 25, int $minimumAgeMinutes = 5): array
+    {
+        return $this->reconcileBatch(max(1, min(100, $limit)), max(1, min(1440, $minimumAgeMinutes)), ['paypal', 'dpo']);
+    }
+
+    private function reconcileBatch(int $limit, int $minimumAgeMinutes, array $providers): array
+    {
+        $summary = ['checked' => 0, 'successful' => 0, 'failed' => 0, 'pending' => 0, 'errors' => 0];
+        $worker = bin2hex(random_bytes(16));
+        $ageCutoff = Clock::plusMinutes(-$minimumAgeMinutes);
+        for ($i = 0; $i < $limit; $i++) {
+            $payment = $this->claimPendingReconciliation($worker, $ageCutoff, $providers);
+            if (!$payment) {
+                break;
+            }
             $summary['checked']++;
-            $r = $this->verifyAndApply($payment);
-            $key = in_array($r['status'], ['successful'], true) ? 'successful' : (in_array($r['status'], ['failed', 'cancelled'], true) ? 'failed' : 'pending');
+            $error = false;
+            try {
+                $result = $this->verifyAndApply($payment);
+                $error = !empty($result['error']);
+            } catch (Throwable $e) {
+                $error = true;
+                $result = ['status' => 'pending'];
+                Logger::error('payment.reconcile', $e->getMessage(), ['payment' => $payment['public_id']], support_reference());
+            }
+            $status = (string) ($result['status'] ?? 'pending');
+            $key = $status === 'successful' ? 'successful' : (in_array($status, ['failed', 'cancelled'], true) ? 'failed' : 'pending');
             $summary[$key]++;
+            if ($error) {
+                $summary['errors']++;
+            }
+            $delay = $status === 'pending' ? ($error ? 5 : 15) : 0;
+            $this->releasePendingReconciliation((int) $payment['id'], $worker, $delay, $error ? 'provider_verification_error' : null);
         }
         return $summary;
+    }
+
+    private function claimPendingReconciliation(string $worker, string $ageCutoff, array $providers): ?array
+    {
+        return db()->transaction(function (Database $db) use ($worker, $ageCutoff, $providers): ?array {
+            $now = Clock::nowUtc();
+            $marks = implode(',', array_fill(0, count($providers), '?'));
+            $payment = $db->one(
+                "SELECT p.* FROM payments p
+                 LEFT JOIN payment_reconciliation_locks l ON l.payment_id = p.id
+                 WHERE p.status = 'pending' AND p.provider IN ({$marks}) AND p.created_at <= ?
+                   AND (l.payment_id IS NULL
+                     OR (l.locked_until IS NULL AND l.next_attempt_at <= ?)
+                     OR (l.locked_until IS NOT NULL AND l.locked_until <= ?))
+                 ORDER BY p.created_at, p.id LIMIT 1",
+                array_merge($providers, [$ageCutoff, $now, $now])
+            );
+            if (!$payment) {
+                return null;
+            }
+            $db->run(
+                'INSERT INTO payment_reconciliation_locks (payment_id, worker_id, locked_until, next_attempt_at, attempts, last_attempt_at, last_error, updated_at)
+                 VALUES (?,?,?,?,?,?,NULL,?)
+                 ON CONFLICT(payment_id) DO UPDATE SET worker_id = excluded.worker_id, locked_until = excluded.locked_until,
+                 attempts = payment_reconciliation_locks.attempts + 1, last_attempt_at = excluded.last_attempt_at,
+                 last_error = NULL, updated_at = excluded.updated_at',
+                [(int) $payment['id'], $worker, Clock::plusMinutes(5), Clock::plusMinutes(5), 1, $now, $now]
+            );
+            return $payment;
+        });
+    }
+
+    private function releasePendingReconciliation(int $paymentId, string $worker, int $delayMinutes, ?string $error): void
+    {
+        $now = Clock::nowUtc();
+        db()->update('payment_reconciliation_locks', [
+            'worker_id' => null,
+            'locked_until' => null,
+            'next_attempt_at' => Clock::plusMinutes($delayMinutes),
+            'last_error' => $error,
+            'updated_at' => $now,
+        ], 'payment_id = ? AND worker_id = ?', [$paymentId, $worker]);
     }
 }

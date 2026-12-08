@@ -42,7 +42,7 @@ final class FulfilmentService
             $status = 'processing';
         }
         $db->update('orders', ['status' => $status, 'updated_at' => $now], 'id = ?', [$order['id']]);
-        $this->notes->notify((int) $order['user_id'], 'payment', 'Payment received', 'Thank you. Order ' . $order['order_number'] . ' is confirmed.', '/dashboard/orders/' . $order['public_id'], true);
+        $this->notes->notify((int) $order['user_id'], 'payment', 'Payment received', 'Thank you. Order ' . $order['order_number'] . ' is confirmed.', '/dashboard/orders/' . $order['public_id'], true, 'order:' . $order['id'] . ':payment-received');
     }
 
     public function enrol(Database $db, int $userId, int $courseId, ?int $orderItemId, string $courseTitle): int
