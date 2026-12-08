@@ -221,9 +221,7 @@ final class SupportDeskService
                 return;
             }
             $this->changeStatusWithin($db, $request, $status, $actorId, $note);
-            if ($status !== 'closed') {
-                (new NotificationService())->notify((int) $request['user_id'], 'support', 'Your support request was updated', $note !== '' ? $note : str_replace('_', ' ', ucfirst($status)), '/dashboard/support/' . $publicId, true, 'support-status:' . $request['id'] . ':' . $status . ':' . Clock::nowUtc());
-            }
+            (new NotificationService())->notify((int) $request['user_id'], 'support', 'Your support request was updated', $note !== '' ? $note : str_replace('_', ' ', ucfirst($status)), '/dashboard/support/' . $publicId, true, 'support-status:' . $request['id'] . ':' . $status . ':' . Clock::nowUtc());
             AuditService::admin('support.status', 'support_request', (int) $request['id'], ['status' => $request['status']], ['status' => $status, 'note' => $note]);
         });
     }
