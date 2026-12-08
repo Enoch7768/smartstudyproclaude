@@ -59,7 +59,7 @@ $sources = $ai->retrieve($userId, 'photosynthesis chlorophyll', null, 20);
 T::ok($sources !== [], 'AI can still retrieve lesson material from a valid enrollment');
 T::eq(count(array_filter($sources, static fn ($source) => $source['course_title'] === 'Expired Biology Course')), 0, 'expired enrollment lessons never enter AI retrieval');
 T::ok(count(array_filter($sources, static fn ($source) => $source['course_title'] === 'Current Biology Course')) > 0, 'unexpired enrollment lessons remain available to AI retrieval');
-$visibleEnrollments = (new \\App\\Services\\LearningService())->enrollments($userId);
+$visibleEnrollments = (new \App\Services\LearningService())->enrollments($userId);
 T::eq(array_column($visibleEnrollments, 'title'), ['Current Biology Course'], 'expired courses are omitted from the student course list');
 $expiredAssessment = make_quiz($expiredCourse);
 $activeAssessment = make_quiz($activeCourse);
