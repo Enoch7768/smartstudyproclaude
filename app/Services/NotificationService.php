@@ -11,7 +11,7 @@ final class NotificationService
     public function notify(int $userId, string $type, string $title, string $message, ?string $actionUrl = null, bool $email = false, ?string $dedupeKey = null): void
     {
         $prefs = db()->one('SELECT in_app_enabled, email_enabled FROM notification_preferences WHERE user_id = ?', [$userId]) ?? ['in_app_enabled' => 1, 'email_enabled' => 1];
-        $transactional = in_array($type, ['payment', 'enrollment', 'order', 'certificate', 'session', 'assessment', 'account'], true);
+        $transactional = in_array($type, ['payment', 'enrollment', 'order', 'certificate', 'session', 'assessment', 'account', 'support'], true);
         if ((int) $prefs['in_app_enabled'] === 1 || $transactional) {
             db()->insert('notifications', [
                 'user_id' => $userId,

@@ -1,5 +1,6 @@
 <?php
 $user = current_user();
+$unread = (new \App\Services\NotificationService())->unreadCount((int) $user['id']);
 $navGroups = [
     'Overview' => [
         ['/admin', 'Dashboard', 'grid', true],
@@ -8,6 +9,7 @@ $navGroups = [
         ['/admin/courses', 'Courses', 'book', false],
         ['/admin/sessions', 'Live sessions', 'calendar', false],
         ['/admin/users', 'Students', 'users', false],
+        ['/admin/support', 'Academic support', 'message', false],
     ],
     'Commerce' => [
         ['/admin/products', 'Products', 'package', false],
@@ -65,6 +67,7 @@ $navGroups = [
       </div>
       <div class="ssp-console-bar-right">
         <span class="ssp-console-user"><?= e($user['name']) ?> · <strong>Admin</strong></span>
+        <a class="icon-btn" href="/dashboard/notifications" aria-label="Notifications, <?= (int) $unread ?> unread"><?= icon('bell') ?><?php if ($unread): ?><span class="count"><?= (int) $unread ?></span><?php endif; ?></a>
         <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch colour theme"><span class="theme-moon"><?= icon('moon') ?></span><span class="theme-sun"><?= icon('sun') ?></span></button>
       </div>
     </header>

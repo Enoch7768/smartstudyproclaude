@@ -133,10 +133,10 @@ function status_badge(string $status): string
 {
     $map = [
         'published' => ['success', 'Published'], 'draft' => ['neutral', 'Draft'], 'archived' => ['neutral', 'Archived'],
-        'active' => ['success', 'Active'], 'completed' => ['success', 'Completed'], 'suspended' => ['danger', 'Suspended'], 'expired' => ['warning', 'Expired'], 'cancelled' => ['neutral', 'Cancelled'],
+        'active' => ['success', 'Active'], 'completed' => ['success', 'Completed'], 'submitted' => ['info', 'Submitted'], 'needs_information' => ['warning', 'Needs information'], 'quoted' => ['info', 'Quote sent'], 'ready_for_review' => ['info', 'Ready for review'], 'closed' => ['neutral', 'Closed'], 'suspended' => ['danger', 'Suspended'], 'expired' => ['warning', 'Expired'], 'cancelled' => ['neutral', 'Cancelled'],
         'pending' => ['warning', 'Pending'], 'awaiting_payment' => ['warning', 'Awaiting payment'], 'paid' => ['success', 'Paid'], 'processing' => ['info', 'Preparing'], 'fulfilled' => ['success', 'Fulfilled'],
         'failed' => ['danger', 'Failed'], 'refunded' => ['neutral', 'Refunded'], 'partially_refunded' => ['neutral', 'Partly refunded'],
-        'initiated' => ['neutral', 'Started'], 'successful' => ['success', 'Successful'],
+        'initiated' => ['neutral', 'Started'], 'successful' => ['success', 'Successful'], 'sent' => ['info', 'Sent'], 'accepted' => ['success', 'Accepted'], 'declined' => ['neutral', 'Declined'],
         'dispatched' => ['info', 'Dispatched'], 'delivered' => ['success', 'Delivered'], 'not_applicable' => ['neutral', 'Not applicable'],
         'approved' => ['info', 'Approved'], 'rejected' => ['danger', 'Rejected'],
         'scheduled' => ['info', 'Scheduled'], 'live' => ['success', 'Live now'],

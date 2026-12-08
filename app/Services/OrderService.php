@@ -82,6 +82,51 @@ final class OrderService
         });
     }
 
+    public function createFromSupportQuote(int $quoteId, int $userId): array
+    {
+        return db()->transaction(function (Database $db) use ($quoteId, $userId): array {
+            $quote = $db->one(
+                "SELECT q.*, r.public_id AS request_public_id, r.id AS request_id, r.title AS request_title, r.status AS request_status
+                 FROM support_quotes q JOIN support_requests r ON r.id = q.request_id
+                 WHERE q.id = ? AND r.user_id = ? AND q.status = 'sent'",
+                [$quoteId, $userId]
+            );
+            if (!$quote || $quote['request_status'] !== 'quoted' || ($quote['expires_at'] && $quote['expires_at'] <= Clock::nowUtc())) {
+                throw new RuntimeException('This quote is no longer available.');
+            }
+            $now = Clock::nowUtc();
+            $number = $this->orderNumber($db);
+            $orderId = $db->insert('orders', [
+                'public_id' => Str::publicId(), 'order_number' => $number, 'user_id' => $userId,
+                'status' => 'awaiting_payment', 'currency' => $quote['currency'],
+                'subtotal_minor' => $quote['amount_minor'], 'delivery_minor' => 0, 'discount_minor' => 0,
+                'tax_minor' => 0, 'total_minor' => $quote['amount_minor'],
+                'billing_snapshot_json' => null, 'shipping_snapshot_json' => null,
+                'notes' => 'Academic support quote ' . $quoteId, 'created_at' => $now, 'updated_at' => $now,
+            ]);
+            $db->insert('order_items', [
+                'order_id' => $orderId, 'item_type' => 'product', 'item_id' => $quoteId,
+                'item_name_snapshot' => 'Academic support: ' . $quote['request_title'],
+                'item_kind_snapshot' => 'support:service', 'access_type' => null, 'quantity' => 1,
+                'unit_price_minor' => $quote['amount_minor'], 'total_price_minor' => $quote['amount_minor'],
+                'delivery_minor' => 0, 'currency' => $quote['currency'],
+                'fulfillment_status' => 'not_applicable', 'created_at' => $now,
+            ]);
+            $db->update('support_quotes', ['status' => 'accepted', 'order_id' => $orderId, 'updated_at' => $now], 'id = ?', [$quoteId]);
+            $db->update('support_requests', ['status' => 'awaiting_payment', 'updated_at' => $now], 'id = ?', [$quote['request_id']]);
+            $db->insert('support_status_history', [
+                'request_id' => $quote['request_id'], 'actor_user_id' => $userId, 'from_status' => 'quoted',
+                'to_status' => 'awaiting_payment', 'note' => 'Student accepted the quote; payment is required', 'created_at' => $now,
+            ]);
+            $db->insert('support_messages', [
+                'request_id' => $quote['request_id'], 'sender_user_id' => null, 'sender_role' => 'system',
+                'visibility' => 'student', 'body' => 'You accepted the quote. Order ' . $number . ' is ready for payment.',
+                'created_at' => $now,
+            ]);
+            return $db->one('SELECT * FROM orders WHERE id = ?', [$orderId]) ?? throw new RuntimeException('The support order could not be created.');
+        });
+    }
+
     private function orderNumber(Database $db): string
     {
         do {
@@ -117,6 +162,20 @@ final class OrderService
             }
             foreach ($db->all("SELECT * FROM order_items WHERE order_id = ? AND item_kind_snapshot = 'product:physical'", [$orderId]) as $item) {
                 $this->inventory->release($db, (int) $item['item_id'], (int) $item['quantity'], $orderId, $reason);
+            }
+            foreach ($db->all("SELECT item_id FROM order_items WHERE order_id = ? AND item_kind_snapshot = 'support:service'", [$orderId]) as $item) {
+                $quote = $db->one('SELECT * FROM support_quotes WHERE id = ? AND order_id = ?', [$item['item_id'], $orderId]);
+                if ($quote && $quote['status'] === 'accepted') {
+                    $db->update('support_quotes', ['status' => 'cancelled', 'updated_at' => Clock::nowUtc()], 'id = ?', [$quote['id']]);
+                    $request = $db->one('SELECT * FROM support_requests WHERE id = ?', [$quote['request_id']]);
+                    if ($request && $request['status'] === 'awaiting_payment') {
+                        $db->update('support_requests', ['status' => 'submitted', 'updated_at' => Clock::nowUtc()], 'id = ?', [$request['id']]);
+                        $db->insert('support_status_history', [
+                            'request_id' => $request['id'], 'actor_user_id' => null, 'from_status' => 'awaiting_payment',
+                            'to_status' => 'submitted', 'note' => 'The unpaid support order was cancelled', 'created_at' => Clock::nowUtc(),
+                        ]);
+                    }
+                }
             }
             $db->run("UPDATE order_items SET fulfillment_status = CASE WHEN fulfillment_status = 'not_applicable' THEN 'not_applicable' ELSE 'cancelled' END WHERE order_id = ?", [$orderId]);
             $db->run("UPDATE payments SET status = 'cancelled', updated_at = ? WHERE order_id = ? AND status IN ('initiated','pending')", [Clock::nowUtc(), $orderId]);

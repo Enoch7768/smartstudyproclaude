@@ -13,6 +13,7 @@ use App\Controllers\Admin\ReportController;
 use App\Controllers\Admin\SessionController;
 use App\Controllers\Admin\SettingsController;
 use App\Controllers\Admin\StorefrontController;
+use App\Controllers\Admin\SupportController;
 use App\Controllers\Admin\UserController;
 use App\Core\Router;
 
@@ -70,6 +71,14 @@ return function (Router $r): void {
         $r->post('/payments/reconcile', [OrderController::class, 'reconcile']);
         $r->get('/reimbursements', [OrderController::class, 'reimbursements']);
         $r->post('/reimbursements/{id}/transition', [OrderController::class, 'transitionReimbursement']);
+
+        $r->get('/support', [SupportController::class, 'index']);
+        $r->get('/support/{id}', [SupportController::class, 'show']);
+        $r->post('/support/{id}/status', [SupportController::class, 'status']);
+        $r->post('/support/{id}/priority', [SupportController::class, 'priority']);
+        $r->post('/support/{id}/reply', [SupportController::class, 'reply'], ['throttle:support,60,600']);
+        $r->post('/support/{id}/quote', [SupportController::class, 'quote']);
+        $r->get('/support/{id}/attachments/{attachmentId}', [SupportController::class, 'attachment']);
 
         $r->get('/sessions', [SessionController::class, 'index']);
         $r->get('/sessions/new', [SessionController::class, 'create']);

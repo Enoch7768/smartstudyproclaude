@@ -10,6 +10,7 @@ $links = [
     ['/dashboard/bookmarks', 'Bookmarks', 'bookmark', false],
     ['/dashboard/library', 'My library', 'file', false],
     ['/dashboard/orders', 'Orders', 'package', false],
+    ['/dashboard/support', 'Academic support', 'message', false],
     ['/dashboard/ai', 'AI companion', 'message', false],
     ['/dashboard/notifications', 'Notifications', 'bell', false],
     ['/dashboard/account', 'Account', 'user', false],

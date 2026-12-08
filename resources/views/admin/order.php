@@ -4,7 +4,7 @@
 <div class="stack">
   <div class="card ssp-admin-panel"><h3>Items</h3><div class="table-wrap ssp-admin-table" style="border:0"><table class="table"><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Total</th><th>Reimbursement</th></tr></thead><tbody>
   <?php foreach ($items as $i): $e = $i['eligibility']; ?>
-    <tr><td><?= e($i['item_name_snapshot']) ?><br><span class="small muted"><?= e($i['item_kind_snapshot']) ?></span><?php if ($i['fulfillment_status'] !== 'not_applicable'): ?> <?= status_badge($i['fulfillment_status']) ?><?php endif; ?></td><td class="num"><?= (int) $i['quantity'] ?></td><td class="num"><?= e(money((int) $i['total_price_minor'], $i['currency'])) ?></td>
+    <tr><td><?= e($i['item_name_snapshot']) ?><br><span class="small muted"><?= e($i['item_kind_snapshot'] === 'support:service' ? 'Academic support service' : $i['item_kind_snapshot']) ?></span><?php if ($i['fulfillment_status'] !== 'not_applicable'): ?> <?= status_badge($i['fulfillment_status']) ?><?php endif; ?></td><td class="num"><?= (int) $i['quantity'] ?></td><td class="num"><?= e(money((int) $i['total_price_minor'], $i['currency'])) ?></td>
     <td><?php if ($e['eligible']): ?>
       <form method="post" action="/admin/orders/<?= e($order['public_id']) ?>/reimbursements" class="stack" style="min-width:220px"><?= csrf_field() ?><input type="hidden" name="order_item_id" value="<?= (int) $i['id'] ?>">
         <label class="sr-only" for="ra<?= (int) $i['id'] ?>">Amount</label><input class="input" id="ra<?= (int) $i['id'] ?>" name="amount" type="number" step="any" min="0" value="<?= e(\App\Support\Money::toDecimal((int) $e['remaining'], $i['currency'])) ?>">
