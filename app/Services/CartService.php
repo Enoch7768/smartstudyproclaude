@@ -159,7 +159,9 @@ final class CartService
             }
             $error = null;
             $userId = auth()->id();
-            if ($userId && $this->courses->activeEnrollment($userId, (int) $course['id'])) {
+            if ($userId && db()->value("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ? AND status = 'suspended'", [$userId, (int) $course['id']])) {
+                $error = 'Your enrollment in this course is suspended. Contact support before purchasing access again.';
+            } elseif ($userId && $this->courses->activeEnrollment($userId, (int) $course['id'])) {
                 $error = 'You are already enrolled in this course.';
             }
             return $base + [
