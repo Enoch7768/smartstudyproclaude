@@ -171,6 +171,9 @@ foreach ($verificationFiles as $verificationFile) {
 }
 T::eq(count($verificationTokens), 2, 'both verification emails contain a token');
 T::ok((bool) db()->value('SELECT verified_at FROM email_verification_tokens WHERE token_hash = ?', [hash('sha256', $firstVerificationToken)]), 'resending invalidates the previous verification token');
+$c->post('/verify-email/resend', ['email' => 'unknown@example.com']);
+T::contains($c->flashText(), 'If that address needs verification', 'verification resend does not disclose whether an email exists');
+T::eq(count(glob(T::$tmp . '/storage/mail/*.txt') ?: []), 2, 'unknown email resend does not send a message');
 $activeVerification = db()->one('SELECT token_hash FROM email_verification_tokens WHERE user_id = ? AND verified_at IS NULL ORDER BY id DESC LIMIT 1', [$u['id']]);
 $verificationToken = '';
 foreach ($verificationTokens as $candidateToken) {
