@@ -23,8 +23,8 @@ final class LearningService
                     cp.last_lesson_id, cp.last_accessed_at,
                     (SELECT public_id FROM media_files m WHERE m.id = c.cover_media_id AND m.visibility = 'public') AS cover_public_id
              FROM enrollments e JOIN courses c ON c.id = e.course_id LEFT JOIN course_progress cp ON cp.enrollment_id = e.id
-             WHERE e.user_id = ? AND e.status IN ('active','completed') ORDER BY COALESCE(cp.last_accessed_at, e.enrolled_at) DESC",
-            [$userId]
+             WHERE e.user_id = ? AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?) ORDER BY COALESCE(cp.last_accessed_at, e.enrolled_at) DESC",
+            [$userId, Clock::nowUtc()]
         );
     }
 
@@ -167,9 +167,9 @@ final class LearningService
         return db()->all(
             "SELECT b.id, b.created_at, b.note, l.title AS lesson_title, l.slug AS lesson_slug, c.title AS course_title, c.slug AS course_slug
              FROM bookmarks b JOIN lessons l ON l.id = b.lesson_id JOIN course_sections s ON s.id = l.section_id JOIN courses c ON c.id = s.course_id
-             JOIN enrollments e ON e.course_id = c.id AND e.user_id = b.user_id AND e.status IN ('active','completed')
+             JOIN enrollments e ON e.course_id = c.id AND e.user_id = b.user_id AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?)
              WHERE b.user_id = ? ORDER BY b.id DESC",
-            [$userId]
+            [Clock::nowUtc(), $userId]
         );
     }
 
