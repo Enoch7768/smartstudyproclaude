@@ -34,6 +34,15 @@ $staleCourse = make_course('Course to Resume', 'app', 0, 'UGX', 'published', 0);
 db()->transaction(fn ($db) => (new FulfilmentService())->enrol($db, $studentId, $staleCourse, null, 'Reminder test'));
 $staleEnrollment = db()->one('SELECT id FROM enrollments WHERE user_id = ? AND course_id = ?', [$studentId, $staleCourse]);
 db()->update('enrollments', ['enrolled_at' => '2026-11-25 12:00:00'], 'id = ?', [$staleEnrollment['id']]);
+$expiredStudentId = make_user('expired-reminders@example.com', 'Expired Reminder Student');
+db()->transaction(fn ($db) => (new FulfilmentService())->enrol($db, $expiredStudentId, $liveCourse, null, 'Expired reminder test'));
+db()->update('enrollments', ['expires_at' => Clock::plusMinutes(-1)], 'user_id = ? AND course_id = ?', [$expiredStudentId, $liveCourse]);
+foreach ([$tomorrowSession, $soonSession] as $sessionId) {
+    db()->insert('live_session_attendees', ['live_session_id' => $sessionId, 'user_id' => $expiredStudentId, 'status' => 'registered', 'registered_at' => Clock::nowUtc()]);
+}
+$expiredLearningCourse = make_course('Expired course to resume', 'app', 0, 'UGX', 'published', 0);
+db()->transaction(fn ($db) => (new FulfilmentService())->enrol($db, $expiredStudentId, $expiredLearningCourse, null, 'Expired learning reminder test'));
+db()->update('enrollments', ['expires_at' => Clock::plusMinutes(-1), 'enrolled_at' => '2026-11-25 12:00:00'], 'user_id = ? AND course_id = ?', [$expiredStudentId, $expiredLearningCourse]);
 $reminders = new NotificationReminderService();
 $firstRun = $reminders->dispatch();
 T::eq($firstRun['session_24h'], 1, 'registered students receive one reminder about a session tomorrow');
@@ -45,4 +54,6 @@ T::lacks((string) db()->value("SELECT message FROM notifications WHERE user_id =
 $secondRun = $reminders->dispatch();
 T::eq($secondRun, ['session_24h' => 0, 'session_1h' => 0, 'learning' => 0], 'repeated scheduler runs do not send duplicate reminders');
 T::eq((int) db()->value('SELECT COUNT(*) FROM notification_reminder_dispatches WHERE user_id = ?', [$studentId]), 3, 'dispatch records make every reminder idempotent');
+T::eq((int) db()->value('SELECT COUNT(*) FROM notifications WHERE user_id = ?', [$expiredStudentId]), 0, 'expired enrollments receive no learning or live-session reminders');
+T::eq((int) db()->value('SELECT COUNT(*) FROM notification_reminder_dispatches WHERE user_id = ?', [$expiredStudentId]), 0, 'expired enrollments do not consume reminder dispatch records');
 Clock::$fixed = null;
