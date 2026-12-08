@@ -1,0 +1,48 @@
+# Phase A — Production Reliability Implementation
+
+**Branch:** `phase-a/production-reliability`  
+**Base:** `eaf2fa8c6bd87d47914f2a98b21589693bfb3327`  
+**Status:** In progress
+
+## A1 — Transactional notification outbox
+
+Implemented:
+- Migration `029_create_notification_outbox.sql`.
+- Durable email intent persisted in the same DB transaction as notification/business changes.
+- Stable deduplication key for order payment confirmation.
+- CLI-only worker `tools/send-outbox.php`, bounded to 1–100 messages per run.
+- SMTP dispatch occurs outside the transaction that claims the message and outside the payment/fulfillment transaction.
+- Five attempts maximum with 1, 5, 15, 60 and 360 minute retry intervals.
+- Five-minute worker leases and recovery of expired leases.
+- Terminal failure state and redacted transport failure code.
+- Developer diagnostics counts for pending/retry, processing and failed outbox records.
+- Regression tests for transaction boundary, deduplication, retry, lease recovery and refusal to dispatch inside a transaction.
+
+Delivery semantics are at-least-once. SMTP cannot provide exactly-once delivery if the worker crashes after the remote server accepts the message but before local success is recorded. Stable event keys prevent duplicate queue records, not every possible duplicate delivery.
+
+## A2 — Scheduled payment reconciliation
+
+Implemented:
+- Migration `030_create_payment_reconciliation_locks.sql`.
+- CLI-only worker `tools/reconcile-payments.php`.
+- Scheduled reconciliation is limited to PayPal and DPO payments at least five minutes old.
+- Database-backed five-minute leases prevent two scheduled workers from verifying the same payment concurrently.
+- Pending results back off for 15 minutes; provider errors back off for five minutes.
+- Each payment is isolated so one exception does not stop the remaining batch.
+- Existing amount/currency verification and provider server-side verification remain in `verifyAndApply()`.
+- Administrator-triggered reconciliation remains available and now shares the lease mechanism.
+- Developer diagnostics show stale pending payments and recorded reconciliation errors.
+- Regression tests cover stale-age filtering, backoff, expired lease recovery and provider-error isolation.
+
+## A3 — Complete backup and restore
+
+Not started. The existing database-only backup behavior remains unchanged until a coordinated database-plus-upload snapshot and restore workflow is designed and tested.
+
+## Verification still required
+
+- CI for the latest branch head must pass.
+- Configure cron on the target host for `send-outbox.php` and `reconcile-payments.php`.
+- Verify actual SMTP delivery and retry behavior with a controlled test mailbox.
+- Verify PayPal and DPO sandbox payment reconciliation and webhook races.
+- Validate cron overlap and SQLite busy behavior on the target hosting environment.
+- Complete backup/restore implementation and rehearse it in a separate environment before calling Phase A complete.
