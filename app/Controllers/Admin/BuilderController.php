@@ -289,7 +289,10 @@ final class BuilderController extends Controller
     public function importLegacy(Request $request, string $id): Response
     {
         $payload = $request->isJson() ? $request->json() : $request->post;
-        $checksum = isset($payload['source_checksum']) ? (string) $payload['source_checksum'] : null;
+        $checksum = isset($payload['source_checksum']) ? (string) $payload['source_checksum'] : '';
+        if (!preg_match('/^[a-f0-9]{64}$/D', $checksum)) {
+            return Response::json(['ok' => false, 'message' => 'Preview the existing page and include its source checksum before importing.'], 422);
+        }
         try {
             $result = (new BuilderDocumentService())->importLegacy((int) $id, auth()->id(), $checksum);
             AuditService::admin('builder.document.import_legacy', 'page', (int) $id, null, ['revision' => $result['revision'], 'checksum' => $result['checksum']]);
