@@ -336,7 +336,7 @@ if(importer){
      message.textContent='Import complete. Opening the visual editor…';location.reload();
     }catch(error){message.textContent=error.message;confirm.disabled=false;importer.disabled=false}
    });
-   preview.append(heading,note,list,confirm);message.textContent='Review the sections below. Nothing has been changed yet.';importer.textContent='Refresh preview';importer.disabled=false;
+   preview.append(heading,note,list,confirm);message.textContent='Review the sections below. Nothing has been changed yet.';importer.textContent='Refresh preview';importer.disabled=false;confirm.focus();
   }catch(error){message.textContent=error.message;importer.disabled=false}
  });
 }
