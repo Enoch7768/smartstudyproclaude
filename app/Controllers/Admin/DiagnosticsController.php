@@ -85,7 +85,7 @@ final class DiagnosticsController extends Controller
         $publishedParent = dirname($publishedDir);
         $publishedWritable = is_dir($publishedDir) ? is_writable($publishedDir) : (is_dir($publishedParent) && is_writable($publishedParent));
         $add('Published page CSS output', $publishedWritable, $publishedWritable ? 'Writable' : 'Not writable; publishing pages may fail');
-        foreach (['logs', 'sessions', 'uploads', 'backups', 'mail'] as $d) {
+        foreach (['logs', 'sessions', 'uploads', 'backups', 'mail', 'published-pages'] as $d) {
             $p = config('storage.path') . '/' . $d;
             $add('Storage: ' . $d, is_dir($p) && is_writable($p), is_writable($p) ? 'Writable' : 'Not writable');
         }
