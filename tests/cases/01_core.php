@@ -25,12 +25,12 @@ T::contains($html, 'href="https://example.com" rel="noopener noreferrer"', 'mark
 $v = Validator::make(['email' => 'nope', 'age' => 'x', 'n' => '5'], ['email' => 'required|email', 'age' => 'required|int', 'n' => 'required|int|min:10']);
 T::ok($v->fails() && isset($v->errors()['email'], $v->errors()['age'], $v->errors()['n']), 'validator reports each failing field');
 T::ok(Validator::make(['price' => '1e3'], ['price' => 'required|numeric'])->fails(), 'numeric validation rejects scientific notation');
-$unsafeBuilderUrl = ['schema_version' => 1, 'theme' => ['tokens' => []], 'nodes' => [['id' => 'bad_link', 'type' => 'button', 'props' => ['text' => 'Open', 'url' => '/\\\\evil.example'], 'style' => [], 'children' => []]]];
+$unsafeBuilderUrl = ['schema_version' => 1, 'theme' => ['tokens' => []], 'nodes' => [['id' => 'bad_link', 'type' => 'button', 'props' => ['text' => 'Open', 'url' => '/\\evil.example'], 'style' => [], 'children' => []]]];
 T::ok(App\Services\Builder\DocumentSchema::validate($unsafeBuilderUrl) !== [], 'visual builder rejects browser-normalized backslash URLs');
 $encodedBuilderUrl = $unsafeBuilderUrl;
 $encodedBuilderUrl['nodes'][0]['props']['url'] = '/%5cevil.example';
 T::ok(App\Services\Builder\DocumentSchema::validate($encodedBuilderUrl) !== [], 'visual builder rejects encoded backslash URLs');
-T::lacks(App\Services\Builder\DocumentRenderer::render($unsafeBuilderUrl), 'href="/\\\\evil.example"', 'public renderer never emits a browser-normalized external link');
+T::lacks(App\Services\Builder\DocumentRenderer::render($unsafeBuilderUrl), 'href="/\\evil.example"', 'public renderer never emits a browser-normalized external link');
 
 [$clean, $errors] = BlockRegistry::sanitize('cta', ['heading' => 'Hi', 'button_label' => 'Go', 'button_url' => 'javascript:alert(1)']);
 T::ok(isset($errors['button_url']), 'block registry rejects javascript: link');
