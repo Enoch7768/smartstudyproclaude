@@ -61,3 +61,4 @@ The Phase B regression suite covers request creation and ownership, student/admi
 - Verify quote acceptance creates exactly one payable order and payment fulfillment marks the quote paid.
 - Verify attachment access for owner/admin only, including a real uploaded file on the target host.
 - Production SMTP delivery, real hosting uploads and PayPal/DPO sandbox verification remain deployment checks.
+- The default privacy-policy seed now describes support request and attachment processing for new installations. Existing installations must update and republish their CMS privacy page before enabling the Support Desk; define retention/deletion periods and obtain qualified privacy/legal review first.
