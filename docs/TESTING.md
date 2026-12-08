@@ -22,7 +22,7 @@ The GitHub Actions workflow runs:
 1. PHP syntax lint across PHP files outside runtime storage.
 2. JavaScript syntax checks for the shipped frontend assets.
 3. A fresh SQLite migration/provisioning run.
-4. An HTTP smoke test against PHP's built-in server for `/health`, a versioned static CSS asset and a clean-route 404.
+4. An HTTP smoke test against PHP's built-in server for `/health`, database-backed `/about` and `/courses` pages, a static CSS asset and a clean-route 404.
 5. The complete `php tests/run.php` suite.
 
 **Latest successful main-branch run:** [CI run 48085700236](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48085700236), commit `ce9d555c653cbdecf58cabc7fb98797c299fdf52` (8 December 2026): **963 passed, 0 failed**. PHP lint, JavaScript syntax checks, fresh migrations and the full PHP suite all passed.
