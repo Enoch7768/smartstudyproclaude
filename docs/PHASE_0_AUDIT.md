@@ -35,8 +35,8 @@ The repository includes authentication and security middleware; 27 database migr
 The visual builder includes a same-origin iframe canvas, element selection, drag/reorder, direct text editing, responsive previews, resizing, a contextual content/design inspector, media selection, reusable sections, theme editing, revisions, publishing and nine SmartStudyPro starter sections, including live course/product collections, FAQ, contact and gallery sections.
 
 It is not yet Wix/Shopify parity. Remaining gaps include:
-- A deliberate, explicit migration workflow from legacy blocks to visual documents.
-- Richer composition for product and course detail templates.
+- A preview-first migration workflow now inspects legacy sections, offers a downloadable JSON source backup, validates the reviewed source checksum at import time and preserves original page-block rows and revision history. Manual production-data rehearsal remains required.
+- Product and course detail templates now support reorderable/visible sections, editable section headings and unsaved responsive previews. Full visual block-tree composition and richer dynamic data binding remain incomplete.
 - Automatic three-way merging of conflicting document trees is not implemented; stale drafts are protected from overwrite and can be exported or discarded.
 - Real browser/device and assistive-technology verification.
 - A complete visual workflow for the whole site, not only CMS pages and predefined storefront sections.
