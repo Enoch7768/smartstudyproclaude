@@ -28,7 +28,8 @@
 8. Ensure `public/assets/published-pages/` (or its parent `public/assets/`) is writable so the visual builder can publish versioned CSS. The developer diagnostics page checks this and the private HTML artifact directory.
 9. Add a daily cron job for backups: `php /path/to/tools/backup.php --keep=14`. Also copy `storage/uploads` off the server regularly; the backup tool covers the database only.
 10. Add a cron job every 15 minutes for learning and live-session reminders: `php /path/to/tools/send-reminders.php`. The script is CLI-only and records dispatch keys to prevent duplicate reminders.
-11. Add a cron job every minute for transactional email delivery: `php /path/to/tools/send-outbox.php 25`. It claims a bounded batch, sends outside business transactions, retries temporary failures with backoff and records terminal failures. Monitor the outbox through the database/diagnostics; do not expose this CLI script over HTTP.
+11. Add a cron job every minute for transactional email delivery: `php /path/to/tools/send-outbox.php 25`. It claims a bounded batch, sends outside business transactions, retries temporary failures with backoff and records terminal failures. Monitor the outbox through developer diagnostics; do not expose this CLI script over HTTP.
+12. Add a cron job every five minutes for stale PayPal/DPO payment reconciliation: `php /path/to/tools/reconcile-payments.php 25 5`. It checks up to 25 payments at least five minutes old, uses database-backed leases to prevent overlapping workers from verifying the same payment concurrently, and backs off pending/error results. Provider credentials and webhook configuration must be tested before enabling this job.
 
 ## Production checklist
 
@@ -44,6 +45,7 @@
 - [ ] Backup cron running and a restore tried once (copy a backup over `storage/database/smartstudypro.sqlite`)
 - [ ] Reminder cron running every 15 minutes; verify a test session reminder and weekly learning reminder
 - [ ] Email outbox cron running every minute; verify a queued transactional email is sent and a failed attempt is retried
+- [ ] Payment reconciliation cron running every five minutes; verify stale pending PayPal/DPO sandbox payments and confirm diagnostics show no stuck worker leases
 - [ ] SMTP reset email delivered to a real mailbox and the reset link successfully changes the password
 - [ ] Contact email in Settings is monitored
 
