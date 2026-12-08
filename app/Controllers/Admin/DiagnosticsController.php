@@ -26,6 +26,9 @@ final class DiagnosticsController extends Controller
             $where[] = 'level = ?';
             $params[] = $level;
         }
+        $backupSets = glob(config('storage.path') . '/backups/smartstudypro-*', GLOB_ONLYDIR) ?: [];
+        rsort($backupSets, SORT_STRING);
+        $latestBackup = $backupSets ? basename($backupSets[0]) : 'No completed backup set';
         $logs = db()->all('SELECT * FROM system_logs' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY id DESC LIMIT 60', $params);
         foreach ($logs as &$l) {
             $l['ctx'] = json_decode((string) $l['context_json'], true) ?: [];
@@ -43,6 +46,7 @@ final class DiagnosticsController extends Controller
             ],
             'stalePaymentCount' => (int) db()->value("SELECT COUNT(*) FROM payments WHERE status = 'pending' AND provider IN ('paypal','dpo') AND created_at <= datetime('now','-5 minutes')"),
             'reconciliationErrors' => (int) db()->value("SELECT COUNT(*) FROM payment_reconciliation_locks WHERE last_error IS NOT NULL"),
+            'latestBackup' => $latestBackup,
             'aiErrors' => (int) db()->value("SELECT COUNT(*) FROM ai_usage WHERE status = 'error' AND created_at >= datetime('now','-1 day')"),
             'env' => ['PHP' => PHP_VERSION, 'Environment' => config('app.env'), 'Debug' => config('app.debug') ? 'on' : 'off', 'Timezone' => config('app.timezone'), 'Mail driver' => config('app.mail.driver'), 'Server' => PHP_SAPI],
         ], 'admin');
