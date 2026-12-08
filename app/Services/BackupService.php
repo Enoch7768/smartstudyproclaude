@@ -256,7 +256,7 @@ final class BackupService
             if ($item->isLink() || !$item->isFile()) {
                 throw new RuntimeException('Backup contains a symbolic link or non-regular file.');
             }
-            $relative = str_replace('\\\\', '/', substr($item->getPathname(), strlen(rtrim($root, '/\\\\')) + 1));
+            $relative = str_replace(chr(92), '/', substr($item->getPathname(), strlen(rtrim($root, DIRECTORY_SEPARATOR . '/')) + 1));
             if ($relative !== 'manifest.json' && !$this->safeRelativePath($relative)) {
                 throw new RuntimeException('Backup contains an unexpected file path.');
             }
