@@ -92,7 +92,7 @@ The CMS browser-acceptance workflow remains intentionally retired. The visual bu
 This update supersedes the older verification counts and baseline commit recorded in earlier sections.
 
 - Current verified main commit at this checkpoint: `73a50ccecbd825d089d88bfe2a5c93897ef187ad`.
-- CI run: [48098840870](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48095624451).
+- CI run: [48098840870](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48098840870).
 - Result: **1030 passed, 0 failed**; PHP lint, JavaScript syntax checks, fresh SQLite migrations and built-in-server HTTP smoke checks passed.
 
 Phase 1 fixes included:
