@@ -1,6 +1,6 @@
 <?php
 
-use App\\Core\\Mailer;
+use App\Core\Mailer;
 
 T::group('Email transport: MIME line endings and multipart encoding');
 $mailer = new Mailer();
