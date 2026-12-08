@@ -203,3 +203,24 @@ try {
     $checksumRejected = str_contains($e->getMessage(), 'checksum or size mismatch');
 }
 T::ok($checksumRejected, 'backup verification rejects a changed uploaded file');
+
+
+T::group('Phase A: outbox retries terminate after the configured limit');
+T::fresh();
+Clock::$fixed = '2026-12-03 12:00:00';
+$userId = make_user('terminal@example.com', 'Terminal Failure Student');
+$fakeMailer = new FakeOutboxMailer();
+$fakeMailer->result = false;
+app()->set('mailer', fn () => $fakeMailer);
+(new NotificationService())->notify($userId, 'account', 'Security notice', 'Review your account activity.', null, true, 'account:terminal-test');
+$expectedTimes = ['2026-12-03 12:01:00', '2026-12-03 12:06:00', '2026-12-03 12:21:00', '2026-12-03 13:21:00'];
+$last = null;
+foreach ($expectedTimes as $time) {
+    $last = (new NotificationOutboxService())->dispatch(1);
+    Clock::$fixed = $time;
+}
+$last = (new NotificationOutboxService())->dispatch(1);
+T::eq($last['failed'], 1, 'fifth unsuccessful send is marked terminal');
+T::eq((int) db()->value('SELECT attempts FROM notification_outbox'), 5, 'outbox stops after five attempts');
+T::eq(db()->value('SELECT status FROM notification_outbox'), 'failed', 'terminal failure remains visible for operator action');
+Clock::$fixed = null;
