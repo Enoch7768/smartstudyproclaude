@@ -22,7 +22,7 @@ final class NotificationOutboxService
         $now = Clock::nowUtc();
         return db()->execute(
             'INSERT OR IGNORE INTO notification_outbox (dedupe_key, user_id, recipient_email, recipient_name, subject, body, status, attempts, next_attempt_at, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
-            [$dedupeKey, $userId, strtolower($email), $name, $subject, $body, 'pending', 0, $now, $now, $now]
+            [$dedupeKey, $userId, $email, $name, $subject, $body, 'pending', 0, $now, $now, $now]
         ) === 1;
     }
 
