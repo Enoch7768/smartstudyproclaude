@@ -61,17 +61,17 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 
 ## 5. Verification baseline
 
-Latest successful main-branch CI run for the source baseline:
+Latest successful main-branch CI run:
 
-- Run: [48071084048](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48071084048)
-- Commit: `b29783e74b9cd074f98485e12cb8db0a1829e62e`
+- Run: [48073571775](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48073571775)
+- Commit: `729afe05c661148b23105954cc4981376cf9fef5`
 - Result: **success**
-- Automated PHP suite: **937 passed, 0 failed**
+- Automated PHP suite: **943 passed, 0 failed**
 - PHP syntax lint: passed
 - JavaScript syntax checks: passed
 - Fresh SQLite migrations/provisioning: passed
 
-Regression coverage includes published-page cache behavior, AI enrollment expiry, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages and CSP-compatible AI memory confirmation.
+Regression coverage includes published-page cache behavior, AI enrollment expiry, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding and SQLite recovery after a failed commit.
 
 ## 6. Verification limits
 
