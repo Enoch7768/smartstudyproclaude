@@ -1,11 +1,13 @@
-# SmartStudyPro — Whole-Product Smartbase Design Plan
+# SmartStudyPro — Visual Design and Responsive Validation Plan
 
-**Status:** In progress — shared design foundations and core shells applied; full visual verification pending  
-**Visual reference:** Smartbase first commit `cdc76885d515c392b3a91d91cef6d312296a4a41`
+**Status:** Historical visual-only work plan — shared design foundations and core shells applied; manual visual verification remains a release gate.
+**Current product roadmap:** `docs/PRODUCT_IMPROVEMENT_PLAN.md`.
+**Phase 0 source baseline:** `docs/PHASE_0_AUDIT.md`.  
+**Visual reference:** SmartStudyPro's preserved visual direction, informed by the Smartbase reference repository's first commit `cdc76885d515c392b3a91d91cef6d312296a4a41`
 
 ## Goal
 
-Make every SmartStudyPro page and app surface share the original Smartbase design language while preserving the current PHP application, its page-specific layouts, routes, permissions and functionality.
+Make every SmartStudyPro page and app surface share the approved SmartStudyPro design language while preserving the current PHP application, its page-specific layouts, routes, permissions and functionality.
 
 ## Page and journey inventory
 
