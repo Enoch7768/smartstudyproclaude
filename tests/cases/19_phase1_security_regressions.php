@@ -59,6 +59,18 @@ $sources = $ai->retrieve($userId, 'photosynthesis chlorophyll', null, 20);
 T::ok($sources !== [], 'AI can still retrieve lesson material from a valid enrollment');
 T::eq(count(array_filter($sources, static fn ($source) => $source['course_title'] === 'Expired Biology Course')), 0, 'expired enrollment lessons never enter AI retrieval');
 T::ok(count(array_filter($sources, static fn ($source) => $source['course_title'] === 'Current Biology Course')) > 0, 'unexpired enrollment lessons remain available to AI retrieval');
+$visibleEnrollments = (new \\App\\Services\\LearningService())->enrollments($userId);
+T::eq(array_column($visibleEnrollments, 'title'), ['Current Biology Course'], 'expired courses are omitted from the student course list');
+$expiredAssessment = make_quiz($expiredCourse);
+$activeAssessment = make_quiz($activeCourse);
+db()->update('assessments', ['title' => 'Expired Course Assessment'], 'id = ?', [$expiredAssessment]);
+db()->update('assessments', ['title' => 'Current Course Assessment'], 'id = ?', [$activeAssessment]);
+$student = new Client();
+$student->login('phase1-ai@example.com');
+$assessmentList = $student->get('/dashboard/assessments');
+T::lacks($assessmentList->body, 'Expired Course Assessment', 'expired course assessments are hidden from students');
+T::contains($assessmentList->body, 'Current Course Assessment', 'assessments for unexpired enrollments remain visible');
+
 
 T::group('Phase 1 reliability regressions: public video media delivery');
 T::fresh();
