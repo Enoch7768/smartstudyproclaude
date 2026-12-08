@@ -63,6 +63,9 @@ final class Markup
         $text = preg_replace_callback(
             '/\[([^\]]+)\]\((https?:\/\/[^\s)"\']+|\/(?!\/)[^\s)"\']*)\)/',
             function (array $m): string {
+                if (str_contains($m[2], '\\') || preg_match('/%5c/i', $m[2])) {
+                    return $m[1];
+                }
                 $external = str_starts_with($m[2], 'http');
                 return '<a href="' . $m[2] . '"' . ($external ? ' rel="noopener noreferrer" target="_blank"' : '') . '>' . $m[1] . '</a>';
             },
