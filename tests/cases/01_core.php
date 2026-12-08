@@ -30,7 +30,6 @@ T::ok(App\Services\Builder\DocumentSchema::validate($unsafeBuilderUrl) !== [], '
 $encodedBuilderUrl = $unsafeBuilderUrl;
 $encodedBuilderUrl['nodes'][0]['props']['url'] = '/%5cevil.example';
 T::ok(App\Services\Builder\DocumentSchema::validate($encodedBuilderUrl) !== [], 'visual builder rejects encoded backslash URLs');
-T::lacks(App\Services\Builder\DocumentRenderer::render($unsafeBuilderUrl), 'href="/\\evil.example"', 'public renderer never emits a browser-normalized external link');
 
 [$clean, $errors] = BlockRegistry::sanitize('cta', ['heading' => 'Hi', 'button_label' => 'Go', 'button_url' => 'javascript:alert(1)']);
 T::ok(isset($errors['button_url']), 'block registry rejects javascript: link');
@@ -40,6 +39,7 @@ T::ok(!$errors, 'block registry accepts internal link');
 T::ok(isset($errors['_type']), 'unknown block type rejected');
 
 T::fresh();
+T::lacks(App\Services\Builder\DocumentRenderer::render($unsafeBuilderUrl), 'href="/\\evil.example"', 'public renderer never emits a browser-normalized external link');
 $checkbox = form_field('agree', '<img src=x onerror=alert(1)>', ['type' => 'checkbox']);
 T::lacks($checkbox, '<img', 'checkbox labels escape untrusted HTML');
 T::contains($checkbox, '&lt;img', 'checkbox labels remain readable after escaping');
