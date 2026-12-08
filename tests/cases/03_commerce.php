@@ -2,6 +2,9 @@
 
 use App\Integrations\Payments\DemoGateway;
 use App\Integrations\Payments\DpoGateway;
+use App\Integrations\Payments\PayPalGateway;
+use App\Core\Config;
+use App\Core\Env;
 use App\Services\CartService;
 use App\Services\PaymentService;
 use App\Services\OrderService;
@@ -157,6 +160,50 @@ $missingDpoReference = str_replace('<TransactionRef>payment-public-id</Transacti
 T::eq($dpo->processWebhook([], $missingDpoReference)['valid'], false, 'DPO callbacks without a company reference are rejected');
 T::eq($dpo->processWebhook([], '<API3G><Result>000</API3G>')['valid'], false, 'malformed DPO callback XML is rejected');
 T::eq($dpo->processWebhook([], str_repeat('x', 16385))['valid'], false, 'oversized DPO callback bodies are rejected');
+
+T::group('PayPal production mode and capture state normalization');
+$originalMode = (string) config('payments.paypal.mode', 'sandbox');
+$paypalGateway = new PayPalGateway();
+$baseMethod = new ReflectionMethod($paypalGateway, 'base');
+$baseMethod->setAccessible(true);
+Env::set('PAYPAL_MODE', 'production');
+Config::flush();
+T::eq($baseMethod->invoke($paypalGateway), 'https://api-m.paypal.com', 'documented production mode selects the live PayPal API');
+Env::set('PAYPAL_MODE', 'live');
+Config::flush();
+T::eq($baseMethod->invoke(new PayPalGateway()), 'https://api-m.paypal.com', 'live mode selects the live PayPal API');
+Env::set('PAYPAL_MODE', 'sandbox');
+Config::flush();
+T::eq($baseMethod->invoke(new PayPalGateway()), 'https://api-m.sandbox.paypal.com', 'sandbox mode selects the sandbox PayPal API');
+Env::set('PAYPAL_MODE', 'invalid');
+Config::flush();
+$invalidModeRejected = false;
+try {
+    $baseMethod->invoke(new PayPalGateway());
+} catch (ReflectionException $e) {
+    throw $e;
+} catch (Throwable) {
+    $invalidModeRejected = true;
+}
+T::ok($invalidModeRejected, 'invalid PayPal mode cannot silently route live credentials to sandbox');
+Env::set('PAYPAL_MODE', $originalMode);
+Config::flush();
+$captureMethod = new ReflectionMethod($paypalGateway, 'captureResult');
+$captureMethod->setAccessible(true);
+$completedCapture = ['status' => 'COMPLETED', 'id' => 'CAP-1', 'amount' => ['currency_code' => 'USD', 'value' => '12.34']];
+T::eq($captureMethod->invoke($paypalGateway, ['purchase_units' => [['payments' => ['captures' => [$completedCapture]]]]])['status'], 'successful', 'completed PayPal capture is successful');
+$pendingCapture = $completedCapture;
+$pendingCapture['status'] = 'PENDING';
+T::eq($captureMethod->invoke(new PayPalGateway(), ['purchase_units' => [['payments' => ['captures' => [$pendingCapture]]]]])['status'], 'pending', 'pending PayPal capture is not fulfilled');
+$deniedCapture = $completedCapture;
+$deniedCapture['status'] = 'DENIED';
+T::eq($captureMethod->invoke(new PayPalGateway(), ['purchase_units' => [['payments' => ['captures' => [$deniedCapture]]]]])['status'], 'failed', 'denied PayPal capture is failed rather than left pending');
+$declinedCapture = $completedCapture;
+$declinedCapture['status'] = 'DECLINED';
+T::eq($captureMethod->invoke(new PayPalGateway(), ['purchase_units' => [['payments' => ['captures' => [$declinedCapture]]]]])['status'], 'failed', 'declined PayPal capture is failed rather than left pending');
+$missingCaptureId = $completedCapture;
+unset($missingCaptureId['id']);
+T::eq($captureMethod->invoke(new PayPalGateway(), ['purchase_units' => [['payments' => ['captures' => [$missingCaptureId]]]]])['status'], 'failed', 'capture without a transaction reference is never accepted as paid');
 
 T::group('Commerce: expired enrollment renewal');
 [$c, $uid] = shop();

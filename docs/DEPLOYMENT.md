@@ -11,6 +11,8 @@
    - `MAIL_HOST`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION=tls`, and `MAIL_TIMEOUT=20` (use port 465 with `MAIL_ENCRYPTION=ssl` when required by your provider)
    - Use SMTP credentials for a mailbox on your domain; keep the password only in the server-side `.env`, never in Git. Production defaults to SMTP when `MAIL_DRIVER` is omitted; local/test environments default to the log driver.
    - `DEVELOPER_EMAILS=you@example.com`
+   - PayPal: set `PAYPAL_MODE=sandbox` for testing or `PAYPAL_MODE=live` for production, plus `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and `PAYPAL_WEBHOOK_ID`; configure the webhook URL shown below. The legacy value `PAYPAL_MODE=production` is also accepted as live mode.
+   - DPO: set `DPO_COMPANY_TOKEN`, `DPO_SERVICE_TYPE`, and the currencies enabled for your merchant account; configure the pushPayments callback URL shown below.
    - payment provider credentials
    - Configure DPO Pay pushPayments callback URL as `https://your-domain/payments/webhook/dpo` in the merchant account
    - leave `DEMO_PAYMENTS_ALLOWED` unset or `false`
@@ -36,6 +38,7 @@
 - [ ] Privacy policy and terms reviewed by a qualified person and edited in Pages
 - [ ] Payment provider is in live mode, return URL and webhook URL set in the provider dashboard
   - PayPal webhook: `https://your-domain/payments/webhook/paypal`, set `PAYPAL_WEBHOOK_ID`
+  - Subscribe the PayPal app to `CHECKOUT.ORDER.APPROVED`, `CHECKOUT.PAYMENT-APPROVAL.REVERSED`, `PAYMENT.CAPTURE.PENDING`, `PAYMENT.CAPTURE.COMPLETED`, and `PAYMENT.CAPTURE.DENIED` events.
 - [ ] A test purchase completed end to end with a small real amount, then reimbursed
 - [ ] Backup cron running and a restore tried once (copy a backup over `storage/database/smartstudypro.sqlite`)
 - [ ] Reminder cron running every 15 minutes; verify a test session reminder and weekly learning reminder
