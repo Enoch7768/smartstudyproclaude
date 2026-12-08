@@ -41,21 +41,27 @@ final class LearningService
 
     public function start(int $enrollmentId, int $lessonId): void
     {
-        $now = Clock::nowUtc();
-        db()->run(
-            "INSERT INTO lesson_progress (enrollment_id, lesson_id, status, started_at, updated_at) VALUES (?,?, 'started', ?, ?) ON CONFLICT(enrollment_id, lesson_id) DO UPDATE SET updated_at = excluded.updated_at",
-            [$enrollmentId, $lessonId, $now, $now]
-        );
-        db()->run(
-            'INSERT INTO course_progress (enrollment_id, last_lesson_id, last_accessed_at, updated_at) VALUES (?,?,?,?) ON CONFLICT(enrollment_id) DO UPDATE SET last_lesson_id = excluded.last_lesson_id, last_accessed_at = excluded.last_accessed_at, updated_at = excluded.updated_at',
-            [$enrollmentId, $lessonId, $now, $now]
-        );
+        db()->transaction(function (Database $db) use ($enrollmentId, $lessonId): void {
+            $now = Clock::nowUtc();
+            $enrollment = $db->one("SELECT id, course_id FROM enrollments WHERE id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)", [$enrollmentId, $now]);
+            if (!$enrollment || !$db->value("SELECT 1 FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE l.id = ? AND s.course_id = ? AND l.status = 'published'", [$lessonId, $enrollment['course_id']])) {
+                throw new \RuntimeException('This lesson is not available to the enrollment.');
+            }
+            $db->run(
+                "INSERT INTO lesson_progress (enrollment_id, lesson_id, status, started_at, updated_at) VALUES (?,?, 'started', ?, ?) ON CONFLICT(enrollment_id, lesson_id) DO UPDATE SET updated_at = excluded.updated_at",
+                [$enrollmentId, $lessonId, $now, $now]
+            );
+            $db->run(
+                'INSERT INTO course_progress (enrollment_id, last_lesson_id, last_accessed_at, updated_at) VALUES (?,?,?,?) ON CONFLICT(enrollment_id) DO UPDATE SET last_lesson_id = excluded.last_lesson_id, last_accessed_at = excluded.last_accessed_at, updated_at = excluded.updated_at',
+                [$enrollmentId, $lessonId, $now, $now]
+            );
+        });
     }
 
     public function completeLesson(int $enrollmentId, int $lessonId): array
     {
         return db()->transaction(function (Database $db) use ($enrollmentId, $lessonId) {
-            $enrollment = $db->one('SELECT * FROM enrollments WHERE id = ?', [$enrollmentId]);
+            $enrollment = $db->one("SELECT * FROM enrollments WHERE id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)", [$enrollmentId, Clock::nowUtc()]);
             $valid = $enrollment && $db->value('SELECT 1 FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE l.id = ? AND s.course_id = ?', [$lessonId, $enrollment['course_id']]);
             if (!$valid) {
                 return ['ok' => false];
@@ -148,6 +154,14 @@ final class LearningService
 
     public function toggleBookmark(int $userId, int $lessonId): bool
     {
+        $available = db()->value("SELECT 1 FROM lessons l JOIN course_sections s ON s.id = l.section_id JOIN courses c ON c.id = s.course_id
+            WHERE l.id = ? AND l.status = 'published' AND c.status = 'published'
+              AND (l.is_preview = 1 OR EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = ? AND e.course_id = c.id AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?)))",
+            [$lessonId, $userId, Clock::nowUtc()]
+        );
+        if (!$available) {
+            throw new \RuntimeException('This lesson is not available to bookmark.');
+        }
         $existing = db()->one('SELECT id FROM bookmarks WHERE user_id = ? AND lesson_id = ?', [$userId, $lessonId]);
         if ($existing) {
             db()->run('DELETE FROM bookmarks WHERE id = ?', [$existing['id']]);
