@@ -132,6 +132,7 @@ final class BackupService
             throw new RuntimeException('Backup file inventory does not match its manifest.');
         }
         $this->assertDatabase($root . '/database/smartstudypro.sqlite');
+        $this->assertMediaFiles($root . '/database/smartstudypro.sqlite', $root);
         return ['created_at' => (string) ($manifest['created_at'] ?? ''), 'files' => count($listed), 'bytes' => array_sum(array_column($manifest['files'], 'size'))];
     }
 
