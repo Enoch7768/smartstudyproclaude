@@ -1,11 +1,12 @@
 # SmartStudyPro — Phase 0 Repository Audit
 
-**Audit completed:** 8 December 2026  
+**Audit checkpoint:** 8 December 2026
+**Phase 0 status:** IN PROGRESS — the architecture and critical-path review is updated, but the full file-by-file pass and production-host verification are not complete.  
 **Repository:** `Enoch7768/smartstudyproclaude`  
 **Branch:** `main`  
-**Source baseline:** `6ec292b5d1067646f9de33b44dc3cc5cff649b04`
+**Source baseline:** `4b02e78b14620bff6fd21bd94c5791368ed9eec5`
 
-This report supersedes older audit and verification notes in this file. It records source-level findings and GitHub Actions evidence. It does not claim live production or interactive-browser verification.
+This checkpoint supersedes older inventory and verification notes in this file. It records source-level findings and GitHub Actions evidence. It is not a final Phase 0 sign-off and does not claim live production or interactive-browser verification.
 
 ## 1. Repository inventory
 
@@ -36,7 +37,7 @@ The visual builder includes a same-origin iframe canvas, element selection, drag
 It is not yet Wix/Shopify parity. Remaining gaps include:
 - A deliberate, explicit migration workflow from legacy blocks to visual documents.
 - Richer composition for product and course detail templates.
-- Local browser draft recovery, protected stale-revision handling and explicit JSON export/discard; automatic merging of conflicting document trees remains intentionally unsupported to prevent silent overwrites.
+- Automatic three-way merging of conflicting document trees is not implemented; stale drafts are protected from overwrite and can be exported or discarded.
 - Real browser/device and assistive-technology verification.
 - A complete visual workflow for the whole site, not only CMS pages and predefined storefront sections.
 
@@ -57,6 +58,17 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 | Visual editor had no unsaved-change navigation warning | P1 reliability | Fixed: browser warning added while changes remain unsaved |
 | Visual editor had no durable browser recovery after a tab close or crash | P1 reliability | Fixed: page-specific local drafts persist during edits; same-revision drafts can be restored and stale-revision drafts are locked for export/discard without overwriting the server |
 | New accounts could sign in without proving control of their email address | P1 account integrity | Fixed: registration remains pending until a hashed, expiring email-verification token is confirmed; resend invalidates previous tokens and uses a non-enumerating response |
+| Expired enrollments remained in AI personalization and scheduled reminder context | P1 access consistency | Fixed: AI memory context, learning reminders and live-session reminders now exclude expired enrollments |
+| Repurchasing a course after its enrollment expired reused the expired enrollment row | P1 commerce integrity | Fixed: expired/suspended rows are closed before a fresh enrollment is created; regression-tested |
+| Relative builder and rich-text links could contain backslashes normalized by browsers into external URLs | P1 link safety | Fixed: schema validation and both renderers reject literal and encoded backslashes |
+| Checkbox labels in the shared form helper emitted raw markup | P1 output safety | Fixed: labels are escaped by default; trusted static template markup requires an explicit opt-in |
+| Failed media record persistence could leave an orphaned copied file | P2 storage hygiene | Fixed: copied files and partial records are cleaned up when persistence fails |
+| Password reset token validation and consumption were split across a transaction boundary | P1 account security | Fixed: tokens are revalidated and atomically claimed inside the password update transaction |
+| Failed-login logs retained raw IP addresses | P2 privacy | Fixed: failed-login log context now stores a site-specific hash rather than the raw address |
+| Global system pages could be deleted or renamed through legacy page management | P1 CMS integrity | Fixed: system pages are protected and legacy edit routes return administrators to the visual site editor |
+| Maintenance/key-generation scripts relied only on web-server deny rules | P2 defense in depth | Fixed: shared tool bootstrap and certificate key generation now require CLI execution |
+| Published HTML artifacts ignored the configured private storage path | P1 deployment reliability | Fixed: artifacts now use `STORAGE_PATH`; provisioning and diagnostics check private HTML and public compiled-CSS directories |
+| ZIP/Office uploads have no malware scanner or full archive validation | P1 upload safety | Open: current checks validate extension, MIME and ZIP magic only; no antivirus or archive-entry inspection is performed |
 | Duplicate storefront route registrations | P2 maintainability | Fixed: duplicate GET/POST registrations removed |
 | Static asset helper accepted parent-directory paths and versioned resources lacked an immutable browser cache policy | P1 security/performance | Fixed: traversal is rejected, cache versions resolve only inside `public/assets`, and Apache caches versioned assets for one year when `mod_headers` is enabled |
 | Configurable storage or SQLite database paths could be placed inside the public document root or an unprotected project-root folder | P0 privacy | Fixed: shared private-path validation checks lexical and resolved paths for both storage and SQLite database paths, rejects `public/` including symlink aliases, and permits only the protected `storage/` subtree within the project root; Apache independently denies direct requests to that subtree |
@@ -67,18 +79,24 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 
 Latest successful main-branch CI run:
 
-- Run: [48090600796](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48090600796)
+- Run: [48094825555](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48094825555)
 - Commit: `6ec292b5d1067646f9de33b44dc3cc5cff649b04`
 - Result: **success**
-- Automated PHP suite: **985 passed, 0 failed**
+- Automated PHP suite: **1013 passed, 0 failed**
 - PHP syntax lint: passed
 - JavaScript syntax checks: passed
 - Fresh SQLite migrations/provisioning: passed
 - PHP built-in server HTTP smoke test (`/health`, static CSS, clean-route 404): passed
 
-Regression coverage includes published-page cache behavior, AI enrollment expiry, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding, SQLite recovery after a failed commit, structured log redaction, JSON error response consistency, production error detail suppression, asset traversal protection, immutable static caching rules and private storage and SQLite path enforcement, including rejection of unprotected project-root directories and public symlink aliases, plus Apache deny rules for direct storage access, email-verification token lifecycle and rate-limit isolation.
+Regression coverage includes published-page cache behavior, AI enrollment expiry and privacy context, expired enrollment renewal and reminder filtering, student course/assessment visibility, public video streaming, private video denial, provisioning navigation preservation, preservation of edited legacy pages, CSP-compatible AI memory confirmation, single-pass URL decoding, SQLite recovery after a failed commit, structured log redaction, JSON error response consistency, production error detail suppression, asset traversal protection, immutable static caching rules and private storage and SQLite path enforcement, including rejection of unprotected project-root directories and public symlink aliases, plus Apache deny rules for direct storage access, email-verification token lifecycle, atomic password reset, global system page protection, safe rich-text URLs, media cleanup and rate-limit isolation.
 
-## 6. Verification limits
+## 6. Phase 0 closure status and verification limits
+
+The comprehensive file-by-file review is still open. This checkpoint has reviewed the core runtime, major controllers/services, integrations, middleware, support utilities, critical migrations, representative views/assets, tests and deployment scripts; it has not yet completed an individual review of every tracked file. Remaining audit work includes the rest of the PHP views and CSS assets, all remaining service/controller edge paths, complete migration-to-model reconciliation, backup/restore rehearsal and production exception-path review.
+
+Open operational/privacy gaps include no self-service account export/deletion, no automated provider refunds, no SMTP client, no backup restore automation, and a PHP Sodium requirement for certificate signing. Main branch protection is also still disabled. ZIP/Office malware scanning remains an upload-safety gap.
+
+## 7. Verification limits
 
 This audit used repository source and GitHub Actions. It did not establish:
 - Live PayPal or DPO transactions and callback delivery.
@@ -89,7 +107,7 @@ This audit used repository source and GitHub Actions. It did not establish:
 
 Do not describe the PHP suite as browser, accessibility or production acceptance.
 
-## 7. Phase 1 remaining work
+## 8. Phase 1 remaining work
 
 1. Build a safe, explicit content migration tool with preview, backup and preservation of administrator edits.
 2. Complete visual product and course detail templates and richer storefront composition.
