@@ -54,7 +54,7 @@ Add a CLI command for bounded batches of pending PayPal/DPO payments, with per-r
 
 ### A3. Complete backup and restore
 
-**Implementation status:** Implemented on `phase-a/production-reliability`. The backup script now creates verified backup sets containing a SQLite snapshot, private uploads, private published-page artifacts, a manifest and SHA-256 checksums. A staged restore command verifies and copies the set outside the application directory. The production restore rehearsal, off-site encrypted copy and custom-`DB_PATH` cutover checklist remain deployment gates.
+**Implementation status:** Implemented on `phase-a/production-reliability`. The backup script now creates verified backup sets containing a SQLite snapshot, private uploads, private published-page artifacts, generated builder CSS, a manifest and SHA-256 checksums. A staged restore command verifies and copies the set outside the application directory. The production restore rehearsal, off-site encrypted copy and custom-`DB_PATH` cutover checklist remain deployment gates.
 
 **Acceptance criteria**
 - A backup is rejected if any required component is missing or checksum-invalid.
