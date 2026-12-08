@@ -7,9 +7,30 @@ if ($path === '') {
 if (!preg_match('#^(/|[A-Za-z]:[\\\\/])#', $path)) {
     $path = BASE_PATH . '/' . $path;
 }
+$path = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $path);
 $path = rtrim($path, '/\\');
-if ($path === '') {
+if ($path === '' || preg_match('#^[A-Za-z]:$#', $path)) {
     throw new RuntimeException('STORAGE_PATH must not be a filesystem root.');
+}
+
+$normalize = static function (string $value): string {
+    $value = rtrim(str_replace('\\', '/', $value), '/');
+    return DIRECTORY_SEPARATOR === '\\' ? strtolower($value) : $value;
+};
+$within = static function (string $candidate, string $root): bool {
+    $candidate = rtrim($candidate, '/');
+    $root = rtrim($root, '/');
+    return $candidate === $root || str_starts_with($candidate, $root . '/');
+};
+$baseLexical = $normalize(BASE_PATH);
+$publicLexical = $baseLexical . '/public';
+$storageLexical = $baseLexical . '/storage';
+$pathLexical = $normalize($path);
+if ($within($pathLexical, $publicLexical)) {
+    throw new RuntimeException('STORAGE_PATH must be outside the public web directory.');
+}
+if ($within($pathLexical, $baseLexical) && !$within($pathLexical, $storageLexical)) {
+    throw new RuntimeException('STORAGE_PATH inside the project must use the protected storage directory.');
 }
 
 $publicRoot = realpath(BASE_PATH . '/public');
@@ -29,13 +50,14 @@ if ($resolvedProbe !== false) {
     if ($tail !== '') {
         $resolvedPath .= DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $tail);
     }
-    $publicPrefix = $publicRoot !== false ? rtrim($publicRoot, '/\\') . DIRECTORY_SEPARATOR : null;
-    if ($publicRoot !== false && ($resolvedPath === $publicRoot || str_starts_with($resolvedPath, $publicPrefix))) {
+    $publicPrefix = $publicRoot !== false ? rtrim(str_replace('\\', '/', $publicRoot), '/') . '/' : null;
+    $resolvedLexical = $normalize($resolvedPath);
+    if ($publicRoot !== false && $within($resolvedLexical, $normalize($publicRoot))) {
         throw new RuntimeException('STORAGE_PATH must be outside the public web directory.');
     }
     $protectedStorage = rtrim((string) $baseRoot, '/\\') . DIRECTORY_SEPARATOR . 'storage';
-    $insideProject = $baseRoot !== false && ($resolvedPath === $baseRoot || str_starts_with($resolvedPath, rtrim($baseRoot, '/\\') . DIRECTORY_SEPARATOR));
-    $insideProtectedStorage = $resolvedPath === $protectedStorage || str_starts_with($resolvedPath, $protectedStorage . DIRECTORY_SEPARATOR);
+    $insideProject = $baseRoot !== false && $within($resolvedLexical, $normalize($baseRoot));
+    $insideProtectedStorage = $within($resolvedLexical, $normalize($protectedStorage));
     if ($insideProject && !$insideProtectedStorage) {
         throw new RuntimeException('STORAGE_PATH inside the project must use the protected storage directory.');
     }
