@@ -40,6 +40,7 @@ final class AuthController extends Controller
             };
             $status = $res['reason'] === 'throttled' ? 429 : 302;
             $resp = $this->fail(['email' => $msg], ['email' => $r->post('email')], '/login');
+            $resp->status = $status;
             return $resp;
         }
         (new CartService())->mergeGuestCart(is_string($guestKey) ? $guestKey : null, (int) $res['user']['id']);
