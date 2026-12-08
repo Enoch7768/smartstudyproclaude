@@ -24,7 +24,7 @@ The GitHub Actions workflow runs:
 3. A fresh SQLite migration/provisioning run.
 4. The complete `php tests/run.php` suite.
 
-**Latest successful main-branch run:** [CI run 48082528337](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48082528337), commit `49019a005feb8d3ea968fd81da34ca54d06e791c` (8 December 2026): **950 passed, 0 failed**. PHP lint, JavaScript syntax checks, fresh migrations and the full PHP suite all passed.
+**Latest successful main-branch run:** [CI run 48083065328](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48083065328), commit `4df76ee136107faf863cde3e485089baf68aea84` (8 December 2026): **951 passed, 0 failed**. PHP lint, JavaScript syntax checks, fresh migrations and the full PHP suite all passed.
 
 ## Test scope
 
@@ -37,7 +37,7 @@ The Phase 1 regression case also verifies:
 - Provisioning preserves administrator-managed navigation.
 - Asset URLs reject raw and percent-encoded directory traversal, and cache versions are resolved only for files inside `public/assets`.
 - Apache applies one-year immutable caching and `nosniff` to versioned static assets when `mod_headers` is enabled.
-- Storage configuration rejects paths inside the public web root, including paths through existing directory ancestors.
+- Storage configuration rejects paths inside the public web root and unprotected paths inside the project root, including paths through existing directory ancestors.
 
 Builder cases are PHP-level schema, service, route and editor-shell checks. They do not simulate pointer interactions in a real browser.
 
