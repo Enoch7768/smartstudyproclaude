@@ -1,6 +1,6 @@
 <?php
 
-$path = App\\Core\\PrivatePath::resolve((string) env('STORAGE_PATH', 'storage'), 'STORAGE_PATH');
+$path = \\App\\Core\\PrivatePath::resolve((string) env('STORAGE_PATH', 'storage'), 'STORAGE_PATH');
 
 return [
     'path' => $path,
