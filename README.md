@@ -12,6 +12,7 @@ Students take courses (in the app, live online, in person or hybrid), sit assess
 | Administrator | Courses, lessons, assessments, products and stock, orders and shipments, payments, reimbursements, sessions and attendance, students, page builder with drafts, publishing and revisions, media library, reports with CSV export, settings |
 | Developer | Diagnostics page (health checks, redacted logs, support references), restricted by email allow-list |
 | Payments | Demo gateway (development only), PayPal (REST v2) and DPO Pay, with server-side verification, idempotent processing and amount/currency checks |
+| Authentication | Email verification and optional Google OpenID Connect sign-in (requires private OAuth credentials) |
 
 ## Requirements
 
@@ -50,7 +51,7 @@ On XAMPP, point a virtual host (or the document root) at the `public/` folder, o
 | `APP_CURRENCY` | Default currency, e.g. `UGX` |
 | `DB_PATH`, `STORAGE_PATH` | SQLite file and the private storage folder (uploads, logs, sessions, mail outbox) |
 | `ADMIN_EMAIL`, `DEVELOPER_EMAILS` | `DEVELOPER_EMAILS` is a comma list of accounts allowed to open `/admin/diagnostics` |
-| `MAIL_DRIVER` | `log` writes emails to `storage/mail` (development). `mail` uses PHP `mail()` |
+| `MAIL_DRIVER` | `smtp` uses the native SMTP transport; `log` writes to `storage/mail` (local development/tests); `mail` uses PHP `mail()` |
 | `PAYPAL_*`, `DPO_*` | Provider credentials. A provider appears at checkout only if configured and it supports the order currency |
 | `GROQ_API_KEY`, `GROQ_MODEL` | Enables the AI companion. Check the model name against Groq's current list |
 | `AI_DAILY_TOKEN_LIMIT`, `AI_REQUESTS_PER_MINUTE` | Per-student limits (the daily limit can also be changed in Settings) |
