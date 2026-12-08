@@ -143,7 +143,7 @@ final class SupportController extends Controller
         } catch (RuntimeException) {
             $this->notFound();
         }
-        AuditService::admin('support.attachment_download', 'support_request', null, null, ['attachment_id' => (int) $attachmentId]);
+        AuditService::admin('support.attachment_download', 'support_request', (int) $media['support_request_id'], null, ['attachment_id' => (int) $attachmentId]);
         return Response::file($path, $media['original_name'], $media['mime_type'], false, $r);
     }
 }
