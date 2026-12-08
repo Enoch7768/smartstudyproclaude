@@ -4,7 +4,7 @@
 **Phase 0 status:** IN PROGRESS — the architecture and critical-path review is updated, but the full file-by-file pass and production-host verification are not complete.  
 **Repository:** `Enoch7768/smartstudyproclaude`  
 **Branch:** `main`  
-**Source baseline:** `a2a1c65dbe6e3899fad42f839db6eaa44f43806c`
+**Source baseline:** `a45a116f0e407208e1466e1460fc34f06a23e80c`
 
 This checkpoint supersedes older inventory and verification notes in this file. It records source-level findings and GitHub Actions evidence. It is not a final Phase 0 sign-off and does not claim live production or interactive-browser verification.
 
@@ -69,6 +69,8 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 | Failed-login logs retained raw IP addresses | P2 privacy | Fixed: failed-login log context now stores a site-specific hash rather than the raw address |
 | Global system pages could be deleted or renamed through legacy page management | P1 CMS integrity | Fixed: system pages are protected and legacy edit routes return administrators to the visual site editor |
 | Maintenance/key-generation scripts relied only on web-server deny rules | P2 defense in depth | Fixed: shared tool bootstrap and certificate key generation now require CLI execution |
+| Migration backup failures could be silently ignored and backups had weak permission guarantees | P1 data protection | Fixed: migrations stop if a private, non-empty pre-migration backup cannot be created; backup files require mode 0600 |
+| Scheduled maintenance did not prune rate-limit and expired authentication-token rows | P2 data hygiene | Fixed: the scheduled reminder task now prunes old rate-limit keys and used/expired password-reset and email-verification tokens |
 | Published HTML artifacts ignored the configured private storage path | P1 deployment reliability | Fixed: artifacts now use `STORAGE_PATH`; provisioning and diagnostics check private HTML and public compiled-CSS directories |
 | ZIP/Office uploads have no malware scanner or full archive validation | P1 upload safety | Open: current checks validate extension, MIME and ZIP magic only; no antivirus or archive-entry inspection is performed |
 | Duplicate storefront route registrations | P2 maintainability | Fixed: duplicate GET/POST registrations removed |
@@ -81,10 +83,10 @@ The old CMS browser-acceptance workflow remains retired. PHP-level checks are no
 
 Latest successful main-branch CI run:
 
-- Run: [48096903867](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48096903867)
+- Run: [48097753623](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48097753623)
 - Commit: `6ec292b5d1067646f9de33b44dc3cc5cff649b04`
 - Result: **success**
-- Automated PHP suite: **1023 passed, 0 failed**
+- Automated PHP suite: **1025 passed, 0 failed**
 - PHP syntax lint: passed
 - JavaScript syntax checks: passed
 - Fresh SQLite migrations/provisioning: passed
