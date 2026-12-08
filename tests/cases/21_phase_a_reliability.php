@@ -182,6 +182,13 @@ T::eq(file_get_contents($restoreTarget . '/published-pages/page-fragment.html'),
 $restoredPdo = new PDO('sqlite:' . $restoreTarget . '/database/smartstudypro.sqlite');
 T::eq((string) $restoredPdo->query('PRAGMA integrity_check')->fetchColumn(), 'ok', 'restored SQLite database passes integrity_check');
 T::eq((int) $restoredPdo->query('SELECT COUNT(*) FROM media_files')->fetchColumn(), 1, 'restored database retains media metadata');
+$unsafeTargetRejected = false;
+try {
+    $backupService->restore($created['path'], BASE_PATH . '/storage/restore-must-not-touch-live');
+} catch (RuntimeException $e) {
+    $unsafeTargetRejected = str_contains($e->getMessage(), 'outside the application directory');
+}
+T::ok($unsafeTargetRejected, 'restore refuses to overwrite or stage inside the live application directory');
 $tampered = $created['path'] . '/' . $media['storage_path'];
 file_put_contents($tampered, 'tampered');
 $checksumRejected = false;
@@ -191,10 +198,3 @@ try {
     $checksumRejected = str_contains($e->getMessage(), 'checksum or size mismatch');
 }
 T::ok($checksumRejected, 'backup verification rejects a changed uploaded file');
-$unsafeTargetRejected = false;
-try {
-    $backupService->restore($created['path'], BASE_PATH . '/storage/restore-must-not-touch-live');
-} catch (RuntimeException $e) {
-    $unsafeTargetRejected = str_contains($e->getMessage(), 'outside the application directory');
-}
-T::ok($unsafeTargetRejected, 'restore refuses to overwrite or stage inside the live application directory');
