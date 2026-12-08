@@ -74,14 +74,19 @@ final class Migrator
         if ($this->backupDir === null || !is_file($path) || filesize($path) === 0 || $this->applied() === []) {
             return;
         }
-        if (!is_dir($this->backupDir)) {
-            mkdir($this->backupDir, 0750, true);
+        if (!is_dir($this->backupDir) && !mkdir($this->backupDir, 0750, true) && !is_dir($this->backupDir)) {
+            throw new RuntimeException('Unable to create the pre-migration backup directory.');
         }
-        $target = rtrim($this->backupDir, '/') . '/pre-migrate-' . gmdate('Ymd-His') . '.sqlite';
+        $target = rtrim($this->backupDir, '/\\') . '/pre-migrate-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.sqlite';
         try {
             $this->db->pdo()->exec("VACUUM INTO '" . str_replace("'", "''", $target) . "'");
-        } catch (Throwable) {
-            copy($path, $target);
+        } catch (Throwable $e) {
+            throw new RuntimeException('Unable to create a pre-migration database backup.', 0, $e);
         }
+        if (!is_file($target) || (int) filesize($target) < 1) {
+            @unlink($target);
+            throw new RuntimeException('The pre-migration database backup is incomplete.');
+        }
+        @chmod($target, 0600);
     }
 }
