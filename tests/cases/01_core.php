@@ -34,6 +34,9 @@ T::ok(!$errors, 'block registry accepts internal link');
 T::ok(isset($errors['_type']), 'unknown block type rejected');
 
 T::fresh();
+$checkbox = form_field('agree', '<img src=x onerror=alert(1)>', ['type' => 'checkbox']);
+T::lacks($checkbox, '<img', 'checkbox labels escape untrusted HTML');
+T::contains($checkbox, '&lt;img', 'checkbox labels remain readable after escaping');
 $c = new Client();
 T::eq($c->get('/')->status, 200, 'home page renders');
 T::contains($c->body(), 'Build understanding. Put ideas into action.', 'home page content comes from CMS seed');
