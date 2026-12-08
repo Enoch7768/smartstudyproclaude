@@ -84,3 +84,23 @@ The current head `2fdb42d` is CI-green: **898 passed, 0 failed**; PHP lint, all 
 Implemented follow-up work includes canonical visual-page editing/publishing and revision restoration, global theme integration, dynamic menu/form/catalogue builder elements, assessment history protection, live-session registration/expiry checks, POST-only notification reads, Sodium-safe certificate verification, strict numeric money validation, historical media-reference protection, published course/product sitemap entries, hardened PHP development routing and atomic AI usage reservations.
 
 The CMS browser-acceptance workflow remains intentionally retired. The visual builder's PHP schema/service/API checks remain; manual browser, responsive, keyboard, screen-reader and production-provider checks are still required. Global header/footer now have visual editing surfaces; course/product template composition and live browser verification remain incomplete, so CMS parity remains **Partial**, not complete.
+
+---
+
+## 2026-12-08 Phase 1 verification update
+
+This update supersedes the older verification counts and baseline commit recorded in earlier sections.
+
+- Current verified main commit at this checkpoint: `227203a0c4c4a400d7fc4a4944a51d1cd7bc9c39`.
+- CI run: [48068271344](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48068271344).
+- Result: **922 passed, 0 failed**; PHP lint, JavaScript syntax checks and fresh SQLite migrations passed.
+
+Phase 1 fixes included:
+- Visitor-dependent builder header actions, footer settings and copyright output no longer use shared static published-page artifacts.
+- Public video media can be streamed with byte-range support; private media remains inaccessible through the public route.
+- AI lesson retrieval and selected-course context enforce enrollment expiry.
+- Expired enrollments are hidden from student course and assessment listings.
+- Provisioning no longer replaces the administrator's entire main navigation based on a single legacy label.
+- The visual editor warns before navigation with unsaved changes.
+
+These are source-level fixes with automated regression coverage. They do not establish real browser acceptance, accessibility conformance, live-provider operation or production deployment readiness. The retired CMS browser-acceptance suite remains retired.
