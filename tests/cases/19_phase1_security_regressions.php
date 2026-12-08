@@ -44,6 +44,35 @@ $customNavigation = [
 \Database\Seeds\BaseSeeder::run();
 T::eq(\App\Services\SettingsService::get('nav_main'), $customNavigation, 're-running provisioning preserves the complete administrator-managed navigation');
 
+T::group('Phase 1 data preservation: provisioning leaves edited pages untouched');
+T::fresh();
+$pageService = new \App\Services\PageService();
+$aboutId = (int) db()->value("SELECT id FROM pages WHERE slug = 'about'");
+$aboutBlocks = $pageService->draftForRender($aboutId);
+$aboutContent = $aboutBlocks[0]['content'];
+$aboutContent['body'] = 'Administrator-authored About content must survive provisioning.';
+$pageService->updateBlock($aboutId, (int) $aboutBlocks[0]['id'], $aboutContent);
+$pageService->publish($aboutId, null);
+\Database\Seeds\BaseSeeder::run();
+$aboutAfter = $pageService->draftForRender($aboutId);
+T::contains($aboutAfter[0]['content']['body'], 'Administrator-authored', 'provisioning preserves edited About page content');
+$aboutPublished = $pageService->publishedContent($pageService->find($aboutId));
+T::contains($aboutPublished['blocks'][0]['content']['body'], 'Administrator-authored', 'provisioning does not silently republish an old About page snapshot');
+
+T::fresh();
+$pageService = new \App\Services\PageService();
+$homeId = (int) db()->value("SELECT id FROM pages WHERE page_type = 'home'");
+$homeBlocks = $pageService->draftForRender($homeId);
+$homeContent = $homeBlocks[0]['content'];
+$homeContent['subheading'] = 'Administrator-authored homepage copy must survive provisioning.';
+$pageService->updateBlock($homeId, (int) $homeBlocks[0]['id'], $homeContent);
+$pageService->publish($homeId, null);
+\Database\Seeds\BaseSeeder::run();
+$homeAfter = $pageService->draftForRender($homeId);
+T::contains($homeAfter[0]['content']['subheading'], 'Administrator-authored', 'provisioning preserves edited homepage copy');
+$homePublished = $pageService->publishedContent($pageService->find($homeId));
+T::contains($homePublished['blocks'][0]['content']['subheading'], 'Administrator-authored', 'provisioning does not silently republish the homepage');
+
 T::group('Phase 1 security regressions: expired course access in AI retrieval');
 T::fresh();
 $userId = make_user('phase1-ai@example.com');
