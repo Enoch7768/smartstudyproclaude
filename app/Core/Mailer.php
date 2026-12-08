@@ -86,10 +86,9 @@ final class Mailer
                 'To: <' . $to . '>',
                 'Subject: =?UTF-8?B?' . base64_encode($subject) . '?=',
                 'MIME-Version: 1.0',
-                'Content-Type: text/plain; charset=UTF-8',
-                'Content-Transfer-Encoding: 8bit',
+                'Content-Type: multipart/alternative; boundary="ssp_' . ($boundary = bin2hex(random_bytes(12))) . '"',
             ];
-            $message = implode("\r\n", $headers) . "\r\n\r\n" . str_replace(["\r\n", "\r"], "\n", $body);
+            $message = implode("\r\n", $headers) . "\r\n\r\n" . $this->mimeBody($body, $html, "ssp_" . $boundary);
             $message = preg_replace('/^\./m', '..', $message) ?? $message;
             $this->write($socket, str_replace("\n", "\r\n", $message) . "\r\n.\r\n");
             $this->expect($socket, [250]);
@@ -98,6 +97,14 @@ final class Mailer
         } finally {
             fclose($socket);
         }
+    }
+
+    private function mimeBody(string $text, string $html, string $boundary): string
+    {
+        return '--' . $boundary . "\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"
+            . str_replace(["\r\n", "\r"], "\n", $text) . "\r\n--" . $boundary
+            . "\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+            . chunk_split(base64_encode($html)) . '--' . $boundary . "--\r\n";
     }
 
     private function command($socket, string $command, array $expected): string
