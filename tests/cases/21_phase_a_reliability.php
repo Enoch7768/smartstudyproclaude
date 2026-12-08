@@ -170,7 +170,8 @@ file_put_contents($sourceFile, 'Private course handout for backup verification.'
 $media = (new MediaService())->storeFromPath($sourceFile, 'course-note.txt', 'private', null);
 $publishedDir = config('storage.path') . '/published-pages';
 $publicPublishedDir = BASE_PATH . '/public/assets/published-pages';
-if (!is_dir($publicPublishedDir)) {
+$publicPublishedDirCreated = !is_dir($publicPublishedDir);
+if ($publicPublishedDirCreated) {
     mkdir($publicPublishedDir, 0750, true);
 }
 $publicCssName = 'phase-a-backup-test-' . bin2hex(random_bytes(4)) . '.css';
@@ -193,6 +194,9 @@ T::eq(file_get_contents($restoreTarget . '/' . $media['storage_path']), 'Private
 T::eq(file_get_contents($restoreTarget . '/published-pages/page-fragment.html'), '<main>Published page snapshot</main>', 'private published-page artifact is restored');
 T::eq(file_get_contents($restoreTarget . '/public-assets/published-pages/' . $publicCssName), '.phase-a-test{display:block}', 'published builder CSS is restored with the backup set');
 unlink($publicCssPath);
+if ($publicPublishedDirCreated && count(scandir($publicPublishedDir)) === 2) {
+    rmdir($publicPublishedDir);
+}
 $restoredPdo = new PDO('sqlite:' . $restoreTarget . '/database/smartstudypro.sqlite');
 T::eq((string) $restoredPdo->query('PRAGMA integrity_check')->fetchColumn(), 'ok', 'restored SQLite database passes integrity_check');
 T::eq((int) $restoredPdo->query('SELECT COUNT(*) FROM media_files')->fetchColumn(), 1, 'restored database retains media metadata');
