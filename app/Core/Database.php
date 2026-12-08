@@ -108,12 +108,12 @@ final class Database
         $this->depth++;
         try {
             $result = $callback($this);
-            $this->depth--;
-            if ($this->depth === 0) {
+            if ($this->depth === 1) {
                 $this->pdo->exec('COMMIT');
             } else {
                 $this->pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
             }
+            $this->depth--;
             return $result;
         } catch (Throwable $e) {
             $this->depth--;
