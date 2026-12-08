@@ -25,7 +25,7 @@ The GitHub Actions workflow runs:
 4. An HTTP smoke test against PHP's built-in server for `/health`, database-backed `/about` and `/courses` pages, a static CSS asset and a clean-route 404.
 5. The complete `php tests/run.php` suite.
 
-**Latest successful main-branch run:** [CI run 48085700236](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48085700236), commit `ce9d555c653cbdecf58cabc7fb98797c299fdf52` (8 December 2026): **963 passed, 0 failed**. PHP lint, JavaScript syntax checks, fresh migrations and the full PHP suite all passed.
+**Latest successful main-branch run:** [CI run 48086269532](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48086269532), commit `888aade1a1a1af689eec4fded8ca34bf36b23309` (8 December 2026): **968 passed, 0 failed**. PHP lint, JavaScript syntax checks, fresh migrations and the full PHP suite all passed.
 
 ## Test scope
 
