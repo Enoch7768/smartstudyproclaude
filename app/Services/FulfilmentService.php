@@ -21,6 +21,9 @@ final class FulfilmentService
         foreach ($db->all('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', [$order['id']]) as $item) {
             if ($item['item_type'] === 'course') {
                 $this->enrol($db, (int) $order['user_id'], (int) $item['item_id'], (int) $item['id'], $item['item_name_snapshot']);
+            } elseif ($item['item_kind_snapshot'] === 'support:service') {
+                (new SupportDeskService())->markQuotePaid($db, (int) $item['item_id']);
+                $this->notes->notify((int) $order['user_id'], 'support', 'Your academic support work is underway', 'Payment is confirmed. The SmartStudyPro team can now begin work on your request.', '/dashboard/support');
             } elseif ($item['item_kind_snapshot'] === 'product:digital') {
                 $db->run(
                     'INSERT OR IGNORE INTO digital_entitlements (user_id, product_id, order_item_id, access_type, status, granted_at) VALUES (?,?,?,?,?,?)',
