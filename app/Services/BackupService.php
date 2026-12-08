@@ -111,6 +111,9 @@ final class BackupService
         }
         $listed = [];
         foreach ($manifest['files'] as $entry) {
+            if (!is_array($entry)) {
+                throw new RuntimeException('Backup manifest contains an invalid file entry.');
+            }
             $relative = (string) ($entry['path'] ?? '');
             if (!$this->safeRelativePath($relative) || isset($listed[$relative])) {
                 throw new RuntimeException('Backup manifest contains an invalid or duplicate path.');
