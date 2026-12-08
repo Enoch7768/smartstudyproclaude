@@ -69,7 +69,7 @@ function asset(string $path): string
 {
     $path = str_replace('\\', '/', ltrim($path, '/'));
     $decoded = rawurldecode($path);
-    if ($path === '' || str_contains($decoded, "\\0") || preg_match('#(^|/)\\.{1,2}(/|$)|[\\x00-\\x1F\\x7F]#', $decoded)) {
+    if ($path === '' || str_contains($decoded, chr(0)) || preg_match('#(^|/)\\.{1,2}(/|$)|[\\x00-\\x1F\\x7F]#', $decoded)) {
         throw new InvalidArgumentException('Asset paths must stay inside the public assets directory.');
     }
     $root = realpath(BASE_PATH . '/public/assets');
