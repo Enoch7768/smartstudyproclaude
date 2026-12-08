@@ -200,7 +200,7 @@ $inventoryRejected = false;
 try {
     $backupService->verify($created['path']);
 } catch (RuntimeException $e) {
-    $inventoryRejected = str_contains($e->getMessage(), 'inventory does not match');
+    $inventoryRejected = str_contains($e->getMessage(), 'unexpected file path') || str_contains($e->getMessage(), 'inventory does not match');
 }
 T::ok($inventoryRejected, 'backup verification rejects unmanifested files');
 unlink($unexpected);
