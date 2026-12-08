@@ -1,6 +1,7 @@
 # Phase A — Production Reliability Implementation
 
-**Branch:** `phase-a/production-reliability`  
+**Merged into:** `main` via [PR #16](https://github.com/Enoch7768/smartstudyproclaude/pull/16)  
+**Merge commit:** `9f66bcedb1f6992edc30d36e88ee6fed916de7bf`  
 **Base:** `eaf2fa8c6bd87d47914f2a98b21589693bfb3327`  
 **Status:** Implementation complete; production verification gates remain
 
@@ -52,7 +53,7 @@ A production restore rehearsal and encrypted off-site copy are still operational
 
 ## Verification still required
 
-- Latest branch-head CI: [run 48178140496](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48178140496) — 1,122 assertions passed, 0 failed; PHP/JavaScript lint, 30 migrations and HTTP smoke checks passed.
+- Post-merge main CI: [run 48178597658](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48178597658) — 1,122 assertions passed, 0 failed; PHP/JavaScript lint, 30 migrations and HTTP smoke checks passed.
 - Configure cron on the target host for `send-outbox.php` and `reconcile-payments.php`.
 - Verify actual SMTP delivery and retry behavior with a controlled test mailbox.
 - Verify PayPal and DPO sandbox payment reconciliation and webhook races.
