@@ -53,8 +53,13 @@ final class AiController extends Controller
                 str_contains($message, 'not switched on'), str_contains($message, 'could not answer') => 503,
                 str_contains($message, 'asking quickly'), str_contains($message, 'usage limit') => 429,
                 str_contains($message, 'Conversation not found') => 404,
-                default => 422,
+                str_starts_with($message, 'Type a question') || str_starts_with($message, 'Please keep your question') => 422,
+                default => 500,
             };
+            if ($status === 500) {
+                \App\Core\Logger::warning('ai.controller', 'Unexpected AI request failure', ['exception' => get_class($e)]);
+                $message = 'The AI companion encountered an internal error. Please try again.';
+            }
             return $this->json(['success' => false, 'error' => ['message' => $message]], $status);
         }
         return $this->json(['success' => true] + $res);
