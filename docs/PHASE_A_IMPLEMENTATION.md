@@ -36,7 +36,18 @@ Implemented:
 
 ## A3 — Complete backup and restore
 
-Not started. The existing database-only backup behavior remains unchanged until a coordinated database-plus-upload snapshot and restore workflow is designed and tested.
+Implemented:
+- `BackupService` creates a private backup-set directory using SQLite `VACUUM INTO` plus copies of `storage/uploads` and `storage/published-pages`.
+- Manifest records every file's relative path, size and SHA-256 checksum.
+- SQLite integrity and foreign-key checks run before a set is accepted.
+- Every `media_files.storage_path` referenced by the database snapshot must exist in the copied uploads tree; a mismatch aborts the backup.
+- Backup source symlinks, unsafe paths, non-regular files and files changing during copy are rejected.
+- Backup directories/files receive restrictive permissions; retention prunes only completed backup-set directories.
+- `php tools/backup.php --verify=/path/to/set` verifies inventory, checksums and SQLite integrity.
+- `php tools/restore.php --source=/path/to/set --target=/path/outside/application` stages a verified copy without touching live storage or the live database.
+- Regression tests cover database integrity, media consistency, uploaded files, private published-page artifacts, checksum tampering and refusal to restore inside the application directory.
+
+A production restore rehearsal and encrypted off-site copy are still operational release gates.
 
 ## Verification still required
 
