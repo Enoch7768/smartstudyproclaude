@@ -157,3 +157,14 @@ $missingDpoReference = str_replace('<TransactionRef>payment-public-id</Transacti
 T::eq($dpo->processWebhook([], $missingDpoReference)['valid'], false, 'DPO callbacks without a company reference are rejected');
 T::eq($dpo->processWebhook([], '<API3G><Result>000</API3G>')['valid'], false, 'malformed DPO callback XML is rejected');
 T::eq($dpo->processWebhook([], str_repeat('x', 16385))['valid'], false, 'oversized DPO callback bodies are rejected');
+
+T::group('Commerce: expired enrollment renewal');
+[$c, $uid] = shop();
+$renewalCourse = make_course('Renewal Course', 'app', 0);
+$oldEnrollment = (new App\Services\FulfilmentService())->enrol(db(), $uid, $renewalCourse, null, 'Renewal Course');
+db()->update('enrollments', ['expires_at' => App\Support\Clock::plusMinutes(-1)], 'id = ?', [$oldEnrollment]);
+$newEnrollment = (new App\Services\FulfilmentService())->enrol(db(), $uid, $renewalCourse, null, 'Renewal Course');
+T::ok($newEnrollment !== $oldEnrollment, 'a repurchase creates a fresh enrollment after the previous access expires');
+T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$oldEnrollment]), 'expired', 'the expired enrollment is closed before renewal');
+T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$newEnrollment]), 'active', 'the renewed enrollment grants active access');
+T::eq((int) (new App\Services\CourseService())->activeEnrollment($uid, $renewalCourse)['id'], $newEnrollment, 'the new enrollment is the one used for course access');
