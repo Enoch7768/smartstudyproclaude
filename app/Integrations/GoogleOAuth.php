@@ -14,7 +14,7 @@ final class GoogleOAuth
             && trim((string) config('integrations.google.client_secret')) !== '';
     }
 
-    public function authorizationUrl(string $state, string $nonce): string
+    public function authorizationUrl(string $state, string $nonce, string $codeChallenge): string
     {
         if (!$this->configured()) {
             throw new RuntimeException('Google sign-in is not configured.');
@@ -26,13 +26,15 @@ final class GoogleOAuth
             'scope' => 'openid email profile',
             'state' => $state,
             'nonce' => $nonce,
+            'code_challenge' => $codeChallenge,
+            'code_challenge_method' => 'S256',
             'prompt' => 'select_account',
         ], '', '&', PHP_QUERY_RFC3986);
     }
 
-    public function exchange(string $code, string $expectedNonce): array
+    public function exchange(string $code, string $expectedNonce, string $codeVerifier): array
     {
-        if (!$this->configured() || $code === '' || strlen($code) > 4096) {
+        if (!$this->configured() || $code === '' || strlen($code) > 4096 || !preg_match('/^[A-Za-z0-9._~-]{43,128}$/', $codeVerifier)) {
             throw new RuntimeException('Google sign-in could not be completed.');
         }
         $response = HttpClient::request(
@@ -45,6 +47,7 @@ final class GoogleOAuth
                 'client_secret' => config('integrations.google.client_secret'),
                 'redirect_uri' => abs_url('/auth/google/callback'),
                 'grant_type' => 'authorization_code',
+                'code_verifier' => $codeVerifier,
             ], '', '&', PHP_QUERY_RFC3986),
             15
         );
