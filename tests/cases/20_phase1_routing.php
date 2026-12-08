@@ -84,6 +84,15 @@ try {
     $publicStorageRejected = true;
 }
 T::ok($publicStorageRejected, 'storage configuration rejects a directory inside the public web root');
+Env::set('STORAGE_PATH', BASE_PATH . '/private-storage');
+Config::flush();
+$projectStorageRejected = false;
+try {
+    config('storage.path');
+} catch (RuntimeException) {
+    $projectStorageRejected = true;
+}
+T::ok($projectStorageRejected, 'storage configuration rejects unprotected directories inside the project root');
 Env::set('STORAGE_PATH', (string) $previousStoragePath);
 Config::flush();
 T::ok(!str_starts_with((string) config('storage.path'), realpath(BASE_PATH . '/public') . DIRECTORY_SEPARATOR), 'the configured storage directory resolves outside the public web root');
