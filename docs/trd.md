@@ -1196,7 +1196,7 @@ STORAGE_PATH=/home/account/private/smartstudypro-storage
 
 GROQ_API_KEY=
 
-PAYPAL_MODE=production
+PAYPAL_MODE=live
 PAYPAL_CLIENT_ID=
 PAYPAL_CLIENT_SECRET=
 
