@@ -66,7 +66,7 @@ const makeField=(field,value,handler)=>{const wrap=document.createElement('label
  if(field.type==='textarea'){input=document.createElement('textarea');input.rows=3}
  else if(field.type==='select'){input=document.createElement('select');field.options.forEach(([key,label])=>{const o=document.createElement('option');o.value=key;o.textContent=label;input.append(o)})}
  else{input=document.createElement('input');input.type=field.type==='number'?'number':field.type==='range'?'range':'text';if(field.min!==undefined)input.min=field.min;if(field.max!==undefined)input.max=field.max;if(field.step!==undefined)input.step=field.step}
- input.value=value??'';input.addEventListener(field.type==='select'?'change':'input',()=>handler(input.value));wrap.append(input);return wrap;
+ input.value=value??(field.key==='aspectRatio'?'auto':'');input.addEventListener(field.type==='select'?'change':'input',()=>handler(input.value));wrap.append(input);return wrap;
 };
 const currentStyle=n=>n.style?.[breakpoint]||{};
 const setVisualStyle=(key,value,label)=>change(label||'Change design',state=>{const target=find(state.nodes,selected);if(!target)return;target.style=target.style||{};target.style[breakpoint]=target.style[breakpoint]||{};if(value===null||value==='')delete target.style[breakpoint][key];else target.style[breakpoint][key]=value},'design:'+selected+':'+breakpoint+':'+key);
@@ -137,7 +137,7 @@ const defaults=type=>{const n={id:makeId(),type,props:{},style:{desktop:{},table
  if(type==='heading'){n.props={text:'Your heading',level:2};n.style.desktop={fontSize:36,fontWeight:700,lineHeight:1.15,color:'var(--ssp-builder-color-text,#20212A)'}}
  if(type==='text'){n.props={text:'Write something meaningful for your visitors.',tag:'p'};n.style.desktop={fontSize:16,lineHeight:1.7,color:'var(--ssp-builder-color-muted,#454652)'}}
  if(type==='button'){n.props={text:'Explore more',url:'/',variant:'primary'};n.style.desktop={display:'inline-block',padding:'12px 20px',backgroundColor:'var(--ssp-builder-color-brand,#0C086B)',color:'#FFFFFF',borderRadius:3}}
- if(type==='image')n.props={alt:'Describe this image',fit:'cover',position:'center'};
+ if(type==='image')n.props={alt:'Describe this image',fit:'cover',position:'center',aspectRatio:'auto'};
  if(type==='gallery')n.props={items:[],columns:3,gap:12};
  if(type==='video')n.props={title:'Video'};
  if(type==='nav')n.props={menuId:'nav_main',orientation:'horizontal',label:'Main navigation',primary:false};
