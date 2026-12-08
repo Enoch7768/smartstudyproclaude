@@ -54,6 +54,6 @@ T::lacks((string) db()->value("SELECT message FROM notifications WHERE user_id =
 $secondRun = $reminders->dispatch();
 T::eq($secondRun, ['session_24h' => 0, 'session_1h' => 0, 'learning' => 0], 'repeated scheduler runs do not send duplicate reminders');
 T::eq((int) db()->value('SELECT COUNT(*) FROM notification_reminder_dispatches WHERE user_id = ?', [$studentId]), 3, 'dispatch records make every reminder idempotent');
-T::eq((int) db()->value('SELECT COUNT(*) FROM notifications WHERE user_id = ?', [$expiredStudentId]), 0, 'expired enrollments receive no learning or live-session reminders');
+T::eq((int) db()->value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type IN ('session','learning')", [$expiredStudentId]), 0, 'expired enrollments receive no learning or live-session reminders');
 T::eq((int) db()->value('SELECT COUNT(*) FROM notification_reminder_dispatches WHERE user_id = ?', [$expiredStudentId]), 0, 'expired enrollments do not consume reminder dispatch records');
 Clock::$fixed = null;
