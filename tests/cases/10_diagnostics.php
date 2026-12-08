@@ -19,6 +19,7 @@ $dev->login('dev@example.com');
 $dev->get('/admin/diagnostics');
 T::contains($dev->body(), 'Slow and failed requests', 'developer diagnostics displays request summaries');
 T::contains($dev->body(), 'Published page CSS output', 'diagnostics checks the public generated CSS directory');
+T::contains($dev->body(), 'Storage: published-pages', 'diagnostics checks the private published HTML directory');
 T::contains($dev->body(), '/{slug}', 'developer can inspect the safe route template');
 T::lacks($dev->body(), 'private-query-value', 'diagnostics does not expose query values');
 $export = $dev->get('/admin/diagnostics/export');
