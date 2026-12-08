@@ -36,6 +36,7 @@ final class AuthController extends Controller
             $msg = match ($res['reason']) {
                 'throttled' => 'Too many sign-in attempts. Try again in ' . max(1, (int) ceil(($res['retry_after'] ?? 60) / 60)) . ' minutes.',
                 'inactive' => 'This account is not active. Please contact support.',
+                'unverified' => 'Please verify your email address before signing in. Check your inbox or request a new link.',
                 default => 'The email or password is incorrect.',
             };
             $status = $res['reason'] === 'throttled' ? 429 : 302;
@@ -85,18 +86,39 @@ final class AuthController extends Controller
         if ($errors) {
             return $this->fail($errors, $r->post, '/register');
         }
-        $guestKey = session()->get('cart_key');
         $d = $v->data();
         $id = auth()->register($d);
-        $user = db()->one('SELECT * FROM users WHERE id = ?', [$id]);
-        auth()->login($user);
-        (new CartService())->mergeGuestCart(is_string($guestKey) ? $guestKey : null, $id);
-        (new NotificationService())->notify($id, 'account', 'Welcome to ' . config('app.name'), 'Your account is ready. Browse courses to start learning.', '/courses');
         AuditService::activity('auth.register', 'user', $id, [], $id);
-        flash('success', 'Welcome! Your account is ready.');
-        $intended = session()->get('intended');
-        session()->forget('intended');
-        return $this->redirect(safe_next(is_string($intended) ? $intended : '/dashboard'));
+        session()->flash('old', ['email' => $d['email']]);
+        flash('success', 'Your account has been created. Check your email for a verification link before signing in.');
+        return $this->redirect('/verify-email');
+    }
+
+    public function showVerify(Request $r): Response
+    {
+        page_title('Verify your email');
+        return $this->view('auth/verify-email', [], 'auth');
+    }
+
+    public function verify(Request $r, string $token): Response
+    {
+        if (!auth()->verifyEmail($token)) {
+            flash('error', 'That verification link is invalid or has expired. Request a new one.');
+            return $this->redirect('/verify-email');
+        }
+        flash('success', 'Your email is verified. You can now sign in.');
+        return $this->redirect('/login');
+    }
+
+    public function resendVerification(Request $r): Response
+    {
+        $v = Validator::make($r->post, ['email' => 'required|email']);
+        if ($v->fails()) {
+            return $this->fail($v->errors(), $r->post, '/verify-email');
+        }
+        auth()->resendEmailVerification($v->data()['email']);
+        flash('success', 'If that address needs verification, a new link has been sent. Check your inbox.');
+        return $this->redirect('/verify-email');
     }
 
     public function showForgot(Request $r): Response
