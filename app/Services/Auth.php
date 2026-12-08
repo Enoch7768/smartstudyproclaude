@@ -272,15 +272,19 @@ final class Auth
 
     public function resetPassword(string $token, string $password): bool
     {
-        $reset = $this->validResetToken($token);
-        if (!$reset) {
-            return false;
-        }
-        $this->db->transaction(function (Database $db) use ($reset, $password) {
-            $db->update('users', ['password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]), 'updated_at' => Clock::nowUtc()], 'id = ?', [$reset['user_id']]);
-            $db->update('password_resets', ['used_at' => Clock::nowUtc()], 'id = ?', [$reset['id']]);
+        return $this->db->transaction(function (Database $db) use ($token, $password): bool {
+            $now = Clock::nowUtc();
+            $reset = $db->one('SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?', [hash('sha256', $token), $now]);
+            if (!$reset) {
+                return false;
+            }
+            $claimed = $db->execute('UPDATE password_resets SET used_at = ? WHERE id = ? AND used_at IS NULL AND expires_at > ?', [$now, $reset['id'], $now]);
+            if ($claimed !== 1) {
+                return false;
+            }
+            $db->update('users', ['password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]), 'updated_at' => $now], 'id = ?', [$reset['user_id']]);
             $db->run('DELETE FROM user_sessions WHERE user_id = ?', [$reset['user_id']]);
+            return true;
         });
-        return true;
     }
 }
