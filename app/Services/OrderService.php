@@ -163,6 +163,20 @@ final class OrderService
             foreach ($db->all("SELECT * FROM order_items WHERE order_id = ? AND item_kind_snapshot = 'product:physical'", [$orderId]) as $item) {
                 $this->inventory->release($db, (int) $item['item_id'], (int) $item['quantity'], $orderId, $reason);
             }
+            foreach ($db->all("SELECT item_id FROM order_items WHERE order_id = ? AND item_kind_snapshot = 'support:service'", [$orderId]) as $item) {
+                $quote = $db->one('SELECT * FROM support_quotes WHERE id = ? AND order_id = ?', [$item['item_id'], $orderId]);
+                if ($quote && $quote['status'] === 'accepted') {
+                    $db->update('support_quotes', ['status' => 'cancelled', 'updated_at' => Clock::nowUtc()], 'id = ?', [$quote['id']]);
+                    $request = $db->one('SELECT * FROM support_requests WHERE id = ?', [$quote['request_id']]);
+                    if ($request && $request['status'] === 'awaiting_payment') {
+                        $db->update('support_requests', ['status' => 'submitted', 'updated_at' => Clock::nowUtc()], 'id = ?', [$request['id']]);
+                        $db->insert('support_status_history', [
+                            'request_id' => $request['id'], 'actor_user_id' => null, 'from_status' => 'awaiting_payment',
+                            'to_status' => 'submitted', 'note' => 'The unpaid support order was cancelled', 'created_at' => Clock::nowUtc(),
+                        ]);
+                    }
+                }
+            }
             $db->run("UPDATE order_items SET fulfillment_status = CASE WHEN fulfillment_status = 'not_applicable' THEN 'not_applicable' ELSE 'cancelled' END WHERE order_id = ?", [$orderId]);
             $db->run("UPDATE payments SET status = 'cancelled', updated_at = ? WHERE order_id = ? AND status IN ('initiated','pending')", [Clock::nowUtc(), $orderId]);
             $db->update('orders', ['status' => 'cancelled', 'updated_at' => Clock::nowUtc()], 'id = ?', [$orderId]);
