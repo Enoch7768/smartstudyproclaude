@@ -61,6 +61,8 @@ Static asset URLs now reject raw and percent-encoded parent-directory traversal 
 
 Storage configuration rejects directories inside the public web root, including non-existent nested paths below an existing public directory. The configured path is resolved through its nearest existing ancestor before the check.
 
-The latest verified baseline at this update is 950 passing PHP assertions, with PHP lint, JavaScript syntax checks and fresh SQLite migrations green ([CI run 48082528337](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48082528337), commit `49019a005feb8d3ea968fd81da34ca54d06e791c`). This remains automated source-level verification; browser/device, accessibility, live-provider and production-host checks remain open.
+Storage paths inside the repository are also restricted: only the protected `storage/` subtree is permitted within the project root. Custom storage locations must be outside the project directory, which keeps the root-document-root deployment mode from exposing arbitrary private folders.
+
+The latest verified baseline at this update is 951 passing PHP assertions, with PHP lint, JavaScript syntax checks and fresh SQLite migrations green ([CI run 48083065328](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48083065328), commit `4df76ee136107faf863cde3e485089baf68aea84`). This remains automated source-level verification; browser/device, accessibility, live-provider and production-host checks remain open.
 
 The builder starter library now includes nine SmartStudyPro-focused sections, including live course/product collections, FAQ, contact and gallery layouts. The next CMS work is focused on a previewable, reversible content-migration workflow, stronger draft recovery/conflict handling and full visual composition of product/course detail templates. These remain outstanding and must not be described as Wix/Shopify parity.
