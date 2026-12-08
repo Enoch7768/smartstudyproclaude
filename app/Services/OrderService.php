@@ -130,7 +130,7 @@ final class OrderService
         $cutoff = Clock::plusMinutes(-$minutes);
         $count = 0;
         foreach (db()->all("SELECT id FROM orders WHERE status = 'awaiting_payment' AND created_at < ?", [$cutoff]) as $row) {
-            $hasPending = db()->value("SELECT 1 FROM payments WHERE order_id = ? AND status = 'pending' AND updated_at > ?", [$row['id'], Clock::plusMinutes(-15)]);
+            $hasPending = db()->value("SELECT 1 FROM payments WHERE order_id = ? AND status IN ('initiated','pending') AND updated_at > ?", [$row['id'], Clock::plusMinutes(-15)]);
             if (!$hasPending && $this->cancelUnpaid((int) $row['id'], 'Order expired unpaid')) {
                 $count++;
             }
