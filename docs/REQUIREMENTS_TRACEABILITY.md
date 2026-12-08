@@ -48,9 +48,9 @@ This is the working completion ledger. It separates implementation evidence from
 These distinctions prevent optional enhancements from being mistaken for mandatory specification gaps:
 
 - **Email verification:** SRS FR-AUTH-007 is SHOULD, not MUST. It is now implemented as an account-integrity enhancement; target-host email delivery still needs verification.
-- **Google sign-in:** not required by the PRD/SRS baseline.
+- **Google sign-in:** not required by the original PRD/SRS baseline; Google OpenID Connect is now implemented as an optional authentication enhancement. Production OAuth configuration remains to be verified.
 - **AI streaming:** not required by the PRD/SRS baseline; current responses are returned after completion.
-- **Drag-and-drop editing:** the SRS requires a visual page builder, but does not prescribe drag-and-drop. The existing builder uses ordered blocks and move controls.
+- **Drag-and-drop editing:** the current visual builder implements drag/reorder and direct selection/editing. Drag-and-drop is a product enhancement beyond the SRS wording, not a separate release acceptance requirement.
 - **Automatic provider refunds:** the mandatory requirement is an auditable online-activity reimbursement workflow. Automatic gateway refund execution is not stated as a PRD/SRS MUST.
 - **Reviews, coupons, tax rules and advanced recommendations:** not mandatory initial-release requirements in the current PRD/SRS.
 - **SMTP client and saved-address book UI:** not explicit mandatory PRD/SRS acceptance requirements. Current mail delivery depends on the configured mail driver; checkout can save address details.
@@ -112,3 +112,8 @@ Phase 1 fixes included:
 - The AI endpoint now distinguishes expected validation/rate/provider errors from unexpected internal failures, which are logged and returned as generic HTTP 500 responses.
 
 These are source-level fixes with automated regression coverage. They do not establish real browser acceptance, accessibility conformance, live-provider operation or production deployment readiness. The retired CMS browser-acceptance suite remains retired.
+
+
+## 9 December 2026 — source baseline refresh
+
+The current repository-level audit and prioritized improvement plan supersede stale historical checkpoint totals in this ledger. The current source tree contains 335 tracked files, 28 SQL migrations, 88 PHP views and 22 PHP test/harness files. The current successful CI baseline is 1,074 passed, 0 failed. SMTP and Google OpenID Connect are implemented in code; live delivery/provider verification remains outstanding. Scheduled payment reconciliation, a transactional notification outbox, complete upload-inclusive backup/restore, administrator MFA, account export/deletion, archive scanning and student-visible support cases remain gaps. See `docs/PHASE_0_AUDIT.md` and `docs/PRODUCT_IMPROVEMENT_PLAN.md`.
