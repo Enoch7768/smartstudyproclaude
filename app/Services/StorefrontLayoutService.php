@@ -50,6 +50,9 @@ final class StorefrontLayoutService
             return $defaults;
         }
         $copy = array_merge($defaults, array_intersect_key($decoded, $defaults));
+        foreach ($defaults as $key => $fallback) {
+            if (!is_string($copy[$key] ?? null) || trim($copy[$key]) === '') $copy[$key] = $fallback;
+        }
         if (($copy['catalogue_heading'] ?? '') === 'Products & Learning Resources') {
             $copy['catalogue_heading'] = 'Products';
         }
