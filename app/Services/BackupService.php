@@ -62,7 +62,7 @@ final class BackupService
                 $this->copyTree($source, $destination, $directory, $files);
             }
             foreach (self::INCLUDED_PUBLIC_DIRECTORIES as $directory) {
-                $source = BASE_PATH . '/public/' . substr($directory, strlen('public-assets/'));
+                $source = BASE_PATH . '/public/assets/' . substr($directory, strlen('public-assets/'));
                 $destination = $working . '/' . $directory;
                 $this->copyTree($source, $destination, $directory, $files);
             }
