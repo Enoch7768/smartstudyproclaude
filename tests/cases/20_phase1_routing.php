@@ -26,3 +26,24 @@ try {
     if ($originalUri === null) unset($_SERVER['REQUEST_URI']); else $_SERVER['REQUEST_URI'] = $originalUri;
     if ($originalMethod === null) unset($_SERVER['REQUEST_METHOD']); else $_SERVER['REQUEST_METHOD'] = $originalMethod;
 }
+
+
+T::group('Phase 1 database foundation: failed commits restore transaction state');
+$transactionDb = new App\\Core\\Database(':memory:');
+$transactionDb->pdo()->exec('CREATE TABLE phase1_parents (id INTEGER PRIMARY KEY)');
+$transactionDb->pdo()->exec('CREATE TABLE phase1_children (parent_id INTEGER, FOREIGN KEY(parent_id) REFERENCES phase1_parents(id) DEFERRABLE INITIALLY DEFERRED)');
+$commitFailed = false;
+try {
+    $transactionDb->transaction(static function (App\\Core\\Database $db): void {
+        $db->execute('INSERT INTO phase1_children (parent_id) VALUES (?)', [404]);
+    });
+} catch (PDOException) {
+    $commitFailed = true;
+}
+T::ok($commitFailed, 'a deferred foreign-key violation is rejected when the transaction commits');
+T::eq($transactionDb->inTransaction(), false, 'a failed commit resets the transaction nesting counter');
+$transactionDb->transaction(static function (App\\Core\\Database $db): void {
+    $db->execute('INSERT INTO phase1_parents (id) VALUES (?)', [1]);
+    $db->execute('INSERT INTO phase1_children (parent_id) VALUES (?)', [1]);
+});
+T::eq((int) $transactionDb->value('SELECT COUNT(*) FROM phase1_children'), 1, 'a new transaction succeeds after a failed commit');
