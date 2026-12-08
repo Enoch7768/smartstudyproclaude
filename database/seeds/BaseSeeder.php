@@ -27,12 +27,6 @@ final class BaseSeeder
         foreach (self::pages() as $slug => $def) {
             $existingId = db()->value('SELECT id FROM pages WHERE slug = ?', [$slug]);
             if ($existingId !== null) {
-                if ($slug === 'home' && self::refreshLegacyHome($pages, (int) $existingId)) {
-                    $created[] = $slug . ' (refreshed)';
-                }
-                if ($slug === 'about' && self::refreshLegacyAbout($pages, (int) $existingId)) {
-                    $created[] = $slug . ' (refreshed)';
-                }
                 continue;
             }
             $id = $pages->create($def['title'], $slug, $def['type']);
@@ -42,9 +36,6 @@ final class BaseSeeder
             }
             $pages->publish($id, null);
             $created[] = $slug;
-        }
-        if (self::removeDefaultFormatsPage($pages)) {
-            $created[] = 'learning-formats (removed)';
         }
         return $created;
     }
