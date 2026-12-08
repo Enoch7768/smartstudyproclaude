@@ -11,6 +11,7 @@ use App\Core\Validator;
 use App\Services\AuditService;
 use App\Services\MediaService;
 use App\Services\SupportDeskService;
+use App\Support\Clock;
 use RuntimeException;
 
 final class SupportController extends Controller
@@ -56,7 +57,9 @@ final class SupportController extends Controller
                 $media = (new MediaService())->fromUpload($file, 'private', (int) $user['id'], null, ['documents', 'images']);
                 $mediaIds[] = (int) $media['id'];
             }
-            $request = (new SupportDeskService())->createRequest((int) $user['id'], $v->data(), $mediaIds);
+            $data = $v->data();
+            $data['deadline_at'] = $data['deadline_at'] ? Clock::localToUtc((string) $data['deadline_at']) : null;
+            $request = (new SupportDeskService())->createRequest((int) $user['id'], $data, $mediaIds);
         } catch (RuntimeException $e) {
             foreach ($mediaIds as $id) {
                 (new MediaService())->delete($id);
@@ -146,7 +149,7 @@ final class SupportController extends Controller
         } catch (RuntimeException) {
             $this->notFound();
         }
-        AuditService::activity('support.attachment_download', 'support_request', null, [], (int) $this->user()['id']);
+        AuditService::activity('support.attachment_download', 'support_request', (int) $media['request_id'], [], (int) $this->user()['id']);
         return Response::file($path, $media['original_name'], $media['mime_type'], false, $r);
     }
 }
