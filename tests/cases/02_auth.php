@@ -174,6 +174,12 @@ $c3 = new Client();
 $c3->login('reset@example.com', 'another-pass-1');
 T::ok($c3->loc() !== '/dashboard', 'a reset token cannot be reused');
 T::eq($c->get('/reset-password/' . str_repeat('a', 64))->status, 302, 'invalid token is refused');
+$reset2 = make_user('reset2@example.com', 'Reset Two');
+$firstIssued = auth()->requestPasswordReset('reset2@example.com');
+$secondIssued = auth()->requestPasswordReset('reset2@example.com');
+T::ok(is_string($firstIssued) && is_string($secondIssued) && $firstIssued !== $secondIssued, 'a repeated password reset request issues a new token');
+T::eq(auth()->validResetToken($firstIssued), null, 'a new password reset request invalidates the earlier token');
+T::ok(auth()->validResetToken($secondIssued) !== null, 'the newest password reset token remains valid');
 
 T::group('Auth: DB-level single administrator');
 T::fresh();
