@@ -28,7 +28,7 @@ return [
         'linkedin' => (string) env('SOCIAL_LINKEDIN', ''),
     ],
     'mail' => [
-        'driver' => env('MAIL_DRIVER', 'log'),
+        'driver' => env('MAIL_DRIVER', env('APP_ENV', 'production') === 'production' ? 'smtp' : 'log'),
         'from' => env('MAIL_FROM', 'no-reply@smartstudypro.local'),
         'from_name' => env('MAIL_FROM_NAME', env('APP_NAME', 'SmartStudyPro')),
         'host' => env('MAIL_HOST', ''),
