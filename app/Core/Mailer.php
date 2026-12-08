@@ -89,7 +89,6 @@ final class Mailer
                 'Content-Type: multipart/alternative; boundary="ssp_' . ($boundary = bin2hex(random_bytes(12))) . '"',
             ];
             $message = implode("\r\n", $headers) . "\r\n\r\n" . $this->mimeBody($body, $html, "ssp_" . $boundary);
-            $message = preg_replace('/^\./m', '..', $message) ?? $message;
             $message = $this->normalizeCrlf($message);
             $message = preg_replace('/^\\./m', '..', $message) ?? $message;
             $this->write($socket, $message . "\r\n.\r\n");
