@@ -238,6 +238,13 @@ final class PageService
 
     public function updateMeta(int $id, array $data): void
     {
+        $page = $this->find($id);
+        if (!$page) {
+            throw new RuntimeException('Page not found.');
+        }
+        if ((int) ($page['is_system'] ?? 0) === 1) {
+            throw new RuntimeException('Global site sections must be edited in the visual builder.');
+        }
         $this->beginDraftChange($id);
         $data['updated_at'] = Clock::nowUtc();
         db()->update('pages', $data, 'id = ?', [$id]);
