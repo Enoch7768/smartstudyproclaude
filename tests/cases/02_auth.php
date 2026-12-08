@@ -46,7 +46,8 @@ T::contains($c->body(), 'email or password is incorrect', 'unknown email gives t
 for ($i = 0; $i < 5; $i++) {
     $c->login('amina@example.com', 'bad' . $i);
 }
-$c->login('amina@example.com', 'secret-pass-1');
+$throttledLogin = $c->login('amina@example.com', 'secret-pass-1');
+T::eq($throttledLogin->status, 429, 'throttled sign-in attempts return HTTP 429');
 $c->follow();
 T::contains($c->body(), 'Too many sign-in attempts', 'account is locked after repeated failures even with the right password');
 $c = new Client();
