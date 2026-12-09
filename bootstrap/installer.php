@@ -66,6 +66,10 @@ function ssp_install_request(): bool
     $installKeyPath = $storage . '/.install-key';
     if (!is_dir($storage) && !mkdir($storage, 0700, true) && !is_dir($storage)) {
         $error = 'Private storage could not be created. Check folder permissions.';
+    } elseif (is_link($storage) || ($resolvedStorage = realpath($storage)) === false || ($resolvedPublic = realpath($base . '/public')) === false || $resolvedStorage === $resolvedPublic || str_starts_with($resolvedStorage, $resolvedPublic . DIRECTORY_SEPARATOR)) {
+        $error = 'Private storage must be a real directory outside the public web root.';
+    } elseif (is_link($installKeyPath)) {
+        $error = 'The private setup key path is unsafe. Remove the symbolic link and retry.';
     } elseif (!is_file($installKeyPath)) {
         $keyHandle = @fopen($installKeyPath, 'x');
         if ($keyHandle) {
@@ -75,7 +79,7 @@ function ssp_install_request(): bool
             chmod($installKeyPath, 0600);
         }
     }
-    $installKeyReady = is_file($installKeyPath) && is_readable($installKeyPath) && trim((string) file_get_contents($installKeyPath)) !== '';
+    $installKeyReady = is_file($installKeyPath) && !is_link($installKeyPath) && is_readable($installKeyPath) && trim((string) file_get_contents($installKeyPath)) !== '';
     $expectedInstallKey = $installKeyReady ? trim((string) file_get_contents($installKeyPath)) : '';
     if (!$installKeyReady && $error === '') {
         $error = 'The one-time setup key could not be created. Check private storage permissions.';
