@@ -250,7 +250,7 @@ final class Auth
         });
     }
 
-    public function googleLogin(array $claims, bool $allowRegistration = false): array
+    public function googleLogin(array $claims, bool $allowRegistration = true): array
     {
         $subject = trim((string) ($claims['sub'] ?? ''));
         $email = strtolower(trim((string) ($claims['email'] ?? '')));
