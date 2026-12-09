@@ -11,6 +11,11 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 
+require dirname(__DIR__) . '/bootstrap/installer.php';
+if (ssp_install_request()) {
+    exit;
+}
+
 require dirname(__DIR__) . '/bootstrap/app.php';
 
 App\Core\Kernel::run();
