@@ -32,6 +32,7 @@ T::eq($blockedGoogleSignup['reason'] ?? '', 'policy_required', 'new Google accou
 T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['google-new@example.com']), 0, 'blocked Google sign-up creates no account');
 $allowedGoogleSignup = auth()->googleLogin($claims, true);
 T::eq($allowedGoogleSignup['ok'] ?? false, true, 'new Google account creation proceeds after policy acknowledgement');
+T::eq((int) db()->value('SELECT COUNT(*) FROM user_policy_acceptances WHERE user_id = ?', [(int) $allowedGoogleSignup['user']['id']]), 2, 'Google account policy acknowledgement is persisted atomically with account creation');
 
 $privacyPage = db()->one("SELECT * FROM pages WHERE slug = 'privacy'");
 $privacyContent = $privacyPage ? (new App\Services\PageService())->publishedContent($privacyPage) : [];
