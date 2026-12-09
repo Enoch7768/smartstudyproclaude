@@ -312,6 +312,7 @@ final class Auth
                 'user_id' => $id, 'provider' => 'google', 'provider_user_id' => $subject,
                 'provider_email' => $email, 'created_at' => $now,
             ]);
+            PolicyAcceptanceService::record($db, $id, 'google_registration');
             return ['ok' => true, 'verified' => $authoritative, 'user' => $db->one('SELECT * FROM users WHERE id = ?', [$id])];
         });
         if (!$result['ok']) {
