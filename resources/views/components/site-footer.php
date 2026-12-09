@@ -40,6 +40,7 @@ $brandTail = str_ends_with($brand, 'Pro') ? 'Pro' : '';
     <div class="footer-bottom ssp-footer-bottom">
       <span>© <?= date('Y') ?> <strong><?= e($brand) ?></strong>. All Rights Reserved.</span>
       <ul class="ssp-footer-legal"><?php foreach ($footer as $item): ?><li><a href="<?= e($item['url']) ?>"><?= e($item['label']) ?></a></li><?php endforeach; ?></ul>
+      <a class="ssp-cookie-notice-link" href="/cookies">Cookie notice</a>
     </div>
   </div>
 </footer>
