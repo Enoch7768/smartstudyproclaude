@@ -12,15 +12,16 @@ $checks = [
     'PDO' => extension_loaded('pdo'),
     'PDO SQLite' => extension_loaded('pdo_sqlite') && in_array('sqlite', PDO::getAvailableDrivers(), true),
     'Sodium (Ed25519 certificate signing)' => extension_loaded('sodium') && function_exists('sodium_crypto_sign_keypair'),
-    'cURL (provider HTTP integrations)' => extension_loaded('curl'),
     'Fileinfo (secure upload MIME detection)' => extension_loaded('fileinfo'),
     'OpenSSL (secure transport and OAuth)' => extension_loaded('openssl'),
     'mbstring (Unicode-safe text handling)' => extension_loaded('mbstring'),
-    'iconv (email header encoding)' => extension_loaded('iconv'),
     'SimpleXML (DPO response parsing)' => extension_loaded('simplexml'),
 ];
 
 $optional = [
+    'cURL (native HTTPS streams are used instead)' => extension_loaded('curl'),
+    'SimpleXML (DPO payments only)' => extension_loaded('simplexml'),
+    'iconv (improved slug transliteration)' => extension_loaded('iconv'),
     'GD (image transformations)' => extension_loaded('gd'),
     'Intl (locale-aware formatting)' => extension_loaded('intl'),
     'Zip (archive inspection)' => extension_loaded('zip'),
@@ -50,5 +51,5 @@ if ($failed) {
     exit(1);
 }
 
-echo "\nThis host meets the current full-feature runtime requirements.\n";
+echo "\nThis host meets SmartStudyPro's minimum core runtime requirements.\n";
 echo "Certificate signing keys can be generated with: php tools/generate-certificate-keys.php\n";
