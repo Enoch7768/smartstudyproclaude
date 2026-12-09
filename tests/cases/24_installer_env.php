@@ -55,3 +55,13 @@ try {
     $controlRejected = true;
 }
 T::ok($controlRejected, 'control characters in secrets are rejected');
+
+T::group('Installer environment configuration: runtime parsing');
+$runtimeSecret = 'smtp password with "quotes" and \\slashes';
+$runtimeEnv = tempnam(sys_get_temp_dir(), 'ssp-env-test-');
+file_put_contents($runtimeEnv, ssp_install_env_contents(['MAIL_PASSWORD' => $runtimeSecret]));
+\\App\\Core\\Env::reset();
+\\App\\Core\\Env::load($runtimeEnv);
+T::eq(\\App\\Core\\Env::get('MAIL_PASSWORD'), $runtimeSecret, 'runtime environment loader preserves quoted provider secrets');
+\\App\\Core\\Env::reset();
+@unlink($runtimeEnv);
