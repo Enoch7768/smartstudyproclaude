@@ -34,6 +34,9 @@ final class DpoGateway implements PaymentGatewayInterface
 
     private function call(string $xml): \SimpleXMLElement
     {
+        if (!function_exists('simplexml_load_string')) {
+            throw new RuntimeException('DPO payments require the PHP SimpleXML extension.');
+        }
         $res = HttpClient::request('POST', 'https://secure.3gdirectpay.com/API/v6/', ['Content-Type' => 'application/xml'], $xml);
         if ($res['status'] !== 200) {
             throw new RuntimeException('DPO request failed (HTTP ' . $res['status'] . ').');
