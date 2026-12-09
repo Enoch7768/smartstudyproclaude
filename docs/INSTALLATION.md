@@ -19,7 +19,7 @@ Run `php tools/check-host.php` from the project directory to check the CLI PHP e
 1. Upload the complete project. Prefer setting the domain document root to the project's `public/` directory. If your host requires the project root as document root, retain the supplied root `.htaccess`.
 2. Confirm the private `storage/` directory is writable by PHP and is not inside the public web root.
 3. Visit `https://your-domain.example/install`.
-4. On the first visit, the installer creates a random one-time key at `storage/.install-key`. Open that file in cPanel File Manager and paste its contents into the installer. The file is outside the public web root and is deleted after successful setup.
+4. On the first visit, the installer creates a random one-time key at `storage/.install-key`. In cPanel File Manager, enable **Show Hidden Files**, open that file and paste its contents into the installer. The file is outside the public web root and is deleted after successful setup.
 5. Enter the public HTTPS URL, time zone, administrator name, email and a password of at least 12 characters.
 6. The installer writes a private production `.env`, creates the SQLite database, applies migrations, seeds the base site, creates or promotes the single administrator, generates the Ed25519 certificate signing key pair and creates a verified initial backup.
 7. Sign in at `/login`.
