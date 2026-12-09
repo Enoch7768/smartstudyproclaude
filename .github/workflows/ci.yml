@@ -42,6 +42,7 @@ jobs:
           test -n "$csrf"
           install_key=$(cat /tmp/ssp-install-test/storage/.install-key)
           test -n "$install_key"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/storage/.install-key)" = "404"
           curl -fsS -b /tmp/ssp-install-cookie -c /tmp/ssp-install-cookie -X POST http://127.0.0.1:8081/install --data-urlencode "_csrf=$csrf" > /tmp/ssp-install-unauthorized.html
           grep -q 'one-time setup key' /tmp/ssp-install-unauthorized.html
           test ! -f /tmp/ssp-install-test/.env
