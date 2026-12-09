@@ -37,11 +37,11 @@ function ssp_install_request(): bool
         'Fileinfo secure upload inspection' => extension_loaded('fileinfo') && function_exists('finfo_open'),
         'mbstring Unicode handling' => extension_loaded('mbstring') && function_exists('mb_substr'),
         'OpenSSL secure transport' => extension_loaded('openssl'),
-        'iconv text normalization' => extension_loaded('iconv'),
     ];
     $missing = array_keys(array_filter($required, static fn (bool $ok): bool => !$ok));
     $optional = [
-        'cURL' => extension_loaded('curl'),
+        'cURL (not required; native HTTPS streams are used)' => extension_loaded('curl'),
+        'iconv (improved transliteration)' => extension_loaded('iconv'),
         'SimpleXML (DPO payments)' => extension_loaded('simplexml'),
         'GD (image processing)' => extension_loaded('gd'),
         'Intl (locale formatting)' => extension_loaded('intl'),
