@@ -86,15 +86,19 @@ The architecture must prioritize simplicity, reliability, security, maintainabil
 Minimum requirements:
 
 - PHP 8.2 or later.
-- PDO.
-- PDO SQLite.
-- SQLite3 support where required.
-- Fileinfo extension.
-- JSON support.
-- OpenSSL support for verified TLS transport and optional Google identity-token verification.\n- Sodium support for Ed25519 certificate signing.
-- Native PHP HTTPS streams for external integrations; cURL is not required.
-- Writable private storage outside the public web root.\n- Core runtime extensions: `pdo_sqlite`, `mbstring`, `fileinfo`, `openssl` and `sodium`.\n- `SimpleXML` is optional and required only when DPO payments are enabled; `iconv` and cURL are not required.
-- Supported PHP-compatible hosting environment.
+- PDO with the SQLite driver (`pdo_sqlite`).
+- Sodium for Ed25519 certificate signing.
+- Fileinfo for secure upload MIME inspection.
+- mbstring for Unicode-safe text handling.
+- OpenSSL for verified TLS transport and optional Google identity-token verification.
+- Writable private storage outside the public web root.
+
+Optional capabilities:
+
+- SimpleXML is needed only when DPO payments are enabled.
+- cURL is not required; outbound provider requests use native PHP HTTPS streams.
+- iconv improves transliteration but has a built-in fallback.
+- Outbound provider requests require PHP's HTTPS stream wrapper and `allow_url_fopen`.
 
 Production deployments should use a currently supported PHP release.
 
