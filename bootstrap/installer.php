@@ -182,11 +182,11 @@ function ssp_install_request(): bool
                                     @unlink($tempEnv);
                                     throw new RuntimeException('The private application configuration could not be written.');
                                 }
-                                if (!chmod($envFile, 0600)) {
-                                    throw new RuntimeException('The private environment file permissions could not be secured.');
-                                }
                             }
 
+                            if (!chmod($envFile, 0600)) {
+                                throw new RuntimeException('The private environment file permissions could not be secured.');
+                            }
                             require_once $base . '/app/Core/Kernel.php';
                             App\Core\Kernel::boot($base);
                             App\Core\Env::reset();
@@ -225,12 +225,9 @@ function ssp_install_request(): bool
                             $backup = (new App\Services\BackupService())->create(14);
                             $markerTemp = $marker . '.tmp';
                             $markerData = json_encode(['installed_at' => gmdate(DATE_ATOM), 'version' => 1, 'backup' => basename($backup['path'])], JSON_THROW_ON_ERROR);
-                            if (file_put_contents($markerTemp, $markerData, LOCK_EX) === false || !rename($markerTemp, $marker)) {
+                            if (file_put_contents($markerTemp, $markerData, LOCK_EX) === false || !chmod($markerTemp, 0600) || !rename($markerTemp, $marker)) {
                                 @unlink($markerTemp);
-                                throw new RuntimeException('The install lock could not be finalized.');
-                            }
-                            if (!chmod($marker, 0600)) {
-                                throw new RuntimeException('The installation marker permissions could not be secured.');
+                                throw new RuntimeException('The private installation marker could not be finalized securely.');
                             }
                             flock($lock, LOCK_UN);
                             fclose($lock);
