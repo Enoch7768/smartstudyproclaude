@@ -162,23 +162,27 @@ function ssp_install_request(): bool
                             $migrator = new App\Core\Migrator(db(), $base . '/database/migrations', $storage . '/backups');
                             $migrator->run();
                             Database\Seeds\BaseSeeder::run();
-                            if (db()->one("SELECT id FROM users WHERE role = 'admin'")) {
-                                throw new RuntimeException('An administrator account already exists. Setup stopped without replacing it.');
-                            }
+                            $existingAdmin = db()->one("SELECT id, email FROM users WHERE role = 'admin' LIMIT 1");
                             $now = gmdate('Y-m-d H:i:s');
-                            $userId = db()->insert('users', [
-                                'public_id' => App\Support\Str::publicId(),
-                                'name' => $name,
-                                'email' => $email,
-                                'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-                                'role' => 'admin',
-                                'status' => 'active',
-                                'email_verified_at' => $now,
-                                'created_at' => $now,
-                                'updated_at' => $now,
-                            ]);
-                            db()->insert('user_profiles', ['user_id' => $userId, 'created_at' => $now, 'updated_at' => $now]);
-                            db()->insert('notification_preferences', ['user_id' => $userId, 'updated_at' => $now]);
+                            if ($existingAdmin) {
+                                if (strtolower((string) $existingAdmin['email']) !== $email) {
+                                    throw new RuntimeException('A different administrator already exists. Setup will not replace that account.');
+                                }
+                            } else {
+                                $userId = db()->insert('users', [
+                                    'public_id' => App\\Support\\Str::publicId(),
+                                    'name' => $name,
+                                    'email' => $email,
+                                    'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+                                    'role' => 'admin',
+                                    'status' => 'active',
+                                    'email_verified_at' => $now,
+                                    'created_at' => $now,
+                                    'updated_at' => $now,
+                                ]);
+                                db()->insert('user_profiles', ['user_id' => $userId, 'created_at' => $now, 'updated_at' => $now]);
+                                db()->insert('notification_preferences', ['user_id' => $userId, 'updated_at' => $now]);
+                            }
                             $backup = (new App\Services\BackupService())->create(14);
                             $markerTemp = $marker . '.tmp';
                             $markerData = json_encode(['installed_at' => gmdate(DATE_ATOM), 'version' => 1, 'backup' => basename($backup['path'])], JSON_THROW_ON_ERROR);
