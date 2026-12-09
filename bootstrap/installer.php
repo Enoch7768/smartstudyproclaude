@@ -31,7 +31,17 @@ function ssp_install_parse_env(string $contents): array
         if (array_key_exists($key, $values)) {
             throw new InvalidArgumentException('Duplicate environment key: ' . $key . '.');
         }
-        if (strlen($value) >= 2 && (($value[0] === '"' && substr($value, -1) === '"') || ($value[0] === "'" && substr($value, -1) === "'"))) {
+        if (strlen($value) >= 2 && $value[0] === '"' && substr($value, -1) === '"') {
+            try {
+                $decoded = json_decode($value, true, 512, JSON_THROW_ON_ERROR);
+            } catch (JsonException) {
+                throw new InvalidArgumentException('Invalid quoted value for environment key ' . $key . '.');
+            }
+            if (!is_string($decoded)) {
+                throw new InvalidArgumentException('Invalid quoted value for environment key ' . $key . '.');
+            }
+            $value = $decoded;
+        } elseif (strlen($value) >= 2 && $value[0] === "'" && substr($value, -1) === "'") {
             $value = substr($value, 1, -1);
         } elseif (preg_match('/\\s+#/', $value, $match, PREG_OFFSET_CAPTURE)) {
             $value = rtrim(substr($value, 0, $match[0][1]));
@@ -49,10 +59,10 @@ function ssp_install_env_contents(array $values): string
     $contents = "# SmartStudyPro production configuration. Keep this file private.\n";
     foreach ($values as $key => $value) {
         $value = (string) $value;
-        if (preg_match('/^[A-Za-z0-9_.,:\\/-]*$/D', $value)) {
+        if (preg_match('/^[A-Za-z0-9_.,:\\/-]*$/D', $value) && !in_array(strtolower($value), ['true', 'false', 'null'], true)) {
             $encoded = $value;
         } else {
-            $encoded = '"' . str_replace(["\\\\", '"', "\\r", "\\n"], ["\\\\\\\\", '\\"', '', ''], $value) . '"';
+            $encoded = json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         }
         $contents .= $key . '=' . $encoded . "\n";
     }
