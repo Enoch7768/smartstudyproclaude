@@ -115,46 +115,53 @@ function ssp_install_request(): bool
                                 $pair = sodium_crypto_sign_keypair();
                                 $secret = sodium_crypto_sign_secretkey($pair);
                                 $public = sodium_crypto_sign_publickey($pair);
+                                if (!is_file($envFile)) {
+                                $keyId = 'ssp-ed25519-' . gmdate('Ymd') . '-' . bin2hex(random_bytes(3));
+                                $pair = sodium_crypto_sign_keypair();
+                                $secret = sodium_crypto_sign_secretkey($pair);
+                                $public = sodium_crypto_sign_publickey($pair);
                                 $values = [
-                                'APP_NAME' => 'SmartStudyPro',
-                                'APP_ENV' => 'production',
-                                'APP_DEBUG' => 'false',
-                                'APP_URL' => $appUrl,
-                                'APP_TIMEZONE' => $timezone,
-                                'APP_CURRENCY' => 'UGX',
-                                'DB_PATH' => 'storage/database/smartstudypro.sqlite',
-                                'STORAGE_PATH' => 'storage',
-                                'DB_WAL' => 'false',
-                                'ADMIN_EMAIL' => $email,
-                                'DEVELOPER_EMAILS' => '',
-                                'MAIL_DRIVER' => 'mail',
-                                'MAIL_FROM' => 'no-reply@' . (string) parse_url($appUrl, PHP_URL_HOST),
-                                'MAIL_FROM_NAME' => 'SmartStudyPro',
-                                'DEMO_PAYMENTS_ALLOWED' => 'false',
-                                'PAYPAL_MODE' => 'live',
-                                'DPO_MODE' => 'live',
-                                'CERTIFICATE_SIGNING_KEY_ID' => $keyId,
-                                'CERTIFICATE_SIGNING_SECRET_KEY' => base64_encode($secret),
-                                'CERTIFICATE_SIGNING_PUBLIC_KEYS' => json_encode([$keyId => base64_encode($public)], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
-                            ];
-                            $env = "# SmartStudyPro production configuration. Keep this file private.\n";
-                            foreach ($values as $key => $value) {
-                                $env .= $key . '=' . (preg_match('/^[A-Za-z0-9_.,:\/-]+$/', $value) ? $value : '"' . addcslashes($value, "\\\"") . '"') . "\n";
+                                    'APP_NAME' => 'SmartStudyPro',
+                                    'APP_ENV' => 'production',
+                                    'APP_DEBUG' => 'false',
+                                    'APP_URL' => $appUrl,
+                                    'APP_TIMEZONE' => $timezone,
+                                    'APP_CURRENCY' => 'UGX',
+                                    'DB_PATH' => 'storage/database/smartstudypro.sqlite',
+                                    'STORAGE_PATH' => 'storage',
+                                    'DB_WAL' => 'false',
+                                    'ADMIN_EMAIL' => $email,
+                                    'DEVELOPER_EMAILS' => '',
+                                    'MAIL_DRIVER' => 'mail',
+                                    'MAIL_FROM' => 'no-reply@' . (string) parse_url($appUrl, PHP_URL_HOST),
+                                    'MAIL_FROM_NAME' => 'SmartStudyPro',
+                                    'DEMO_PAYMENTS_ALLOWED' => 'false',
+                                    'PAYPAL_MODE' => 'live',
+                                    'DPO_MODE' => 'live',
+                                    'CERTIFICATE_SIGNING_KEY_ID' => $keyId,
+                                    'CERTIFICATE_SIGNING_SECRET_KEY' => base64_encode($secret),
+                                    'CERTIFICATE_SIGNING_PUBLIC_KEYS' => json_encode([$keyId => base64_encode($public)], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+                                ];
+                                $env = "# SmartStudyPro production configuration. Keep this file private.\\n";
+                                foreach ($values as $key => $value) {
+                                    $value = str_replace(["\\r", "\\n"], '', $value);
+                                    $env .= $key . '=' . (preg_match('/^[A-Za-z0-9_.,:\\/-]+$/', $value) ? $value : '"' . $value . '"') . "\\n";
+                                }
+                                $tempEnv = $envFile . '.install-' . bin2hex(random_bytes(4));
+                                if (file_put_contents($tempEnv, $env, LOCK_EX) === false || !rename($tempEnv, $envFile)) {
+                                    @unlink($tempEnv);
+                                    throw new RuntimeException('The private application configuration could not be written.');
+                                }
+                                chmod($envFile, 0600);
                             }
-                            $tempEnv = $envFile . '.install-' . bin2hex(random_bytes(4));
-                            if (file_put_contents($tempEnv, $env, LOCK_EX) === false || !rename($tempEnv, $envFile)) {
-                                @unlink($tempEnv);
-                                throw new RuntimeException('The private application configuration could not be written.');
-                            }
-                            chmod($envFile, 0600);
                             require_once $base . '/app/Core/Kernel.php';
                             App\Core\Kernel::boot($base);
                             App\Core\Env::reset();
                             App\Core\Env::load($envFile);
                             App\Core\Kernel::build();
                             spl_autoload_register(static function (string $class) use ($base): void {
-                                if (str_starts_with($class, 'Database\\\\Seeds\\\\')) {
-                                    require_once $base . '/database/seeds/' . substr($class, 16) . '.php';
+                                if (str_starts_with($class, 'Database\\Seeds\\')) {
+                                    require_once $base . '/database/seeds/' . substr($class, 15) . '.php';
                                 }
                             });
                             require_once $base . '/database/seeds/BaseSeeder.php';
