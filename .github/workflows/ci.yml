@@ -10,11 +10,62 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: pdo_sqlite, mbstring, curl, fileinfo, openssl, iconv, sodium, simplexml
+          extensions: pdo_sqlite, mbstring, fileinfo, openssl, sodium
       - name: Lint
         run: find . -name '*.php' -not -path './storage/*' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: Verify minimum host profile and signing-key generator
+        run: |
+          php tools/check-host.php
+          php tools/generate-certificate-keys.php > /tmp/ssp-certificate-keys.env
+          grep -q '^CERTIFICATE_SIGNING_SECRET_KEY=.' /tmp/ssp-certificate-keys.env
+          grep -q '^CERTIFICATE_SIGNING_PUBLIC_KEYS=.' /tmp/ssp-certificate-keys.env
       - name: Lint JavaScript
         run: find public/assets/js -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Test first-run installer
+        run: |
+          mkdir -p /tmp/ssp-install-test
+          git archive HEAD | tar -x -C /tmp/ssp-install-test
+          php -S 127.0.0.1:8081 -t /tmp/ssp-install-test/public /tmp/ssp-install-test/public/router.php > /tmp/ssp-install.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 20); do
+            if curl -fsS -c /tmp/ssp-install-cookie http://127.0.0.1:8081/install > /tmp/ssp-install.html; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = "1"
+          grep -q 'Hosting compatibility' /tmp/ssp-install.html
+          csrf=$(grep -o 'name="_csrf" value="[a-f0-9]*"' /tmp/ssp-install.html | sed 's/.*value="//;s/"$//')
+          test -n "$csrf"
+          install_key=$(cat /tmp/ssp-install-test/storage/.install-key)
+          test -n "$install_key"
+          key_http_status=$(curl -s -o /tmp/ssp-key-response -w '%{http_code}' http://127.0.0.1:8081/storage/.install-key)
+          test "$key_http_status" != "200"
+          ! grep -q "$install_key" /tmp/ssp-key-response
+          curl -fsS -b /tmp/ssp-install-cookie -c /tmp/ssp-install-cookie -X POST http://127.0.0.1:8081/install --data-urlencode "_csrf=$csrf" > /tmp/ssp-install-unauthorized.html
+          grep -q 'one-time setup key' /tmp/ssp-install-unauthorized.html
+          test ! -f /tmp/ssp-install-test/.env
+          curl -fsS -b /tmp/ssp-install-cookie -c /tmp/ssp-install-cookie -X POST http://127.0.0.1:8081/install \
+            --data-urlencode "_csrf=$csrf" \
+            --data-urlencode "install_key=$install_key" \
+            --data-urlencode "app_url=https://example.test" \
+            --data-urlencode "timezone=Africa/Kampala" \
+            --data-urlencode "admin_name=CI Administrator" \
+            --data-urlencode "admin_email=ci-admin@example.test" \
+            --data-urlencode "admin_password=Test-Admin-Password-123!" \
+            --data-urlencode "admin_password_confirm=Test-Admin-Password-123!" > /tmp/ssp-install-result.html
+          if ! grep -q 'SmartStudyPro is ready' /tmp/ssp-install-result.html; then cat /tmp/ssp-install-result.html; cat /tmp/ssp-install.log; exit 1; fi
+          php -r 'require "/tmp/ssp-install-test/app/Core/Env.php"; App\Core\Env::load("/tmp/ssp-install-test/.env"); $id=(string)App\Core\Env::get("CERTIFICATE_SIGNING_KEY_ID"); $secret=base64_decode((string)App\Core\Env::get("CERTIFICATE_SIGNING_SECRET_KEY"),true); $ring=json_decode((string)App\Core\Env::get("CERTIFICATE_SIGNING_PUBLIC_KEYS"),true); $public=base64_decode($ring[$id]??"",true); if(!$secret||!$public||!hash_equals(sodium_crypto_sign_publickey_from_secretkey($secret),$public)) exit(1);' || { echo "Generated certificate signing key pair is invalid"; exit 1; }
+          php -r '$db=new PDO("sqlite:/tmp/ssp-install-test/storage/database/smartstudypro.sqlite");$q=$db->prepare("SELECT email FROM users WHERE role = ? LIMIT 1");$q->execute(["admin"]);if($q->fetchColumn()!=="ci-admin@example.test")exit(1);' || { echo "Initial administrator was not provisioned"; exit 1; }
+          test -f /tmp/ssp-install-test/storage/.installed
+          backup=$(php -r '$m=json_decode(file_get_contents("/tmp/ssp-install-test/storage/.installed"), true); echo $m["backup"] ?? "";')
+          test -n "$backup"
+          test -f "/tmp/ssp-install-test/storage/backups/$backup/manifest.json"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/install)" = "410"
+          curl -fsS http://127.0.0.1:8081/login > /dev/null
       - name: Migrate a fresh database
         run: cp .env.example .env && php tools/provision.php
       - name: Smoke-test PHP built-in server

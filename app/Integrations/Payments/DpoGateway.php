@@ -22,7 +22,9 @@ final class DpoGateway implements PaymentGatewayInterface
 
     public function configured(): bool
     {
-        return (string) config('payments.dpo.company_token') !== '' && (string) config('payments.dpo.service_type') !== '';
+        return function_exists('simplexml_load_string')
+            && (string) config('payments.dpo.company_token') !== ''
+            && (string) config('payments.dpo.service_type') !== '';
     }
 
     public function supportsCurrency(string $currency): bool
@@ -32,6 +34,9 @@ final class DpoGateway implements PaymentGatewayInterface
 
     private function call(string $xml): \SimpleXMLElement
     {
+        if (!function_exists('simplexml_load_string')) {
+            throw new RuntimeException('DPO payments require the PHP SimpleXML extension.');
+        }
         $res = HttpClient::request('POST', 'https://secure.3gdirectpay.com/API/v6/', ['Content-Type' => 'application/xml'], $xml);
         if ($res['status'] !== 200) {
             throw new RuntimeException('DPO request failed (HTTP ' . $res['status'] . ').');
@@ -99,7 +104,7 @@ final class DpoGateway implements PaymentGatewayInterface
 
     public function processWebhook(array $headers, string $body): array
     {
-        if ($body === '' || strlen($body) > 16384) {
+        if (!function_exists('simplexml_load_string') || $body === '' || strlen($body) > 16384) {
             return ['valid' => false];
         }
         $previous = libxml_use_internal_errors(true);

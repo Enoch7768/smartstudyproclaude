@@ -120,9 +120,16 @@ final class DiagnosticsController extends Controller
             $p = config('storage.path') . '/' . $d;
             $add('Storage: ' . $d, is_dir($p) && is_writable($p), is_writable($p) ? 'Writable' : 'Not writable');
         }
-        foreach (['pdo_sqlite', 'mbstring', 'curl', 'fileinfo', 'openssl', 'sodium', 'simplexml'] as $ext) {
-            $add('PHP extension: ' . $ext, extension_loaded($ext), extension_loaded($ext) ? 'Loaded' : 'Missing');
+        foreach (['pdo_sqlite', 'mbstring', 'fileinfo', 'openssl', 'sodium'] as $ext) {
+            $add('Required PHP extension: ' . $ext, extension_loaded($ext), extension_loaded($ext) ? 'Loaded' : 'Missing');
         }
+        $dpoConfigured = (string) config('payments.dpo.company_token') !== '' && (string) config('payments.dpo.service_type') !== '';
+        $simpleXmlReady = extension_loaded('simplexml');
+        $add('DPO XML support', !$dpoConfigured || $simpleXmlReady, $simpleXmlReady ? 'SimpleXML loaded' : ($dpoConfigured ? 'Enable SimpleXML to use DPO' : 'DPO is not configured; SimpleXML is optional'));
+        $streamsReady = filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN);
+        $externalConfigured = (string) config('payments.paypal.client_id') !== '' || $dpoConfigured || (string) config('integrations.groq.api_key') !== '' || (string) config('integrations.google.client_id') !== '';
+        $add('Native HTTPS stream transport', !$externalConfigured || $streamsReady, $streamsReady ? 'Available; cURL is not required' : ($externalConfigured ? 'Enable allow_url_fopen for configured external integrations' : 'No external integration is configured'));
+        $add('iconv transliteration', true, extension_loaded('iconv') ? 'Available' : 'Optional; basic slug fallback is active');
         $add('HTTPS configured', str_starts_with((string) config('app.url'), 'https://') || config('app.env') !== 'production', (string) config('app.url'));
         $add('Debug off in production', !(config('app.env') === 'production' && config('app.debug')), config('app.debug') ? 'Debug on' : 'Debug off');
         $add('Demo payments disabled in production', !(config('app.env') === 'production' && config('payments.demo_enabled')), config('payments.demo_enabled') ? 'Enabled (non-production only)' : 'Disabled');

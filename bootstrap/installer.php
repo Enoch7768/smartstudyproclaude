@@ -1,0 +1,293 @@
+<?php
+
+declare(strict_types=1);
+
+function ssp_install_request(): bool
+{
+    $path = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
+    $path = rtrim($path, '/') ?: '/';
+    $installPath = $path === '/install';
+    $base = dirname(__DIR__);
+    $envFile = $base . '/.env';
+    $storage = $base . '/storage';
+    $marker = $storage . '/.installed';
+    $installing = $storage . '/.installing';
+    $database = $storage . '/database/smartstudypro.sqlite';
+    $fresh = !is_file($envFile) && !is_file($database) && !is_file($marker);
+    $resumable = is_file($installing) && !is_file($marker);
+
+    if (!$installPath && !$fresh && !$resumable) {
+        return false;
+    }
+    header('Cache-Control: no-store, private');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: no-referrer');
+    header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+    if (!$installPath && $fresh) {
+        header('Location: /install', true, 302);
+        return true;
+    }
+    if (is_file($marker) || (!$fresh && !$resumable)) {
+        http_response_code(410);
+        echo '<!doctype html><meta charset="utf-8"><title>Already installed</title><main><h1>SmartStudyPro is already installed</h1><p>The installer is permanently locked. Sign in to your administrator account.</p><a href="/login">Go to sign in</a></main>';
+        return true;
+    }
+
+    $required = [
+        'PHP 8.2 or newer' => version_compare(PHP_VERSION, '8.2.0', '>='),
+        'PDO' => extension_loaded('pdo'),
+        'PDO SQLite' => extension_loaded('pdo_sqlite') && in_array('sqlite', PDO::getAvailableDrivers(), true),
+        'Sodium Ed25519 signing' => extension_loaded('sodium') && function_exists('sodium_crypto_sign_keypair'),
+        'Fileinfo secure upload inspection' => extension_loaded('fileinfo') && function_exists('finfo_open'),
+        'mbstring Unicode handling' => extension_loaded('mbstring') && function_exists('mb_substr'),
+        'OpenSSL secure transport' => extension_loaded('openssl'),
+    ];
+    $missing = array_keys(array_filter($required, static fn (bool $ok): bool => !$ok));
+    $optional = [
+        'cURL (not required; native HTTPS streams are used)' => extension_loaded('curl'),
+        'iconv (improved transliteration)' => extension_loaded('iconv'),
+        'SimpleXML (DPO payments)' => extension_loaded('simplexml'),
+        'GD (image processing)' => extension_loaded('gd'),
+        'Intl (locale formatting)' => extension_loaded('intl'),
+        'Zip (optional archive tools)' => extension_loaded('zip'),
+        'allow_url_fopen (provider HTTPS requests)' => filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN),
+    ];
+
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.cookie_httponly', '1');
+        ini_set('session.cookie_samesite', 'Lax');
+        if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+            ini_set('session.cookie_secure', '1');
+        }
+        session_start();
+    }
+    if (empty($_SESSION['ssp_install_csrf'])) {
+        $_SESSION['ssp_install_csrf'] = bin2hex(random_bytes(32));
+    }
+    $error = '';
+    $complete = false;
+    $installKeyPath = $storage . '/.install-key';
+    if (!is_dir($storage) && !mkdir($storage, 0700, true) && !is_dir($storage)) {
+        $error = 'Private storage could not be created. Check folder permissions.';
+    } elseif (is_link($storage) || ($resolvedStorage = realpath($storage)) === false || ($resolvedPublic = realpath($base . '/public')) === false || $resolvedStorage === $resolvedPublic || str_starts_with($resolvedStorage, $resolvedPublic . DIRECTORY_SEPARATOR)) {
+        $error = 'Private storage must be a real directory outside the public web root.';
+    } elseif (!chmod($storage, 0700)) {
+        $error = 'Private storage permissions could not be secured. Set the storage directory to owner-only access.';
+    } elseif (is_link($installKeyPath)) {
+        $error = 'The private setup key path is unsafe. Remove the symbolic link and retry.';
+    } elseif (!is_file($installKeyPath)) {
+        $keyHandle = @fopen($installKeyPath, 'x');
+        if ($keyHandle) {
+            $keyValue = bin2hex(random_bytes(32));
+            $written = fwrite($keyHandle, $keyValue);
+            fflush($keyHandle);
+            fclose($keyHandle);
+            if ($written !== strlen($keyValue) || !chmod($installKeyPath, 0600)) {
+                @unlink($installKeyPath);
+                $error = 'The one-time setup key could not be written securely. Check storage permissions.';
+            }
+        }
+    }
+    $installKeyReady = is_file($installKeyPath) && !is_link($installKeyPath) && is_readable($installKeyPath) && trim((string) file_get_contents($installKeyPath)) !== '';
+    $expectedInstallKey = $installKeyReady ? trim((string) file_get_contents($installKeyPath)) : '';
+    if (!$installKeyReady && $error === '') {
+        $error = 'The one-time setup key could not be created. Check private storage permissions.';
+    }
+
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $token = (string) ($_POST['_csrf'] ?? '');
+        if ($error !== '') {
+        } elseif (!hash_equals((string) $_SESSION['ssp_install_csrf'], $token)) {
+            $error = 'Your setup session expired. Refresh this page and try again.';
+        } elseif (!$installKeyReady || !hash_equals($expectedInstallKey, trim((string) ($_POST['install_key'] ?? '')))) {
+            $error = 'Enter the one-time setup key from the private storage/.install-key file in your hosting file manager.';
+        } elseif ($missing) {
+            $error = 'This hosting account is missing required PHP capabilities. Enable the items marked missing, then refresh.';
+        } else {
+            $name = trim((string) ($_POST['admin_name'] ?? ''));
+            $email = strtolower(trim((string) ($_POST['admin_email'] ?? '')));
+            $password = (string) ($_POST['admin_password'] ?? '');
+            $confirm = (string) ($_POST['admin_password_confirm'] ?? '');
+            $appUrl = rtrim(trim((string) ($_POST['app_url'] ?? '')), '/');
+            $timezone = (string) ($_POST['timezone'] ?? 'Africa/Kampala');
+            if ($name === '' || strlen($name) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $error = 'Enter a valid administrator name and email address.';
+            } elseif (strlen($password) < 12 || !hash_equals($password, $confirm)) {
+                $error = 'Use a password of at least 12 characters and make both password fields match.';
+            } elseif (!filter_var($appUrl, FILTER_VALIDATE_URL) || !parse_url($appUrl, PHP_URL_HOST) || !(strtolower((string) parse_url($appUrl, PHP_URL_SCHEME)) === 'https' || (strtolower((string) parse_url($appUrl, PHP_URL_SCHEME)) === 'http' && in_array(strtolower((string) parse_url($appUrl, PHP_URL_HOST)), ['localhost', '127.0.0.1', '::1', '[::1]'], true)))) {
+                $error = 'Use HTTPS for a public website. HTTP is allowed only on localhost.';
+            } elseif (!in_array($timezone, timezone_identifiers_list(), true)) {
+                $error = 'Choose a valid time zone.';
+            } elseif ((!$resumable && (is_file($envFile) || is_file($database))) || is_file($marker)) {
+                $error = 'An existing installation or database was detected. The installer will not overwrite it.';
+            } else {
+                $lockPath = $storage . '/.install.lock';
+                if (!is_dir($storage) && !mkdir($storage, 0700, true) && !is_dir($storage)) {
+                    $error = 'Private storage could not be created. Check folder permissions.';
+                } else {
+                    $lock = @fopen($lockPath, 'c+');
+                    if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
+                        if (is_resource($lock)) {
+                            fclose($lock);
+                        }
+                        $error = 'Another installation is in progress, or a previous attempt left a setup lock. Check the hosting file manager before retrying.';
+                    } else {
+                        try {
+                            ftruncate($lock, 0);
+                            fwrite($lock, (string) getmypid());
+                            fflush($lock);
+                            if (!chmod($lockPath, 0600)) {
+                                throw new RuntimeException('The installation lock permissions could not be secured.');
+                            }
+                            if (!is_file($installing) && file_put_contents($installing, gmdate(DATE_ATOM), LOCK_EX) === false) {
+                                throw new RuntimeException('Could not create the private installation state file.');
+                            }
+                            if (!chmod($installing, 0600)) {
+                                throw new RuntimeException('The installation state file permissions could not be secured.');
+                            }
+                            foreach (['database', 'uploads', 'logs', 'sessions', 'backups', 'mail', 'published-pages'] as $dir) {
+                                $target = $storage . '/' . $dir;
+                                if (!is_dir($target) && !mkdir($target, 0750, true) && !is_dir($target)) {
+                                    throw new RuntimeException('Could not create private storage folder: ' . $dir);
+                                }
+                            }
+                            if (!is_file($envFile)) {
+                                require_once $base . '/app/Services/CertificateKeyGenerator.php';
+                                $keys = App\Services\CertificateKeyGenerator::generate();
+                                $values = [
+                                    'APP_NAME' => 'SmartStudyPro',
+                                    'APP_ENV' => 'production',
+                                    'APP_DEBUG' => 'false',
+                                    'APP_URL' => $appUrl,
+                                    'APP_TIMEZONE' => $timezone,
+                                    'APP_CURRENCY' => 'UGX',
+                                    'DB_PATH' => 'storage/database/smartstudypro.sqlite',
+                                    'STORAGE_PATH' => 'storage',
+                                    'DB_WAL' => 'false',
+                                    'ADMIN_EMAIL' => $email,
+                                    'DEVELOPER_EMAILS' => '',
+                                    'MAIL_DRIVER' => 'mail',
+                                    'MAIL_FROM' => 'no-reply@' . (string) parse_url($appUrl, PHP_URL_HOST),
+                                    'MAIL_FROM_NAME' => 'SmartStudyPro',
+                                    'DEMO_PAYMENTS_ALLOWED' => 'false',
+                                    'PAYPAL_MODE' => 'live',
+                                    'DPO_MODE' => 'live',
+                                    'CERTIFICATE_SIGNING_KEY_ID' => $keys['key_id'],
+                                    'CERTIFICATE_SIGNING_SECRET_KEY' => $keys['secret_key'],
+                                    'CERTIFICATE_SIGNING_PUBLIC_KEYS' => $keys['public_keys'],
+                                ];
+                                $env = "# SmartStudyPro production configuration. Keep this file private.\n";
+                                foreach ($values as $key => $value) {
+                                    $value = str_replace(["\r", "\n"], '', $value);
+                                    $env .= $key . '=' . (preg_match('/^[A-Za-z0-9_.,:\/-]+$/', $value) ? $value : '"' . $value . '"') . "\n";
+                                }
+                                $tempEnv = $envFile . '.install-' . bin2hex(random_bytes(4));
+                                if (file_put_contents($tempEnv, $env, LOCK_EX) === false || !rename($tempEnv, $envFile)) {
+                                    @unlink($tempEnv);
+                                    throw new RuntimeException('The private application configuration could not be written.');
+                                }
+                            }
+
+                            if (!chmod($envFile, 0600)) {
+                                throw new RuntimeException('The private environment file permissions could not be secured.');
+                            }
+                            require_once $base . '/app/Core/Kernel.php';
+                            App\Core\Kernel::boot($base);
+                            App\Core\Env::reset();
+                            App\Core\Env::load($envFile);
+                            App\Core\Kernel::build();
+                            spl_autoload_register(static function (string $class) use ($base): void {
+                                if (str_starts_with($class, 'Database\\Seeds\\')) {
+                                    require_once $base . '/database/seeds/' . substr($class, 15) . '.php';
+                                }
+                            });
+                            require_once $base . '/database/seeds/BaseSeeder.php';
+                            $migrator = new App\Core\Migrator(db(), $base . '/database/migrations', $storage . '/backups');
+                            $migrator->run();
+                            Database\Seeds\BaseSeeder::run();
+                            $existingAdmin = db()->one("SELECT id, email FROM users WHERE role = 'admin' LIMIT 1");
+                            if ($existingAdmin && strtolower((string) $existingAdmin['email']) !== $email) {
+                                throw new RuntimeException('A different administrator already exists. Setup will not replace that account.');
+                            }
+                            $now = gmdate('Y-m-d H:i:s');
+                            $existingUser = db()->one('SELECT id FROM users WHERE email = ?', [$email]);
+                            if ($existingUser) {
+                                $userId = (int) $existingUser['id'];
+                                db()->update('users', [
+                                    'name' => $name,
+                                    'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+                                    'role' => 'admin',
+                                    'status' => 'active',
+                                    'email_verified_at' => $now,
+                                    'updated_at' => $now,
+                                ], 'id = ?', [$userId]);
+                            } else {
+                                $userId = db()->insert('users', [
+                                    'public_id' => App\Support\Str::publicId(),
+                                    'name' => $name,
+                                    'email' => $email,
+                                    'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+                                    'role' => 'admin',
+                                    'status' => 'active',
+                                    'email_verified_at' => $now,
+                                    'created_at' => $now,
+                                    'updated_at' => $now,
+                                ]);
+                            }
+                            if (db()->value('SELECT 1 FROM user_profiles WHERE user_id = ?', [$userId]) === null) {
+                                db()->insert('user_profiles', ['user_id' => $userId, 'created_at' => $now, 'updated_at' => $now]);
+                            }
+                            if (db()->value('SELECT 1 FROM notification_preferences WHERE user_id = ?', [$userId]) === null) {
+                                db()->insert('notification_preferences', ['user_id' => $userId, 'updated_at' => $now]);
+                            }
+                            $backup = (new App\Services\BackupService())->create(14);
+                            $markerTemp = $marker . '.tmp';
+                            $markerData = json_encode(['installed_at' => gmdate(DATE_ATOM), 'version' => 1, 'backup' => basename($backup['path'])], JSON_THROW_ON_ERROR);
+                            if (file_put_contents($markerTemp, $markerData, LOCK_EX) === false || !chmod($markerTemp, 0600) || !rename($markerTemp, $marker)) {
+                                @unlink($markerTemp);
+                                throw new RuntimeException('The private installation marker could not be finalized securely.');
+                            }
+                            flock($lock, LOCK_UN);
+                            fclose($lock);
+                            @unlink($lockPath);
+                            @unlink($installing);
+                            @unlink($installKeyPath);
+                            $_SESSION = [];
+                            session_regenerate_id(true);
+                            $complete = true;
+                        } catch (Throwable $e) {
+                            error_log('SmartStudyPro installer: ' . $e->getMessage());
+                            $error = 'Setup could not complete. Check the PHP error log, correct the issue and retry. Existing files and database were not automatically deleted.';
+                            if (is_resource($lock)) {
+                                flock($lock, LOCK_UN);
+                                fclose($lock);
+                            }
+                            @unlink($lockPath);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if ($complete) {
+        http_response_code(200);
+        echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartStudyPro installed</title><style>body{font:16px system-ui;background:#f5f4ef;color:#20252b;margin:0;display:grid;min-height:100vh;place-items:center}.card{background:white;padding:36px;border-radius:18px;max-width:620px;margin:20px;box-shadow:0 12px 45px #18202a12}a{display:inline-block;background:#20252b;color:white;padding:12px 18px;border-radius:8px;text-decoration:none}code{overflow-wrap:anywhere}</style><main class="card"><h1>SmartStudyPro is ready</h1><p>Your database, administrator account, certificate signing keys and first verified backup have been created.</p><p><strong>Protect your signing keys:</strong> Keep an encrypted offline copy of your server-side .env file. It contains the certificate signing secret and is intentionally excluded from routine backups.</p><p>Configure SMTP and payment provider credentials in the private .env file before relying on email delivery or accepting live payments.</p><p><strong>Schedule backups:</strong> Add a daily cPanel Cron Job to run <code>' . htmlspecialchars('php ' . $base . '/tools/backup.php', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code>.</p><a href="/login">Sign in to SmartStudyPro</a></main></html>';
+        return true;
+    }
+
+    $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $rows = '';
+    foreach ($required as $label => $ok) {
+        $rows .= '<li><span>' . ($ok ? '✓' : '✕') . '</span> ' . $escape($label) . '</li>';
+    }
+    $optionalRows = '';
+    foreach ($optional as $label => $ok) {
+        $optionalRows .= '<li>' . ($ok ? 'Available' : 'Not installed') . ' — ' . $escape($label) . '</li>';
+    }
+    $errorHtml = $error !== '' ? '<p class="error">' . $escape(html_entity_decode(strip_tags($error), ENT_QUOTES, 'UTF-8')) . '</p>' : '';
+    $disabled = ($missing || !$installKeyReady || $error !== '') ? ' disabled' : '';
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Install SmartStudyPro</title><style>*{box-sizing:border-box}body{margin:0;padding:28px 16px;background:#f4f5f7;color:#202733;font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:760px;margin:auto}.card{background:#fff;border:1px solid #e4e7ec;border-radius:18px;padding:28px;margin:16px 0;box-shadow:0 8px 30px #1720330a}h1{font-size:30px;margin:0 0 8px}h2{font-size:19px;margin:0 0 12px}.muted{color:#667085}.checks{padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}.checks li{padding:9px;background:#f8fafc;border-radius:8px}.checks span{font-weight:700;color:#16834a}.checks li:has(span:not(:empty)){color:#202733}.optional{color:#667085;padding-left:20px}label{display:block;font-weight:600;margin:14px 0 5px}input,select{width:100%;padding:12px;border:1px solid #cfd5df;border-radius:9px;font:inherit}button{margin-top:20px;background:#202733;color:#fff;border:0;padding:13px 20px;border-radius:9px;font:inherit;font-weight:650;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.error{padding:12px;background:#fff0ee;color:#a12c1f;border-radius:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.checks,.grid{grid-template-columns:1fr}.card{padding:20px}}</style></head><body><main class="wrap"><section class="card"><h1>Welcome to SmartStudyPro</h1><p class="muted">Let’s prepare your website, private database, administrator and certificate verification keys. This runs once and locks itself after successful setup.</p><h2>Hosting compatibility</h2><p>PHP ' . $escape(PHP_VERSION) . '</p><ul class="checks">' . $rows . '</ul><h2>Optional extensions</h2><ul class="optional">' . $optionalRows . '</ul><p class="muted">Missing required extensions must be enabled in your hosting control panel. A PHP application cannot enable server extensions itself.</p></section>' . $errorHtml . '<form method="post" class="card"><h2>Administrator and site details</h2><input type="hidden" name="_csrf" value="' . $escape((string) $_SESSION['ssp_install_csrf']) . '"><label>One-time setup key</label><input name="install_key" required autocomplete="off"><p class="muted">In cPanel File Manager, enable <strong>Show Hidden Files</strong>, open the private <code>storage/.install-key</code> file and paste its contents here. Do not put this file in the public web root.</p><label>Website URL</label><input type="url" name="app_url" required placeholder="https://example.com" value="' . $escape((string) ($_POST['app_url'] ?? ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost')))) . '"><label>Time zone</label><select name="timezone"><option value="Africa/Kampala">Africa/Kampala</option><option value="UTC">UTC</option><option value="Africa/Nairobi">Africa/Nairobi</option><option value="Africa/Dar_es_Salaam">Africa/Dar_es_Salaam</option><option value="Europe/London">Europe/London</option><option value="America/New_York">America/New_York</option></select><div class="grid"><div><label>Administrator name</label><input name="admin_name" required maxlength="120" autocomplete="name" value="' . $escape((string) ($_POST['admin_name'] ?? '')) . '"></div><div><label>Administrator email</label><input type="email" name="admin_email" required autocomplete="email" value="' . $escape((string) ($_POST['admin_email'] ?? '')) . '"></div></div><div class="grid"><div><label>Password (12+ characters)</label><input type="password" name="admin_password" required minlength="12" autocomplete="new-password"></div><div><label>Confirm password</label><input type="password" name="admin_password_confirm" required minlength="12" autocomplete="new-password"></div></div><button type="submit"' . $disabled . '>Install SmartStudyPro</button></form></main></body></html>';
+    return true;
+}
