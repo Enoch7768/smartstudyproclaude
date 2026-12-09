@@ -27,6 +27,9 @@ final class BaseSeeder
         foreach (self::pages() as $slug => $def) {
             $existingId = db()->value('SELECT id FROM pages WHERE slug = ?', [$slug]);
             if ($existingId !== null) {
+                if (in_array($slug, ['privacy', 'terms'], true)) {
+                    self::refreshUnmodifiedLegalPage((int) $existingId, $slug, $def, $pages);
+                }
                 continue;
             }
             $id = $pages->create($def['title'], $slug, $def['type']);
@@ -38,6 +41,34 @@ final class BaseSeeder
             $created[] = $slug;
         }
         return $created;
+    }
+
+    private static function refreshUnmodifiedLegalPage(int $pageId, string $slug, array $definition, PageService $pages): void
+    {
+        $page = db()->one(
+            'SELECT p.*, (SELECT COUNT(*) FROM page_revisions r WHERE r.page_id = p.id) AS revision_count FROM pages p WHERE p.id = ?',
+            [$pageId]
+        );
+        if (!$page || (int) $page['is_system'] === 1 || $page['status'] !== 'published'
+            || (int) $page['revision_count'] !== 1 || (string) $page['updated_at'] !== (string) $page['published_at']) {
+            return;
+        }
+        $snapshot = db()->one('SELECT content_snapshot_json FROM page_revisions WHERE id = ?', [(int) $page['published_revision_id']]);
+        $content = $snapshot ? json_decode((string) $snapshot['content_snapshot_json'], true) : null;
+        $blocks = is_array($content) ? ($content['blocks'] ?? []) : [];
+        if (!is_array($blocks) || count($blocks) !== 1 || ($blocks[0]['type'] ?? '') !== 'text') {
+            return;
+        }
+        $body = (string) ($blocks[0]['content']['body'] ?? '');
+        $starter = $slug === 'privacy'
+            ? str_starts_with($body, 'This policy explains how SmartStudyPro uses information when you use the AI learning companion.')
+            : str_starts_with($body, 'These are starter terms and must be reviewed by a qualified professional before you rely on them.');
+        if (!$starter) {
+            return;
+        }
+        $pages->replaceBlocks($pageId, $definition['blocks']);
+        $pages->updateMeta($pageId, ['seo_description' => $definition['description']]);
+        $pages->publish($pageId, null);
     }
 
     private static function migrateMainNavigation(): bool
