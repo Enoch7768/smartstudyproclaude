@@ -9,7 +9,7 @@ final class Str
     public static function slug(string $value, int $max = 80): string
     {
         $value = mb_strtolower(trim($value), 'UTF-8');
-        $ascii = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $value);
+        $ascii = function_exists('iconv') ? @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $value) : false;
         if ($ascii !== false && $ascii !== '') {
             $value = $ascii;
         }
