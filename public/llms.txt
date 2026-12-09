@@ -4,14 +4,14 @@
 
 ## Public resources
 
-- [Home](https://smartstudypro.com/): Overview of SmartStudyPro and its services.
-- [Courses](https://smartstudypro.com/courses): Public course catalogue.
-- [Products](https://smartstudypro.com/products): Public educational products catalogue.
-- [About](https://smartstudypro.com/about): Company and service information, when published.
-- [Privacy](https://smartstudypro.com/privacy): Privacy information.
-- [Terms](https://smartstudypro.com/terms): Terms and conditions.
-- [Cookie notice](https://smartstudypro.com/cookies): Browser storage and cookie information.
-- [Sitemap](https://smartstudypro.com/sitemap.xml): Public indexable pages.
+- [Home](/): Overview of SmartStudyPro and its services.
+- [Courses](/courses): Public course catalogue.
+- [Products](/products): Public educational products catalogue.
+- [About](/about): Company and service information, when published.
+- [Privacy](/privacy): Privacy information.
+- [Terms](/terms): Terms and conditions.
+- [Cookie notice](/cookies): Browser storage and cookie information.
+- [Sitemap](/sitemap.xml): Public indexable pages.
 
 ## Guidance
 
