@@ -151,7 +151,7 @@ function status_badge(string $status): string
 function cover_html(?string $publicId, string|int $seed, string $title, string $alt = ''): string
 {
     if ($publicId) {
-        return '<div class="cover"><img src="/media/' . e($publicId) . '" alt="' . e($alt) . '" loading="lazy"></div>';
+        return '<div class="cover"><img src="/media/' . e($publicId) . '" alt="' . e($alt) . '" loading="lazy" decoding="async"></div>';
     }
     return '<div class="cover cover-art" style="--h:' . Str::hue($seed) . '" aria-hidden="true"><span>' . e($title) . '</span></div>';
 }
