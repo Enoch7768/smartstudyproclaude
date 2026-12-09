@@ -109,13 +109,7 @@ function ssp_install_request(): bool
                                     throw new RuntimeException('Could not create private storage folder: ' . $dir);
                                 }
                             }
-                            $values = null;
                             if (!is_file($envFile)) {
-                                $keyId = 'ssp-ed25519-' . gmdate('Ymd') . '-' . bin2hex(random_bytes(3));
-                                $pair = sodium_crypto_sign_keypair();
-                                $secret = sodium_crypto_sign_secretkey($pair);
-                                $public = sodium_crypto_sign_publickey($pair);
-                                if (!is_file($envFile)) {
                                 $keyId = 'ssp-ed25519-' . gmdate('Ymd') . '-' . bin2hex(random_bytes(3));
                                 $pair = sodium_crypto_sign_keypair();
                                 $secret = sodium_crypto_sign_secretkey($pair);
@@ -142,10 +136,10 @@ function ssp_install_request(): bool
                                     'CERTIFICATE_SIGNING_SECRET_KEY' => base64_encode($secret),
                                     'CERTIFICATE_SIGNING_PUBLIC_KEYS' => json_encode([$keyId => base64_encode($public)], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
                                 ];
-                                $env = "# SmartStudyPro production configuration. Keep this file private.\\n";
+                                $env = "# SmartStudyPro production configuration. Keep this file private.\n";
                                 foreach ($values as $key => $value) {
-                                    $value = str_replace(["\\r", "\\n"], '', $value);
-                                    $env .= $key . '=' . (preg_match('/^[A-Za-z0-9_.,:\\/-]+$/', $value) ? $value : '"' . $value . '"') . "\\n";
+                                    $value = str_replace(["\r", "\n"], '', $value);
+                                    $env .= $key . '=' . (preg_match('/^[A-Za-z0-9_.,:\/-]+$/', $value) ? $value : '"' . $value . '"') . "\n";
                                 }
                                 $tempEnv = $envFile . '.install-' . bin2hex(random_bytes(4));
                                 if (file_put_contents($tempEnv, $env, LOCK_EX) === false || !rename($tempEnv, $envFile)) {
