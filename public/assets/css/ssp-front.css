@@ -247,3 +247,8 @@ body.ssp-public-site .cta-band .btn-primary:hover { background: #ff8a1f; border-
     animation: none !important;
   }
 }
+
+
+.ssp-legal-access{display:flex;justify-content:center;flex-wrap:wrap;gap:.75rem 1.5rem;padding:.85rem 1rem;background:var(--surface);border-top:1px solid var(--line);font-size:.82rem}
+.ssp-legal-access a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.ssp-legal-access a:hover{color:var(--heading)}
