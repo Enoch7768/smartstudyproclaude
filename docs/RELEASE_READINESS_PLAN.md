@@ -13,6 +13,13 @@ Prepare the existing SmartStudyPro application for a responsible public release 
 
 A green CI run is evidence of automated checks, not proof of legal compliance, accessibility conformance, production performance or successful operation on the target host.
 
+## Non-negotiable preservation constraints
+
+- Preserve SmartStudyPro's existing product features, routes, database schema, application structure, CMS/visual builder, admin and student workflows, and original brand identity.
+- This programme is a hardening and release-readiness effort, not a rewrite, redesign or feature-removal exercise.
+- Keep the existing PHP/PDO/SQLite and vanilla JavaScript/CSS architecture, no Composer/npm runtime dependencies and shared-hosting compatibility.
+- Additive security, accessibility, performance and compliance improvements must not silently alter existing product behavior or published CMS content.
+
 ## Phase 0 — Establish the release baseline
 
 - [x] Confirm current main commit and repository tree.
@@ -24,6 +31,7 @@ A green CI run is evidence of automated checks, not proof of legal compliance, a
 - [ ] Map every cookie, local-storage item, external request, analytics integration and third-party processor.
 - [ ] Capture repeatable desktop/mobile performance baselines and identify slow server routes.
 - [ ] Review current CI and test coverage against release gates.
+- [x] Extend first-launch installer to accept the full supported environment configuration and write it only to the private `.env` file, with allowlisted keys, validation, protected production values, generated signing keys, HTTPS enforcement and one-time setup authorization.
 
 ### Initial verified findings
 
