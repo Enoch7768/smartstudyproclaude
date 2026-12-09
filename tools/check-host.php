@@ -15,7 +15,6 @@ $checks = [
     'Fileinfo (secure upload MIME detection)' => extension_loaded('fileinfo'),
     'OpenSSL (secure transport and OAuth)' => extension_loaded('openssl'),
     'mbstring (Unicode-safe text handling)' => extension_loaded('mbstring'),
-    'SimpleXML (DPO response parsing)' => extension_loaded('simplexml'),
 ];
 
 $optional = [
@@ -25,6 +24,7 @@ $optional = [
     'GD (image transformations)' => extension_loaded('gd'),
     'Intl (locale-aware formatting)' => extension_loaded('intl'),
     'Zip (archive inspection)' => extension_loaded('zip'),
+    'allow_url_fopen (outbound provider APIs)' => filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN),
 ];
 
 echo "SmartStudyPro hosting compatibility check\n";
@@ -46,7 +46,7 @@ foreach ($optional as $label => $ok) {
 echo "\nDatabase drivers: " . (implode(', ', PDO::getAvailableDrivers()) ?: 'none') . "\n";
 
 if ($failed) {
-    echo "\nThis host is not ready for the current full SmartStudyPro feature set.\n";
+    echo "\nThis host is missing one or more minimum core runtime requirements.\n";
     echo "Enable the missing PHP extensions in your hosting control panel, then run this check again.\n";
     exit(1);
 }
