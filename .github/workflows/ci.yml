@@ -15,6 +15,40 @@ jobs:
         run: find . -name '*.php' -not -path './storage/*' -print0 | xargs -0 -n1 php -l > /dev/null
       - name: Lint JavaScript
         run: find public/assets/js -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Test first-run installer
+        run: |
+          mkdir -p /tmp/ssp-install-test
+          git archive HEAD | tar -x -C /tmp/ssp-install-test
+          php -S 127.0.0.1:8081 -t /tmp/ssp-install-test/public /tmp/ssp-install-test/public/router.php > /tmp/ssp-install.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 20); do
+            if curl -fsS -c /tmp/ssp-install-cookie http://127.0.0.1:8081/install > /tmp/ssp-install.html; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = "1"
+          grep -q 'Hosting compatibility' /tmp/ssp-install.html
+          csrf=$(grep -o 'name="_csrf" value="[a-f0-9]*"' /tmp/ssp-install.html | sed 's/.*value="//;s/"$//')
+          test -n "$csrf"
+          curl -fsS -b /tmp/ssp-install-cookie -c /tmp/ssp-install-cookie -X POST http://127.0.0.1:8081/install \
+            --data-urlencode "_csrf=$csrf" \
+            --data-urlencode "app_url=https://example.test" \
+            --data-urlencode "timezone=Africa/Kampala" \
+            --data-urlencode "admin_name=CI Administrator" \
+            --data-urlencode "admin_email=ci-admin@example.test" \
+            --data-urlencode "admin_password=Test-Admin-Password-123!" \
+            --data-urlencode "admin_password_confirm=Test-Admin-Password-123!" > /tmp/ssp-install-result.html
+          grep -q 'SmartStudyPro is ready' /tmp/ssp-install-result.html
+          test -f /tmp/ssp-install-test/storage/.installed
+          backup=$(php -r '$m=json_decode(file_get_contents("/tmp/ssp-install-test/storage/.installed"), true); echo $m["backup"] ?? "";')
+          test -n "$backup"
+          test -f "/tmp/ssp-install-test/storage/backups/$backup/manifest.json"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/install)" = "410"
+          curl -fsS http://127.0.0.1:8081/login > /dev/null
       - name: Migrate a fresh database
         run: cp .env.example .env && php tools/provision.php
       - name: Smoke-test PHP built-in server
