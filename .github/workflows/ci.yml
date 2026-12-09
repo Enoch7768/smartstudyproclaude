@@ -55,6 +55,8 @@ jobs:
             --data-urlencode "admin_password=Test-Admin-Password-123!" \
             --data-urlencode "admin_password_confirm=Test-Admin-Password-123!" > /tmp/ssp-install-result.html
           if ! grep -q 'SmartStudyPro is ready' /tmp/ssp-install-result.html; then cat /tmp/ssp-install-result.html; cat /tmp/ssp-install.log; exit 1; fi
+          php -r '$e=[]; foreach(file("/tmp/ssp-install-test/.env") as $line){ if(str_contains($line,"=") && !str_starts_with(trim($line),"#")){[$k,$v]=explode("=",trim($line),2);$e[$k]=trim($v,"\\\"");}} $id=$e["CERTIFICATE_SIGNING_KEY_ID"]??""; $secret=base64_decode($e["CERTIFICATE_SIGNING_SECRET_KEY"]??"",true); $ring=json_decode($e["CERTIFICATE_SIGNING_PUBLIC_KEYS"]??"{}",true); $public=base64_decode($ring[$id]??"",true); if(!$secret||!$public||!hash_equals(sodium_crypto_sign_publickey_from_secretkey($secret),$public)) exit(1);'
+          php -r '$db=new PDO("sqlite:/tmp/ssp-install-test/storage/database/smartstudypro.sqlite");$admin=$db->query("SELECT email FROM users WHERE role = \"admin\" LIMIT 1")->fetchColumn();if($admin!=="ci-admin@example.test")exit(1);'
           test -f /tmp/ssp-install-test/storage/.installed
           backup=$(php -r '$m=json_decode(file_get_contents("/tmp/ssp-install-test/storage/.installed"), true); echo $m["backup"] ?? "";')
           test -n "$backup"
