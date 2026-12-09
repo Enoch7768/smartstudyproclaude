@@ -150,6 +150,7 @@ function ssp_install_request(): bool
                                 }
                                 chmod($envFile, 0600);
                             }
+                            require_once $base . '/app/Services/CertificateKeyGenerator.php';
                             require_once $base . '/app/Core/Kernel.php';
                             App\Core\Kernel::boot($base);
                             App\Core\Env::reset();
