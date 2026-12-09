@@ -22,7 +22,9 @@ final class DpoGateway implements PaymentGatewayInterface
 
     public function configured(): bool
     {
-        return (string) config('payments.dpo.company_token') !== '' && (string) config('payments.dpo.service_type') !== '';
+        return function_exists('simplexml_load_string')
+            && (string) config('payments.dpo.company_token') !== ''
+            && (string) config('payments.dpo.service_type') !== '';
     }
 
     public function supportsCurrency(string $currency): bool
