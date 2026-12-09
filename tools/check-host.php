@@ -43,7 +43,8 @@ foreach ($optional as $label => $ok) {
     printf("[%s] %s\n", $ok ? 'OK' : 'OPTIONAL', $label);
 }
 
-echo "\nDatabase drivers: " . (implode(', ', PDO::getAvailableDrivers()) ?: 'none') . "\n";
+$drivers = class_exists(PDO::class) ? PDO::getAvailableDrivers() : [];
+echo "\nDatabase drivers: " . (implode(', ', $drivers) ?: 'none') . "\n";
 
 if ($failed) {
     echo "\nThis host is missing one or more minimum core runtime requirements.\n";
