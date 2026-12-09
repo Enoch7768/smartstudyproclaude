@@ -11,6 +11,9 @@ T::contains($cookiePage->body, 'ssp_session', 'cookie notice identifies the esse
 T::contains($cookiePage->body, 'ssp-theme', 'cookie notice identifies the theme preference storage');
 T::contains($cookiePage->body, 'does not include first-party analytics', 'cookie notice accurately describes the core app tracking posture');
 
+$googleLogin = new Client();
+$googleLogin->get('/auth/google');
+T::eq($googleLogin->loc(), '/login', 'existing Google sign-in route remains available without registration consent');
 $google = new Client();
 $google->csrf();
 $google->post('/auth/google/consent', []);
@@ -22,6 +25,13 @@ T::eq($google->store['google_policy_acceptance'] ?? null, true, 'Google consent 
 $google->get('/auth/google');
 T::eq($google->loc(), '/login', 'unconfigured Google sign-in falls back to password login');
 T::ok(empty($google->store['google_policy_acceptance']), 'one-time Google policy acknowledgement is cleared when OAuth is unavailable');
+
+$claims = ['sub' => 'google-new-user-subject', 'email' => 'google-new@example.com', 'name' => 'Google New', 'email_authoritative' => true];
+$blockedGoogleSignup = auth()->googleLogin($claims, false);
+T::eq($blockedGoogleSignup['reason'] ?? '', 'policy_required', 'new Google account creation is blocked without explicit policy acknowledgement');
+T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['google-new@example.com']), 0, 'blocked Google sign-up creates no account');
+$allowedGoogleSignup = auth()->googleLogin($claims, true);
+T::eq($allowedGoogleSignup['ok'] ?? false, true, 'new Google account creation proceeds after policy acknowledgement');
 
 $privacyPage = db()->one("SELECT * FROM pages WHERE slug = 'privacy'");
 $privacyContent = $privacyPage ? (new App\Services\PageService())->publishedContent($privacyPage) : [];
