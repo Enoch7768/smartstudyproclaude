@@ -36,6 +36,7 @@ final class GoogleAuthController extends Controller
         }
         $google = new GoogleOAuth();
         if (!$google->configured()) {
+            session()->forget('google_policy_acceptance');
             flash('error', 'Google sign-in is not available yet. You can still use your email and password.');
             return $this->redirect('/login');
         }
@@ -63,6 +64,7 @@ final class GoogleAuthController extends Controller
         session()->forget('google_oauth_started_at');
         if (!is_string($expectedState) || !is_string($nonce) || !is_string($verifier) || $startedAt < time() - 600 || $state === '' || !hash_equals($expectedState, $state)
             || $r->query('error')) {
+            session()->forget('google_policy_acceptance');
             flash('error', 'Google sign-in was cancelled or could not be verified. Please try again.');
             return $this->redirect('/login');
         }
