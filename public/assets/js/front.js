@@ -17,7 +17,7 @@
   if (reduceMotion) return;
 
   var revealTargets = document.querySelectorAll(
-    '.ssp-home-page > section, .ssp-cms-page > section, .ssp-home-page > .ssp-builder-document > section, .ssp-cms-page > .ssp-builder-document > section'
+    '.ssp-home-page section.section, .ssp-cms-page section.section, .ssp-home-page > .ssp-builder-document > section, .ssp-cms-page > .ssp-builder-document > section'
   );
   if (!revealTargets.length) return;
 
