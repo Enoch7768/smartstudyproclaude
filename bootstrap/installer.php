@@ -19,6 +19,10 @@ function ssp_install_request(): bool
     if (!$installPath && !$fresh && !$resumable) {
         return false;
     }
+    header('Cache-Control: no-store, private');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: no-referrer');
+    header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
     if (!$installPath && $fresh) {
         header('Location: /install', true, 302);
         return true;
