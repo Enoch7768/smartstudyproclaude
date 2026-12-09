@@ -11,6 +11,11 @@ $u = db()->one('SELECT * FROM users WHERE email = ?', ['amina@example.com']);
 T::eq($u['role'], 'student', 'registered users are always students');
 T::eq($u['status'], 'pending_verification', 'new accounts remain pending until verification');
 T::eq($u['email_verified_at'], null, 'new accounts have no verified timestamp before confirmation');
+$policyRows = db()->all('SELECT policy_type, policy_version, source FROM user_policy_acceptances WHERE user_id = ? ORDER BY policy_type', [(int) $u['id']]);
+T::eq(count($policyRows), 2, 'registration records separate terms acceptance and privacy notice acknowledgement');
+T::eq(array_column($policyRows, 'policy_type'), ['privacy_notice', 'terms'], 'both policy records have distinct types');
+T::eq(array_unique(array_column($policyRows, 'source')), ['email_registration'], 'policy acceptance source is recorded');
+
 T::ok(str_starts_with($u['password_hash'], chr(36) . '2y' . chr(36)), 'password is stored as bcrypt');
 T::lacks(json_encode($u), 'secret-pass-1', 'plain password is not stored');
 $verificationFiles = glob(T::$tmp . '/storage/mail/*.txt') ?: [];
