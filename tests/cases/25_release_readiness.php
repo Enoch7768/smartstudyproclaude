@@ -47,6 +47,25 @@ T::contains($termsBody, 'consumer rights', 'terms preserve mandatory consumer ri
 T::contains($termsBody, 'academic-integrity', 'terms explain academic integrity');
 T::contains($termsBody, 'cancellation/refund/reimbursement policy', 'terms require clear purchase policy disclosure');
 
+$pagesService = new App\Services\PageService();
+$seededPrivacyId = (int) db()->value("SELECT id FROM pages WHERE slug = 'privacy'");
+$pagesService->delete($seededPrivacyId);
+$legacyPrivacyId = $pagesService->create('Privacy policy', 'privacy', 'legal');
+$pagesService->addBlock($legacyPrivacyId, 'text', [
+    'heading' => 'Privacy policy',
+    'body' => 'This policy explains how SmartStudyPro uses information when you use the AI learning companion. This is the untouched starter notice.',
+]);
+$pagesService->publish($legacyPrivacyId, null);
+Database\Seeds\BaseSeeder::run();
+$upgradedPrivacy = $pagesService->publishedContent($pagesService->findPublished('privacy'));
+$upgradedBody = (string) ($upgradedPrivacy['blocks'][0]['content']['body'] ?? '');
+T::contains($upgradedBody, 'cross-border', 'provisioning safely refreshes untouched starter privacy content');
+$pagesService->replaceBlocks($legacyPrivacyId, [['text', ['heading' => 'Privacy policy', 'body' => 'Custom legal text reviewed by the operator.']]]);
+$pagesService->publish($legacyPrivacyId, null);
+Database\Seeds\BaseSeeder::run();
+$customPrivacy = $pagesService->publishedContent($pagesService->findPublished('privacy'));
+T::eq($customPrivacy['blocks'][0]['content']['body'] ?? '', 'Custom legal text reviewed by the operator.', 'provisioning preserves edited legal pages');
+
 $root = dirname(__DIR__, 2);
 $head = (string) file_get_contents($root . '/resources/views/components/head.php');
 $publicLayout = (string) file_get_contents($root . '/resources/views/layouts/public.php');
