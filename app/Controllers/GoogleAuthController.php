@@ -10,14 +10,29 @@ use App\Core\Response;
 use App\Integrations\GoogleOAuth;
 use App\Services\AuditService;
 use App\Services\CartService;
+use App\Services\PolicyAcceptanceService;
 use Throwable;
 
 final class GoogleAuthController extends Controller
 {
+    public function consent(Request $r): Response
+    {
+        if ($r->post('terms') !== '1') {
+            flash('error', 'Please accept the Terms and acknowledge the Privacy Policy to continue with Google.');
+            return $this->redirect('/register');
+        }
+        session()->put('google_policy_acceptance', true);
+        return $this->redirect('/auth/google');
+    }
+
     public function start(Request $r): Response
     {
         if (auth()->user()) {
             return $this->redirect(auth()->isAdmin() ? '/admin' : '/dashboard');
+        }
+        if (session()->get('google_policy_acceptance') !== true) {
+            flash('error', 'Please review and accept the Terms and acknowledge the Privacy Policy before creating an account with Google.');
+            return $this->redirect('/register');
         }
         $google = new GoogleOAuth();
         if (!$google->configured()) {
@@ -55,10 +70,15 @@ final class GoogleAuthController extends Controller
             $claims = (new GoogleOAuth())->exchange((string) $r->query('code', ''), $nonce, $verifier);
             $result = auth()->googleLogin($claims);
             if (!$result['ok']) {
+                session()->forget('google_policy_acceptance');
                 flash('error', $result['reason'] === 'email_conflict'
                     ? 'This email already has an account. Sign in with your existing method first; we have not linked accounts automatically.'
                     : 'This account cannot sign in right now. Please contact support if you need help.');
                 return $this->redirect('/login');
+            }
+            if (session()->get('google_policy_acceptance') === true) {
+                PolicyAcceptanceService::recordForUser((int) $result['user']['id'], 'google_registration');
+                session()->forget('google_policy_acceptance');
             }
             if (!$result['verified']) {
                 flash('success', 'Your account is nearly ready. Check your inbox for a SmartStudyPro verification link.');
