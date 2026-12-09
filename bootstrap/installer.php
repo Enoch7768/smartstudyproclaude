@@ -254,8 +254,10 @@ function ssp_install_request(): bool
                         } catch (Throwable $e) {
                             error_log('SmartStudyPro installer: ' . $e->getMessage());
                             $error = 'Setup could not complete. Check the PHP error log, correct the issue and retry. Existing files and database were not automatically deleted.';
-                            flock($lock, LOCK_UN);
-                            fclose($lock);
+                            if (is_resource($lock)) {
+                                flock($lock, LOCK_UN);
+                                fclose($lock);
+                            }
                             @unlink($lockPath);
                         }
                     }
