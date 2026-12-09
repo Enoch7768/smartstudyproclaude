@@ -115,8 +115,8 @@ function ssp_install_request(): bool
                 $error = 'Enter a valid administrator name and email address.';
             } elseif (strlen($password) < 12 || !hash_equals($password, $confirm)) {
                 $error = 'Use a password of at least 12 characters and make both password fields match.';
-            } elseif (!filter_var($appUrl, FILTER_VALIDATE_URL) || strtolower((string) parse_url($appUrl, PHP_URL_SCHEME)) !== 'https' || !parse_url($appUrl, PHP_URL_HOST)) {
-                $error = 'Enter the full website address, including https://.';
+            } elseif (!filter_var($appUrl, FILTER_VALIDATE_URL) || !parse_url($appUrl, PHP_URL_HOST) || !(strtolower((string) parse_url($appUrl, PHP_URL_SCHEME)) === 'https' || (strtolower((string) parse_url($appUrl, PHP_URL_SCHEME)) === 'http' && in_array(strtolower((string) parse_url($appUrl, PHP_URL_HOST)), ['localhost', '127.0.0.1', '::1', '[::1]'], true)))) {
+                $error = 'Use HTTPS for a public website. HTTP is allowed only on localhost.';
             } elseif (!in_array($timezone, timezone_identifiers_list(), true)) {
                 $error = 'Choose a valid time zone.';
             } elseif ((!$resumable && (is_file($envFile) || is_file($database))) || is_file($marker)) {
