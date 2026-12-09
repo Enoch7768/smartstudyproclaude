@@ -202,11 +202,21 @@ function ssp_install_request(): bool
                             $migrator->run();
                             Database\Seeds\BaseSeeder::run();
                             $existingAdmin = db()->one("SELECT id, email FROM users WHERE role = 'admin' LIMIT 1");
+                            if ($existingAdmin && strtolower((string) $existingAdmin['email']) !== $email) {
+                                throw new RuntimeException('A different administrator already exists. Setup will not replace that account.');
+                            }
                             $now = gmdate('Y-m-d H:i:s');
-                            if ($existingAdmin) {
-                                if (strtolower((string) $existingAdmin['email']) !== $email) {
-                                    throw new RuntimeException('A different administrator already exists. Setup will not replace that account.');
-                                }
+                            $existingUser = db()->one('SELECT id FROM users WHERE email = ?', [$email]);
+                            if ($existingUser) {
+                                $userId = (int) $existingUser['id'];
+                                db()->update('users', [
+                                    'name' => $name,
+                                    'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+                                    'role' => 'admin',
+                                    'status' => 'active',
+                                    'email_verified_at' => $now,
+                                    'updated_at' => $now,
+                                ], 'id = ?', [$userId]);
                             } else {
                                 $userId = db()->insert('users', [
                                     'public_id' => App\Support\Str::publicId(),
@@ -219,7 +229,11 @@ function ssp_install_request(): bool
                                     'created_at' => $now,
                                     'updated_at' => $now,
                                 ]);
+                            }
+                            if (db()->value('SELECT 1 FROM user_profiles WHERE user_id = ?', [$userId]) === null) {
                                 db()->insert('user_profiles', ['user_id' => $userId, 'created_at' => $now, 'updated_at' => $now]);
+                            }
+                            if (db()->value('SELECT 1 FROM notification_preferences WHERE user_id = ?', [$userId]) === null) {
                                 db()->insert('notification_preferences', ['user_id' => $userId, 'updated_at' => $now]);
                             }
                             $backup = (new App\Services\BackupService())->create(14);
