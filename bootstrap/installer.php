@@ -291,6 +291,18 @@ function ssp_install_request(): bool
                                     || !in_array($values['DPO_MODE'] ?? 'sandbox', ['sandbox', 'live'], true)) {
                                     throw new RuntimeException('The mail or payment provider mode is invalid.');
                                 }
+                                if (!filter_var((string) $values['MAIL_FROM'], FILTER_VALIDATE_EMAIL)) {
+                                    throw new RuntimeException('MAIL_FROM must be a valid sender email address.');
+                                }
+                                if (strtoupper((string) $values['APP_CURRENCY']) !== (string) $values['APP_CURRENCY'] || !preg_match('/^[A-Z]{3}$/D', (string) $values['APP_CURRENCY'])) {
+                                    throw new RuntimeException('APP_CURRENCY must be a three-letter uppercase currency code.');
+                                }
+                                if ($values['PAYPAL_MODE'] === 'live' && (trim((string) ($values['PAYPAL_CLIENT_ID'] ?? '')) === '' || trim((string) ($values['PAYPAL_CLIENT_SECRET'] ?? '')) === '' || trim((string) ($values['PAYPAL_WEBHOOK_ID'] ?? '')) === '')) {
+                                    throw new RuntimeException('Live PayPal mode requires its client ID, client secret and webhook ID.');
+                                }
+                                if ($values['DPO_MODE'] === 'live' && (trim((string) ($values['DPO_COMPANY_TOKEN'] ?? '')) === '' || trim((string) ($values['DPO_SERVICE_TYPE'] ?? '')) === '')) {
+                                    throw new RuntimeException('Live DPO mode requires its company token and service type.');
+                                }
                                 foreach (['MAIL_PORT','MAIL_TIMEOUT','SESSION_IDLE_MINUTES','SESSION_ABSOLUTE_HOURS','AI_DAILY_TOKEN_LIMIT','AI_REQUESTS_PER_MINUTE'] as $integerKey) {
                                     if (isset($values[$integerKey]) && $values[$integerKey] !== '' && (!ctype_digit((string) $values[$integerKey]) || (int) $values[$integerKey] < 1)) {
                                         throw new RuntimeException('The ' . $integerKey . ' environment value must be a positive whole number.');
