@@ -250,7 +250,7 @@ final class Auth
         });
     }
 
-    public function googleLogin(array $claims): array
+    public function googleLogin(array $claims, bool $allowRegistration = false): array
     {
         $subject = trim((string) ($claims['sub'] ?? ''));
         $email = strtolower(trim((string) ($claims['email'] ?? '')));
@@ -294,6 +294,9 @@ final class Auth
                     $user['email_verified_at'] = $now;
                 }
                 return ['ok' => true, 'verified' => true, 'user' => $user];
+            }
+            if (!$allowRegistration) {
+                return ['ok' => false, 'reason' => 'policy_required'];
             }
             $status = $authoritative ? 'active' : 'pending_verification';
             $id = $db->insert('users', [
