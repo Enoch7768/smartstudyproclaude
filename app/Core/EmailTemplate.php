@@ -44,7 +44,7 @@ final class EmailTemplate
             . '<tr><td style="padding:0 36px;background-color:#fbfbfd"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td height="4" style="height:4px;background-color:#f3a33b;font-size:1px;line-height:1px">&nbsp;</td></tr></table></td></tr>'
             . '<tr><td style="padding:25px 36px 27px;border-top:1px solid #eef0f4;background-color:#fbfbfd">'
             . '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="left" style="padding:0 0 14px">'
-            . '<p style="margin:0 0 7px;color:#17134f;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;font-weight:700">A little progress goes a long way. ✨</p>'
+            . '<p style="margin:0 0 7px;color:#17134f;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;font-weight:700">A little progress goes a long way.</p>'
             . '<p style="margin:0;color:#667085;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7">Keep curious, keep creating, and keep making things happen. We’re cheering you on.</p>'
             . '</td></tr><tr><td style="padding:13px 0;border-top:1px solid #e9eaf0;border-bottom:1px solid #e9eaf0">'
             . '<p style="margin:0 0 6px;color:#17134f;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;font-weight:700">SMARTSTUDYPRO</p>'
