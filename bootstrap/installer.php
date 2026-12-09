@@ -46,6 +46,7 @@ function ssp_install_request(): bool
         'GD (image processing)' => extension_loaded('gd'),
         'Intl (locale formatting)' => extension_loaded('intl'),
         'Zip (optional archive tools)' => extension_loaded('zip'),
+        'allow_url_fopen (provider HTTPS requests)' => filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN),
     ];
 
     if (session_status() !== PHP_SESSION_ACTIVE) {
