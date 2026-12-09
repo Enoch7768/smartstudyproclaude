@@ -80,7 +80,7 @@ function ssp_install_request(): bool
                 $error = 'Enter a valid administrator name and email address.';
             } elseif (strlen($password) < 12 || !hash_equals($password, $confirm)) {
                 $error = 'Use a password of at least 12 characters and make both password fields match.';
-            } elseif (!filter_var($appUrl, FILTER_VALIDATE_URL) || !in_array(strtolower((string) parse_url($appUrl, PHP_URL_SCHEME)), ['http', 'https'], true) || !parse_url($appUrl, PHP_URL_HOST)) {
+            } elseif (!filter_var($appUrl, FILTER_VALIDATE_URL) || strtolower((string) parse_url($appUrl, PHP_URL_SCHEME)) !== 'https' || !parse_url($appUrl, PHP_URL_HOST)) {
                 $error = 'Enter the full website address, including https://.';
             } elseif (!in_array($timezone, timezone_identifiers_list(), true)) {
                 $error = 'Choose a valid time zone.';
@@ -91,11 +91,15 @@ function ssp_install_request(): bool
                 if (!is_dir($storage) && !mkdir($storage, 0700, true) && !is_dir($storage)) {
                     $error = 'Private storage could not be created. Check folder permissions.';
                 } else {
-                    $lock = @fopen($lockPath, 'x');
-                    if (!$lock) {
+                    $lock = @fopen($lockPath, 'c+');
+                    if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
+                        if (is_resource($lock)) {
+                            fclose($lock);
+                        }
                         $error = 'Another installation is in progress, or a previous attempt left a setup lock. Check the hosting file manager before retrying.';
                     } else {
                         try {
+                            ftruncate($lock, 0);
                             fwrite($lock, (string) getmypid());
                             fflush($lock);
                             chmod($lockPath, 0600);
@@ -191,6 +195,8 @@ function ssp_install_request(): bool
                                 throw new RuntimeException('The install lock could not be finalized.');
                             }
                             chmod($marker, 0600);
+                            flock($lock, LOCK_UN);
+                            fclose($lock);
                             @unlink($lockPath);
                             @unlink($installing);
                             $_SESSION = [];
@@ -198,6 +204,8 @@ function ssp_install_request(): bool
                             $complete = true;
                         } catch (Throwable $e) {
                             $error = 'Setup stopped safely: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' Correct the issue and retry. Existing files and database were not automatically deleted.';
+                            flock($lock, LOCK_UN);
+                            fclose($lock);
                             @unlink($lockPath);
                         }
                     }
