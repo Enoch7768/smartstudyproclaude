@@ -42,7 +42,7 @@ jobs:
             --data-urlencode "admin_email=ci-admin@example.test" \
             --data-urlencode "admin_password=Test-Admin-Password-123!" \
             --data-urlencode "admin_password_confirm=Test-Admin-Password-123!" > /tmp/ssp-install-result.html
-          grep -q 'SmartStudyPro is ready' /tmp/ssp-install-result.html
+          if ! grep -q 'SmartStudyPro is ready' /tmp/ssp-install-result.html; then cat /tmp/ssp-install-result.html; cat /tmp/ssp-install.log; exit 1; fi
           test -f /tmp/ssp-install-test/storage/.installed
           backup=$(php -r '$m=json_decode(file_get_contents("/tmp/ssp-install-test/storage/.installed"), true); echo $m["backup"] ?? "";')
           test -n "$backup"
