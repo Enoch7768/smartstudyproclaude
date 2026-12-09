@@ -90,6 +90,16 @@ function ssp_install_request(): bool
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: no-referrer');
     header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+    $requestHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $requestHost = preg_replace('/:\\d+$/', '', $requestHost);
+    $localRequest = in_array($requestHost, ['localhost', '127.0.0.1', '[::1]', '::1'], true);
+    $secureRequest = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https' && !empty($_SERVER['REMOTE_ADDR']) && in_array((string) $_SERVER['REMOTE_ADDR'], ['127.0.0.1', '::1'], true));
+    if (!$secureRequest && !$localRequest) {
+        http_response_code(400);
+        echo '<!doctype html><meta charset="utf-8"><title>Secure setup required</title><main><h1>Secure setup required</h1><p>Open the installer over HTTPS before entering the one-time setup key or environment secrets.</p></main>';
+        return true;
+    }
     if (!$installPath && $fresh) {
         header('Location: /install', true, 302);
         return true;
