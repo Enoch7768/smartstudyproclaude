@@ -101,7 +101,7 @@ final class DpoGateway implements PaymentGatewayInterface
 
     public function processWebhook(array $headers, string $body): array
     {
-        if ($body === '' || strlen($body) > 16384) {
+        if (!function_exists('simplexml_load_string') || $body === '' || strlen($body) > 16384) {
             return ['valid' => false];
         }
         $previous = libxml_use_internal_errors(true);
