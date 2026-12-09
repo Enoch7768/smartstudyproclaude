@@ -172,6 +172,7 @@ final class Auth
             ]);
             $db->insert('user_profiles', ['user_id' => $id, 'created_at' => $now, 'updated_at' => $now]);
             $db->insert('notification_preferences', ['user_id' => $id, 'updated_at' => $now]);
+            PolicyAcceptanceService::record($db, $id, 'email_registration');
             return $id;
         });
         $this->sendEmailVerification($id);
