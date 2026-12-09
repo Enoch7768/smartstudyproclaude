@@ -34,8 +34,11 @@ jobs:
           grep -q 'Hosting compatibility' /tmp/ssp-install.html
           csrf=$(grep -o 'name="_csrf" value="[a-f0-9]*"' /tmp/ssp-install.html | sed 's/.*value="//;s/"$//')
           test -n "$csrf"
+          install_key=$(cat /tmp/ssp-install-test/storage/.install-key)
+          test -n "$install_key"
           curl -fsS -b /tmp/ssp-install-cookie -c /tmp/ssp-install-cookie -X POST http://127.0.0.1:8081/install \
             --data-urlencode "_csrf=$csrf" \
+            --data-urlencode "install_key=$install_key" \
             --data-urlencode "app_url=https://example.test" \
             --data-urlencode "timezone=Africa/Kampala" \
             --data-urlencode "admin_name=CI Administrator" \
