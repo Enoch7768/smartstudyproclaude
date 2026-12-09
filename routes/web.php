@@ -23,6 +23,7 @@ return function (Router $r): void {
     $r->get('/cookies', [HomeController::class, 'cookies']);
     $r->get('/sitemap.xml', [HomeController::class, 'sitemap']);
     $r->get('/robots.txt', [HomeController::class, 'robots']);
+    $r->get('/llms.txt', [HomeController::class, 'llms']);
 
     $r->get('/cart', [CartController::class, 'show']);
     $r->post('/cart/add', [CartController::class, 'add'], ['throttle:cart,60,60']);
