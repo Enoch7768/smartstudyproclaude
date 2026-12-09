@@ -202,7 +202,8 @@ function ssp_install_request(): bool
                             session_regenerate_id(true);
                             $complete = true;
                         } catch (Throwable $e) {
-                            $error = 'Setup stopped safely: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' Correct the issue and retry. Existing files and database were not automatically deleted.';
+                            error_log('SmartStudyPro installer: ' . $e->getMessage());
+                            $error = 'Setup could not complete. Check the PHP error log, correct the issue and retry. Existing files and database were not automatically deleted.';
                             flock($lock, LOCK_UN);
                             fclose($lock);
                             @unlink($lockPath);
@@ -215,7 +216,7 @@ function ssp_install_request(): bool
 
     if ($complete) {
         http_response_code(200);
-        echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartStudyPro installed</title><style>body{font:16px system-ui;background:#f5f4ef;color:#20252b;margin:0;display:grid;min-height:100vh;place-items:center}.card{background:white;padding:36px;border-radius:18px;max-width:560px;margin:20px;box-shadow:0 12px 45px #18202a12}a{display:inline-block;background:#20252b;color:white;padding:12px 18px;border-radius:8px;text-decoration:none}</style><main class="card"><h1>SmartStudyPro is ready</h1><p>Your database, administrator account, certificate signing keys and first verified backup have been created.</p><p><strong>Important:</strong> Keep a separate encrypted copy of your server-side .env file. It contains the certificate signing secret and is intentionally excluded from routine backups.</p><p>Configure your payment provider and email credentials in the private .env file before accepting live payments or relying on email delivery.</p><a href="/login">Sign in to SmartStudyPro</a></main></html>';
+        echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartStudyPro installed</title><style>body{font:16px system-ui;background:#f5f4ef;color:#20252b;margin:0;display:grid;min-height:100vh;place-items:center}.card{background:white;padding:36px;border-radius:18px;max-width:620px;margin:20px;box-shadow:0 12px 45px #18202a12}a{display:inline-block;background:#20252b;color:white;padding:12px 18px;border-radius:8px;text-decoration:none}code{overflow-wrap:anywhere}</style><main class="card"><h1>SmartStudyPro is ready</h1><p>Your database, administrator account, certificate signing keys and first verified backup have been created.</p><p><strong>Protect your signing keys:</strong> Keep an encrypted offline copy of your server-side .env file. It contains the certificate signing secret and is intentionally excluded from routine backups.</p><p>Configure SMTP and payment provider credentials in the private .env file before relying on email delivery or accepting live payments.</p><p><strong>Schedule backups:</strong> Add a daily cPanel Cron Job to run <code>' . htmlspecialchars(PHP_BINARY . ' ' . $base . '/tools/backup.php', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code>.</p><a href="/login">Sign in to SmartStudyPro</a></main></html>';
         return true;
     }
 
