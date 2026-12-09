@@ -260,7 +260,7 @@ final class Auth
             return ['ok' => false, 'reason' => 'invalid_identity'];
         }
         $now = Clock::nowUtc();
-        $result = $this->db->transaction(function (Database $db) use ($subject, $email, $name, $authoritative, $now): array {
+        $result = $this->db->transaction(function (Database $db) use ($subject, $email, $name, $authoritative, $now, $allowRegistration): array {
             $identity = $db->one('SELECT user_id FROM user_identities WHERE provider = ? AND provider_user_id = ?', ['google', $subject]);
             if ($identity) {
                 $user = $db->one('SELECT * FROM users WHERE id = ?', [(int) $identity['user_id']]);
