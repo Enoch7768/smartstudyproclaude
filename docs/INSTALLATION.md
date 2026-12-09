@@ -21,15 +21,17 @@ Run `php tools/check-host.php` from the project directory to check the CLI PHP e
 3. Visit `https://your-domain.example/install`.
 4. On the first visit, the installer creates a random one-time key at `storage/.install-key`. In cPanel File Manager, enable **Show Hidden Files**, open that file and paste its contents into the installer. The file is outside the public web root and is deleted after successful setup.
 5. Enter the public HTTPS URL, time zone, administrator name, email and a password of at least 12 characters.
-6. The installer writes a private production `.env`, creates the SQLite database, applies migrations, seeds the base site, creates or promotes the single administrator, generates the Ed25519 certificate signing key pair and creates a verified initial backup.
-7. Sign in at `/login`.
+6. Review the complete `KEY=value` environment configuration shown in the installer. Enter SMTP, PayPal, DPO, Groq, Google OAuth and Zoom credentials for the integrations you intend to enable. Leave unused provider secrets blank. The installer accepts only the documented environment keys, rejects duplicate/unknown keys and invalid values, and forces production mode, debug off, the application identity, private database/storage paths and administrator email.
+7. Submit setup over HTTPS. The installer writes the normalized configuration only to the project-root private `.env` file with owner-only permissions (`0600`). Environment secrets are not inserted into SQLite, logs or browser storage, and are not echoed back after submission. The installer generates Ed25519 certificate signing keys when no complete key set is supplied.
+8. The installer creates the SQLite database, applies migrations, seeds the existing SmartStudyPro site, creates or promotes the single administrator and creates a verified initial backup.
+9. Sign in at `/login`.
 
-The installer uses a private lock and resumable state file to prevent concurrent installs and allow recovery after an interrupted setup. It refuses to overwrite an existing installation. After success, `storage/.installed` permanently disables the installer.
+The installer requires HTTPS for remote setup, uses a random 256-bit one-time setup key, CSRF protection, a private lock and resumable state file to prevent concurrent installs and allow recovery after an interrupted setup. Environment configuration is allowlisted and validated before it is written. It refuses to overwrite an existing installation. After success, `storage/.installed` permanently disables the installer.
 
 ## After installation
 
-- Configure SMTP credentials in the private `.env` before relying on transactional email. The installer starts with PHP's `mail()` transport.
-- Add PayPal and/or DPO credentials before accepting payments. Demo payments are disabled in production.
+- If SMTP credentials were left blank during setup, add them to the private `.env` before relying on transactional email. Verify sender-domain SPF, DKIM and DMARC records and test delivery.
+- Add and verify PayPal and/or DPO credentials before accepting payments. Payment modes default to sandbox and demo payments are disabled in production; switch to live only after provider verification.
 - Configure Groq, Google OAuth and meeting-provider credentials only if those features are needed.
 - In cPanel Cron Jobs, schedule the PHP CLI command below daily. Use the PHP binary and absolute project path provided by your hosting company:
 

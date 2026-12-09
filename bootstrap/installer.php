@@ -2,6 +2,73 @@
 
 declare(strict_types=1);
 
+function ssp_install_parse_env(string $contents): array
+{
+    $allowed = [
+        'APP_NAME','APP_ENV','APP_DEBUG','APP_URL','APP_TIMEZONE','APP_CURRENCY','DB_PATH','STORAGE_PATH','DB_WAL',
+        'SESSION_IDLE_MINUTES','SESSION_ABSOLUTE_HOURS','TRUSTED_PROXY','SOCIAL_X','SOCIAL_FACEBOOK','SOCIAL_INSTAGRAM','SOCIAL_LINKEDIN',
+        'ADMIN_EMAIL','DEVELOPER_EMAILS','MAIL_DRIVER','MAIL_FROM','MAIL_FROM_NAME','MAIL_HOST','MAIL_PORT','MAIL_USERNAME','MAIL_PASSWORD','MAIL_ENCRYPTION','MAIL_TIMEOUT',
+        'DEMO_PAYMENTS_ALLOWED','PAYPAL_MODE','PAYPAL_CLIENT_ID','PAYPAL_CLIENT_SECRET','PAYPAL_WEBHOOK_ID','PAYPAL_CURRENCIES',
+        'DPO_MODE','DPO_COMPANY_TOKEN','DPO_SERVICE_TYPE','DPO_CURRENCIES','CERTIFICATE_SIGNING_KEY_ID','CERTIFICATE_SIGNING_SECRET_KEY','CERTIFICATE_SIGNING_PUBLIC_KEYS',
+        'GROQ_API_KEY','GROQ_MODEL','AI_DAILY_TOKEN_LIMIT','AI_REQUESTS_PER_MINUTE','ZOOM_ACCOUNT_ID','ZOOM_CLIENT_ID','ZOOM_CLIENT_SECRET',
+        'GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','GOOGLE_REFRESH_TOKEN',
+    ];
+    $values = [];
+    foreach (preg_split('/\\r\\n|\\n|\\r/', $contents) ?: [] as $number => $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#')) {
+            continue;
+        }
+        if (!str_contains($line, '=')) {
+            throw new InvalidArgumentException('Invalid environment entry on line ' . ($number + 1) . '. Use KEY=value.');
+        }
+        [$key, $value] = explode('=', $line, 2);
+        $key = trim($key);
+        $value = trim($value);
+        if (!preg_match('/^[A-Z][A-Z0-9_]*$/D', $key) || !in_array($key, $allowed, true)) {
+            throw new InvalidArgumentException('Unsupported environment key on line ' . ($number + 1) . '. Use keys from the supplied configuration template.');
+        }
+        if (array_key_exists($key, $values)) {
+            throw new InvalidArgumentException('Duplicate environment key: ' . $key . '.');
+        }
+        if (strlen($value) >= 2 && $value[0] === '"' && substr($value, -1) === '"') {
+            try {
+                $decoded = json_decode($value, true, 512, JSON_THROW_ON_ERROR);
+            } catch (JsonException) {
+                throw new InvalidArgumentException('Invalid quoted value for environment key ' . $key . '.');
+            }
+            if (!is_string($decoded)) {
+                throw new InvalidArgumentException('Invalid quoted value for environment key ' . $key . '.');
+            }
+            $value = $decoded;
+        } elseif (strlen($value) >= 2 && $value[0] === "'" && substr($value, -1) === "'") {
+            $value = substr($value, 1, -1);
+        } elseif (preg_match('/\\s+#/', $value, $match, PREG_OFFSET_CAPTURE)) {
+            $value = rtrim(substr($value, 0, $match[0][1]));
+        }
+        if (strlen($value) > 8192 || preg_match('/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/', $value)) {
+            throw new InvalidArgumentException('Invalid value for environment key ' . $key . '.');
+        }
+        $values[$key] = $value;
+    }
+    return $values;
+}
+
+function ssp_install_env_contents(array $values): string
+{
+    $contents = "# SmartStudyPro production configuration. Keep this file private.\n";
+    foreach ($values as $key => $value) {
+        $value = (string) $value;
+        if (preg_match('/^[A-Za-z0-9_.,:\\/-]*$/D', $value) && !in_array(strtolower($value), ['true', 'false', 'null'], true)) {
+            $encoded = $value;
+        } else {
+            $encoded = json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        }
+        $contents .= $key . '=' . $encoded . "\n";
+    }
+    return $contents;
+}
+
 function ssp_install_request(): bool
 {
     $path = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
@@ -23,6 +90,16 @@ function ssp_install_request(): bool
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: no-referrer');
     header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+    $requestHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $requestHost = preg_replace('/:\\d+$/', '', $requestHost);
+    $localRequest = in_array($requestHost, ['localhost', '127.0.0.1', '[::1]', '::1'], true);
+    $secureRequest = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https' && !empty($_SERVER['REMOTE_ADDR']) && in_array((string) $_SERVER['REMOTE_ADDR'], ['127.0.0.1', '::1'], true));
+    if (!$secureRequest && !$localRequest) {
+        http_response_code(400);
+        echo '<!doctype html><meta charset="utf-8"><title>Secure setup required</title><main><h1>Secure setup required</h1><p>Open the installer over HTTPS before entering the one-time setup key or environment secrets.</p></main>';
+        return true;
+    }
     if (!$installPath && $fresh) {
         header('Location: /install', true, 302);
         return true;
@@ -57,7 +134,7 @@ function ssp_install_request(): bool
         ini_set('session.use_strict_mode', '1');
         ini_set('session.cookie_httponly', '1');
         ini_set('session.cookie_samesite', 'Lax');
-        if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+        if ($secureRequest) {
             ini_set('session.cookie_secure', '1');
         }
         session_start();
@@ -111,7 +188,14 @@ function ssp_install_request(): bool
             $confirm = (string) ($_POST['admin_password_confirm'] ?? '');
             $appUrl = rtrim(trim((string) ($_POST['app_url'] ?? '')), '/');
             $timezone = (string) ($_POST['timezone'] ?? 'Africa/Kampala');
-            if ($name === '' || strlen($name) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            try {
+                $envValues = ssp_install_parse_env((string) ($_POST['env_contents'] ?? ''));
+            } catch (InvalidArgumentException $exception) {
+                $error = $exception->getMessage();
+                $envValues = [];
+            }
+            if ($error !== '') {
+            } elseif ($name === '' || strlen($name) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $error = 'Enter a valid administrator name and email address.';
             } elseif (strlen($password) < 12 || !hash_equals($password, $confirm)) {
                 $error = 'Use a password of at least 12 characters and make both password fields match.';
@@ -152,10 +236,10 @@ function ssp_install_request(): bool
                                     throw new RuntimeException('Could not create private storage folder: ' . $dir);
                                 }
                             }
-                            if (!is_file($envFile)) {
+                            if (!is_file($envFile) || $resumable) {
                                 require_once $base . '/app/Services/CertificateKeyGenerator.php';
                                 $keys = App\Services\CertificateKeyGenerator::generate();
-                                $values = [
+                                $values = array_replace([
                                     'APP_NAME' => 'SmartStudyPro',
                                     'APP_ENV' => 'production',
                                     'APP_DEBUG' => 'false',
@@ -165,27 +249,86 @@ function ssp_install_request(): bool
                                     'DB_PATH' => 'storage/database/smartstudypro.sqlite',
                                     'STORAGE_PATH' => 'storage',
                                     'DB_WAL' => 'false',
+                                    'SESSION_IDLE_MINUTES' => '120',
+                                    'SESSION_ABSOLUTE_HOURS' => '12',
+                                    'TRUSTED_PROXY' => 'false',
                                     'ADMIN_EMAIL' => $email,
                                     'DEVELOPER_EMAILS' => '',
-                                    'MAIL_DRIVER' => 'mail',
+                                    'MAIL_DRIVER' => 'smtp',
                                     'MAIL_FROM' => 'no-reply@' . (string) parse_url($appUrl, PHP_URL_HOST),
                                     'MAIL_FROM_NAME' => 'SmartStudyPro',
+                                    'MAIL_HOST' => 'mail.smtp2go.com',
+                                    'MAIL_PORT' => '2525',
+                                    'MAIL_ENCRYPTION' => 'tls',
+                                    'MAIL_TIMEOUT' => '20',
                                     'DEMO_PAYMENTS_ALLOWED' => 'false',
-                                    'PAYPAL_MODE' => 'live',
-                                    'DPO_MODE' => 'live',
+                                    'PAYPAL_MODE' => 'sandbox',
+                                    'PAYPAL_CURRENCIES' => 'USD',
+                                    'DPO_MODE' => 'sandbox',
+                                    'DPO_CURRENCIES' => 'UGX,USD',
                                     'CERTIFICATE_SIGNING_KEY_ID' => $keys['key_id'],
                                     'CERTIFICATE_SIGNING_SECRET_KEY' => $keys['secret_key'],
                                     'CERTIFICATE_SIGNING_PUBLIC_KEYS' => $keys['public_keys'],
-                                ];
-                                $env = "# SmartStudyPro production configuration. Keep this file private.\n";
-                                foreach ($values as $key => $value) {
-                                    $value = str_replace(["\r", "\n"], '', $value);
-                                    $env .= $key . '=' . (preg_match('/^[A-Za-z0-9_.,:\/-]+$/', $value) ? $value : '"' . $value . '"') . "\n";
+                                    'GROQ_MODEL' => 'openai/gpt-oss-120b',
+                                    'AI_DAILY_TOKEN_LIMIT' => '20000',
+                                    'AI_REQUESTS_PER_MINUTE' => '6',
+                                ], $envValues);
+                                $values['APP_NAME'] = 'SmartStudyPro';
+                                $values['APP_ENV'] = 'production';
+                                $values['APP_DEBUG'] = 'false';
+                                $values['APP_URL'] = $appUrl;
+                                $values['APP_TIMEZONE'] = $timezone;
+                                $values['DB_PATH'] = 'storage/database/smartstudypro.sqlite';
+                                $values['STORAGE_PATH'] = 'storage';
+                                $values['ADMIN_EMAIL'] = $email;
+                                $values['DEMO_PAYMENTS_ALLOWED'] = 'false';
+                                $values['CERTIFICATE_SIGNING_KEY_ID'] = $keys['key_id'];
+                                $values['CERTIFICATE_SIGNING_SECRET_KEY'] = $keys['secret_key'];
+                                $values['CERTIFICATE_SIGNING_PUBLIC_KEYS'] = $keys['public_keys'];
+                                if (!in_array($values['MAIL_DRIVER'], ['smtp', 'mail', 'log'], true)
+                                    || !in_array($values['MAIL_ENCRYPTION'] ?? 'tls', ['tls', 'ssl', 'none'], true)
+                                    || !in_array($values['PAYPAL_MODE'] ?? 'sandbox', ['sandbox', 'live'], true)
+                                    || !in_array($values['DPO_MODE'] ?? 'sandbox', ['sandbox', 'live'], true)) {
+                                    throw new RuntimeException('The mail or payment provider mode is invalid.');
                                 }
-                                $tempEnv = $envFile . '.install-' . bin2hex(random_bytes(4));
-                                if (file_put_contents($tempEnv, $env, LOCK_EX) === false || !rename($tempEnv, $envFile)) {
+                                if (!filter_var((string) $values['MAIL_FROM'], FILTER_VALIDATE_EMAIL)) {
+                                    throw new RuntimeException('MAIL_FROM must be a valid sender email address.');
+                                }
+                                if (strtoupper((string) $values['APP_CURRENCY']) !== (string) $values['APP_CURRENCY'] || !preg_match('/^[A-Z]{3}$/D', (string) $values['APP_CURRENCY'])) {
+                                    throw new RuntimeException('APP_CURRENCY must be a three-letter uppercase currency code.');
+                                }
+                                if ($values['PAYPAL_MODE'] === 'live' && (trim((string) ($values['PAYPAL_CLIENT_ID'] ?? '')) === '' || trim((string) ($values['PAYPAL_CLIENT_SECRET'] ?? '')) === '' || trim((string) ($values['PAYPAL_WEBHOOK_ID'] ?? '')) === '')) {
+                                    throw new RuntimeException('Live PayPal mode requires its client ID, client secret and webhook ID.');
+                                }
+                                if ($values['DPO_MODE'] === 'live' && (trim((string) ($values['DPO_COMPANY_TOKEN'] ?? '')) === '' || trim((string) ($values['DPO_SERVICE_TYPE'] ?? '')) === '')) {
+                                    throw new RuntimeException('Live DPO mode requires its company token and service type.');
+                                }
+                                foreach (['MAIL_PORT','MAIL_TIMEOUT','SESSION_IDLE_MINUTES','SESSION_ABSOLUTE_HOURS','AI_DAILY_TOKEN_LIMIT','AI_REQUESTS_PER_MINUTE'] as $integerKey) {
+                                    if (isset($values[$integerKey]) && $values[$integerKey] !== '' && (!ctype_digit((string) $values[$integerKey]) || (int) $values[$integerKey] < 1)) {
+                                        throw new RuntimeException('The ' . $integerKey . ' environment value must be a positive whole number.');
+                                    }
+                                }
+                                if (isset($values['CERTIFICATE_SIGNING_PUBLIC_KEYS'])) {
+                                    json_decode((string) $values['CERTIFICATE_SIGNING_PUBLIC_KEYS'], true);
+                                    if (json_last_error() !== JSON_ERROR_NONE) {
+                                        throw new RuntimeException('CERTIFICATE_SIGNING_PUBLIC_KEYS must contain valid JSON.');
+                                    }
+                                }
+                                $env = ssp_install_env_contents($values);
+                                $tempEnv = $envFile . '.install-' . bin2hex(random_bytes(8));
+                                $handle = @fopen($tempEnv, 'x');
+                                if (!$handle) {
+                                    throw new RuntimeException('The private application configuration could not be staged.');
+                                }
+                                $written = fwrite($handle, $env);
+                                fflush($handle);
+                                if (function_exists('fsync')) {
+                                    fsync($handle);
+                                }
+                                fclose($handle);
+                                if ($written !== strlen($env) || !chmod($tempEnv, 0600) || !rename($tempEnv, $envFile)) {
                                     @unlink($tempEnv);
-                                    throw new RuntimeException('The private application configuration could not be written.');
+                                    throw new RuntimeException('The private application configuration could not be written securely.');
                                 }
                             }
 
@@ -273,7 +416,7 @@ function ssp_install_request(): bool
 
     if ($complete) {
         http_response_code(200);
-        echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartStudyPro installed</title><style>body{font:16px system-ui;background:#f5f4ef;color:#20252b;margin:0;display:grid;min-height:100vh;place-items:center}.card{background:white;padding:36px;border-radius:18px;max-width:620px;margin:20px;box-shadow:0 12px 45px #18202a12}a{display:inline-block;background:#20252b;color:white;padding:12px 18px;border-radius:8px;text-decoration:none}code{overflow-wrap:anywhere}</style><main class="card"><h1>SmartStudyPro is ready</h1><p>Your database, administrator account, certificate signing keys and first verified backup have been created.</p><p><strong>Protect your signing keys:</strong> Keep an encrypted offline copy of your server-side .env file. It contains the certificate signing secret and is intentionally excluded from routine backups.</p><p>Configure SMTP and payment provider credentials in the private .env file before relying on email delivery or accepting live payments.</p><p><strong>Schedule backups:</strong> Add a daily cPanel Cron Job to run <code>' . htmlspecialchars('php ' . $base . '/tools/backup.php', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code>.</p><a href="/login">Sign in to SmartStudyPro</a></main></html>';
+        echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartStudyPro installed</title><style>body{font:16px system-ui;background:#f5f4ef;color:#20252b;margin:0;display:grid;min-height:100vh;place-items:center}.card{background:white;padding:36px;border-radius:18px;max-width:620px;margin:20px;box-shadow:0 12px 45px #18202a12}a{display:inline-block;background:#20252b;color:white;padding:12px 18px;border-radius:8px;text-decoration:none}code{overflow-wrap:anywhere}</style><main class="card"><h1>SmartStudyPro is ready</h1><p>Your database, administrator account, certificate signing keys and first verified backup have been created.</p><p><strong>Protect your signing keys:</strong> Keep an encrypted offline copy of your server-side .env file. It contains the certificate signing secret and is intentionally excluded from routine backups.</p><p>Your environment settings were written to the private .env file. Verify provider credentials and sender-domain authentication before relying on email delivery or accepting live payments.</p><p><strong>Schedule backups:</strong> Add a daily cPanel Cron Job to run <code>' . htmlspecialchars('php ' . $base . '/tools/backup.php', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code>.</p><a href="/login">Sign in to SmartStudyPro</a></main></html>';
         return true;
     }
 
@@ -288,6 +431,6 @@ function ssp_install_request(): bool
     }
     $errorHtml = $error !== '' ? '<p class="error">' . $escape(html_entity_decode(strip_tags($error), ENT_QUOTES, 'UTF-8')) . '</p>' : '';
     $disabled = ($missing || !$installKeyReady || $error !== '') ? ' disabled' : '';
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Install SmartStudyPro</title><style>*{box-sizing:border-box}body{margin:0;padding:28px 16px;background:#f4f5f7;color:#202733;font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:760px;margin:auto}.card{background:#fff;border:1px solid #e4e7ec;border-radius:18px;padding:28px;margin:16px 0;box-shadow:0 8px 30px #1720330a}h1{font-size:30px;margin:0 0 8px}h2{font-size:19px;margin:0 0 12px}.muted{color:#667085}.checks{padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}.checks li{padding:9px;background:#f8fafc;border-radius:8px}.checks span{font-weight:700;color:#16834a}.checks li:has(span:not(:empty)){color:#202733}.optional{color:#667085;padding-left:20px}label{display:block;font-weight:600;margin:14px 0 5px}input,select{width:100%;padding:12px;border:1px solid #cfd5df;border-radius:9px;font:inherit}button{margin-top:20px;background:#202733;color:#fff;border:0;padding:13px 20px;border-radius:9px;font:inherit;font-weight:650;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.error{padding:12px;background:#fff0ee;color:#a12c1f;border-radius:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.checks,.grid{grid-template-columns:1fr}.card{padding:20px}}</style></head><body><main class="wrap"><section class="card"><h1>Welcome to SmartStudyPro</h1><p class="muted">Let’s prepare your website, private database, administrator and certificate verification keys. This runs once and locks itself after successful setup.</p><h2>Hosting compatibility</h2><p>PHP ' . $escape(PHP_VERSION) . '</p><ul class="checks">' . $rows . '</ul><h2>Optional extensions</h2><ul class="optional">' . $optionalRows . '</ul><p class="muted">Missing required extensions must be enabled in your hosting control panel. A PHP application cannot enable server extensions itself.</p></section>' . $errorHtml . '<form method="post" class="card"><h2>Administrator and site details</h2><input type="hidden" name="_csrf" value="' . $escape((string) $_SESSION['ssp_install_csrf']) . '"><label>One-time setup key</label><input name="install_key" required autocomplete="off"><p class="muted">In cPanel File Manager, enable <strong>Show Hidden Files</strong>, open the private <code>storage/.install-key</code> file and paste its contents here. Do not put this file in the public web root.</p><label>Website URL</label><input type="url" name="app_url" required placeholder="https://example.com" value="' . $escape((string) ($_POST['app_url'] ?? ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost')))) . '"><label>Time zone</label><select name="timezone"><option value="Africa/Kampala">Africa/Kampala</option><option value="UTC">UTC</option><option value="Africa/Nairobi">Africa/Nairobi</option><option value="Africa/Dar_es_Salaam">Africa/Dar_es_Salaam</option><option value="Europe/London">Europe/London</option><option value="America/New_York">America/New_York</option></select><div class="grid"><div><label>Administrator name</label><input name="admin_name" required maxlength="120" autocomplete="name" value="' . $escape((string) ($_POST['admin_name'] ?? '')) . '"></div><div><label>Administrator email</label><input type="email" name="admin_email" required autocomplete="email" value="' . $escape((string) ($_POST['admin_email'] ?? '')) . '"></div></div><div class="grid"><div><label>Password (12+ characters)</label><input type="password" name="admin_password" required minlength="12" autocomplete="new-password"></div><div><label>Confirm password</label><input type="password" name="admin_password_confirm" required minlength="12" autocomplete="new-password"></div></div><button type="submit"' . $disabled . '>Install SmartStudyPro</button></form></main></body></html>';
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Install SmartStudyPro</title><style>*{box-sizing:border-box}body{margin:0;padding:28px 16px;background:#f4f5f7;color:#202733;font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:760px;margin:auto}.card{background:#fff;border:1px solid #e4e7ec;border-radius:18px;padding:28px;margin:16px 0;box-shadow:0 8px 30px #1720330a}h1{font-size:30px;margin:0 0 8px}h2{font-size:19px;margin:0 0 12px}.muted{color:#667085}.checks{padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}.checks li{padding:9px;background:#f8fafc;border-radius:8px}.checks span{font-weight:700;color:#16834a}.checks li:has(span:not(:empty)){color:#202733}.optional{color:#667085;padding-left:20px}label{display:block;font-weight:600;margin:14px 0 5px}input,select{width:100%;padding:12px;border:1px solid #cfd5df;border-radius:9px;font:inherit}button{margin-top:20px;background:#202733;color:#fff;border:0;padding:13px 20px;border-radius:9px;font:inherit;font-weight:650;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.error{padding:12px;background:#fff0ee;color:#a12c1f;border-radius:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.checks,.grid{grid-template-columns:1fr}.card{padding:20px}}</style></head><body><main class="wrap"><section class="card"><h1>Welcome to SmartStudyPro</h1><p class="muted">Let’s prepare your website, private database, administrator and certificate verification keys. This runs once and locks itself after successful setup.</p><h2>Hosting compatibility</h2><p>PHP ' . $escape(PHP_VERSION) . '</p><ul class="checks">' . $rows . '</ul><h2>Optional extensions</h2><ul class="optional">' . $optionalRows . '</ul><p class="muted">Missing required extensions must be enabled in your hosting control panel. A PHP application cannot enable server extensions itself.</p></section>' . $errorHtml . '<form method="post" class="card"><h2>Administrator and site details</h2><input type="hidden" name="_csrf" value="' . $escape((string) $_SESSION['ssp_install_csrf']) . '"><label>One-time setup key</label><input name="install_key" required autocomplete="off"><p class="muted">In cPanel File Manager, enable <strong>Show Hidden Files</strong>, open the private <code>storage/.install-key</code> file and paste its contents here. Do not put this file in the public web root.</p><label>Website URL</label><input type="url" name="app_url" required placeholder="https://example.com" value="' . $escape((string) ($_POST['app_url'] ?? ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost')))) . '"><label>Time zone</label><select name="timezone"><option value="Africa/Kampala">Africa/Kampala</option><option value="UTC">UTC</option><option value="Africa/Nairobi">Africa/Nairobi</option><option value="Africa/Dar_es_Salaam">Africa/Dar_es_Salaam</option><option value="Europe/London">Europe/London</option><option value="America/New_York">America/New_York</option></select><div class="grid"><div><label>Administrator name</label><input name="admin_name" required maxlength="120" autocomplete="name" value="' . $escape((string) ($_POST['admin_name'] ?? '')) . '"></div><div><label>Administrator email</label><input type="email" name="admin_email" required autocomplete="email" value="' . $escape((string) ($_POST['admin_email'] ?? '')) . '"></div></div><div class="grid"><div><label>Password (12+ characters)</label><input type="password" name="admin_password" required minlength="12" autocomplete="new-password"></div><div><label>Confirm password</label><input type="password" name="admin_password_confirm" required minlength="12" autocomplete="new-password"></div></div><h2 style="margin-top:24px">Environment configuration</h2><p class="muted">Paste or edit the complete KEY=value configuration below. This is validated against SmartStudyPro’s supported settings and written only to the private .env file. Secrets are written only to the private .env file and are never saved in the database or shown again after submission. APP_NAME, production mode, debug mode, database/storage paths and administrator email are locked to the safe setup values above. Fresh certificate-signing keys are generated automatically by the server.</p><label for="env_contents">Private .env contents</label><textarea id="env_contents" name="env_contents" rows="24" spellcheck="false" autocomplete="off" autocapitalize="off" style="width:100%;padding:12px;border:1px solid #cfd5df;border-radius:9px;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace" required>' . $escape((string) (str_replace(["APP_ENV=local","APP_DEBUG=true","DEMO_PAYMENTS_ALLOWED=true","MAIL_DRIVER=log","MAIL_FROM=no-reply@your-domain.example"], ["APP_ENV=production","APP_DEBUG=false","DEMO_PAYMENTS_ALLOWED=false","MAIL_DRIVER=mail","MAIL_FROM=no-reply@" . (string) parse_url((string) ($_POST['app_url'] ?? ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost'))), PHP_URL_HOST)], (string) @file_get_contents($base . '/.env.example')))) . '</textarea><p class="muted">Keep provider credentials blank if you are not enabling that integration yet. For live payments, enter the credentials supplied by PayPal or DPO and verify them in their dashboards before accepting real payments.</p><button type="submit"' . $disabled . '>Install SmartStudyPro</button></form></main></body></html>';
     return true;
 }
