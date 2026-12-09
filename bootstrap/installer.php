@@ -68,15 +68,21 @@ function ssp_install_request(): bool
         $error = 'Private storage could not be created. Check folder permissions.';
     } elseif (is_link($storage) || ($resolvedStorage = realpath($storage)) === false || ($resolvedPublic = realpath($base . '/public')) === false || $resolvedStorage === $resolvedPublic || str_starts_with($resolvedStorage, $resolvedPublic . DIRECTORY_SEPARATOR)) {
         $error = 'Private storage must be a real directory outside the public web root.';
+    } elseif (!chmod($storage, 0700)) {
+        $error = 'Private storage permissions could not be secured. Set the storage directory to owner-only access.';
     } elseif (is_link($installKeyPath)) {
         $error = 'The private setup key path is unsafe. Remove the symbolic link and retry.';
     } elseif (!is_file($installKeyPath)) {
         $keyHandle = @fopen($installKeyPath, 'x');
         if ($keyHandle) {
-            fwrite($keyHandle, bin2hex(random_bytes(32)));
+            $keyValue = bin2hex(random_bytes(32));
+            $written = fwrite($keyHandle, $keyValue);
             fflush($keyHandle);
             fclose($keyHandle);
-            chmod($installKeyPath, 0600);
+            if ($written !== strlen($keyValue) || !chmod($installKeyPath, 0600)) {
+                @unlink($installKeyPath);
+                $error = 'The one-time setup key could not be written securely. Check storage permissions.';
+            }
         }
     }
     $installKeyReady = is_file($installKeyPath) && !is_link($installKeyPath) && is_readable($installKeyPath) && trim((string) file_get_contents($installKeyPath)) !== '';
@@ -126,11 +132,15 @@ function ssp_install_request(): bool
                             ftruncate($lock, 0);
                             fwrite($lock, (string) getmypid());
                             fflush($lock);
-                            chmod($lockPath, 0600);
+                            if (!chmod($lockPath, 0600)) {
+                                throw new RuntimeException('The installation lock permissions could not be secured.');
+                            }
                             if (!is_file($installing) && file_put_contents($installing, gmdate(DATE_ATOM), LOCK_EX) === false) {
                                 throw new RuntimeException('Could not create the private installation state file.');
                             }
-                            chmod($installing, 0600);
+                            if (!chmod($installing, 0600)) {
+                                throw new RuntimeException('The installation state file permissions could not be secured.');
+                            }
                             foreach (['database', 'uploads', 'logs', 'sessions', 'backups', 'mail', 'published-pages'] as $dir) {
                                 $target = $storage . '/' . $dir;
                                 if (!is_dir($target) && !mkdir($target, 0750, true) && !is_dir($target)) {
@@ -172,7 +182,9 @@ function ssp_install_request(): bool
                                     @unlink($tempEnv);
                                     throw new RuntimeException('The private application configuration could not be written.');
                                 }
-                                chmod($envFile, 0600);
+                                if (!chmod($envFile, 0600)) {
+                                    throw new RuntimeException('The private environment file permissions could not be secured.');
+                                }
                             }
 
                             require_once $base . '/app/Core/Kernel.php';
@@ -217,7 +229,9 @@ function ssp_install_request(): bool
                                 @unlink($markerTemp);
                                 throw new RuntimeException('The install lock could not be finalized.');
                             }
-                            chmod($marker, 0600);
+                            if (!chmod($marker, 0600)) {
+                                throw new RuntimeException('The installation marker permissions could not be secured.');
+                            }
                             flock($lock, LOCK_UN);
                             fclose($lock);
                             @unlink($lockPath);
