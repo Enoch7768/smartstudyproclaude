@@ -84,9 +84,10 @@ T::contains($motionCss, 'prefers-reduced-motion: reduce', 'public reveal styles 
 T::contains($motionCss, '.ssp-revealed', 'revealed sections transition into their visible state');
 $compression = (string) file_get_contents($root . '/public/.htaccess');
 T::contains($compression, 'mod_deflate.c', 'Apache compression is enabled where supported');
-$llms = (string) file_get_contents($root . '/public/llms.txt');
-T::contains($llms, '/sitemap.xml', 'AI discovery index links the public sitemap');
-T::lacks($llms, 'smartstudypro.com', 'AI discovery index does not invent a production domain');
+$llmsResponse = (new Client())->get('/llms.txt');
+T::eq($llmsResponse->status, 200, 'domain-aware AI discovery index is publicly reachable');
+T::contains($llmsResponse->body, 'http://localhost:3000/sitemap.xml', 'AI discovery index uses the configured application URL');
+T::lacks($llmsResponse->body, 'smartstudypro.com', 'AI discovery index does not invent a production domain');
 
 foreach (['admin', 'student', 'learn', 'auth'] as $layout) {
     $layoutContent = (string) file_get_contents($root . '/resources/views/layouts/' . $layout . '.php');
