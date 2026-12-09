@@ -20,7 +20,7 @@ PHP 8.2 or newer with `pdo_sqlite`, `mbstring`, `fileinfo`, `openssl` and `sodiu
 
 ## First installation
 
-Upload the project to hosting with PHP 8.2+ and point the site at `public/` (or use the supplied root `.htaccess`). Visit `/install` to check hosting support, create the private SQLite database, seed the initial site, create the single administrator, generate Ed25519 certificate keys and create a verified first backup. The installer locks after success. Keep an encrypted offline copy of the private `.env` file; routine backups deliberately exclude signing secrets. Configure SMTP and payment credentials before relying on production email or accepting payments.
+Upload the project to hosting with PHP 8.2+ and point the site at `public/` (or use the supplied root `.htaccess`). Visit `/install` to check hosting support, create the private SQLite database, seed the initial site, create the single administrator, generate Ed25519 certificate keys and create a verified first backup. The installer locks after success. Keep an encrypted offline copy of the private `.env` file; routine backups deliberately exclude signing secrets. Configure SMTP and payment credentials before relying on production email or accepting payments. See [the complete installation guide](docs/INSTALLATION.md) for the one-time setup key, recovery and scheduled backups.
 
 ## Quick start (local)
 
