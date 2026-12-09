@@ -76,7 +76,7 @@ The architecture must prioritize simplicity, reliability, security, maintainabil
 - No mandatory Composer vendor dependencies.
 - No external CMS dependency.
 - No Legacy Cockpit runtime.
-- No public installation wizard.
+- A one-time `/install` wizard must provision new deployments and lock permanently after success.
 - No unnecessary frontend build pipeline.
 - Existing dependencies must remain untouched unless a change is justified.
 - All critical application functionality must work without external JavaScript CDNs.
@@ -85,15 +85,15 @@ The architecture must prioritize simplicity, reliability, security, maintainabil
 
 Minimum requirements:
 
-- PHP 8.0 or later.
+- PHP 8.2 or later.
 - PDO.
 - PDO SQLite.
 - SQLite3 support where required.
 - Fileinfo extension.
 - JSON support.
-- OpenSSL support.
-- cURL or another supported HTTP transport for external integrations.
-- Writable private storage.
+- OpenSSL support for verified TLS transport and optional Google identity-token verification.\n- Sodium support for Ed25519 certificate signing.
+- Native PHP HTTPS streams for external integrations; cURL is not required.
+- Writable private storage outside the public web root.\n- Core runtime extensions: `pdo_sqlite`, `mbstring`, `fileinfo`, `openssl` and `sodium`.\n- `SimpleXML` is optional and required only when DPO payments are enabled; `iconv` and cURL are not required.
 - Supported PHP-compatible hosting environment.
 
 Production deployments should use a currently supported PHP release.
