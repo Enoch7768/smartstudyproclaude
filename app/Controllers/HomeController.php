@@ -68,6 +68,13 @@ final class HomeController extends Controller
         ]);
     }
 
+    public function cookies(Request $r): Response
+    {
+        page_title('Cookie and browser storage notice');
+        View::set('description', 'How SmartStudyPro uses essential session storage and your display preferences.');
+        return $this->view('public/cookies', [], 'public');
+    }
+
     public function sitemap(Request $r): Response
     {
         $base = rtrim((string) config('app.url'), '/');
