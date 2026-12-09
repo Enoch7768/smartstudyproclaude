@@ -11,17 +11,19 @@ function ssp_install_request(): bool
     $envFile = $base . '/.env';
     $storage = $base . '/storage';
     $marker = $storage . '/.installed';
+    $installing = $storage . '/.installing';
     $database = $storage . '/database/smartstudypro.sqlite';
     $fresh = !is_file($envFile) && !is_file($database) && !is_file($marker);
+    $resumable = is_file($installing) && !is_file($marker);
 
-    if (!$installPath && !$fresh) {
+    if (!$installPath && !$fresh && !$resumable) {
         return false;
     }
     if (!$installPath && $fresh) {
         header('Location: /install', true, 302);
         return true;
     }
-    if (is_file($marker)) {
+    if (is_file($marker) || (!$fresh && !$resumable)) {
         http_response_code(410);
         echo '<!doctype html><meta charset="utf-8"><title>Already installed</title><main><h1>SmartStudyPro is already installed</h1><p>The installer is permanently locked. Sign in to your administrator account.</p><a href="/login">Go to sign in</a></main>';
         return true;
@@ -82,7 +84,7 @@ function ssp_install_request(): bool
                 $error = 'Enter the full website address, including https://.';
             } elseif (!in_array($timezone, timezone_identifiers_list(), true)) {
                 $error = 'Choose a valid time zone.';
-            } elseif (is_file($envFile) || is_file($database) || is_file($marker)) {
+            } elseif ((!$resumable && (is_file($envFile) || is_file($database))) || is_file($marker)) {
                 $error = 'An existing installation or database was detected. The installer will not overwrite it.';
             } else {
                 $lockPath = $storage . '/.install.lock';
@@ -97,17 +99,23 @@ function ssp_install_request(): bool
                             fwrite($lock, (string) getmypid());
                             fflush($lock);
                             chmod($lockPath, 0600);
+                            if (!is_file($installing) && file_put_contents($installing, gmdate(DATE_ATOM), LOCK_EX) === false) {
+                                throw new RuntimeException('Could not create the private installation state file.');
+                            }
+                            chmod($installing, 0600);
                             foreach (['database', 'uploads', 'logs', 'sessions', 'backups', 'mail', 'published-pages'] as $dir) {
                                 $target = $storage . '/' . $dir;
                                 if (!is_dir($target) && !mkdir($target, 0750, true) && !is_dir($target)) {
                                     throw new RuntimeException('Could not create private storage folder: ' . $dir);
                                 }
                             }
-                            $keyId = 'ssp-ed25519-' . gmdate('Ymd') . '-' . bin2hex(random_bytes(3));
-                            $pair = sodium_crypto_sign_keypair();
-                            $secret = sodium_crypto_sign_secretkey($pair);
-                            $public = sodium_crypto_sign_publickey($pair);
-                            $values = [
+                            $values = null;
+                            if (!is_file($envFile)) {
+                                $keyId = 'ssp-ed25519-' . gmdate('Ymd') . '-' . bin2hex(random_bytes(3));
+                                $pair = sodium_crypto_sign_keypair();
+                                $secret = sodium_crypto_sign_secretkey($pair);
+                                $public = sodium_crypto_sign_publickey($pair);
+                                $values = [
                                 'APP_NAME' => 'SmartStudyPro',
                                 'APP_ENV' => 'production',
                                 'APP_DEBUG' => 'false',
@@ -144,6 +152,11 @@ function ssp_install_request(): bool
                             App\Core\Env::reset();
                             App\Core\Env::load($envFile);
                             App\Core\Kernel::build();
+                            spl_autoload_register(static function (string $class) use ($base): void {
+                                if (str_starts_with($class, 'Database\\\\Seeds\\\\')) {
+                                    require_once $base . '/database/seeds/' . substr($class, 16) . '.php';
+                                }
+                            });
                             require_once $base . '/database/seeds/BaseSeeder.php';
                             $migrator = new App\Core\Migrator(db(), $base . '/database/migrations', $storage . '/backups');
                             $migrator->run();
@@ -174,6 +187,7 @@ function ssp_install_request(): bool
                             }
                             chmod($marker, 0600);
                             @unlink($lockPath);
+                            @unlink($installing);
                             $_SESSION = [];
                             session_regenerate_id(true);
                             $complete = true;
