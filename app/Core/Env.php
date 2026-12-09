@@ -22,7 +22,10 @@ final class Env
             [$key, $value] = explode('=', $line, 2);
             $key = trim($key);
             $value = trim($value);
-            if (strlen($value) >= 2 && ($value[0] === '"' || $value[0] === "'") && substr($value, -1) === $value[0]) {
+            if (strlen($value) >= 2 && $value[0] === '"' && substr($value, -1) === '"') {
+                $decoded = json_decode($value, true);
+                $value = json_last_error() === JSON_ERROR_NONE && is_string($decoded) ? $decoded : substr($value, 1, -1);
+            } elseif (strlen($value) >= 2 && $value[0] === "'" && substr($value, -1) === "'") {
                 $value = substr($value, 1, -1);
             } else {
                 $hash = strpos($value, ' #');
