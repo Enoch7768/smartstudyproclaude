@@ -30,10 +30,6 @@ final class GoogleAuthController extends Controller
         if (auth()->user()) {
             return $this->redirect(auth()->isAdmin() ? '/admin' : '/dashboard');
         }
-        if (session()->get('google_policy_acceptance') !== true) {
-            flash('error', 'Please review and accept the Terms and acknowledge the Privacy Policy before creating an account with Google.');
-            return $this->redirect('/register');
-        }
         $google = new GoogleOAuth();
         if (!$google->configured()) {
             session()->forget('google_policy_acceptance');
@@ -70,15 +66,20 @@ final class GoogleAuthController extends Controller
         }
         try {
             $claims = (new GoogleOAuth())->exchange((string) $r->query('code', ''), $nonce, $verifier);
-            $result = auth()->googleLogin($claims);
+            $policyAccepted = session()->get('google_policy_acceptance') === true;
+            $result = auth()->googleLogin($claims, $policyAccepted);
             if (!$result['ok']) {
                 session()->forget('google_policy_acceptance');
+                if ($result['reason'] === 'policy_required') {
+                    flash('error', 'Please review and accept the Terms and acknowledge the Privacy Policy before creating a SmartStudyPro account with Google.');
+                    return $this->redirect('/register');
+                }
                 flash('error', $result['reason'] === 'email_conflict'
                     ? 'This email already has an account. Sign in with your existing method first; we have not linked accounts automatically.'
                     : 'This account cannot sign in right now. Please contact support if you need help.');
                 return $this->redirect('/login');
             }
-            if (session()->get('google_policy_acceptance') === true) {
+            if ($policyAccepted) {
                 PolicyAcceptanceService::recordForUser((int) $result['user']['id'], 'google_registration');
                 session()->forget('google_policy_acceptance');
             }
