@@ -38,7 +38,7 @@ $privacyPage = db()->one("SELECT * FROM pages WHERE slug = 'privacy'");
 $privacyContent = $privacyPage ? (new App\Services\PageService())->publishedContent($privacyPage) : [];
 $privacyBody = (string) ($privacyContent['blocks'][0]['content']['body'] ?? '');
 T::contains($privacyBody, 'cross-border', 'privacy policy covers international transfers');
-T::contains($privacyBody, 'children and young people', 'privacy policy includes a children and young people section');
+T::contains($privacyBody, 'Children and young people', 'privacy policy includes a children and young people section');
 T::contains($privacyBody, 'retention schedule', 'privacy policy does not invent unverified retention periods');
 
 $termsPage = db()->one("SELECT * FROM pages WHERE slug = 'terms'");
