@@ -282,11 +282,9 @@ function ssp_install_request(): bool
                                 $values['STORAGE_PATH'] = 'storage';
                                 $values['ADMIN_EMAIL'] = $email;
                                 $values['DEMO_PAYMENTS_ALLOWED'] = 'false';
-                                if (trim((string) ($values['CERTIFICATE_SIGNING_SECRET_KEY'] ?? '')) === '' || trim((string) ($values['CERTIFICATE_SIGNING_KEY_ID'] ?? '')) === '' || trim((string) ($values['CERTIFICATE_SIGNING_PUBLIC_KEYS'] ?? '')) === '') {
-                                    $values['CERTIFICATE_SIGNING_KEY_ID'] = $keys['key_id'];
-                                    $values['CERTIFICATE_SIGNING_SECRET_KEY'] = $keys['secret_key'];
-                                    $values['CERTIFICATE_SIGNING_PUBLIC_KEYS'] = $keys['public_keys'];
-                                }
+                                $values['CERTIFICATE_SIGNING_KEY_ID'] = $keys['key_id'];
+                                $values['CERTIFICATE_SIGNING_SECRET_KEY'] = $keys['secret_key'];
+                                $values['CERTIFICATE_SIGNING_PUBLIC_KEYS'] = $keys['public_keys'];
                                 if (!in_array($values['MAIL_DRIVER'], ['smtp', 'mail', 'log'], true)
                                     || !in_array($values['MAIL_ENCRYPTION'] ?? 'tls', ['tls', 'ssl', 'none'], true)
                                     || !in_array($values['PAYPAL_MODE'] ?? 'sandbox', ['sandbox', 'live'], true)
