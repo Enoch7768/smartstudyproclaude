@@ -16,7 +16,7 @@ Students take courses (in the app, live online, in person or hybrid), sit assess
 
 ## Requirements
 
-PHP 8.2 or newer with `pdo_sqlite`, `mbstring`, `curl`, `fileinfo`, `openssl`, `iconv`, `sodium` (certificate signing) and `simplexml` (DPO payments). Nothing else.
+PHP 8.2 or newer with `pdo_sqlite`, `mbstring`, `fileinfo`, `openssl` and `sodium` (Ed25519 certificate signing). cURL, iconv and SimpleXML are not required for the core application: outbound HTTPS uses PHP streams, and DPO is available only when SimpleXML is installed.
 
 ## Quick start (local)
 
