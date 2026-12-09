@@ -115,6 +115,7 @@ function ssp_install_request(): bool
                                 }
                             }
                             if (!is_file($envFile)) {
+                                require_once $base . '/app/Services/CertificateKeyGenerator.php';
                                 $keys = App\Services\CertificateKeyGenerator::generate();
                                 $values = [
                                     'APP_NAME' => 'SmartStudyPro',
