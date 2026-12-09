@@ -115,10 +115,7 @@ function ssp_install_request(): bool
                                 }
                             }
                             if (!is_file($envFile)) {
-                                $keyId = 'ssp-ed25519-' . gmdate('Ymd') . '-' . bin2hex(random_bytes(3));
-                                $pair = sodium_crypto_sign_keypair();
-                                $secret = sodium_crypto_sign_secretkey($pair);
-                                $public = sodium_crypto_sign_publickey($pair);
+                                $keys = App\Services\CertificateKeyGenerator::generate();
                                 $values = [
                                     'APP_NAME' => 'SmartStudyPro',
                                     'APP_ENV' => 'production',
@@ -137,9 +134,9 @@ function ssp_install_request(): bool
                                     'DEMO_PAYMENTS_ALLOWED' => 'false',
                                     'PAYPAL_MODE' => 'live',
                                     'DPO_MODE' => 'live',
-                                    'CERTIFICATE_SIGNING_KEY_ID' => $keyId,
-                                    'CERTIFICATE_SIGNING_SECRET_KEY' => base64_encode($secret),
-                                    'CERTIFICATE_SIGNING_PUBLIC_KEYS' => json_encode([$keyId => base64_encode($public)], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+                                    'CERTIFICATE_SIGNING_KEY_ID' => $keys['key_id'],
+                                    'CERTIFICATE_SIGNING_SECRET_KEY' => $keys['secret_key'],
+                                    'CERTIFICATE_SIGNING_PUBLIC_KEYS' => $keys['public_keys'],
                                 ];
                                 $env = "# SmartStudyPro production configuration. Keep this file private.\n";
                                 foreach ($values as $key => $value) {
