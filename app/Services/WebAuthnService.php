@@ -54,6 +54,7 @@ final class WebAuthnService
     public function finishRegistration(int $userId, array $credential, string $name = 'Passkey'): void
     {
         $this->assertChallenge('register', $userId);
+        $challenge = (string) $this->session->get('webauthn_challenge');
         $this->clearChallenge();
         $id = (string) ($credential['id'] ?? '');
         $rawId = $this->decode((string) ($credential['rawId'] ?? ''));
@@ -62,7 +63,7 @@ final class WebAuthnService
             throw new RuntimeException('The passkey response is invalid.');
         }
         $clientDataRaw = $this->decode((string) ($response['clientDataJSON'] ?? ''));
-        $clientData = $this->validateClientData($clientDataRaw, 'webauthn.create');
+        $clientData = $this->validateClientData($clientDataRaw, 'webauthn.create', $challenge);
         $attestationRaw = $this->decode((string) ($response['attestationObject'] ?? ''));
         $offset = 0;
         $attestation = $this->cbor($attestationRaw, $offset);
@@ -137,6 +138,7 @@ final class WebAuthnService
     public function finishAssertion(int $userId, array $credential): bool
     {
         $this->assertChallenge('assert', $userId);
+        $challenge = (string) $this->session->get('webauthn_challenge');
         $this->clearChallenge();
         $id = (string) ($credential['id'] ?? '');
         $rawId = $this->decode((string) ($credential['rawId'] ?? ''));
@@ -149,7 +151,7 @@ final class WebAuthnService
             return false;
         }
         $clientDataRaw = $this->decode((string) ($response['clientDataJSON'] ?? ''));
-        $this->validateClientData($clientDataRaw, 'webauthn.get');
+        $this->validateClientData($clientDataRaw, 'webauthn.get', $challenge);
         $authData = $this->decode((string) ($response['authenticatorData'] ?? ''));
         if (strlen($authData) < 37) {
             return false;
@@ -214,12 +216,12 @@ final class WebAuthnService
         }
     }
 
-    private function validateClientData(string $raw, string $expectedType): array
+    private function validateClientData(string $raw, string $expectedType, string $challenge): array
     {
         $data = json_decode($raw, true);
         if (!is_array($data) || ($data['type'] ?? null) !== $expectedType
             || !is_string($data['challenge'] ?? null)
-            || !hash_equals((string) $this->session->get('webauthn_challenge'), $data['challenge'])
+            || !hash_equals($challenge, $data['challenge'])
             || ($data['crossOrigin'] ?? false) === true
             || !hash_equals($this->origin(), (string) ($data['origin'] ?? ''))) {
             throw new RuntimeException('The passkey origin or challenge could not be verified.');
