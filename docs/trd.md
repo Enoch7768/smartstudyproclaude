@@ -63,7 +63,7 @@ The architecture must prioritize simplicity, reliability, security, maintainabil
 | Client logic | Vanilla JavaScript | Interactive functionality |
 | Routing | Native PHP | Centralized URL handling |
 | AI | Groq API | AI learning companion |
-| Payments | PayPal | Payment processing |
+| Payments | DPO Pay | Payment processing |
 | Payments | DPO | Payment processing |
 | Live meetings | Zoom | Online learning |
 | Live meetings | Google Meet | Online learning |
@@ -235,7 +235,7 @@ smartstudypro/
 │   │
 │   ├── Integrations/
 │   │   ├── Groq/
-│   │   ├── PayPal/
+│   │   ├── DPO Pay/
 │   │   ├── DPO/
 │   │   ├── Zoom/
 │   │   └── GoogleMeet/
@@ -1200,9 +1200,6 @@ STORAGE_PATH=/home/account/private/smartstudypro-storage
 
 GROQ_API_KEY=
 
-PAYPAL_MODE=live
-PAYPAL_CLIENT_ID=
-PAYPAL_CLIENT_SECRET=
 
 DPO_API_KEY=
 DPO_COMPANY_TOKEN=
@@ -1564,7 +1561,6 @@ The technical implementation must satisfy these conditions:
 ## Phase 6: Integrations
 
 - Groq.
-- PayPal.
 - DPO.
 - Zoom.
 - Google Meet.
