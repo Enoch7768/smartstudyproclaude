@@ -19,7 +19,7 @@ Run `php tools/check-host.php` from the project directory to check the CLI PHP e
 1. Install PHP 8.2+ and make sure `php` works in Command Prompt (`php -v`).
 2. Install Python 3.10+ with Tkinter (the standard Windows Python installer includes it) and enable **Add Python to PATH**.
 3. Extract or clone the complete SmartStudyPro repository.
-4. Double-click `setup.bat` in the project root. It launches the native Python/Tkinter setup wizard; no pip packages or third-party GUI libraries are needed.
+4. Double-click `setup.bat` in the project root. It launches the native Python/Tkinter setup wizard; no pip packages or third-party GUI libraries are needed. The wizard uses the original SmartStudyPro logo, navy/orange brand colours and Outfit / Plus Jakarta Sans typography, with a Light/Dark appearance switch matching the website themes.
 5. Enter the administrator's name and email in the wizard, and choose whether to load demo courses and products.
 6. Click **Set up SmartStudyPro**. The wizard copies `.env.example` to `.env` only when `.env` does not already exist, checks PHP extensions, generates a matching Ed25519 certificate-signing key pair, and runs migrations and base page/settings provisioning.
 7. The wizard creates the administrator account. A temporary password is generated and printed in the setup log; save it and change it after signing in. Demo seeding refuses to run when `APP_ENV=production`.
