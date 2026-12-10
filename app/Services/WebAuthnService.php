@@ -109,14 +109,14 @@ final class WebAuthnService
         ]);
     }
 
-    public function assertionOptions(int $userId): array
+    public function assertionOptions(int $userId, string $purpose = 'assert'): array
     {
         $credentials = $this->db->all('SELECT credential_id, transports_json FROM user_passkeys WHERE user_id = ?', [$userId]);
         if (!$credentials) {
             throw new RuntimeException('No passkey is registered for this account.');
         }
         $challenge = $this->randomChallenge();
-        $this->storeChallenge('assert', $userId, $challenge);
+        $this->storeChallenge($purpose, $userId, $challenge);
         $allow = [];
         foreach ($credentials as $row) {
             $item = ['type' => 'public-key', 'id' => $row['credential_id']];
@@ -135,9 +135,9 @@ final class WebAuthnService
         ];
     }
 
-    public function finishAssertion(int $userId, array $credential): bool
+    public function finishAssertion(int $userId, array $credential, string $purpose = 'assert'): bool
     {
-        $this->assertChallenge('assert', $userId);
+        $this->assertChallenge($purpose, $userId);
         $challenge = (string) $this->session->get('webauthn_challenge');
         $this->clearChallenge();
         $id = (string) ($credential['id'] ?? '');
