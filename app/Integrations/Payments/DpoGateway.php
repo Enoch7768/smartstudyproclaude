@@ -147,7 +147,7 @@ final class DpoGateway implements PaymentGatewayInterface
             'valid' => true,
             'provider_reference' => $token,
             'company_reference' => $companyReference,
-            'event_id' => 'dpo-' . hash('sha256', $token),
+            'event_id' => 'dpo-' . hash('sha256', $companyReference . "\0" . $token),
             'event_type' => 'pushPayments',
         ];
     }
