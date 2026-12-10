@@ -45,6 +45,8 @@ final class PaymentController extends Controller
         $result = (new PaymentService())->verifyAndApply($payment);
         if ($result['status'] === 'successful') {
             flash('success', 'Payment received. Thank you.');
+        } elseif ($result['status'] === 'pending') {
+            flash('info', 'DPO has not confirmed the payment outcome yet. Please do not pay again; we are checking the transaction.');
         } else {
             flash('warning', 'Payment was not completed. You can try again from your order.');
         }
