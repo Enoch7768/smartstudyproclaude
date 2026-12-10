@@ -1,6 +1,6 @@
 <span class="eyebrow">One quick step</span>
 <h1 style="font-size:2rem">Verify your email</h1>
-<p>We sent a verification link to the address you used to register. Open that message and follow the link within 24 hours to activate your SmartStudyPro account.</p>
+<p>We sent a verification link to the address you used to register. Open that message and follow the link within 24 hours. SmartStudyPro creates your account only after the email address is confirmed.</p>
 <form class="ssp-auth-form" method="post" action="/verify-email/resend" novalidate>
   <?= csrf_field() ?>
   <?php component('form-errors'); ?>
