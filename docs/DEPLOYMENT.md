@@ -42,7 +42,7 @@
   - - [ ] A test purchase completed end to end with a small real amount, then reimbursed
 - [ ] Complete backup cron running; verify the manifest/checksums and copy backup sets to encrypted off-site storage
 - [ ] Restore rehearsal completed with `php tools/restore.php --source=/path/to/backup-set --target=/private/restore-stage` on a target outside the application directory; inspect SQLite integrity and uploaded files before any live cutover
-- [ ] Preserve `.env`, OAuth/payment/SMTP credentials and certificate-signing keys in a separate encrypted secrets backup; they are deliberately excluded from application backup sets
+- [ ] Preserve `.env`, OAuth/payment/SMTP credentials, certificate-signing keys and `STORAGE_PATH/mfa.key` in a separate encrypted secrets backup; they are deliberately excluded from application backup sets
 - [ ] Reminder cron running every 15 minutes; verify a test session reminder and weekly learning reminder
 - [ ] Email outbox cron running every minute; verify a queued transactional email is sent and a failed attempt is retried
 - [ ] Payment reconciliation cron running every five minutes; verify stale pending DPO Pay sandbox payments and confirm diagnostics show no stuck worker leases
@@ -70,6 +70,12 @@ Email verification is required for password-created accounts and non-authoritati
 
 After deploying, run the normal migration command (`php tools/migrate.php`) and verify the exact callback URL in Google Cloud Console. A Google OAuth consent screen may need to be published or the test account added while the project remains in testing.
 
+
+## Account MFA and passkeys
+
+MFA is available to every account role. Users can enroll a TOTP authenticator app, a platform passkey (biometric or device PIN) or an external FIDO2 security key from Account security. Passkey registration and use require the production `APP_URL` hostname over HTTPS; use the same canonical hostname for sign-in and enrollment.
+
+The first TOTP enrollment creates `STORAGE_PATH/mfa.key` with owner-only permissions. This key encrypts TOTP secrets and is not part of the routine application backup set. Include it in a separately encrypted secrets backup with `.env` and certificate-signing keys. Do not delete or regenerate it on a live installation. If it is missing while TOTP secrets exist, restore the original key before users attempt authenticator sign-in. See `docs/MFA.md` for full details and acceptance checks.
 
 ## Backup and restore details
 
