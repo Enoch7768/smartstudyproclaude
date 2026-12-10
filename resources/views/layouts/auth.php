@@ -21,6 +21,6 @@
 </div>
 <?php component('flash'); component('confirm'); ?>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
-<?php foreach ((array) \\App\\Core\\View::get('scripts', []) as $script): ?><script src="<?= e(asset($script)) ?>" defer></script><?php endforeach; ?>
+<?php foreach ((array) \App\Core\View::get('scripts', []) as $script): ?><script src="<?= e(asset($script)) ?>" defer></script><?php endforeach; ?>
 </body>
 </html>
