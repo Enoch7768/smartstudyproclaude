@@ -6,18 +6,13 @@ $c = new Client();
 $c->csrf();
 $c->post('/register', ['name' => 'Amina K', 'email' => 'amina@example.com', 'password' => 'secret-pass-1', 'password_confirmation' => 'secret-pass-1', 'terms' => '1']);
 T::eq($c->loc(), '/verify-email', 'registration directs the student to email verification');
-T::ok(empty($c->store['uid']), 'registration does not authenticate an unverified account');
-$u = db()->one('SELECT * FROM users WHERE email = ?', ['amina@example.com']);
-T::eq($u['role'], 'student', 'registered users are always students');
-T::eq($u['status'], 'pending_verification', 'new accounts remain pending until verification');
-T::eq($u['email_verified_at'], null, 'new accounts have no verified timestamp before confirmation');
-$policyRows = db()->all('SELECT policy_type, policy_version, source FROM user_policy_acceptances WHERE user_id = ? ORDER BY policy_type', [(int) $u['id']]);
-T::eq(count($policyRows), 2, 'registration records separate terms acceptance and privacy notice acknowledgement');
-T::eq(array_column($policyRows, 'policy_type'), ['privacy_notice', 'terms'], 'both policy records have distinct types');
-T::eq(array_unique(array_column($policyRows, 'source')), ['email_registration'], 'policy acceptance source is recorded');
-
-T::ok(str_starts_with($u['password_hash'], chr(36) . '2y' . chr(36)), 'password is stored as bcrypt');
-T::lacks(json_encode($u), 'secret-pass-1', 'plain password is not stored');
+T::ok(empty($c->store['uid']), 'registration does not authenticate an unverified email');
+T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['amina@example.com']), 0, 'registration creates no account before email verification');
+$pending = db()->one('SELECT * FROM pending_registrations WHERE email = ?', ['amina@example.com']);
+T::ok($pending !== null, 'registration is held outside the users table until verification');
+T::eq($pending['role'], 'student', 'public registration is always student role');
+T::ok(str_starts_with($pending['password_hash'], chr(36) . '2y' . chr(36)), 'pending password is stored as bcrypt');
+T::lacks(json_encode($pending), 'secret-pass-1', 'plain password is not stored');
 $verificationFiles = glob(T::$tmp . '/storage/mail/*.txt') ?: [];
 T::eq(count($verificationFiles), 1, 'registration sends a verification email');
 preg_match('#/verify-email/([a-f0-9]{64})#', (string) file_get_contents($verificationFiles[0]), $verificationMatch);
@@ -25,13 +20,13 @@ $verificationToken = $verificationMatch[1] ?? '';
 T::ok($verificationToken !== '', 'verification email contains a 256-bit token');
 T::ok(!db()->value('SELECT 1 FROM email_verification_tokens WHERE token_hash = ?', [$verificationToken]), 'raw verification token is never stored');
 $pendingLogin = $c->login('amina@example.com', 'secret-pass-1');
-T::eq($pendingLogin->status, 302, 'unverified accounts cannot sign in');
+T::eq($pendingLogin->status, 302, 'unverified registrations cannot sign in');
 $c->follow();
-T::contains($c->body(), 'verify your email address', 'unverified sign-in explains the required verification step');
+T::contains($c->body(), 'email or password is incorrect', 'an uncreated account cannot authenticate');
 $c->post('/verify-email/resend', ['email' => 'amina@example.com']);
 $verificationFiles = glob(T::$tmp . '/storage/mail/*.txt') ?: [];
 T::eq(count($verificationFiles), 2, 'a pending account can request a replacement verification email');
-$activeVerification = db()->one('SELECT token_hash FROM email_verification_tokens WHERE user_id = ? AND verified_at IS NULL ORDER BY id DESC LIMIT 1', [$u['id']]);
+$activeVerification = db()->one('SELECT token_hash FROM pending_registration_tokens WHERE pending_registration_id = ? AND used_at IS NULL ORDER BY id DESC LIMIT 1', [$pending['id']]);
 $replacementToken = '';
 foreach ($verificationFiles as $verificationFile) {
     if (preg_match('#/verify-email/([a-f0-9]{64})#', (string) file_get_contents($verificationFile), $replacementMatch)
@@ -41,15 +36,20 @@ foreach ($verificationFiles as $verificationFile) {
     }
 }
 T::ok($replacementToken !== '', 'replacement verification email contains the active token');
-T::ok((bool) db()->value('SELECT verified_at FROM email_verification_tokens WHERE token_hash = ?', [hash('sha256', $verificationToken)]), 'resending invalidates the previous verification token');
+T::ok((bool) db()->value('SELECT used_at FROM pending_registration_tokens WHERE token_hash = ?', [hash('sha256', $verificationToken)]), 'resending invalidates the previous verification token');
 $c->post('/verify-email/resend', ['email' => 'unknown@example.com']);
 T::contains($c->flashText(), 'If that address needs verification', 'verification resend does not disclose whether an email exists');
 T::eq(count(glob(T::$tmp . '/storage/mail/*.txt') ?: []), 2, 'unknown email resend does not send a message');
 T::eq($c->get('/verify-email/' . $verificationToken)->status, 302, 'replaced verification token cannot activate the account');
 T::eq($c->get('/verify-email/' . $replacementToken)->status, 302, 'valid verification link redirects after activation');
 $u = db()->one('SELECT * FROM users WHERE email = ?', ['amina@example.com']);
-T::eq($u['status'], 'active', 'email verification activates the account');
+T::ok($u !== null, 'email verification creates the account');
+T::eq($u['status'], 'active', 'newly verified account is active');
 T::ok(!empty($u['email_verified_at']), 'email verification records its timestamp');
+T::eq((int) db()->value('SELECT COUNT(*) FROM pending_registrations WHERE email = ?', ['amina@example.com']), 0, 'pending registration is removed after verification');
+$policyRows = db()->all('SELECT policy_type, policy_version, source FROM user_policy_acceptances WHERE user_id = ? ORDER BY policy_type', [(int) $u['id']]);
+T::eq(count($policyRows), 2, 'policy acceptance is recorded when account is created');
+T::eq(array_column($policyRows, 'policy_type'), ['privacy_notice', 'terms'], 'both policy records have distinct types');
 $c->login('amina@example.com', 'secret-pass-1');
 $c->follow();
 T::eq($c->get('/dashboard')->status, 200, 'verified student can open dashboard');
@@ -65,7 +65,7 @@ T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['amina@ex
 $c3 = new Client();
 $c3->csrf();
 $c3->post('/register', ['name' => 'Role Hack', 'email' => 'hack@example.com', 'password' => 'secret-pass-1', 'password_confirmation' => 'secret-pass-1', 'terms' => '1', 'role' => 'admin']);
-T::eq(db()->value('SELECT role FROM users WHERE email = ?', ['hack@example.com']), 'student', 'role field in registration is ignored (no privilege escalation)');
+T::eq(db()->value('SELECT role FROM pending_registrations WHERE email = ?', ['hack@example.com']), 'student', 'role field in registration is ignored (no privilege escalation)');
 $c4 = new Client();
 $c4->csrf();
 $c4->post('/register', ['name' => 'Weak', 'email' => 'weak@example.com', 'password' => 'short', 'password_confirmation' => 'short', 'terms' => '1']);
@@ -223,14 +223,10 @@ $untrustedGoogle = auth()->googleLogin([
     'name' => 'External Learner',
     'email_authoritative' => false,
 ]);
-T::ok($untrustedGoogle['ok'] && !$untrustedGoogle['verified'], 'non-authoritative Google email remains pending verification');
-T::eq(db()->value('SELECT status FROM users WHERE email = ?', ['learner@school.example']), 'pending_verification', 'non-authoritative Google email cannot bypass email verification');
-T::ok(empty(session()->get('uid')), 'pending Google account receives no authenticated session');
-T::eq(count(glob(T::$tmp . '/storage/mail/*.txt') ?: []), 1, 'pending Google account receives verification email');
-$googleMail = (string) file_get_contents((glob(T::$tmp . '/storage/mail/*.txt') ?: [])[0]);
-T::contains($googleMail, '<!doctype html>', 'authentication email includes a responsive HTML version');
-T::contains($googleMail, 'SmartStudyPro', 'authentication email carries SmartStudyPro brand identity');
-T::contains($googleMail, 'Verify my email', 'verification email includes a clear branded action');
+T::ok(!$untrustedGoogle['ok'] && $untrustedGoogle['reason'] === 'email_unverified', 'non-authoritative Google email is rejected');
+T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['learner@school.example']), 0, 'unverified Google identity creates no account');
+T::ok(empty(session()->get('uid')), 'unverified Google identity receives no authenticated session');
+T::eq(count(glob(T::$tmp . '/storage/mail/*.txt') ?: []), 0, 'unverified Google identity does not send a registration email');
 
 T::fresh();
 make_user('existing@example.com', 'Existing User');
