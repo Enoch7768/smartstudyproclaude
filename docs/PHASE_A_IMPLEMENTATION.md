@@ -27,7 +27,7 @@ Delivery semantics are at-least-once. SMTP cannot provide exactly-once delivery 
 Implemented:
 - Migration `030_create_payment_reconciliation_locks.sql`.
 - CLI-only worker `tools/reconcile-payments.php`.
-- Scheduled reconciliation is limited to PayPal and DPO payments at least five minutes old.
+- Scheduled reconciliation is limited to DPO Pay payments at least five minutes old.
 - Database-backed five-minute leases prevent two scheduled workers from verifying the same payment concurrently.
 - Pending results back off for 15 minutes; provider errors back off for five minutes.
 - Each payment is isolated so one exception does not stop the remaining batch.
@@ -56,7 +56,7 @@ A production restore rehearsal and encrypted off-site copy are still operational
 - Post-merge main CI: [run 48178597658](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48178597658) — 1,122 assertions passed, 0 failed; PHP/JavaScript lint, 30 migrations and HTTP smoke checks passed.
 - Configure cron on the target host for `send-outbox.php` and `reconcile-payments.php`.
 - Verify actual SMTP delivery and retry behavior with a controlled test mailbox.
-- Verify PayPal and DPO sandbox payment reconciliation and webhook races.
+- Verify DPO Pay sandbox payment reconciliation and webhook races.
 - Validate cron overlap and SQLite busy behavior on the target hosting environment.
 - Rehearse backup/restore in a separate environment, including custom `DB_PATH` and public CSS permissions, before production use.
 - Copy completed backup sets to encrypted off-site storage and verify retention.
