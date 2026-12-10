@@ -81,7 +81,7 @@ The current CI baseline is green and core workflows have substantial automated r
 
 **Impact:** unresolved provider payments can remain pending until an administrator manually intervenes.
 
-**Recommended change:** add a CLI-safe scheduled reconciliation command, bounded batch processing, provider rate limits, per-payment failure isolation, structured summaries and alerts for payments that remain unresolved beyond a defined threshold. Validate behavior against DPO Pay sandboxes before production.
+**Current implementation:** a CLI-safe scheduled reconciliation command uses bounded batches, database-backed leases, per-payment failure isolation and retry backoff for stale DPO Pay payments. Configure production cron and alerting, then validate against the DPO Pay sandbox before launch.
 
 ### P1 — Backup coverage and restore confidence are incomplete
 
