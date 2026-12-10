@@ -49,6 +49,20 @@ $a->login('s1@example.com');
 $a->get('/dashboard/sessions');
 T::lacks($a->body(), 'zoom.us/j/123456', 'unregistered enrolled student does not see the join link');
 $a->post("/dashboard/sessions/{$sid}/register");
+$dbOverbookBlocked = false;
+try {
+    db()->insert('live_session_attendees', ['live_session_id' => $sid, 'user_id' => $s3, 'status' => 'registered', 'registered_at' => Clock::nowUtc()]);
+} catch (Throwable $e) {
+    $dbOverbookBlocked = str_contains($e->getMessage(), 'live session is full');
+}
+T::ok($dbOverbookBlocked, 'database trigger blocks direct attendee inserts that bypass service capacity checks');
+$dbCapacityBlocked = false;
+try {
+    db()->run('UPDATE live_sessions SET capacity = 0 WHERE id = ?', [$sid]);
+} catch (Throwable $e) {
+    $dbCapacityBlocked = str_contains($e->getMessage(), 'capacity');
+}
+T::ok($dbCapacityBlocked, 'database trigger rejects invalid capacity updates');
 $a->get('/dashboard/sessions');
 T::contains($a->body(), 'zoom.us/j/123456', 'registered student sees the join link');
 $g = new Client();
