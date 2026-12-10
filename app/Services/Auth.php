@@ -220,7 +220,10 @@ final class Auth
         $id = $this->db->transaction(function (Database $db) use ($data, $role, $now, $email): int {
             if ($db->value('SELECT 1 FROM users WHERE email = ?', [$email])
                 || $db->value('SELECT 1 FROM pending_registrations WHERE email = ?', [$email])) {
-                throw new \\RuntimeException('An account or pending registration already uses this email address.');
+                throw new \RuntimeException('An account or pending registration already uses this email address.');
+            }
+            if ($role === 'admin' && ($db->value(\"SELECT 1 FROM users WHERE role = 'admin'\") || $db->value(\"SELECT 1 FROM pending_registrations WHERE role = 'admin'\"))) {
+                throw new \\RuntimeException('An administrator account or verification is already pending.');
             }
             return $db->insert('pending_registrations', [
                 'name' => trim((string) $data['name']),
