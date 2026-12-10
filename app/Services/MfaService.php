@@ -69,7 +69,6 @@ final class MfaService
             throw new RuntimeException('That authenticator code is incorrect or expired.');
         }
         $limiter->clear($key);
-        $limiter->clear($key);
         $now = Clock::nowUtc();
         return $this->db->transaction(function (Database $db) use ($userId, $now, $counter): array {
             $db->update('user_mfa', ['totp_confirmed_at' => $now, 'totp_last_counter' => $counter, 'updated_at' => $now], 'user_id = ?', [$userId]);
