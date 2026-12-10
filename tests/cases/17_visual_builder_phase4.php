@@ -85,3 +85,18 @@ T::contains($framedHtml, 'transform:scale(1.5)', 'published image output applies
 T::contains($framedHtml, 'aspect-ratio:16 / 9', 'published image output uses the selected crop frame ratio');
 T::contains($framedHtml, 'width:100%;height:100%', 'cropped images fill the selected frame while respecting object fit');
 T::contains($framedHtml, 'object-position:100% 34%', 'renderer clamps invalid focal coordinates defensively');
+$cssEscapeInjection = [
+    'schema_version' => 1,
+    'theme' => ['tokens' => []],
+    'nodes' => [[
+        'id' => 'css_injection_test', 'type' => 'section', 'props' => [],
+        'style' => ['desktop' => ['backgroundColor' => 'u/**/rl(https://attacker.example/payload)']],
+        'children' => [],
+    ]],
+];
+$cssEscapeHtml = \App\Services\Builder\DocumentRenderer::render($cssEscapeInjection);
+T::lacks($cssEscapeHtml, 'u/**/rl', 'renderer rejects CSS comment obfuscation in stored builder styles');
+$cssBackslashInjection = $cssEscapeInjection;
+$cssBackslashInjection['nodes'][0]['style']['desktop']['backgroundColor'] = 'u\\72l(https://attacker.example/payload)';
+$cssBackslashHtml = \App\Services\Builder\DocumentRenderer::render($cssBackslashInjection);
+T::lacks($cssBackslashHtml, 'u\\72l', 'renderer rejects CSS escape obfuscation in stored builder styles');
