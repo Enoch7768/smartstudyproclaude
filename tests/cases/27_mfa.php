@@ -99,4 +99,5 @@ T::ok($pendingSecret !== '', 'authenticator enrollment displays the pending secr
 $enrolling->post('/account/security/totp/confirm', ['code' => $totpCode($pendingSecret)]);
 T::eq((int) db()->value('SELECT COUNT(*) FROM user_sessions WHERE user_id = ?', [$enrollingId]), 1, 'enabling MFA revokes other authenticated devices');
 T::eq($otherDevice->get('/dashboard')->status, 302, 'previous device must sign in again after MFA enrollment');
-T::contains($enrolling->follow()->body(), 'Save your recovery codes', 'recovery codes are shown immediately after successful enrollment');
+$enrolling->follow();
+T::contains($enrolling->body(), 'Save your recovery codes', 'recovery codes are shown immediately after successful enrollment');
