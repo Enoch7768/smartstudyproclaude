@@ -78,7 +78,11 @@ final class MfaController extends Controller
             flash('error', 'Your password and a valid authenticator or unused recovery code are required.');
             return $this->redirect('/account/security');
         }
+        $hasPasskeys = count($this->service()->factors((int) $user['id'])['passkeys']) > 0;
         $this->service()->disableTotp((int) $user['id']);
+        if ($hasPasskeys) {
+            session()->put('mfa_recovery_codes_once', $this->service()->generateRecoveryCodes((int) $user['id']));
+        }
         auth()->revokeAllSessions((int) $user['id']);
         auth()->login(db()->one('SELECT * FROM users WHERE id = ?', [$user['id']]));
         AuditService::activity('auth.mfa.totp_disabled', 'user', (int) $user['id']);
