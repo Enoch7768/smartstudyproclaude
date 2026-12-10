@@ -106,6 +106,14 @@ class SetupApp:
                                  fg="#ffffff" if theme == "light" else new["text"])
         self.dark_btn.configure(bg=new["panel_light"] if theme == "light" else new["accent"],
                                 fg=new["text"] if theme == "light" else "#0b1020")
+        self.start_btn.configure(bg=new["accent"], fg="#ffffff" if theme == "light" else "#0b1020",
+                                 activebackground="#cc5e00" if theme == "light" else "#ff9a3d",
+                                 activeforeground="#ffffff" if theme == "light" else "#0b1020")
+        self.open_btn.configure(bg=new["panel_light"], fg=new["text"],
+                                activebackground=new["border"], activeforeground=new["text"])
+        self.stop_btn.configure(bg="#fee4e2" if theme == "light" else "#3d1815",
+                                fg=new["red"], activebackground="#fecdca" if theme == "light" else "#54231e",
+                                activeforeground=new["text"])
         self.theme = theme
 
     def _build(self):
@@ -121,7 +129,7 @@ class SetupApp:
         if self.logo_image:
             tk.Label(brand, image=self.logo_image, bg=BG).pack(side="left", padx=(0, 13))
         else:
-            tk.Label(brand, text="S", bg=TEAL_DARK, fg=TEAL, width=2, font=("Segoe UI", 25, "bold")).pack(side="left", padx=(0, 13))
+            tk.Label(brand, text="S", bg=TEAL_DARK, fg=TEAL, width=2, font=("Plus Jakarta Sans", 25, "bold")).pack(side="left", padx=(0, 13))
         titles = tk.Frame(brand, bg=BG)
         titles.pack(side="left")
         tk.Label(titles, text="SmartStudyPro", bg=BG, fg=TEXT,
@@ -213,7 +221,6 @@ class SetupApp:
         self.log.tag_configure("good", foreground=GREEN)
         self.log.tag_configure("bad", foreground=RED)
         self.log.tag_configure("accent", foreground=TEAL)
-        self._set_theme("light")
 
         actions = tk.Frame(right, bg=PANEL)
         actions.pack(fill="x", padx=22, pady=(0, 20))
@@ -236,6 +243,7 @@ class SetupApp:
         else:
             self.footer_var.set("PHP not found. Install PHP 8.2+ and add it to PATH.")
             self._log("PHP was not found in PATH. Install PHP 8.2+ before setup.", "bad")
+        self._set_theme("light")
 
     def _log(self, message: str, tag: str = ""):
         self.log.configure(state="normal")
