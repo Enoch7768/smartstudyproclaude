@@ -86,7 +86,7 @@ final class AuthController extends Controller
         ], ['terms' => 'Accepting the terms']);
         $errors = $v->errors();
         if (!isset($errors['email']) && auth()->emailTaken((string) $r->post('email'))) {
-            $errors['email'] = 'An account with this email already exists. Try signing in instead.';
+            $errors['email'] = 'This email is already registered or awaiting verification. If you started registration, request a fresh verification link.';
         }
         if ($errors) {
             return $this->fail($errors, $r->post, '/register');
