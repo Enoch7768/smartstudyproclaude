@@ -239,7 +239,7 @@ final class Auth
         });
         if (!$this->sendPendingRegistrationVerification($id)) {
             Logger::warning('auth.verification_delivery_failed', 'Registration verification email could not be delivered', ['registration_id' => $id]);
-            throw new \\RuntimeException('We could not send the verification email. Please check the mail configuration and try again.');
+            throw new \RuntimeException('We could not send the verification email. Please check the mail configuration and try again.');
         }
         return $id;
     }
