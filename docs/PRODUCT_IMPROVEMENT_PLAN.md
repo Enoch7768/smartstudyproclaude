@@ -40,9 +40,9 @@ Persist email intent in the same database transaction as the business event. Dis
 
 ### A2. Scheduled payment reconciliation
 
-**Implementation status:** Implemented and merged into `main` via PR #16. Migration `030_create_payment_reconciliation_locks.sql`, `PaymentService::reconcileStalePending()` and `tools/reconcile-payments.php` are in place. The scheduled worker selects stale PayPal/DPO payments, claims them with database-backed leases, applies backoff to pending/error results and isolates per-payment exceptions. Manual administrator reconciliation remains available and uses the same lease mechanism.
+**Implementation status:** Implemented and merged into `main` via PR #16. Migration `030_create_payment_reconciliation_locks.sql`, `PaymentService::reconcileStalePending()` and `tools/reconcile-payments.php` are in place. The scheduled worker selects stale DPO Pay payments, claims them with database-backed leases, applies backoff to pending/error results and isolates per-payment exceptions. Manual administrator reconciliation remains available and uses the same lease mechanism.
 
-The CLI worker runs bounded batches of stale PayPal/DPO payments with per-record isolation, leased claims, safe logging and retry backoff.
+The CLI worker runs bounded batches of stale DPO Pay payments with per-record isolation, leased claims, safe logging and retry backoff.
 
 **Acceptance criteria**
 - Scheduled execution can overlap without processing the same payment concurrently.
@@ -50,7 +50,7 @@ The CLI worker runs bounded batches of stale PayPal/DPO payments with per-record
 - Reconciliation never marks a payment successful without provider verification and exact amount/currency matching.
 - Already-processed payments remain idempotent.
 - Long-pending payments and manual-review cases appear in diagnostics.
-- PayPal and DPO sandbox callback/reconciliation scenarios are documented and exercised before release.
+- DPO Pay sandbox callback/reconciliation scenarios are documented and exercised before release.
 
 ### A3. Complete backup and restore
 
@@ -146,7 +146,7 @@ Turn the existing dashboard into a prioritized next-action workspace.
 - ZIP/Office archive limits and optional host malware scanning.
 - Required CI checks and force-push/deletion protection on `main`.
 - Real Chromium checks for the current CMS, exact desktop/tablet/phone viewport behavior, keyboard/focus/contrast/reduced motion and assistive technology.
-- PayPal/DPO sandbox, SMTP delivery, Google OAuth, Groq and meeting-provider verification.
+- DPO Pay sandbox, SMTP delivery, Google OAuth, Groq and meeting-provider verification.
 - cPanel deployment and backup/restore rehearsal.
 - Privacy policy and terms reviewed for the actual data practices.
 
