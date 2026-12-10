@@ -100,3 +100,14 @@ $cssBackslashInjection = $cssEscapeInjection;
 $cssBackslashInjection['nodes'][0]['style']['desktop']['backgroundColor'] = 'u\\72l(https://attacker.example/payload)';
 $cssBackslashHtml = \App\Services\Builder\DocumentRenderer::render($cssBackslashInjection);
 T::lacks($cssBackslashHtml, 'u\\72l', 'renderer rejects CSS escape obfuscation in stored builder styles');
+
+$unsafeThemeTokens = $cssEscapeInjection;
+$unsafeThemeTokens['theme']['tokens'] = [
+    'color.text;--injected' => 'red',
+    'color.brand' => 'u/**/rl(https://attacker.example/payload)',
+    'font.body' => 'u\\72l(https://attacker.example/payload)',
+];
+$unsafeThemeHtml = \App\Services\Builder\DocumentRenderer::render($unsafeThemeTokens);
+T::lacks($unsafeThemeHtml, '--ssp-builder-color-text;--injected', 'renderer ignores unknown theme token keys in stored documents');
+T::lacks($unsafeThemeHtml, 'u/**/rl', 'renderer rejects CSS comment obfuscation in stored theme tokens');
+T::lacks($unsafeThemeHtml, 'u\\72l', 'renderer rejects CSS escape obfuscation in stored theme tokens');
