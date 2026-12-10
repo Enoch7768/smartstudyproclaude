@@ -51,7 +51,7 @@ $passkeyCount = count($factors['passkeys']);
     <h3>Your registered passkeys</h3>
     <div class="stack">
       <?php foreach ($factors['passkeys'] as $passkey): ?>
-        <form class="card" method="post" action="/account/security/passkeys/<?= (int) $passkey['id'] ?>/remove">
+        <form class="card" method="post" action="/account/security/passkeys/<?= (int) $passkey['id'] ?>/remove"<?= !$factors['totp'] ? ' data-passkey-remove-reauth' : '' ?>>
           <?= csrf_field() ?>
           <div class="row between"><strong><?= e($passkey['name']) ?></strong><span class="small muted">Added <?= e(local_time($passkey['created_at'], 'j M Y')) ?></span></div>
           <?php if ($factors['totp']): ?>
