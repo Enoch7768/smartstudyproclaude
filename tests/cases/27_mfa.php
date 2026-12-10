@@ -1,0 +1,85 @@
+<?php
+
+T::group('MFA: authenticator enrollment, recovery and login');
+T::fresh();
+$studentId = make_user('mfa.student@example.com', 'MFA Student');
+$adminId = make_user('mfa.admin@example.com', 'MFA Admin', 'admin');
+$mfa = new App\Services\MfaService(db(), session());
+$totpCode = static function (string $secret): string {
+    $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    $bits = '';
+    foreach (str_split($secret) as $char) {
+        $pos = strpos($alphabet, $char);
+        if ($pos === false) {
+            throw new RuntimeException('Invalid test TOTP secret.');
+        }
+        $bits .= str_pad(decbin($pos), 5, '0', STR_PAD_LEFT);
+    }
+    $key = '';
+    foreach (str_split($bits, 8) as $chunk) {
+        if (strlen($chunk) === 8) {
+            $key .= chr(bindec($chunk));
+        }
+    }
+    $counter = (int) floor(time() / 30);
+    $hash = hash_hmac('sha1', pack('N2', 0, $counter), $key, true);
+    $offset = ord($hash[19]) & 0x0f;
+    $value = ((ord($hash[$offset]) & 0x7f) << 24) | ((ord($hash[$offset + 1]) & 0xff) << 16) | ((ord($hash[$offset + 2]) & 0xff) << 8) | (ord($hash[$offset + 3]) & 0xff);
+    return str_pad((string) ($value % 1000000), 6, '0', STR_PAD_LEFT);
+};
+$setup = $mfa->beginTotp($studentId, 'mfa.student@example.com');
+T::ok(str_starts_with($setup['uri'], 'otpauth://totp/'), 'authenticator setup creates a standard TOTP provisioning URI');
+T::ok(is_file(T::$tmp . '/storage/mfa.key'), 'authenticator encryption key is stored in private storage');
+T::eq(fileperms(T::$tmp . '/storage/mfa.key') & 0777, 0600, 'authenticator encryption key is owner-readable only');
+$recovery = $mfa->confirmTotp($studentId, $totpCode($setup['secret']));
+T::eq(count($recovery), 10, 'enabling TOTP creates ten one-time recovery codes');
+T::ok($mfa->enabled($studentId), 'confirmed authenticator enables MFA for a student');
+T::eq($mfa->factors($studentId)['recovery_remaining'], 10, 'recovery code count is visible without exposing hashes');
+T::ok(!$mfa->verify($studentId, $totpCode($setup['secret'])), 'the TOTP code used during setup cannot be replayed');
+T::ok($mfa->verify($studentId, $recovery[0]), 'a valid recovery code can satisfy MFA');
+T::ok(!$mfa->verify($studentId, $recovery[0]), 'a recovery code can only be used once');
+
+$student = new Client();
+$student->login('mfa.student@example.com');
+T::eq($student->loc(), '/mfa/challenge', 'password login stops at MFA challenge for an enrolled student');
+T::ok(empty($student->store['uid']), 'password acceptance alone does not create an authenticated session');
+$student->post('/mfa/challenge', ['code' => $recovery[1]]);
+T::eq($student->loc(), '/dashboard', 'valid recovery code completes the second factor');
+$student->follow();
+T::eq($student->last->status, 200, 'student can access the dashboard after MFA succeeds');
+
+$admin = new Client();
+$admin->login('mfa.admin@example.com');
+T::eq($admin->loc(), '/admin', 'administrator account without MFA retains the existing sign-in flow');
+T::eq($admin->get('/account/security')->status, 200, 'administrator can access the shared account security page');
+T::eq($student->get('/account/security')->status, 200, 'student can access the shared account security page');
+
+T::group('MFA: Google sign-in and recovery state');
+T::fresh();
+$googleUserId = make_user('mfa.google@example.com', 'Google MFA');
+$googleMfa = new App\Services\MfaService(db(), session());
+$googleSetup = $googleMfa->beginTotp($googleUserId, 'mfa.google@example.com');
+$googleRecovery = $googleMfa->confirmTotp($googleUserId, $totpCode($googleSetup['secret']));
+$google = auth()->googleLogin([
+    'sub' => 'google-mfa-subject',
+    'email' => 'mfa.google@example.com',
+    'name' => 'Google MFA',
+    'email_authoritative' => true,
+]);
+T::ok($google['ok'] && !empty($google['mfa_required']), 'Google sign-in also requires the configured second factor');
+T::ok(auth()->pendingMfa(), 'Google sign-in creates a short-lived pending MFA state');
+T::ok(auth()->completeMfa($googleRecovery[0]), 'a one-time recovery code completes Google MFA');
+T::ok(auth()->user() !== null, 'Google MFA completion establishes the authenticated session');
+
+T::group('MFA: account security route access');
+T::fresh();
+make_user('mfa.route.student@example.com');
+make_user('mfa.route.admin@example.com', 'MFA Route Admin', 'admin');
+$guest = new Client();
+T::eq($guest->get('/account/security')->status, 302, 'guests cannot access account security settings');
+$student = new Client();
+$student->login('mfa.route.student@example.com');
+T::eq($student->get('/account/security')->status, 200, 'student account security settings are available');
+$admin = new Client();
+$admin->login('mfa.route.admin@example.com');
+T::eq($admin->get('/account/security')->status, 200, 'administrator account security settings are available');
