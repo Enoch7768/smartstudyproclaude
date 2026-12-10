@@ -325,3 +325,45 @@ $fakeMailer->result = true;
 T::eq((new NotificationOutboxService())->dispatch(1)['sent'], 1, 'manually retried email can be delivered');
 
 Clock::$fixed = null;
+
+
+T::group('Phase A: DPO callbacks verify the merchant reference, not a supplied token');
+T::fresh();
+$buyerId = make_user('dpo-reference-check@example.com', 'DPO Reference Buyer');
+$buyer = new Client();
+$buyer->login('dpo-reference-check@example.com');
+$courseId = make_course('Company reference verification course', 'app', 18000);
+$buyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $courseId]);
+$buyer->post('/checkout', ['billing_name' => 'DPO Reference Buyer', 'billing_email' => 'dpo-reference-check@example.com', 'provider' => 'demo']);
+$order = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+$payment = db()->one('SELECT * FROM payments WHERE order_id = ?', [$order['id']]);
+db()->update('payments', ['provider' => 'dpo', 'provider_reference' => 'stored-token-for-this-payment'], 'id = ?', [$payment['id']]);
+$payment = db()->one('SELECT * FROM payments WHERE id = ?', [$payment['id']]);
+$referenceGateway = new FakeReconciliationGateway();
+$referenceGateway->companyReferenceOutcomes[$payment['public_id']] = [
+    'status' => 'successful', 'amount_minor' => (int) $payment['amount_minor'], 'currency' => $payment['currency'],
+    'transaction_reference' => 'DPO-COMPANY-REF-OK', 'company_reference' => $payment['public_id'],
+];
+$referencePayments = new PaymentService(gateways: ['dpo' => $referenceGateway]);
+$verifiedByCompany = $referencePayments->verifyAndApply($payment, 'dpo-company-event-1', 'pushPayments', true);
+T::eq($verifiedByCompany['status'], 'successful', 'callback verification succeeds against the exact merchant company reference');
+T::eq($referenceGateway->companyReferenceCalls, [$payment['public_id']], 'callback uses verifyCompanyReference even when a token is already stored');
+T::eq($referenceGateway->calls, [], 'callback does not trust or verify solely by its supplied transaction token');
+T::eq(db()->value('SELECT status FROM payments WHERE id = ?', [$payment['id']]), 'successful', 'matching company reference is fulfilled');
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ? AND course_id = ?', [$buyerId, $courseId]), 1, 'verified matching callback grants exactly one enrollment');
+
+$secondCourse = make_course('Mismatched company reference course', 'app', 19000);
+$buyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $secondCourse]);
+$buyer->post('/checkout', ['billing_name' => 'DPO Reference Buyer', 'billing_email' => 'dpo-reference-check@example.com', 'provider' => 'demo']);
+$secondOrder = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+$secondPayment = db()->one('SELECT * FROM payments WHERE order_id = ?', [$secondOrder['id']]);
+db()->update('payments', ['provider' => 'dpo', 'provider_reference' => null], 'id = ?', [$secondPayment['id']]);
+$secondPayment = db()->one('SELECT * FROM payments WHERE id = ?', [$secondPayment['id']]);
+$referenceGateway->companyReferenceOutcomes[$secondPayment['public_id']] = [
+    'status' => 'successful', 'amount_minor' => (int) $secondPayment['amount_minor'], 'currency' => $secondPayment['currency'],
+    'transaction_reference' => 'DPO-WRONG-COMPANY', 'company_reference' => 'another-payment-reference',
+];
+$mismatch = $referencePayments->verifyAndApply($secondPayment, 'dpo-company-event-2', 'pushPayments', true);
+T::eq($mismatch['verification_mismatch'] ?? false, true, 'a DPO token result for another company reference is rejected');
+T::eq(db()->value('SELECT status FROM payments WHERE id = ?', [$secondPayment['id']]), 'pending', 'mismatched provider result cannot change the victim payment state');
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ? AND course_id = ?', [$buyerId, $secondCourse]), 0, 'mismatched provider result cannot grant course access');
