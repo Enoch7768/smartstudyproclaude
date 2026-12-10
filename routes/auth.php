@@ -1,6 +1,7 @@
 <?php
 
 use App\Controllers\AuthController;
+use App\Controllers\MfaController;
 use App\Core\Router;
 
 return function (Router $r): void {
