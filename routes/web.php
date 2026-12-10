@@ -5,6 +5,7 @@ use App\Controllers\CatalogueController;
 use App\Controllers\CheckoutController;
 use App\Controllers\HomeController;
 use App\Controllers\MediaController;
+use App\Controllers\MfaController;
 use App\Controllers\PaymentController;
 use App\Controllers\Student\CertificateController;
 use App\Core\Router;
@@ -31,6 +32,10 @@ return function (Router $r): void {
     $r->post('/cart/remove', [CartController::class, 'remove']);
 
     $r->group(['middleware' => ['auth']], function (Router $r) {
+        $r->get('/account/security', [MfaController::class, 'security']);
+        $r->post('/account/security/totp/start', [MfaController::class, 'startTotp'], ['throttle:mfa-setup,8,900']);
+        $r->post('/account/security/totp/confirm', [MfaController::class, 'confirmTotp'], ['throttle:mfa-confirm,10,600']);
+        $r->post('/account/security/totp/disable', [MfaController::class, 'disableTotp'], ['throttle:mfa-disable,5,900']);
         $r->get('/checkout', [CheckoutController::class, 'show']);
         $r->post('/checkout', [CheckoutController::class, 'place'], ['throttle:checkout,20,600']);
         $r->post('/orders/{id}/pay', [CheckoutController::class, 'pay'], ['throttle:pay,10,600']);
