@@ -11,11 +11,15 @@ $opts = getopt('', ['email:', 'name:', 'password:']);
 $email = strtolower(trim((string) ($opts['email'] ?? '')));
 $name = trim((string) ($opts['name'] ?? 'Administrator'));
 $password = (string) ($opts['password'] ?? '');
+if (isset($opts['password-stdin'])) {
+    $input = fgets(STDIN);
+    $password = $input === false ? '' : rtrim($input, "\r\n");
+}
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    fwrite(STDERR, "Usage: php tools/create-admin.php --email=you@example.com --name=\"Your Name\" [--password=...]\n");
+    fwrite(STDERR, "Usage: php tools/create-admin.php --email=you@example.com --name=\"Your Name\" [--password=... | --password-stdin]\n");
     exit(1);
 }
-if ($password === '') {
+if ($password === '' && !isset($opts['password-stdin'])) {
     $password = rtrim(strtr(base64_encode(random_bytes(12)), '+/', '-_'), '=');
     $generated = true;
 }
