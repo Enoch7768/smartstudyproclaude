@@ -858,9 +858,14 @@ Stores eligible reimbursement requests.
 | amount_minor | INTEGER | Not null |
 | currency | TEXT | Not null |
 | reason | TEXT | Nullable |
-| status | TEXT | Not null |
+| status | TEXT | pending, approved, rejected or paid |
 | reviewed_at | TEXT | Nullable |
-| completed_at | TEXT | Nullable |
+| completed_at | TEXT | Legacy compatibility timestamp; set only when paid |
+| payout_method | TEXT | Nullable; dpo, bank_transfer, mobile_money or other |
+| payout_reference | TEXT | Nullable; provider or transfer reference |
+| payout_note | TEXT | Nullable operator note |
+| paid_at | TEXT | Nullable; set only after payout evidence is recorded |
+| paid_by_user_id | INTEGER | Nullable FK to users |
 | created_at | TEXT | Not null |
 | updated_at | TEXT | Not null |
 
@@ -870,7 +875,7 @@ Reimbursement eligibility must be enforced by the application and validated agai
 
 Online learning activities may be eligible according to the platform's published policies.
 
-A reimbursement must never exceed the eligible paid amount after accounting for previous reimbursements.
+A reimbursement must never exceed the eligible paid amount after accounting for previous requests, approvals and payouts. Approval is not payment. The paid status requires a payout method and transaction/reference evidence; analytics count only paid records using paid_at. Historical completed records without evidence are migrated back to approved for operator verification.
 
 ## 14. Physical Fulfillment
 
