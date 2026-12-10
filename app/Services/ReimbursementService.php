@@ -86,6 +86,9 @@ final class ReimbursementService
                 if (strlen($note) > 500) {
                     throw new RuntimeException('The payout note cannot exceed 500 characters.');
                 }
+                if (($payout['payout_confirmed'] ?? '') !== '1') {
+                    throw new RuntimeException('Confirm that the repayment has actually been sent and the reference verified.');
+                }
                 $actor = auth()->id();
                 if ($actor === null) {
                     throw new RuntimeException('An authenticated administrator is required to record a payout.');
