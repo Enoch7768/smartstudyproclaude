@@ -55,6 +55,23 @@ T::eq($c->get("/learn/{$slug}")->status, 302, 'enrolled student is sent to a les
 T::eq($c->loc(), "/learn/{$slug}/lesson-1", 'resumes at the first incomplete lesson');
 T::eq($c->get("/learn/{$slug}/lesson-1")->status, 200, 'lesson page renders');
 T::contains($c->body(), 'photosynthesis', 'lesson content shown');
+$hiddenLessonId = (int) db()->value("SELECT id FROM lessons WHERE slug = 'lesson-2'");
+db()->update('lessons', ['status' => 'draft'], 'id = ?', [$hiddenLessonId]);
+$hiddenLesson = db()->one('SELECT * FROM lessons WHERE id = ?', [$hiddenLessonId]);
+$hiddenCourse = db()->one('SELECT * FROM courses WHERE id = ?', [$course]);
+T::eq((new LearningService())->canAccessLesson(db()->one('SELECT * FROM users WHERE id = ?', [$uid]), $hiddenCourse, $hiddenLesson, db()->one('SELECT * FROM enrollments WHERE id = ?', [$eid])), false, 'unpublished lessons are denied even to enrolled students');
+T::eq((new LearningService())->completeLesson($eid, $hiddenLessonId)['ok'], false, 'unpublished lesson cannot be completed by direct service call');
+$hiddenStartBlocked = false;
+try { (new LearningService())->start($eid, $hiddenLessonId); } catch (RuntimeException) { $hiddenStartBlocked = true; }
+T::ok($hiddenStartBlocked, 'unpublished lesson cannot create progress or start timestamps');
+$hiddenBookmarkBlocked = false;
+try { (new LearningService())->toggleBookmark($uid, $hiddenLessonId); } catch (RuntimeException) { $hiddenBookmarkBlocked = true; }
+T::ok($hiddenBookmarkBlocked, 'unpublished lesson cannot be bookmarked');
+T::eq($c->get("/learn/{$slug}/lesson-2")->status, 404, 'direct URL cannot open an unpublished lesson');
+T::eq($c->post("/learn/{$slug}/lesson-2/complete")->status, 403, 'direct completion endpoint rejects an unpublished lesson');
+T::eq((int) db()->value('SELECT COUNT(*) FROM lesson_progress WHERE enrollment_id = ? AND lesson_id = ?', [$eid, $hiddenLessonId]), 0, 'unpublished lesson access attempts leave no progress record');
+T::eq(count((new LearningService())->bookmarks($uid)), 0, 'student bookmark list excludes unpublished lessons');
+db()->update('lessons', ['status' => 'published'], 'id = ?', [$hiddenLessonId]);
 T::eq($c->get("/learn/{$slug}/nope")->status, 404, 'unknown lesson 404');
 $c->post("/learn/{$slug}/lesson-1/complete", ['go_next' => '1']);
 T::eq($c->loc(), "/learn/{$slug}/lesson-2", 'completing continues to the next lesson');
