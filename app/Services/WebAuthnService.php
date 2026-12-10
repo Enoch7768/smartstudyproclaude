@@ -263,18 +263,18 @@ final class WebAuthnService
             throw new RuntimeException('Unsupported RSA passkey public key.');
         }
         $integer = static function (string $bytes): string {
-            $bytes = ltrim($bytes, "\\x00");
+            $bytes = ltrim($bytes, "\x00");
             if ($bytes === '') {
-                $bytes = "\\x00";
+                $bytes = "\x00";
             } elseif ((ord($bytes[0]) & 0x80) !== 0) {
-                $bytes = "\\x00" . $bytes;
+                $bytes = "\x00" . $bytes;
             }
             return chr(0x02) . (strlen($bytes) < 128 ? chr(strlen($bytes)) : chr(0x81) . chr(strlen($bytes))) . $bytes;
         };
         $rsa = $this->der(0x30, $integer($cose[-1]) . $integer($cose[-2]));
-        $algorithm = $this->der(0x30, $this->oid('2a864886f70d010101') . "\\x05\\x00");
-        $spki = $this->der(0x30, $algorithm . $this->der(0x03, "\\x00" . $rsa));
-        return "-----BEGIN PUBLIC KEY-----\\n" . chunk_split(base64_encode($spki), 64, "\\n") . "-----END PUBLIC KEY-----\\n";
+        $algorithm = $this->der(0x30, $this->oid('2a864886f70d010101') . "\\x05\x00");
+        $spki = $this->der(0x30, $algorithm . $this->der(0x03, "\x00" . $rsa));
+        return "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($spki), 64, "\n") . "-----END PUBLIC KEY-----\n";
     }
 
     private function ecPublicKeyPem(array $cose): string
