@@ -109,14 +109,16 @@ final class PaymentService
         });
     }
 
-    public function verifyAndApply(array $payment, ?string $eventId = null, ?string $eventType = null): array
+    public function verifyAndApply(array $payment, ?string $eventId = null, ?string $eventType = null, bool $verifyByCompanyReference = false): array
     {
         if (in_array($payment['status'], ['successful', 'refunded', 'partially_refunded'], true)) {
             return ['status' => 'successful', 'duplicate' => true];
         }
         $gateway = $this->gateway($payment['provider']);
         try {
-            if ($payment['provider'] === 'dpo' && trim((string) ($payment['provider_reference'] ?? '')) === '' && method_exists($gateway, 'verifyCompanyReference')) {
+            if ($payment['provider'] === 'dpo'
+                && ($verifyByCompanyReference || trim((string) ($payment['provider_reference'] ?? '')) === '')
+                && method_exists($gateway, 'verifyCompanyReference')) {
                 $result = $gateway->verifyCompanyReference((string) $payment['public_id']);
             } else {
                 $result = $gateway->verify((string) $payment['provider_reference']);
@@ -124,6 +126,11 @@ final class PaymentService
         } catch (Throwable $e) {
             Logger::error('payment.verify', $e->getMessage(), ['provider' => $payment['provider'], 'payment' => $payment['public_id']], support_reference());
             return ['status' => 'pending', 'error' => true];
+        }
+        if ($verifyByCompanyReference && $payment['provider'] === 'dpo' && ($result['status'] ?? '') === 'successful'
+            && !hash_equals((string) $payment['public_id'], (string) ($result['company_reference'] ?? ''))) {
+            Logger::warning('payment.webhook', 'DPO server verification returned a different company reference', ['payment' => $payment['public_id']]);
+            return ['status' => 'failed', 'verification_mismatch' => true];
         }
         return $this->apply((int) $payment['id'], $result, $eventId, $eventType);
     }
