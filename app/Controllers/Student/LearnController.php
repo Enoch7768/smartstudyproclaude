@@ -87,7 +87,7 @@ final class LearnController extends Controller
     public function complete(Request $r, string $slug, string $lessonSlug): Response
     {
         [$course, $enrollment, $courses, $user] = $this->context($slug);
-        $lesson = db()->one('SELECT l.* FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? AND l.slug = ?', [$course['id'], $lessonSlug]);
+        $lesson = db()->one('SELECT l.* FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? AND l.slug = ? AND l.status = 'published'', [$course['id'], $lessonSlug]);
         if (!$enrollment || !$lesson) {
             $this->forbidden();
         }
@@ -103,6 +103,9 @@ final class LearnController extends Controller
             return $this->redirect($back);
         }
         $res = $learning->completeLesson((int) $enrollment['id'], (int) $lesson['id']);
+        if (empty($res['ok'])) {
+            $this->notFound();
+        }
         if (!empty($res['certificate'])) {
             flash('success', 'Course complete! Your certificate is ready.');
             return $this->redirect('/dashboard/certificates');
