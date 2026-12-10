@@ -806,7 +806,6 @@ Stores payment attempts and provider references.
 
 Providers:
 
-- `paypal`
 - `dpo`
 
 Payment statuses:
