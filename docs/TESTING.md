@@ -52,7 +52,7 @@ Automated tests do not replace these separate release checks:
 - Real browser interaction with drag/drop, resize handles, inline editing, autosave, undo/redo and publishing.
 - Responsive behavior on phone, tablet, desktop and foldable widths.
 - Keyboard-only operation, screen-reader output and WCAG 2.2 AA review.
-- Live PayPal/DPO, Groq, email and meeting-provider verification.
+- Live DPO Pay, Groq, email and meeting-provider verification.
 - Production hosting, private storage permissions, backup/restore and operational diagnostics.
 
 Record these as explicit verification gaps. Do not describe CI as proof of browser, accessibility or production acceptance.
