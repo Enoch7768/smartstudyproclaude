@@ -30,9 +30,9 @@ WebAuthn requires HTTPS in production. HTTP is accepted only for localhost devel
 
 When an account has at least one confirmed MFA factor, password sign-in and Google sign-in stop at a second-factor challenge. Users can complete it with a TOTP code, a registered passkey/security key, or an unused recovery code.
 
-Enrollment creates ten random one-time recovery codes. They are stored as password hashes and shown only once. Users should save them in a private password manager or other secure offline location. A recovery code is consumed atomically and cannot be reused.
+Enrollment creates ten random one-time recovery codes. They are stored as password hashes and shown only once. Users should save them in a private password manager or other secure offline location. A recovery code is consumed atomically and cannot be reused. TOTP and recovery-code verification is rate-limited per account (ten attempts per ten-minute window) in addition to endpoint/IP throttles.
 
-Adding a second factor requires the current password and, where an existing factor is present, proof from the existing factor. Removing a passkey requires current-password verification and a second-factor step-up when no TOTP factor is active. Disabling TOTP requires the current password and a valid TOTP/recovery code. Enrolling or disabling factors revokes other sessions so those devices must authenticate again.
+Adding a second factor requires the current password and, where an existing factor is present, proof from the existing factor or an unused recovery code. This allows users to add a new method even if their passkey-capable browser is temporarily unavailable. Removing a passkey requires current-password verification and a second-factor step-up when no TOTP factor is active. Disabling TOTP requires the current password and a valid TOTP/recovery code. Enrolling or disabling factors revokes other sessions so those devices must authenticate again.
 
 MFA is optional per account; users are not automatically enrolled or locked out by default. Administrators and students can both enable it.
 
