@@ -41,6 +41,7 @@ $passkeyCount = count($factors['passkeys']);
       <?= csrf_field() ?>
       <?= form_field('current_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
       <button class="btn btn-primary" type="submit">Set up authenticator app</button>
+      <?php if ($passkeyCount > 0): ?><p class="small muted" role="status" aria-live="polite" data-mfa-status></p><?php endif; ?>
     </form>
   <?php endif; ?>
 </section>
