@@ -17,13 +17,13 @@ Run `php tools/check-host.php` from the project directory to check the CLI PHP e
 ## Windows first-run setup
 
 1. Install PHP 8.2+ and make sure `php` works in Command Prompt (`php -v`).
-2. Extract or clone the complete SmartStudyPro repository.
-3. Double-click `setup.bat` in the project root.
-4. The script copies `.env.example` to `.env` only when `.env` does not already exist. It never overwrites an existing environment file.
-5. It checks the required PHP extensions, generates a matching Ed25519 certificate-signing key pair and writes the keys to the private `.env`, then runs migrations and base page/settings provisioning.
-6. Enter the administrator email and name when prompted. The administrator command generates a temporary password and prints it once; save it and change it after signing in.
-7. Choose whether to load optional demo courses and products. Demo seeding refuses to run when `APP_ENV=production`.
-8. The script starts the PHP development server. Open http://localhost:3000.
+2. Install Python 3.10+ with Tkinter (the standard Windows Python installer includes it) and enable **Add Python to PATH**.
+3. Extract or clone the complete SmartStudyPro repository.
+4. Double-click `setup.bat` in the project root. It launches the native Python/Tkinter setup wizard; no pip packages or third-party GUI libraries are needed.
+5. Enter the administrator's name and email in the wizard, and choose whether to load demo courses and products.
+6. Click **Set up SmartStudyPro**. The wizard copies `.env.example` to `.env` only when `.env` does not already exist, checks PHP extensions, generates a matching Ed25519 certificate-signing key pair, and runs migrations and base page/settings provisioning.
+7. The wizard creates the administrator account. A temporary password is generated and printed in the setup log; save it and change it after signing in. Demo seeding refuses to run when `APP_ENV=production`.
+8. The wizard starts the PHP development server. Use **Open website** to visit http://localhost:3000, and **Stop server** when finished.
 
 The batch file is deliberately a fresh-install workflow. If `storage/database/smartstudypro.sqlite` already exists, it stops before running the administrator command because that command can reset the password of an existing administrator. It does not delete databases, overwrite existing `.env` files or replace existing signing keys.
 
