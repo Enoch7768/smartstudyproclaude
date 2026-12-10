@@ -262,14 +262,14 @@ final class WebAuthnService
             || !is_string($cose[-1] ?? null) || !is_string($cose[-2] ?? null)) {
             throw new RuntimeException('Unsupported RSA passkey public key.');
         }
-        $integer = static function (string $bytes): string {
+        $integer = function (string $bytes): string {
             $bytes = ltrim($bytes, "\x00");
             if ($bytes === '') {
                 $bytes = "\x00";
             } elseif ((ord($bytes[0]) & 0x80) !== 0) {
                 $bytes = "\x00" . $bytes;
             }
-            return chr(0x02) . (strlen($bytes) < 128 ? chr(strlen($bytes)) : chr(0x81) . chr(strlen($bytes))) . $bytes;
+            return $this->der(0x02, $bytes);
         };
         $rsa = $this->der(0x30, $integer($cose[-1]) . $integer($cose[-2]));
         $algorithm = $this->der(0x30, $this->oid('2a864886f70d010101') . "\x05\x00");
