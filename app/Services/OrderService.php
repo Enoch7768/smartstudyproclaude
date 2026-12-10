@@ -58,7 +58,7 @@ final class OrderService
             ]);
             foreach ($lines as $line) {
                 $physical = $line['kind'] === 'product:physical';
-                $db->insert('order_items', [
+                $orderItemId = $db->insert('order_items', [
                     'order_id' => $orderId,
                     'item_type' => $line['item_type'],
                     'item_id' => $line['item_id'],
@@ -75,6 +75,20 @@ final class OrderService
                 ]);
                 if ($physical) {
                     $this->inventory->reserve($db, $line['item_id'], $line['quantity'], $orderId);
+                }
+                if ($line['item_type'] === 'course') {
+                    $db->run("UPDATE course_enrollment_reservations SET status = 'released' WHERE course_id = ? AND user_id = ? AND status = 'held' AND expires_at <= ?", [$line['item_id'], $userId, $now]);
+                    if ($db->value("SELECT 1 FROM course_enrollment_reservations WHERE course_id = ? AND user_id = ? AND status = 'held' AND expires_at > ?", [$line['item_id'], $userId, $now])) {
+                        throw new RuntimeException('You already have a checkout holding a seat in this course. Finish or cancel that order first.');
+                    }
+                    try {
+                        $db->insert('course_enrollment_reservations', [
+                            'course_id' => $line['item_id'], 'user_id' => $userId, 'order_item_id' => $orderItemId,
+                            'status' => 'held', 'expires_at' => Clock::plusMinutes(60), 'created_at' => $now,
+                        ]);
+                    } catch (\PDOException $e) {
+                        throw new RuntimeException('This course has reached its enrollment limit or a seat is already reserved for your account.', 0, $e);
+                    }
                 }
             }
             $db->update('carts', ['status' => 'converted', 'updated_at' => $now], 'id = ?', [$cart['id']]);
@@ -160,6 +174,7 @@ final class OrderService
             if ($db->value("SELECT 1 FROM payments WHERE order_id = ? AND status = 'successful'", [$orderId])) {
                 return false;
             }
+            $db->run("UPDATE course_enrollment_reservations SET status = 'released' WHERE order_item_id IN (SELECT id FROM order_items WHERE order_id = ?) AND status = 'held'", [$orderId]);
             foreach ($db->all("SELECT * FROM order_items WHERE order_id = ? AND item_kind_snapshot = 'product:physical'", [$orderId]) as $item) {
                 $this->inventory->release($db, (int) $item['item_id'], (int) $item['quantity'], $orderId, $reason);
             }

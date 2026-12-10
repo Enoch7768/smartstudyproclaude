@@ -8,6 +8,7 @@
     <?= form_field('course_level', 'Level', ['type' => 'select', 'options' => ['' => 'Not set'] + \App\Services\CourseService::LEVELS]) ?>
     <?= form_field('category', 'Category', ['maxlength' => 80]) ?>
     <?= form_field('duration_minutes', 'Total minutes (optional)', ['type' => 'number', 'min' => 0]) ?>
+    <?= form_field('enrollment_limit', 'Maximum students (optional)', ['type' => 'number', 'min' => 1, 'max' => 100000, 'help' => 'Leave blank for unlimited enrollment.']) ?>
   </div>
   <?= form_field('description', 'Full description', ['type' => 'textarea', 'rows' => 8, 'help' => 'Supports **bold**, *italic*, [links](https://…) and - lists.']) ?>
   <?= form_field('learning_outcomes', 'What students will learn (one per line)', ['type' => 'textarea', 'rows' => 4]) ?>

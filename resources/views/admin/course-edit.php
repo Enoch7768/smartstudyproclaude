@@ -16,6 +16,7 @@
     <?= form_field('course_level', 'Level', ['type' => 'select', 'options' => ['' => 'Not set'] + \App\Services\CourseService::LEVELS, 'value' => $course['course_level']]) ?>
     <?= form_field('category', 'Category', ['value' => $course['category']]) ?>
     <?= form_field('duration_minutes', 'Total minutes', ['type' => 'number', 'min' => 0, 'value' => $course['duration_minutes']]) ?>
+    <?= form_field('enrollment_limit', 'Maximum students (optional)', ['type' => 'number', 'min' => 1, 'max' => 100000, 'value' => $course['enrollment_limit'], 'help' => 'Leave blank for unlimited enrollment. Existing enrolled students and pending seat reservations count toward this limit.']) ?>
   </div>
   <?= form_field('description', 'Full description', ['type' => 'textarea', 'rows' => 8, 'value' => $course['description']]) ?>
   <?= form_field('learning_outcomes', 'What students will learn (one per line)', ['type' => 'textarea', 'rows' => 4, 'value' => $course['learning_outcomes']]) ?>
