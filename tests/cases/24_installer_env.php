@@ -12,14 +12,14 @@ $input = implode("\n", [
     'MAIL_DRIVER=smtp',
     'MAIL_USERNAME="mailer@example.com"',
     'MAIL_PASSWORD="a secret with spaces # and \\"quotes\\" and \\\\slashes"',
-    'PAYPAL_MODE=sandbox',
+    'DPO_MODE=sandbox',
     'GROQ_API_KEY=',
     'CERTIFICATE_SIGNING_PUBLIC_KEYS={}',
 ]);
 $parsed = ssp_install_parse_env($input);
 T::eq($parsed['MAIL_DRIVER'], 'smtp', 'supported provider settings are accepted');
 T::eq($parsed['MAIL_USERNAME'], 'mailer@example.com', 'quoted values are decoded');
-T::eq($parsed['PAYPAL_MODE'], 'sandbox', 'payment mode can be configured');
+T::eq($parsed['DPO_MODE'], 'sandbox', 'DPO payment mode can be configured');
 T::eq($parsed['GROQ_API_KEY'], '', 'blank optional integration secrets are accepted');
 $serialized = ssp_install_env_contents($parsed);
 T::eq(ssp_install_parse_env($serialized), $parsed, 'environment values round-trip without losing secret characters');
@@ -31,6 +31,14 @@ try {
     $unknownRejected = true;
 }
 T::ok($unknownRejected, 'unknown environment keys are rejected');
+
+$paypalRejected = false;
+try {
+    ssp_install_parse_env("PAYPAL_MODE=sandbox");
+} catch (InvalidArgumentException) {
+    $paypalRejected = true;
+}
+T::ok($paypalRejected, 'retired PayPal environment keys are rejected');
 
 $duplicateRejected = false;
 try {
