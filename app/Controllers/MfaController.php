@@ -44,8 +44,9 @@ final class MfaController extends Controller
         }
         $factors = $this->service()->factors((int) $user['id']);
         if (!$factors['totp'] && count($factors['passkeys']) > 0
-            && (int) session()->get('passkey_reauth_at', 0) < time() - 300) {
-            flash('error', 'Verify an existing passkey before adding an authenticator method.');
+            && (int) session()->get('passkey_reauth_at', 0) < time() - 300
+            && !$this->service()->verify((int) $user['id'], (string) $r->post('mfa_code', ''))) {
+            flash('error', 'Verify an existing passkey or enter an unused recovery code before adding an authenticator method.');
             return $this->redirect('/account/security');
         }
         session()->forget('passkey_reauth_at');
@@ -178,8 +179,9 @@ final class MfaController extends Controller
             return $this->json(['ok' => false, 'message' => 'Verify your authenticator or recovery code before adding another passkey.'], 422);
         }
         if (!$factors['totp'] && count($factors['passkeys']) > 0
-            && (int) session()->get('passkey_reauth_at', 0) < time() - 300) {
-            return $this->json(['ok' => false, 'message' => 'Verify an existing passkey before adding another one.'], 403);
+            && (int) session()->get('passkey_reauth_at', 0) < time() - 300
+            && !$this->service()->verify((int) $user['id'], (string) ($payload['mfa_code'] ?? ''))) {
+            return $this->json(['ok' => false, 'message' => 'Verify an existing passkey or enter an unused recovery code before adding another one.'], 403);
         }
         session()->forget('passkey_reauth_at');
         try {
@@ -230,8 +232,9 @@ final class MfaController extends Controller
             flash('error', 'A valid authenticator or unused recovery code is required to remove a passkey.');
             return $this->redirect('/account/security');
         }
-        if (!$factors['totp'] && (int) session()->get('passkey_reauth_at', 0) < time() - 300) {
-            flash('error', 'Verify one of your existing passkeys before removing a passkey.');
+        if (!$factors['totp'] && (int) session()->get('passkey_reauth_at', 0) < time() - 300
+            && !$this->service()->verify((int) $user['id'], (string) $r->post('code', ''))) {
+            flash('error', 'Verify an existing passkey or enter an unused recovery code before removing a passkey.');
             return $this->redirect('/account/security');
         }
         session()->forget('passkey_reauth_at');
