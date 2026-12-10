@@ -102,12 +102,54 @@ final class Auth
         if ($row['status'] !== 'active') {
             return ['ok' => false, 'reason' => 'inactive'];
         }
+        if ((new MfaService($this->db, $this->session))->enabled((int) $row['id'])) {
+            $this->session->put('mfa_pending_user', (int) $row['id']);
+            $this->session->put('mfa_pending_at', time());
+            return ['ok' => false, 'reason' => 'mfa_required'];
+        }
         $this->limiter->clear($accountKey);
         if (password_needs_rehash($row['password_hash'], PASSWORD_BCRYPT, ['cost' => 12])) {
             $this->db->update('users', ['password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12])], 'id = ?', [$row['id']]);
         }
         $this->login($row);
         return ['ok' => true, 'user' => $row];
+    }
+
+    public function pendingMfa(): bool
+    {
+        $userId = (int) $this->session->get('mfa_pending_user', 0);
+        $started = (int) $this->session->get('mfa_pending_at', 0);
+        if ($userId < 1 || $started < time() - 300) {
+            $this->cancelPendingMfa();
+            return false;
+        }
+        return (bool) $this->db->value("SELECT 1 FROM users WHERE id = ? AND status = 'active'", [$userId])
+            && (new MfaService($this->db, $this->session))->enabled($userId);
+    }
+
+    public function completeMfa(string $code): bool
+    {
+        if (!$this->pendingMfa()) {
+            return false;
+        }
+        $userId = (int) $this->session->get('mfa_pending_user');
+        if (!(new MfaService($this->db, $this->session))->verify($userId, $code)) {
+            return false;
+        }
+        $user = $this->db->one("SELECT * FROM users WHERE id = ? AND status = 'active'", [$userId]);
+        if (!$user) {
+            $this->cancelPendingMfa();
+            return false;
+        }
+        $this->cancelPendingMfa();
+        $this->login($user);
+        return true;
+    }
+
+    public function cancelPendingMfa(): void
+    {
+        $this->session->forget('mfa_pending_user');
+        $this->session->forget('mfa_pending_at');
     }
 
     public function login(array $user): void
@@ -320,6 +362,12 @@ final class Auth
         }
         if (!$result['verified']) {
             $this->sendEmailVerification((int) $result['user']['id']);
+            return $result;
+        }
+        if ((new MfaService($this->db, $this->session))->enabled((int) $result['user']['id'])) {
+            $this->session->put('mfa_pending_user', (int) $result['user']['id']);
+            $this->session->put('mfa_pending_at', time());
+            $result['mfa_required'] = true;
             return $result;
         }
         $this->login($result['user']);
