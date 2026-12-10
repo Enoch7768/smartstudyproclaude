@@ -26,7 +26,7 @@ This document records intentional architecture choices, scope changes and capabi
 
 - Google OpenID Connect sign-in is implemented with authorization-code flow, PKCE, one-time state/nonce, ID-token signature/claim validation and guarded account linking. Production OAuth consent/client configuration still requires verification.
 - A native SMTP transport is implemented without third-party packages, alongside local log and PHP mail drivers. Delivery still requires target-host SMTP configuration and real mailbox verification; a saved-address-book management screen is not present.
-- Automatic execution of approved reimbursements through DPO Pay is not implemented. The auditable online-only reimbursement workflow exists; gateway refund execution remains an operator task.
+- Automatic execution of approved reimbursements through DPO Pay is not implemented. Reimbursements remain an auditable online-only workflow; administrators must execute the repayment through the provider or transfer channel and record the payout method and reference before the request can be marked paid. Historical completed records without evidence are returned to approved for manual verification.
 - Scheduled reconciliation is implemented for stale pending DPO Pay transactions through the CLI worker. Production cron scheduling, operational alerting and DPO Pay sandbox verification remain deployment tasks.
 - Transactional email delivery is synchronous in selected fulfillment paths; a database-backed outbox with retry/backoff and deduplication is not yet implemented.
 - Course reviews/ratings, coupons/discounts and tax rules.
