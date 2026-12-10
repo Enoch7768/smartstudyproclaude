@@ -80,7 +80,7 @@ $passkeyCount = count($factors['passkeys']);
       <?= form_field('passkey_mfa_code', 'Unused recovery code (or verify with a passkey)', ['autocomplete' => 'one-time-code', 'id' => 'passkey-mfa-code']) ?>
     <?php endif; ?>
     <button class="btn btn-primary" type="button" data-passkey-register>Add a passkey or security key</button>
-    <p class="small muted" role="status" aria-live="polite" data-mfa-status></p>
+    <p class="small muted" role="status" aria-live="polite" data-passkey-register-status></p>
   </div>
   <p class="small muted"><?= (int) $factors['recovery_remaining'] ?> recovery codes available. Save a new set whenever you enroll your first MFA method.</p>
 </section>
