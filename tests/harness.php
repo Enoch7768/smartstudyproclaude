@@ -108,7 +108,7 @@ final class T
             'CERTIFICATE_SIGNING_SECRET_KEY' => base64_encode(sodium_crypto_sign_secretkey($keypair)),
             'CERTIFICATE_SIGNING_PUBLIC_KEYS' => json_encode([$keyId => base64_encode(sodium_crypto_sign_publickey($keypair))]),
             'APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_URL' => 'http://localhost:3000', 'DB_PATH' => self::$tmp . '/test.sqlite', 'STORAGE_PATH' => self::$tmp . '/storage',
-            'MAIL_DRIVER' => 'log', 'DEMO_PAYMENTS_ALLOWED' => 'true', 'GROQ_API_KEY' => '', 'PAYPAL_CLIENT_ID' => '', 'DPO_COMPANY_TOKEN' => '', 'DEVELOPER_EMAILS' => 'dev@example.com',
+            'MAIL_DRIVER' => 'log', 'DEMO_PAYMENTS_ALLOWED' => 'true', 'GROQ_API_KEY' => '', 'DPO_COMPANY_TOKEN' => '', 'DEVELOPER_EMAILS' => 'dev@example.com',
             'APP_CURRENCY' => 'UGX', 'SESSION_IDLE_MINUTES' => '120',
         ];
         foreach ($env + $defaults as $k => $v) {
