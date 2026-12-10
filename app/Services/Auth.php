@@ -177,6 +177,10 @@ final class Auth
 
     public function logout(): void
     {
+        $this->cancelPendingMfa();
+        foreach (['webauthn_action', 'webauthn_user', 'webauthn_challenge', 'webauthn_started_at', 'passkey_reauth_at'] as $key) {
+            $this->session->forget($key);
+        }
         $token = $this->session->get('auth_token');
         if (is_string($token)) {
             $this->db->run('DELETE FROM user_sessions WHERE session_token_hash = ?', [hash('sha256', $token)]);
