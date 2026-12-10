@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Core\\Database;
-use App\\Support\\Clock;
+use App\Core\Database;
+use App\Support\Clock;
 use RuntimeException;
 
 final class ShipmentService
