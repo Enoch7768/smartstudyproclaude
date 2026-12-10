@@ -62,6 +62,7 @@ $passkeyCount = count($factors['passkeys']);
           <?php endif; ?>
           <?= form_field('current_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
           <button class="btn btn-danger btn-sm" type="submit">Remove passkey</button>
+          <?php if (!$factors['totp']): ?><p class="small muted" role="status" aria-live="polite" data-mfa-status></p><?php endif; ?>
         </form>
       <?php endforeach; ?>
     </div>
