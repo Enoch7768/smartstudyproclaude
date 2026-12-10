@@ -10,7 +10,6 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Integrations\Payments\DemoGateway;
 use App\Services\PaymentService;
-use App\Support\Clock;
 use Throwable;
 
 final class PaymentController extends Controller
@@ -98,14 +97,10 @@ final class PaymentController extends Controller
 
     public function webhook(Request $r, string $provider): Response
     {
-        if (!in_array($provider, ['dpo'], true)) {
+        if ($provider !== 'dpo') {
             return Response::json(['received' => false], 404);
         }
-        $isDpo = $provider === 'dpo';
         $payments = new PaymentService();
-        if (!$isDpo) {
-            return Response::json(['received' => false], 404);
-        }
         $contentLength = (string) ($r->server['CONTENT_LENGTH'] ?? $r->header('Content-Length') ?? '');
         if ($contentLength !== '' && ctype_digit($contentLength) && (int) $contentLength > 16384) {
             return $this->dpoWebhookResponse(false, 413);
