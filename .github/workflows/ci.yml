@@ -64,7 +64,23 @@ jobs:
           backup=$(php -r '$m=json_decode(file_get_contents("/tmp/ssp-install-test/storage/.installed"), true); echo $m["backup"] ?? "";')
           test -n "$backup"
           test -f "/tmp/ssp-install-test/storage/backups/$backup/manifest.json"
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/install)" = "410"
+          env_hash=$(sha256sum /tmp/ssp-install-test/.env | cut -d' ' -f1)
+          admin_hash=$(php -r '$db=new PDO("sqlite:/tmp/ssp-install-test/storage/database/smartstudypro.sqlite");echo $db->query("SELECT password_hash FROM users WHERE role = char(97,100,109,105,110) LIMIT 1")->fetchColumn();')
+          curl -fsS -c /tmp/ssp-repair-cookie http://127.0.0.1:8081/install > /tmp/ssp-repair.html
+          grep -q 'Repair mode safely applies pending migrations' /tmp/ssp-repair.html
+          repair_csrf=$(grep -o 'name="_csrf" value="[a-f0-9]*"' /tmp/ssp-repair.html | sed 's/.*value="//;s/"$//')
+          repair_key=$(cat /tmp/ssp-install-test/storage/.install-key)
+          test -n "$repair_csrf" && test -n "$repair_key"
+          curl -fsS -b /tmp/ssp-repair-cookie -c /tmp/ssp-repair-cookie -X POST http://127.0.0.1:8081/install \
+            --data-urlencode "_csrf=$repair_csrf" \
+            --data-urlencode "install_key=$repair_key" \
+            --data-urlencode "app_url=https://example.test" \
+            --data-urlencode "timezone=Africa/Kampala" \
+            --data-urlencode "admin_email=ci-admin@example.test" > /tmp/ssp-repair-result.html
+          grep -q 'Pending migrations and provisioning have been applied' /tmp/ssp-repair-result.html
+          test "$(sha256sum /tmp/ssp-install-test/.env | cut -d' ' -f1)" = "$env_hash"
+          test "$(php -r '$db=new PDO("sqlite:/tmp/ssp-install-test/storage/database/smartstudypro.sqlite");echo $db->query("SELECT password_hash FROM users WHERE role = char(97,100,109,105,110) LIMIT 1")->fetchColumn();')" = "$admin_hash"
+          test ! -f /tmp/ssp-install-test/storage/.install-key
           curl -fsS http://127.0.0.1:8081/login > /dev/null
       - name: Migrate a fresh database
         run: cp .env.example .env && php tools/provision.php
