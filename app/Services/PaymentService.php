@@ -146,6 +146,10 @@ final class PaymentService
             $status = $result['status'] ?? 'failed';
             if ($status === 'pending') {
                 $db->update('payments', ['updated_at' => $now], 'id = ?', [$paymentId]);
+                $db->run(
+                    "UPDATE course_enrollment_reservations SET expires_at = ? WHERE status = 'held' AND order_item_id IN (SELECT id FROM order_items WHERE order_id = ?)",
+                    [Clock::plusMinutes(60), $payment['order_id']]
+                );
                 return ['status' => 'pending'];
             }
             if ($status !== 'successful') {
@@ -169,6 +173,25 @@ final class PaymentService
                 return ['status' => 'failed', 'reason' => 'mismatch'];
             }
             $orderPayable = in_array($order['status'], ['awaiting_payment', 'pending'], true);
+            $missingCourseSeat = $orderPayable && (bool) $db->value(
+                "SELECT 1 FROM order_items i LEFT JOIN course_enrollment_reservations r ON r.order_item_id = i.id
+                 WHERE i.order_id = ? AND i.item_type = 'course'
+                   AND (r.id IS NULL OR r.status != 'held' OR r.expires_at <= ?) LIMIT 1",
+                [$order['id'], $now]
+            );
+            if ($missingCourseSeat) {
+                $this->orders->cancelUnpaid((int) $order['id'], 'Course seat reservation expired before payment confirmation');
+                $db->update('payments', [
+                    'status' => 'successful', 'verified_at' => $now,
+                    'transaction_reference' => $result['transaction_reference'] ?? null,
+                    'failure_reason' => 'course_seat_reservation_expired_manual_review', 'updated_at' => $now,
+                ], 'id = ?', [$paymentId]);
+                Logger::warning('payment.course_seat_review', 'Payment succeeded after its course seat reservation expired; manual review is required', [
+                    'payment' => $payment['public_id'], 'order' => $order['order_number'],
+                ], support_reference());
+                $this->markEvent($db, $payment, $eventId);
+                return ['status' => 'successful', 'order_id' => (int) $order['id'], 'review_required' => true];
+            }
             $reviewReason = $orderPayable ? null : 'paid_order_not_payable_manual_review';
             $db->update('payments', [
                 'status' => 'successful', 'verified_at' => $now, 'transaction_reference' => $result['transaction_reference'] ?? null, 'failure_reason' => $reviewReason, 'updated_at' => $now,
