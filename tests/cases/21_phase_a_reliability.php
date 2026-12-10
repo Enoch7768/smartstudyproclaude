@@ -81,12 +81,21 @@ final class FakeReconciliationGateway implements PaymentGatewayInterface
 {
     public array $outcomes = [];
     public array $calls = [];
+    public array $companyReferenceOutcomes = [];
+    public array $companyReferenceCalls = [];
+    public bool $throwOnInitialize = false;
 
     public function name(): string { return 'dpo'; }
     public function label(): string { return 'Fake DPO'; }
     public function configured(): bool { return true; }
     public function supportsCurrency(string $currency): bool { return true; }
-    public function initialize(array $payment): array { return []; }
+    public function initialize(array $payment): array
+    {
+        if ($this->throwOnInitialize) {
+            throw new RuntimeException('simulated DPO response timeout');
+        }
+        return [];
+    }
     public function verify(string $reference): array
     {
         $this->calls[] = $reference;
@@ -96,8 +105,63 @@ final class FakeReconciliationGateway implements PaymentGatewayInterface
         }
         return $outcome;
     }
+    public function verifyCompanyReference(string $reference): array
+    {
+        $this->companyReferenceCalls[] = $reference;
+        return $this->companyReferenceOutcomes[$reference] ?? ['status' => 'pending'];
+    }
     public function processWebhook(array $headers, string $body): array { return []; }
 }
+
+T::group('Phase A: recover ambiguous DPO initialization by company reference');
+T::fresh();
+Clock::$fixed = '2026-12-10 12:00:00';
+$buyerId = make_user('dpo-timeout@example.com', 'DPO Timeout Buyer');
+$buyer = new Client();
+$buyer->login('dpo-timeout@example.com');
+$courseId = make_course('DPO timeout recovery course', 'app', 25000);
+$buyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $courseId]);
+$buyer->post('/checkout', ['billing_name' => 'DPO Timeout Buyer', 'billing_email' => 'dpo-timeout@example.com', 'provider' => 'demo']);
+$order = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+db()->update('payments', ['status' => 'failed', 'failure_reason' => 'test_replaced_by_dpo'], 'order_id = ?', [$order['id']]);
+$timeoutGateway = new FakeReconciliationGateway();
+$timeoutGateway->throwOnInitialize = true;
+$timeoutPayments = new PaymentService(gateways: ['dpo' => $timeoutGateway]);
+$timeoutThrown = false;
+try {
+    $timeoutPayments->initiate($order, 'dpo');
+} catch (RuntimeException $e) {
+    $timeoutThrown = str_contains($e->getMessage(), 'Do not pay again');
+}
+T::ok($timeoutThrown, 'DPO initialization timeout tells the buyer not to retry immediately');
+$uncertainPayment = db()->one("SELECT * FROM payments WHERE order_id = ? AND provider = 'dpo' ORDER BY id DESC LIMIT 1", [$order['id']]);
+T::eq($uncertainPayment['status'], 'initiated', 'ambiguous DPO response is not falsely recorded as failed');
+T::eq($uncertainPayment['failure_reason'], 'initialization_outcome_unknown', 'ambiguous DPO response is flagged for recovery');
+$duplicateDpoBlocked = false;
+try {
+    $timeoutPayments->initiate($order, 'dpo');
+} catch (RuntimeException $e) {
+    $duplicateDpoBlocked = str_contains($e->getMessage(), 'already in progress');
+}
+T::ok($duplicateDpoBlocked, 'uncertain DPO initialization blocks a duplicate payment attempt');
+db()->update('orders', ['created_at' => Clock::plusMinutes(-120)], 'id = ?', [$order['id']]);
+T::eq((new OrderService())->expireStale(), 0, 'order expiry preserves an unresolved DPO initialization');
+$timeoutGateway->companyReferenceOutcomes[$uncertainPayment['public_id']] = [
+    'status' => 'successful',
+    'amount_minor' => (int) $uncertainPayment['amount_minor'],
+    'currency' => $uncertainPayment['currency'],
+    'transaction_reference' => 'DPO-RECOVERED-1',
+];
+db()->update('payments', ['created_at' => Clock::plusMinutes(-10)], 'id = ?', [$uncertainPayment['id']]);
+$recoveredDpo = $timeoutPayments->reconcileStalePending(10, 5);
+T::eq($recoveredDpo['checked'], 1, 'scheduled reconciliation includes uncertain DPO initializations');
+T::eq($recoveredDpo['successful'], 1, 'DPO transaction is recovered through its merchant company reference');
+T::eq($timeoutGateway->companyReferenceCalls, [$uncertainPayment['public_id']], 'recovery looks up the original stable company reference');
+T::eq(db()->value('SELECT status FROM payments WHERE id = ?', [$uncertainPayment['id']]), 'successful', 'recovered DPO payment is recorded successful');
+T::eq(db()->value('SELECT transaction_reference FROM payments WHERE id = ?', [$uncertainPayment['id']]), 'DPO-RECOVERED-1', 'provider transaction reference is retained after recovery');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$order['id']]), 'paid', 'verified recovered payment fulfils the original order exactly once');
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', [$buyerId]), 1, 'verified recovery grants the course enrollment');
+Clock::$fixed = null;
 
 T::group('Phase A: scheduled payment reconciliation leases');
 T::fresh();
