@@ -23,8 +23,6 @@ final class MfaController extends Controller
         page_title('Account security');
         $uri = session()->get('mfa_totp_setup_uri');
         $secret = session()->get('mfa_totp_setup_secret');
-        session()->forget('mfa_totp_setup_uri');
-        session()->forget('mfa_totp_setup_secret');
         return $this->view('account/security', [
             'factors' => $this->service()->factors((int) $user['id']),
             'setupUri' => is_string($uri) ? $uri : null,
@@ -58,6 +56,8 @@ final class MfaController extends Controller
         $user = $this->user();
         try {
             $codes = $this->service()->confirmTotp((int) $user['id'], (string) $r->post('code', ''));
+            session()->forget('mfa_totp_setup_uri');
+            session()->forget('mfa_totp_setup_secret');
             session()->put('mfa_recovery_codes_once', $codes);
             AuditService::activity('auth.mfa.totp_enabled', 'user', (int) $user['id']);
             flash('success', 'Authenticator protection is enabled. Save your recovery codes now.');
