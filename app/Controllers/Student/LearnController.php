@@ -87,7 +87,7 @@ final class LearnController extends Controller
     public function complete(Request $r, string $slug, string $lessonSlug): Response
     {
         [$course, $enrollment, $courses, $user] = $this->context($slug);
-        $lesson = db()->one('SELECT l.* FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? AND l.slug = ? AND l.status = 'published'', [$course['id'], $lessonSlug]);
+        $lesson = db()->one("SELECT l.* FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? AND l.slug = ? AND l.status = 'published'", [$course['id'], $lessonSlug]);
         if (!$enrollment || !$lesson) {
             $this->forbidden();
         }
