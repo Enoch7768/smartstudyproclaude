@@ -875,7 +875,7 @@ Reimbursement eligibility must be enforced by the application and validated agai
 
 Online learning activities may be eligible according to the platform's published policies.
 
-A reimbursement must never exceed the eligible paid amount after accounting for previous requests, approvals and payouts. Approval is not payment. The paid status requires a payout method and transaction/reference evidence; analytics count only paid records using paid_at. Historical completed records without evidence are migrated back to approved for operator verification.
+A reimbursement must never exceed the eligible paid amount after accounting for previous requests, approvals and payouts. Approval is not payment. The paid status requires a payout method, transaction/reference evidence and an explicit administrator confirmation that the repayment was sent and the reference verified; analytics count only paid records using paid_at. Historical completed records without evidence are migrated back to approved for operator verification.
 
 ## 14. Physical Fulfillment
 
