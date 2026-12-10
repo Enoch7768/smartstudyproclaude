@@ -100,7 +100,7 @@ final class MfaService
         $this->db->run('DELETE FROM user_mfa_recovery_codes WHERE user_id = ?', [$userId]);
     }
 
-    private function generateRecoveryCodes(int $userId): array
+    public function generateRecoveryCodes(int $userId): array
     {
         $codes = [];
         $now = Clock::nowUtc();
