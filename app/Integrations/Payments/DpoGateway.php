@@ -73,7 +73,19 @@ final class DpoGateway implements PaymentGatewayInterface
 
     public function verify(string $reference): array
     {
-        $xml = '<?xml version="1.0" encoding="utf-8"?><API3G><CompanyToken>' . htmlspecialchars((string) config('payments.dpo.company_token'), ENT_XML1) . '</CompanyToken><Request>verifyToken</Request><TransactionToken>' . htmlspecialchars($reference, ENT_XML1) . '</TransactionToken></API3G>';
+        return $this->verifyRequest('<TransactionToken>' . htmlspecialchars($reference, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</TransactionToken>');
+    }
+
+    public function verifyCompanyReference(string $companyReference): array
+    {
+        return $this->verifyRequest('<CompanyRef>' . htmlspecialchars($companyReference, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</CompanyRef>');
+    }
+
+    private function verifyRequest(string $referenceXml): array
+    {
+        $xml = '<?xml version="1.0" encoding="utf-8"?><API3G><CompanyToken>'
+            . htmlspecialchars((string) config('payments.dpo.company_token'), ENT_XML1 | ENT_QUOTES, 'UTF-8')
+            . '</CompanyToken><Request>verifyToken</Request>' . $referenceXml . '</API3G>';
         $r = $this->call($xml);
         $code = (string) $r->Result;
         if ($code === '000') {
@@ -93,13 +105,16 @@ final class DpoGateway implements PaymentGatewayInterface
                 'transaction_reference' => (string) ($r->TransactionApproval ?: $r->TransactionRef),
             ];
         }
-        if (in_array($code, ['001', '003', '005', '007', '900'], true)) {
+        if (in_array($code, ['001', '003', '005', '007', '900', '002'], true)) {
             return ['status' => 'pending'];
         }
         if ($code === '904') {
             return ['status' => 'cancelled'];
         }
-        return ['status' => 'failed', 'reason' => 'DPO result ' . $code . ': ' . (string) $r->ResultExplanation];
+        if (in_array($code, ['901', '903'], true)) {
+            return ['status' => 'failed', 'reason' => 'DPO transaction ' . ($code === '901' ? 'was declined.' : 'payment time limit expired.')];
+        }
+        return ['status' => 'pending'];
     }
 
     public function processWebhook(array $headers, string $body): array
