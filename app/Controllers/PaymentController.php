@@ -10,6 +10,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Integrations\Payments\DemoGateway;
 use App\Services\PaymentService;
+use App\Support\Clock;
 use Throwable;
 
 final class PaymentController extends Controller
@@ -120,6 +121,20 @@ final class PaymentController extends Controller
             return $isDpo ? $this->dpoWebhookResponse(false, 400) : Response::json(['received' => false], 400);
         }
         $payment = !empty($event['provider_reference']) ? $payments->findByReference($provider, (string) $event['provider_reference']) : null;
+        if (!$payment && $isDpo && !empty($event['company_reference'])) {
+            $candidate = $payments->findByPublicId((string) $event['company_reference']);
+            if ($candidate && $candidate['provider'] === 'dpo') {
+                $knownReference = trim((string) ($candidate['provider_reference'] ?? ''));
+                if ($knownReference === '' || hash_equals($knownReference, (string) $event['provider_reference'])) {
+                    if ($knownReference === '') {
+                        db()->run('UPDATE payments SET provider_reference = ?, updated_at = ? WHERE id = ? AND provider = ? AND provider_reference IS NULL', [
+                            (string) $event['provider_reference'], Clock::nowUtc(), $candidate['id'], 'dpo',
+                        ]);
+                    }
+                    $payment = db()->one('SELECT * FROM payments WHERE id = ?', [$candidate['id']]);
+                }
+            }
+        }
         if (!$payment) {
             Logger::warning('payment.webhook', 'No matching payment was found for the provider event', ['provider' => $provider]);
             return $isDpo ? $this->dpoWebhookResponse(false, 404) : Response::json(['received' => false], 404);
