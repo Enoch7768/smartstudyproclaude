@@ -425,7 +425,6 @@ The reader must not expose private storage locations or unrestricted file URLs.
 
 The platform must support:
 
-- PayPal.
 - DPO payment integration.
 
 **FR-PAY-001:** The platform must support payment initiation.
@@ -817,7 +816,7 @@ The initial production architecture must follow these constraints.
 | Rendering | PHP-rendered pages |
 | Routing | Single index.php front controller |
 | AI | Groq |
-| Payments | PayPal and DPO |
+| Payments | DPO Pay |
 | Meeting services | Zoom and Google Meet |
 | Storage | Private application storage |
 | Server | PHP-compatible hosting |
@@ -859,7 +858,6 @@ Important configuration values should include:
 - DATABASE_PATH.
 - STORAGE_PATH.
 - GROQ_API_KEY.
-- PAYPAL credentials.
 - DPO credentials.
 - Zoom integration settings.
 - Google Meet integration settings.
@@ -1021,7 +1019,7 @@ Where appropriate, reports should support export.
 | Integration | Purpose | Priority |
 |---|---|---|
 | Groq | AI learning companion | High |
-| PayPal | Payment processing | Critical |
+| DPO Pay | Payment processing | Critical |
 | DPO | Payment processing | Critical |
 | Zoom | Live learning | High |
 | Google Meet | Live learning | High |
@@ -1215,7 +1213,6 @@ The roadmap is organized by implementation dependencies rather than arbitrary fe
 - Reading and download entitlements.
 - Shopping cart.
 - Checkout.
-- PayPal.
 - DPO.
 - Order management.
 - Delivery pricing.
