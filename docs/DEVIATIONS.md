@@ -26,8 +26,8 @@ This document records intentional architecture choices, scope changes and capabi
 
 - Google OpenID Connect sign-in is implemented with authorization-code flow, PKCE, one-time state/nonce, ID-token signature/claim validation and guarded account linking. Production OAuth consent/client configuration still requires verification.
 - A native SMTP transport is implemented without third-party packages, alongside local log and PHP mail drivers. Delivery still requires target-host SMTP configuration and real mailbox verification; a saved-address-book management screen is not present.
-- Automatic provider refunds through PayPal or DPO. The auditable online-only reimbursement workflow exists; gateway refund execution is not automatic.
-- Scheduled payment reconciliation is not yet implemented. Pending payments can be rechecked through the administrator route; a CLI cron job, alerting and PayPal/DPO sandbox verification remain outstanding.
+- Automatic provider refunds through DPO Pay. The auditable online-only reimbursement workflow exists; gateway refund execution is not automatic.
+- Scheduled payment reconciliation is not yet implemented. Pending payments can be rechecked through the administrator route; a CLI cron job, alerting and DPO Pay sandbox verification remain outstanding.
 - Transactional email delivery is synchronous in selected fulfillment paths; a database-backed outbox with retry/backoff and deduplication is not yet implemented.
 - Course reviews/ratings, coupons/discounts and tax rules.
 - AI streaming. Responses arrive when the provider completes.
@@ -42,7 +42,7 @@ This document records intentional architecture choices, scope changes and capabi
 ## Confirmed brand and integration defaults
 
 - Brand colours: SmartStudyPro navy `#0C086B` and orange `#E66A00`. Preserve the original SmartStudyPro logo; do not substitute the Smartbase reference identity.
-- Default currency: UGX. PayPal is offered only for supported order currencies (currently USD by default).
+- Default currency: UGX. DPO Pay supports the currencies enabled for the merchant account.
 - Default Groq model: `openai/gpt-oss-120b`; the configured account and live provider response still need sandbox verification.
 - Privacy policy and terms remain starter copy and require a final legal review.
 
