@@ -9,6 +9,13 @@ use App\Services\BlockRenderer;
 
 final class DocumentRenderer
 {
+    private const THEME_TOKEN_KEYS = [
+        'color.brand', 'color.accent', 'color.text', 'color.muted',
+        'color.surface', 'color.surfaceAlt', 'color.border',
+        'font.body', 'font.heading', 'radius.small', 'radius.medium',
+        'radius.large', 'space.section',
+    ];
+
     private const STYLE_MAP = [
         'width'=>'width','maxWidth'=>'max-width','minWidth'=>'min-width','height'=>'height','minHeight'=>'min-height','maxHeight'=>'max-height',
         'margin'=>'margin','marginTop'=>'margin-top','marginRight'=>'margin-right','marginBottom'=>'margin-bottom','marginLeft'=>'margin-left',
@@ -33,9 +40,9 @@ final class DocumentRenderer
         $responsive = [];
         $vars = [];
         foreach ((array) ($document['theme']['tokens'] ?? []) as $key => $value) {
-            if (is_string($value) && preg_match('/^[A-Za-z0-9#(),.%\\s\\/_-]+$/', $value)) {
-                $vars[] = '--ssp-builder-' . str_replace('.', '-', (string) $key) . ':' . $value;
-            }
+            if (!is_string($key) || !in_array($key, self::THEME_TOKEN_KEYS, true) || !is_string($value)) continue;
+            if (!preg_match('/^[A-Za-z0-9#(),.%\\s\\/_-]+$/', $value) || preg_match('/(?:url\\s*\\(|expression\\s*\\(|javascript:|@import|[{};<>]|\\/\\*|\\*\\/)/i', $value) || str_contains($value, chr(92))) continue;
+            $vars[] = '--ssp-builder-' . str_replace('.', '-', $key) . ':' . $value;
         }
         $responsive[] = '.ssp-builder-document{position:relative;min-height:100%;color:var(--ssp-builder-color-text,#20212a);font-family:var(--ssp-builder-font-body,inherit)}.ssp-builder-document h1,.ssp-builder-document h2,.ssp-builder-document h3,.ssp-builder-document h4,.ssp-builder-document h5,.ssp-builder-document h6{font-family:var(--ssp-builder-font-heading,inherit)}';
         $responsive[] = (new BuilderThemeService())->css();
