@@ -29,8 +29,8 @@
 - Selected transactional emails are sent synchronously from fulfillment code. A durable outbox/retry worker is not yet implemented, so SMTP latency can extend a payment-processing database transaction.
 - Pending payment reconciliation is currently administrator-triggered; a scheduled CLI reconciliation job and automated stale-payment alerting are not yet implemented.
 - Rate limits and sessions are stored locally (SQLite and files), which suits a single server.
-- Completing a reimbursement records the decision; it does not move money through PayPal or DPO.
-- PayPal, DPO, Groq, Zoom, Google OAuth and SMTP integrations have not been verified against the production accounts in this audit. Run provider-specific sandbox/connection tests before launch.
+- Completing a reimbursement records the decision; it does not move money through DPO Pay.
+- DPO Pay, DPO, Groq, Zoom, Google OAuth and SMTP integrations have not been verified against the production accounts in this audit. Run provider-specific sandbox/connection tests before launch.
 - Registration records versioned Terms acceptance and Privacy Notice acknowledgement. This is distinct from optional AI personalization/memory consent, which is controlled separately. Existing users created before this release do not have historical acceptance records; do not backfill consent that was never collected.
 - The cookie notice reflects the current core application: an essential first-party session cookie and a user-selected theme preference. No first-party analytics, advertising pixels or session replay were found in the reviewed core assets. If optional tracking is added, a granular opt-in consent manager must be implemented before it loads.
 - Privacy, terms and cookie content remains subject to legal completion. See `docs/LEGAL_RELEASE_CHECKLIST.md`; operator identity, retention periods, processing locations, provider contracts, children's policy, consumer disclosures and jurisdiction-specific legal review are release blockers.
