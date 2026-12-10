@@ -70,6 +70,10 @@ final class GoogleAuthController extends Controller
             $result = auth()->googleLogin($claims, $policyAccepted);
             if (!$result['ok']) {
                 session()->forget('google_policy_acceptance');
+                if ($result['reason'] === 'email_unverified') {
+                    flash('error', 'Google could not confirm that this email address is verified. Please use a verified Google account or register with email and password.');
+                    return $this->redirect('/register');
+                }
                 if ($result['reason'] === 'policy_required') {
                     flash('error', 'Please review and accept the Terms and acknowledge the Privacy Policy before creating a SmartStudyPro account with Google.');
                     return $this->redirect('/register');
