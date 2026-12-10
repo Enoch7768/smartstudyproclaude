@@ -22,7 +22,7 @@ final class CourseController extends Controller
     private const RULES = [
         'title' => 'required|min:3|max:160', 'short_description' => 'required|max:300', 'description' => 'nullable|max:20000', 'learning_outcomes' => 'nullable|max:3000',
         'requirements' => 'nullable|max:3000', 'category' => 'nullable|max:80', 'course_level' => 'nullable|in:beginner,intermediate,advanced,all',
-        'delivery_type' => 'required|in:app,live_online,physical,hybrid', 'duration_minutes' => 'nullable|int|min:0|max:100000',
+        'delivery_type' => 'required|in:app,live_online,physical,hybrid', 'duration_minutes' => 'nullable|int|min:0|max:100000', 'enrollment_limit' => 'nullable|int|min:1|max:100000',
     ];
 
     public function index(Request $r): Response
@@ -68,7 +68,7 @@ final class CourseController extends Controller
         $id = db()->insert('courses', [
             'public_id' => Str::publicId(), 'title' => $d['title'], 'slug' => $courses->uniqueSlug($d['title']), 'short_description' => $d['short_description'], 'description' => $d['description'],
             'learning_outcomes' => $d['learning_outcomes'], 'requirements' => $d['requirements'], 'category' => $d['category'], 'course_level' => $d['course_level'],
-            'delivery_type' => $d['delivery_type'], 'duration_minutes' => $d['duration_minutes'], 'status' => 'draft', 'created_at' => $now, 'updated_at' => $now,
+            'delivery_type' => $d['delivery_type'], 'duration_minutes' => $d['duration_minutes'], 'enrollment_limit' => $d['enrollment_limit'], 'status' => 'draft', 'created_at' => $now, 'updated_at' => $now,
         ]);
         AuditService::admin('course.create', 'course', $id, null, ['title' => $d['title']]);
         flash('success', 'Course created as a draft. Add pricing and lessons next.');
@@ -118,9 +118,14 @@ final class CourseController extends Controller
                 return $this->fail(['cover' => $e->getMessage()], $r->post, '/admin/courses/' . $id);
             }
         }
+        $currentSeats = (int) db()->value("SELECT COUNT(*) FROM enrollments WHERE course_id = ? AND status IN ('active','completed')", [$course['id']])
+            + (int) db()->value("SELECT COUNT(*) FROM course_enrollment_reservations WHERE course_id = ? AND status = 'held' AND expires_at > ?", [$course['id'], Clock::nowUtc()]);
+        if ($d['enrollment_limit'] !== null && (int) $d['enrollment_limit'] < $currentSeats) {
+            return $this->fail(['enrollment_limit' => 'The limit cannot be lower than the number of enrolled students and currently reserved seats (' . $currentSeats . ').'], $r->post, '/admin/courses/' . $id);
+        }
         db()->update('courses', [
             'title' => $d['title'], 'short_description' => $d['short_description'], 'description' => $d['description'], 'learning_outcomes' => $d['learning_outcomes'], 'requirements' => $d['requirements'],
-            'category' => $d['category'], 'course_level' => $d['course_level'], 'delivery_type' => $d['delivery_type'], 'duration_minutes' => $d['duration_minutes'], 'cover_media_id' => $cover, 'updated_at' => Clock::nowUtc(),
+            'category' => $d['category'], 'course_level' => $d['course_level'], 'delivery_type' => $d['delivery_type'], 'duration_minutes' => $d['duration_minutes'], 'enrollment_limit' => $d['enrollment_limit'], 'cover_media_id' => $cover, 'updated_at' => Clock::nowUtc(),
         ], 'id = ?', [$course['id']]);
         AuditService::admin('course.update', 'course', (int) $course['id'], ['title' => $course['title']], ['title' => $d['title']]);
         flash('success', 'Course saved.');
