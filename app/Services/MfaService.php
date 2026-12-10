@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Core\Database;
 use App\Core\Session;
+use App\Core\RateLimiter;
 use App\Support\Clock;
 use RuntimeException;
 
@@ -57,10 +58,17 @@ final class MfaService
             throw new RuntimeException('Start authenticator setup before confirming it.');
         }
         $secret = $this->decrypt($row['totp_secret_enc']);
+        $limiter = new RateLimiter($this->db);
+        $key = 'mfa:code:user:' . $userId;
+        if ($limiter->count($key, 600) >= 10) {
+            throw new RuntimeException('Too many verification attempts. Wait ten minutes before trying again.');
+        }
+        $limiter->hit($key, 600);
         $counter = $this->totpCounter($secret, $code);
         if ($counter === null) {
             throw new RuntimeException('That authenticator code is incorrect or expired.');
         }
+        $limiter->clear($key);
         $now = Clock::nowUtc();
         $this->db->transaction(function (Database $db) use ($userId, $now, $counter): void {
             $db->update('user_mfa', ['totp_confirmed_at' => $now, 'totp_last_counter' => $counter, 'updated_at' => $now], 'user_id = ?', [$userId]);
@@ -71,14 +79,24 @@ final class MfaService
 
     public function verify(int $userId, string $code): bool
     {
+        $limiter = new RateLimiter($this->db);
+        $key = 'mfa:code:user:' . $userId;
+        if ($limiter->count($key, 600) >= 10) {
+            return false;
+        }
+        $limiter->hit($key, 600);
         $row = $this->db->one('SELECT totp_secret_enc, totp_confirmed_at FROM user_mfa WHERE user_id = ?', [$userId]);
         if ($row && $row['totp_secret_enc'] && $row['totp_confirmed_at'] !== null) {
             $counter = $this->totpCounter($this->decrypt($row['totp_secret_enc']), $code);
             if ($counter !== null) {
-                return $this->db->execute(
+                $accepted = $this->db->execute(
                     'UPDATE user_mfa SET totp_last_counter = ? WHERE user_id = ? AND totp_confirmed_at IS NOT NULL AND (totp_last_counter IS NULL OR totp_last_counter < ?)',
                     [$counter, $userId, $counter]
                 ) === 1;
+                if ($accepted) {
+                    $limiter->clear($key);
+                }
+                return $accepted;
             }
         }
         $normalized = strtoupper(preg_replace('/[^A-Z0-9]/', '', $code) ?? '');
@@ -88,7 +106,11 @@ final class MfaService
         $codes = $this->db->all('SELECT id, code_hash FROM user_mfa_recovery_codes WHERE user_id = ? AND used_at IS NULL', [$userId]);
         foreach ($codes as $candidate) {
             if (password_verify($normalized, $candidate['code_hash'])) {
-                return $this->db->execute('UPDATE user_mfa_recovery_codes SET used_at = ? WHERE id = ? AND used_at IS NULL', [Clock::nowUtc(), $candidate['id']]) === 1;
+                $accepted = $this->db->execute('UPDATE user_mfa_recovery_codes SET used_at = ? WHERE id = ? AND used_at IS NULL', [Clock::nowUtc(), $candidate['id']]) === 1;
+                if ($accepted) {
+                    $limiter->clear($key);
+                }
+                return $accepted;
             }
         }
         return false;
