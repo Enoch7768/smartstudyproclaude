@@ -32,6 +32,9 @@ final class AuthController extends Controller
         $guestKey = session()->get('cart_key');
         $res = auth()->attempt($v->data()['email'], (string) $r->post('password'), $r->ip());
         if (!$res['ok']) {
+            if ($res['reason'] === 'mfa_required') {
+                return $this->redirect('/mfa/challenge');
+            }
             $msg = match ($res['reason']) {
                 'throttled' => 'Too many sign-in attempts. Try again in ' . max(1, (int) ceil(($res['retry_after'] ?? 60) / 60)) . ' minutes.',
                 'inactive' => 'This account is not active. Please contact support.',
