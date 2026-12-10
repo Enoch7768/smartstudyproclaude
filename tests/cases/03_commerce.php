@@ -160,6 +160,26 @@ $missingDpoReference = str_replace('<TransactionRef>payment-public-id</Transacti
 T::eq($dpo->processWebhook([], $missingDpoReference)['valid'], false, 'DPO callbacks without a company reference are rejected');
 T::eq($dpo->processWebhook([], '<API3G><Result>000</API3G>')['valid'], false, 'malformed DPO callback XML is rejected');
 T::eq($dpo->processWebhook([], str_repeat('x', 16385))['valid'], false, 'oversized DPO callback bodies are rejected');
+T::eq($dpo->processWebhook([], '<!DOCTYPE API3G [<!ENTITY x "boom">]><API3G><Result>000</Result><TransactionToken>token</TransactionToken><TransactionRef>ref</TransactionRef></API3G>')['valid'], false, 'DPO callback documents containing a DTD or entity declaration are rejected');
+T::eq($dpo->processWebhook([], '<Other><Result>000</Result><TransactionToken>token</TransactionToken><TransactionRef>ref</TransactionRef></Other>')['valid'], false, 'DPO callback XML must use the API3G root element');
+
+T::group('DPO webhook request hardening');
+T::fresh();
+$webhookClient = new Client();
+$webhookClient->ip = '198.51.100.41';
+$wrongType = $webhookClient->post('/payments/webhook/dpo', [], ['Content-Type' => 'application/json']);
+T::eq($wrongType->status, 415, 'DPO webhook rejects a non-XML content type');
+$tooLarge = $webhookClient->post('/payments/webhook/dpo', [], ['Content-Length' => '16385']);
+T::eq($tooLarge->status, 413, 'DPO webhook rejects an oversized declared body before reading it');
+$lastWebhook = null;
+for ($i = 0; $i < 30; $i++) {
+    $lastWebhook = $webhookClient->post('/payments/webhook/dpo');
+}
+T::eq($lastWebhook->status, 400, 'well-formed route requests reach callback validation within the rate window');
+$throttled = $webhookClient->post('/payments/webhook/dpo');
+T::eq($throttled->status, 429, 'DPO webhook has an endpoint-specific per-IP rate limit');
+T::contains($throttled->body, '<Response>ERROR</Response>', 'throttled DPO callbacks receive an XML protocol response');
+T::ok(isset($throttled->headers['Retry-After']), 'throttled DPO callbacks receive a retry-after hint');
 
 T::group('Commerce: expired enrollment renewal');
 [$c, $uid] = shop();
