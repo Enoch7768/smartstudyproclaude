@@ -141,7 +141,7 @@ final class LearningService
     public function progressMap(int $enrollmentId): array
     {
         $map = [];
-        foreach (db()->all('SELECT lesson_id, status FROM lesson_progress WHERE enrollment_id = ?', [$enrollmentId]) as $row) {
+        foreach (db()->all('SELECT lp.lesson_id, lp.status FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id WHERE lp.enrollment_id = ? AND l.status = 'published'', [$enrollmentId]) as $row) {
             $map[(int) $row['lesson_id']] = $row['status'];
         }
         return $map;
