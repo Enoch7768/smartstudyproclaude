@@ -113,7 +113,7 @@ $createPending = function (string $title) use ($buyer): array {
 $oldPayment = $createPending('Old pending payment');
 $freshPayment = $createPending('Recently created payment');
 db()->update('payments', ['provider' => 'dpo', 'created_at' => '2026-12-03 10:00:00'], 'id = ?', [$oldPayment['id']]);
-db()->update('payments', ['provider' => 'paypal', 'created_at' => Clock::nowUtc()], 'id = ?', [$freshPayment['id']]);
+db()->update('payments', ['provider' => 'demo', 'created_at' => Clock::nowUtc()], 'id = ?', [$freshPayment['id']]);
 $fakeGateway = new FakeReconciliationGateway();
 $fakeGateway->outcomes[$oldPayment['provider_reference']] = ['status' => 'pending'];
 $reconciler = new PaymentService(gateways: ['dpo' => $fakeGateway]);
