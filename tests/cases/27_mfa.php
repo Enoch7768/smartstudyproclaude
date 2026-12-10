@@ -141,7 +141,7 @@ db()->insert('user_passkeys', [
     'sign_count' => 0,
     'transports_json' => '[]',
     'name' => 'Test passkey',
-    'created_at' => Clock::nowUtc(),
+    'created_at' => App\Support\Clock::nowUtc(),
 ]);
 $fallbackCodes = (new App\Services\MfaService(db(), session()))->generateRecoveryCodes($fallbackId);
 $fallback->post('/account/security/totp/start', ['current_password' => 'password123', 'mfa_code' => $fallbackCodes[0]]);
