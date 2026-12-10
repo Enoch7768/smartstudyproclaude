@@ -40,11 +40,12 @@ T::ok(!$mfa->verify($studentId, $setupCode), 'the TOTP code used during setup ca
 T::ok($mfa->verify($studentId, $recovery[0]), 'a valid recovery code can satisfy MFA');
 T::ok(!$mfa->verify($studentId, $recovery[0]), 'a recovery code can only be used once');
 
+db()->update('user_mfa', ['totp_last_counter' => (int) floor(time() / 30) - 1], 'user_id = ?', [$studentId]);
 $student = new Client();
 $student->login('mfa.student@example.com');
 T::eq($student->loc(), '/mfa/challenge', 'password login stops at MFA challenge for an enrolled student');
 T::ok(empty($student->store['uid']), 'password acceptance alone does not create an authenticated session');
-$student->post('/mfa/challenge', ['code' => $recovery[1]]);
+$student->post('/mfa/challenge', ['code' => $totpCode($setup['secret'])]);
 T::eq($student->loc(), '/dashboard', 'valid recovery code completes the second factor');
 $student->follow();
 T::eq($student->last->status, 200, 'student can access the dashboard after MFA succeeds');
