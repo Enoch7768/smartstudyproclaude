@@ -87,6 +87,10 @@ final class GoogleAuthController extends Controller
                 flash('success', 'Your account is nearly ready. Check your inbox for a SmartStudyPro verification link.');
                 return $this->redirect('/verify-email');
             }
+            if (!empty($result['mfa_required'])) {
+                flash('info', 'Enter your second factor to finish signing in.');
+                return $this->redirect('/mfa/challenge');
+            }
             $guestKey = session()->get('cart_key');
             (new CartService())->mergeGuestCart(is_string($guestKey) ? $guestKey : null, (int) $result['user']['id']);
             AuditService::activity('auth.google_login', 'user', (int) $result['user']['id'], [], (int) $result['user']['id']);
