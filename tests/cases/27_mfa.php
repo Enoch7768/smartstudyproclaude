@@ -31,11 +31,12 @@ $setup = $mfa->beginTotp($studentId, 'mfa.student@example.com');
 T::ok(str_starts_with($setup['uri'], 'otpauth://totp/'), 'authenticator setup creates a standard TOTP provisioning URI');
 T::ok(is_file(T::$tmp . '/storage/mfa.key'), 'authenticator encryption key is stored in private storage');
 T::eq(fileperms(T::$tmp . '/storage/mfa.key') & 0777, 0600, 'authenticator encryption key is owner-readable only');
-$recovery = $mfa->confirmTotp($studentId, $totpCode($setup['secret']));
+$setupCode = $totpCode($setup['secret']);
+$recovery = $mfa->confirmTotp($studentId, $setupCode);
 T::eq(count($recovery), 10, 'enabling TOTP creates ten one-time recovery codes');
 T::ok($mfa->enabled($studentId), 'confirmed authenticator enables MFA for a student');
 T::eq($mfa->factors($studentId)['recovery_remaining'], 10, 'recovery code count is visible without exposing hashes');
-T::ok(!$mfa->verify($studentId, $totpCode($setup['secret'])), 'the TOTP code used during setup cannot be replayed');
+T::ok(!$mfa->verify($studentId, $setupCode), 'the TOTP code used during setup cannot be replayed');
 T::ok($mfa->verify($studentId, $recovery[0]), 'a valid recovery code can satisfy MFA');
 T::ok(!$mfa->verify($studentId, $recovery[0]), 'a recovery code can only be used once');
 
