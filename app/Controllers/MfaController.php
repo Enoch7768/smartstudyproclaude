@@ -94,7 +94,9 @@ final class MfaController extends Controller
         page_title('Verify your sign-in');
         \App\Core\View::set('noindex', true);
         \App\Core\View::set('scripts', ['js/mfa.js']);
-        return $this->view('auth/mfa-challenge', [], 'auth');
+        $userId = (int) session()->get('mfa_pending_user');
+        $factors = $this->service()->factors($userId);
+        return $this->view('auth/mfa-challenge', ['hasPasskeys' => count($factors['passkeys']) > 0], 'auth');
     }
 
     public function verifyChallenge(Request $r): Response
