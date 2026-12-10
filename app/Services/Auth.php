@@ -385,11 +385,8 @@ final class Auth
         if ($subject === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $name === '') {
             return ['ok' => false, 'reason' => 'invalid_identity'];
         }
-        if (!$authoritative) {
-            return ['ok' => false, 'reason' => 'email_unverified'];
-        }
         $now = Clock::nowUtc();
-        $result = $this->db->transaction(function (Database $db) use ($subject, $email, $name, $now, $allowRegistration): array {
+        $result = $this->db->transaction(function (Database $db) use ($subject, $email, $name, $now, $allowRegistration, $authoritative): array {
             $identity = $db->one('SELECT user_id FROM user_identities WHERE provider = ? AND provider_user_id = ?', ['google', $subject]);
             if ($identity) {
                 $user = $db->one('SELECT * FROM users WHERE id = ?', [(int) $identity['user_id']]);
@@ -400,6 +397,9 @@ final class Auth
             }
             $user = $db->one('SELECT * FROM users WHERE email = ?', [$email]);
             if ($user) {
+                if (!$authoritative) {
+                    return ['ok' => false, 'reason' => 'email_conflict'];
+                }
                 if ($user['status'] !== 'active') {
                     return ['ok' => false, 'reason' => 'inactive'];
                 }
@@ -411,6 +411,9 @@ final class Auth
             }
             if (!$allowRegistration) {
                 return ['ok' => false, 'reason' => 'policy_required'];
+            }
+            if (!$authoritative) {
+                return ['ok' => false, 'reason' => 'email_unverified'];
             }
             $id = $db->insert('users', [
                 'public_id' => Str::publicId(), 'name' => $name, 'email' => $email,
