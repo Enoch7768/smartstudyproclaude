@@ -41,6 +41,7 @@ The installer requires HTTPS for remote setup, uses a random 256-bit one-time se
 
 - Keep an encrypted offline copy of the private `.env`. It contains the certificate signing secret and is intentionally excluded from routine backups. Never commit it, upload it to a public directory or send it in a support ticket.
 - Keep at least one off-site copy of important backups. A backup stored only on the same hosting account does not protect against account or disk loss.
+- When the first user enrolls an authenticator app, SmartStudyPro creates `STORAGE_PATH/mfa.key` with owner-only permissions. Include this file in a separate encrypted secrets backup with `.env` and certificate-signing keys. It is excluded from routine application backups; losing it makes existing TOTP secrets unreadable. See `docs/MFA.md`.
 
 ## Existing installations
 
