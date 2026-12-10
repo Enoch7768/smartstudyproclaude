@@ -82,7 +82,7 @@ First create a real data inventory and processing map. The privacy policy must d
 - Identify the actual legal entity/controller, contact address, privacy contact/DPO, countries served and age groups served.
 - Document each category of personal data, purpose, lawful basis, collection point, recipients/processors, storage location, cross-border transfer, retention period and deletion/anonymization behavior.
 - Cover registration, identity verification, learning progress, AI messages and optional memory, academic-support requests and attachments, orders/payments, certificates, contact forms, security logs, email and support.
-- Identify processors and contracts/configuration for hosting, email, AI, Google sign-in, PayPal, DPO and any analytics or embedded media.
+- Identify processors and contracts/configuration for hosting, email, AI, Google sign-in and DPO Pay and any analytics or embedded media.
 - [x] Expand the starter privacy and terms drafts to cover platform data categories, purposes, AI, service providers, international transfers, retention, children, consumer rights, academic integrity and digital access. Untouched starter pages are refreshed during `tools/provision.php`; customized CMS pages are preserved.
 - [ ] Complete the operator identity, contact, retention, provider, child-safety and jurisdiction-specific details, then obtain qualified legal review before publication.
 - Publish relevant terms for purchases, digital access, course delivery, cancellation/refunds/reimbursements, shipping where applicable, acceptable use, academic integrity and AI limitations.
@@ -115,7 +115,7 @@ First create a real data inventory and processing map. The privacy policy must d
 - Confirm private storage and logs cannot be fetched from the web; confirm production debug is disabled and HTTPS is enforced.
 - Test CSRF, session expiry/revocation, rate limits, authorization, file upload/download, payment webhook idempotency and certificate signature verification.
 - Validate email SPF, DKIM and DMARC configuration and test transactional delivery.
-- Validate PayPal and DPO in their supported sandboxes, including callbacks, reconciliation and failure states.
+- Validate DPO Pay in its sandbox, including callbacks, reconciliation and failure states.
 - Test installer and upgrade/migration paths on the actual target PHP/web-server configuration.
 - Define uptime/health checks, log retention, alerting, incident response, restore owner and release rollback procedure.
 
