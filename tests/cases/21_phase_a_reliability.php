@@ -149,6 +149,8 @@ $buyer->get('/dashboard/orders/' . $order['public_id']);
 T::contains($buyer->body(), 'checking the payment with DPO', 'customer order page explains the unresolved DPO outcome');
 T::lacks($buyer->body(), 'Pay now', 'customer cannot start another payment from the order page');
 T::lacks($buyer->body(), 'Cancel order', 'customer cannot release the order while DPO confirmation is unresolved');
+$buyer->post('/orders/' . $order['public_id'] . '/cancel');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$order['id']]), 'awaiting_payment', 'server also blocks cancellation while DPO outcome is unknown');
 db()->update('orders', ['created_at' => Clock::plusMinutes(-120)], 'id = ?', [$order['id']]);
 T::eq((new OrderService())->expireStale(), 0, 'order expiry preserves an unresolved DPO initialization');
 $timeoutGateway->companyReferenceOutcomes[$uncertainPayment['public_id']] = [
