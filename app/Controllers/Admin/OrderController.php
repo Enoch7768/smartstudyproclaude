@@ -152,8 +152,11 @@ final class OrderController extends Controller
     public function transitionReimbursement(Request $r, string $id): Response
     {
         try {
-            (new ReimbursementService())->transition((int) $id, (string) $r->post('to'));
-            flash('success', 'Reimbursement updated. Remember: completing it records the decision. Issue the actual refund in your payment provider dashboard.');
+            $to = (string) $r->post('to');
+            (new ReimbursementService())->transition((int) $id, $to, $r->post);
+            flash('success', $to === 'paid'
+                ? 'Payout evidence recorded. The reimbursement is now marked paid.'
+                : 'Reimbursement review status updated. Approval does not send money.');
         } catch (RuntimeException $e) {
             flash('error', $e->getMessage());
         }
