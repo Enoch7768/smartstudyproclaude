@@ -92,7 +92,7 @@
   const register = document.querySelector('[data-passkey-register]');
   if (register) {
     register.addEventListener('click', async () => {
-      const status = document.querySelector('[data-mfa-status]');
+      const status = register.closest('section')?.querySelector('[data-passkey-register-status]');
       const password = document.querySelector('#passkey-password')?.value || '';
       const name = document.querySelector('#passkey-name')?.value || 'Passkey';
       if (!password) return show(status, 'Enter your current password first.', true);
