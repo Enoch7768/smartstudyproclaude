@@ -665,7 +665,7 @@ Changes to product or course pricing MUST NOT alter historical order item prices
 
 ### FR-PAY-001 — Payment Providers
 
-The system MUST support PayPal and DPO integrations.
+The system MUST support DPO Pay integrations.
 
 ### FR-PAY-002 — Payment Initialization
 
@@ -987,7 +987,7 @@ The system must integrate with:
 
 | Service | Purpose |
 |---|---|
-| PayPal | Online payments |
+| DPO Pay | Online payments |
 | DPO | Online payments |
 | Groq | AI companion |
 | Zoom | Live learning |
