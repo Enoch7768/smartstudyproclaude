@@ -80,10 +80,14 @@ final class OrderService
                     if ($db->value("SELECT 1 FROM course_enrollment_reservations WHERE course_id = ? AND user_id = ? AND status = 'held' AND expires_at > ?", [$line['item_id'], $userId, $now])) {
                         throw new RuntimeException('You already have a checkout holding a seat in this course. Finish or cancel that order first.');
                     }
-                    $db->insert('course_enrollment_reservations', [
-                        'course_id' => $line['item_id'], 'user_id' => $userId, 'order_item_id' => $orderItemId,
-                        'status' => 'held', 'expires_at' => Clock::plusMinutes(60), 'created_at' => $now,
-                    ]);
+                    try {
+                        $db->insert('course_enrollment_reservations', [
+                            'course_id' => $line['item_id'], 'user_id' => $userId, 'order_item_id' => $orderItemId,
+                            'status' => 'held', 'expires_at' => Clock::plusMinutes(60), 'created_at' => $now,
+                        ]);
+                    } catch (\\PDOException $e) {
+                        throw new RuntimeException('This course has reached its enrollment limit or a seat is already reserved for your account.', 0, $e);
+                    }
                 }
             }
             $db->update('carts', ['status' => 'converted', 'updated_at' => $now], 'id = ?', [$cart['id']]);
