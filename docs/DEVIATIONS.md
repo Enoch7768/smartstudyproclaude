@@ -26,8 +26,8 @@ This document records intentional architecture choices, scope changes and capabi
 
 - Google OpenID Connect sign-in is implemented with authorization-code flow, PKCE, one-time state/nonce, ID-token signature/claim validation and guarded account linking. Production OAuth consent/client configuration still requires verification.
 - A native SMTP transport is implemented without third-party packages, alongside local log and PHP mail drivers. Delivery still requires target-host SMTP configuration and real mailbox verification; a saved-address-book management screen is not present.
-- Automatic provider refunds through DPO Pay. The auditable online-only reimbursement workflow exists; gateway refund execution is not automatic.
-- Scheduled payment reconciliation is not yet implemented. Pending payments can be rechecked through the administrator route; a CLI cron job, alerting and DPO Pay sandbox verification remain outstanding.
+- Automatic execution of approved reimbursements through DPO Pay is not implemented. The auditable online-only reimbursement workflow exists; gateway refund execution remains an operator task.
+- Scheduled reconciliation is implemented for stale pending DPO Pay transactions through the CLI worker. Production cron scheduling, operational alerting and DPO Pay sandbox verification remain deployment tasks.
 - Transactional email delivery is synchronous in selected fulfillment paths; a database-backed outbox with retry/backoff and deduplication is not yet implemented.
 - Course reviews/ratings, coupons/discounts and tax rules.
 - AI streaming. Responses arrive when the provider completes.
@@ -101,5 +101,5 @@ The builder starter library now includes nine SmartStudyPro-focused sections, in
 
 - Audited main commit: `78dacf4be4d092d475fbe6e9def5de3d93902bd1`; CI run [48147086297](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48147086297) passed with 1,074 assertions and no failures.
 - Corrected the implementation inventory: native SMTP and Google OpenID Connect are implemented; their live account configuration and delivery remain release verification tasks.
-- Newly recorded operational gaps: no scheduled payment reconciliation CLI, no transactional email outbox, no complete upload-inclusive backup/restore process, no administrator MFA, no account export/deletion, no archive inspection/malware scan and no student-visible support case workflow.
+- Remaining operational gaps include administrator MFA, account export/deletion, archive inspection/malware scanning and a student-visible support case workflow.
 - The full prioritized roadmap and measurable acceptance criteria are in `docs/PRODUCT_IMPROVEMENT_PLAN.md`.
