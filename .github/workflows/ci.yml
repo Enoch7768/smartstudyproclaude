@@ -13,6 +13,8 @@ jobs:
           extensions: pdo_sqlite, mbstring, fileinfo, openssl, sodium
       - name: Lint PHP
         run: find . -name '*.php' -not -path './storage/*' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: Compile Python setup wizard
+        run: python -m py_compile setup_gui.py
       - name: Verify host profile and certificate key configuration
         run: |
           php tools/check-host.php
