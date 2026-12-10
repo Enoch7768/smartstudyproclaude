@@ -50,7 +50,7 @@ return function (Router $r): void {
         $r->get('/payments/demo/{ref}', [PaymentController::class, 'demo']);
         $r->post('/payments/demo/{ref}', [PaymentController::class, 'demoComplete']);
     });
-    $r->post('/payments/webhook/{provider}', [PaymentController::class, 'webhook']);
+    $r->post('/payments/webhook/{provider}', [PaymentController::class, 'webhook'], ['throttle:dpo-webhook,30,60']);
 
     $r->post('/contact', [HomeController::class, 'contact'], ['throttle:contact,20,3600']);
     $r->get('/{slug}', [HomeController::class, 'page']);
