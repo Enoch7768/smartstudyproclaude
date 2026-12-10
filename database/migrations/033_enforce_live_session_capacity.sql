@@ -29,6 +29,7 @@ WHEN NEW.status IN ('registered', 'attended')
     SELECT COUNT(*)
     FROM live_session_attendees
     WHERE live_session_id = NEW.live_session_id
+      AND user_id != NEW.user_id
       AND status IN ('registered', 'attended')
  ) >= (SELECT capacity FROM live_sessions WHERE id = NEW.live_session_id)
 BEGIN
