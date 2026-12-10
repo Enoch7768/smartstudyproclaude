@@ -174,6 +174,9 @@ final class OrderService
             if ($db->value("SELECT 1 FROM payments WHERE order_id = ? AND status = 'successful'", [$orderId])) {
                 return false;
             }
+            if ($db->value("SELECT 1 FROM payments WHERE order_id = ? AND provider = 'dpo' AND status = 'initiated' AND failure_reason = 'initialization_outcome_unknown'", [$orderId])) {
+                return false;
+            }
             $db->run("UPDATE course_enrollment_reservations SET status = 'released' WHERE order_item_id IN (SELECT id FROM order_items WHERE order_id = ?) AND status = 'held'", [$orderId]);
             foreach ($db->all("SELECT * FROM order_items WHERE order_id = ? AND item_kind_snapshot = 'product:physical'", [$orderId]) as $item) {
                 $this->inventory->release($db, (int) $item['item_id'], (int) $item['quantity'], $orderId, $reason);
