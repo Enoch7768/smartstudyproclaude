@@ -77,7 +77,7 @@ final class ShipmentService
 
             if ($status === 'delivered' && !$sameState) {
                 $open = (int) $db->value(
-                    "SELECT COUNT(*) FROM order_items WHERE order_id = ? AND fulfillment_status IN ('pending','processing','dispatched')",
+                    "SELECT COUNT(*) FROM order_items WHERE order_id = ? AND item_kind_snapshot = 'product:physical' AND fulfillment_status <> 'delivered'",
                     [$shipment['order_id']]
                 );
                 if ($open === 0) {
