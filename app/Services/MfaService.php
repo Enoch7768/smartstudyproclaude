@@ -1,0 +1,223 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Core\Database;
+use App\Core\Session;
+use App\Support\Clock;
+use RuntimeException;
+
+final class MfaService
+{
+    public function __construct(private Database $db, private Session $session)
+    {
+    }
+
+    public function enabled(int $userId): bool
+    {
+        return (bool) $this->db->value('SELECT 1 FROM user_mfa WHERE user_id = ? AND totp_confirmed_at IS NOT NULL', [$userId])
+            || (bool) $this->db->value('SELECT 1 FROM user_passkeys WHERE user_id = ? LIMIT 1', [$userId]);
+    }
+
+    public function factors(int $userId): array
+    {
+        $totp = $this->db->one('SELECT totp_confirmed_at FROM user_mfa WHERE user_id = ?', [$userId]);
+        return [
+            'totp' => $totp !== null && $totp['totp_confirmed_at'] !== null,
+            'passkeys' => $this->db->all('SELECT id, name, created_at, last_used_at FROM user_passkeys WHERE user_id = ? ORDER BY id', [$userId]),
+            'recovery_remaining' => (int) $this->db->value('SELECT COUNT(*) FROM user_mfa_recovery_codes WHERE user_id = ? AND used_at IS NULL', [$userId]),
+        ];
+    }
+
+    public function beginTotp(int $userId, string $email): array
+    {
+        if ($this->db->value('SELECT totp_confirmed_at FROM user_mfa WHERE user_id = ?', [$userId])) {
+            throw new RuntimeException('An authenticator app is already enabled. Disable it before replacing it.');
+        }
+        $secret = $this->base32Encode(random_bytes(20));
+        $now = Clock::nowUtc();
+        $encrypted = $this->encrypt($secret);
+        $this->db->run(
+            'INSERT INTO user_mfa (user_id, totp_secret_enc, totp_confirmed_at, created_at, updated_at) VALUES (?,?,NULL,?,?)
+             ON CONFLICT(user_id) DO UPDATE SET totp_secret_enc = excluded.totp_secret_enc, totp_confirmed_at = NULL, updated_at = excluded.updated_at',
+            [$userId, $encrypted, $now, $now]
+        );
+        $issuer = rawurlencode((string) config('app.name', 'SmartStudyPro'));
+        $label = rawurlencode($email);
+        $uri = 'otpauth://totp/' . $issuer . ':' . $label . '?secret=' . $secret . '&issuer=' . $issuer . '&algorithm=SHA1&digits=6&period=30';
+        return ['secret' => $secret, 'uri' => $uri];
+    }
+
+    public function confirmTotp(int $userId, string $code): array
+    {
+        $row = $this->db->one('SELECT totp_secret_enc, totp_confirmed_at FROM user_mfa WHERE user_id = ?', [$userId]);
+        if (!$row || !$row['totp_secret_enc'] || $row['totp_confirmed_at'] !== null) {
+            throw new RuntimeException('Start authenticator setup before confirming it.');
+        }
+        $secret = $this->decrypt($row['totp_secret_enc']);
+        if (!$this->verifyTotp($secret, $code)) {
+            throw new RuntimeException('That authenticator code is incorrect or expired.');
+        }
+        $now = Clock::nowUtc();
+        $this->db->transaction(function (Database $db) use ($userId, $now): void {
+            $db->update('user_mfa', ['totp_confirmed_at' => $now, 'updated_at' => $now], 'user_id = ?', [$userId]);
+            $db->run('DELETE FROM user_mfa_recovery_codes WHERE user_id = ?', [$userId]);
+        });
+        return $this->generateRecoveryCodes($userId);
+    }
+
+    public function verify(int $userId, string $code): bool
+    {
+        $row = $this->db->one('SELECT totp_secret_enc, totp_confirmed_at FROM user_mfa WHERE user_id = ?', [$userId]);
+        if ($row && $row['totp_secret_enc'] && $row['totp_confirmed_at'] !== null && $this->verifyTotp($this->decrypt($row['totp_secret_enc']), $code)) {
+            return true;
+        }
+        $normalized = strtoupper(preg_replace('/[^A-Z0-9]/', '', $code) ?? '');
+        if ($normalized === '') {
+            return false;
+        }
+        $codes = $this->db->all('SELECT id, code_hash FROM user_mfa_recovery_codes WHERE user_id = ? AND used_at IS NULL', [$userId]);
+        foreach ($codes as $candidate) {
+            if (password_verify($normalized, $candidate['code_hash'])) {
+                return $this->db->execute('UPDATE user_mfa_recovery_codes SET used_at = ? WHERE id = ? AND used_at IS NULL', [Clock::nowUtc(), $candidate['id']]) === 1;
+            }
+        }
+        return false;
+    }
+
+    public function disableTotp(int $userId): void
+    {
+        $this->db->run('DELETE FROM user_mfa WHERE user_id = ?', [$userId]);
+        $this->db->run('DELETE FROM user_mfa_recovery_codes WHERE user_id = ?', [$userId]);
+    }
+
+    private function generateRecoveryCodes(int $userId): array
+    {
+        $codes = [];
+        $now = Clock::nowUtc();
+        $this->db->transaction(function (Database $db) use ($userId, $now, &$codes): void {
+            $db->run('DELETE FROM user_mfa_recovery_codes WHERE user_id = ?', [$userId]);
+            for ($i = 0; $i < 10; $i++) {
+                $code = strtoupper(bin2hex(random_bytes(5)));
+                $codes[] = substr($code, 0, 5) . '-' . substr($code, 5);
+                $db->insert('user_mfa_recovery_codes', [
+                    'user_id' => $userId,
+                    'code_hash' => password_hash($code, PASSWORD_DEFAULT),
+                    'created_at' => $now,
+                ]);
+            }
+        });
+        return $codes;
+    }
+
+    private function verifyTotp(string $secret, string $code): bool
+    {
+        $code = preg_replace('/\s+/', '', $code) ?? '';
+        if (!preg_match('/^\d{6}$/', $code)) {
+            return false;
+        }
+        $key = $this->base32Decode($secret);
+        $counter = (int) floor(time() / 30);
+        for ($offset = -1; $offset <= 1; $offset++) {
+            $binary = pack('N2', 0, $counter + $offset);
+            $hash = hash_hmac('sha1', $binary, $key, true);
+            $index = ord($hash[19]) & 0x0f;
+            $value = ((ord($hash[$index]) & 0x7f) << 24) | ((ord($hash[$index + 1]) & 0xff) << 16) | ((ord($hash[$index + 2]) & 0xff) << 8) | (ord($hash[$index + 3]) & 0xff);
+            if (hash_equals(str_pad((string) ($value % 1000000), 6, '0', STR_PAD_LEFT), $code)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function base32Encode(string $data): string
+    {
+        $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        $bits = '';
+        foreach (str_split($data) as $char) {
+            $bits .= str_pad(decbin(ord($char)), 8, '0', STR_PAD_LEFT);
+        }
+        $out = '';
+        foreach (str_split($bits, 5) as $chunk) {
+            if (strlen($chunk) === 5) {
+                $out .= $alphabet[bindec($chunk)];
+            }
+        }
+        return $out;
+    }
+
+    private function base32Decode(string $value): string
+    {
+        $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        $value = strtoupper(rtrim($value, '='));
+        $bits = '';
+        foreach (str_split($value) as $char) {
+            $pos = strpos($alphabet, $char);
+            if ($pos === false) {
+                throw new RuntimeException('Stored authenticator secret is invalid.');
+            }
+            $bits .= str_pad(decbin($pos), 5, '0', STR_PAD_LEFT);
+        }
+        $out = '';
+        foreach (str_split($bits, 8) as $chunk) {
+            if (strlen($chunk) === 8) {
+                $out .= chr(bindec($chunk));
+            }
+        }
+        return $out;
+    }
+
+    private function keyPath(): string
+    {
+        return rtrim((string) config('storage.path'), '/\\') . '/mfa.key';
+    }
+
+    private function encryptionKey(): string
+    {
+        $path = $this->keyPath();
+        if (!is_file($path)) {
+            $key = random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES);
+            $handle = @fopen($path, 'x');
+            if ($handle !== false) {
+                @chmod($path, 0600);
+                fwrite($handle, base64_encode($key));
+                fflush($handle);
+                fclose($handle);
+            }
+        }
+        $stored = @file_get_contents($path);
+        $key = is_string($stored) ? base64_decode(trim($stored), true) : false;
+        if (!is_string($key) || strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
+            throw new RuntimeException('The private MFA encryption key is unavailable or invalid.');
+        }
+        return $key;
+    }
+
+    private function encrypt(string $value): string
+    {
+        if (!function_exists('sodium_crypto_secretbox')) {
+            throw new RuntimeException('PHP Sodium is required to protect authenticator secrets.');
+        }
+        $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+        return base64_encode($nonce . sodium_crypto_secretbox($value, $nonce, $this->encryptionKey()));
+    }
+
+    private function decrypt(string $value): string
+    {
+        if (!function_exists('sodium_crypto_secretbox_open')) {
+            throw new RuntimeException('PHP Sodium is required to protect authenticator secrets.');
+        }
+        $raw = base64_decode($value, true);
+        if (!is_string($raw) || strlen($raw) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) {
+            throw new RuntimeException('Stored authenticator secret is invalid.');
+        }
+        $nonce = substr($raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+        $plain = sodium_crypto_secretbox_open(substr($raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), $nonce, $this->encryptionKey());
+        if (!is_string($plain)) {
+            throw new RuntimeException('Authenticator secret could not be decrypted. Check the private MFA key backup.');
+        }
+        return $plain;
+    }
+}
