@@ -41,6 +41,13 @@ final class MfaController extends Controller
             flash('error', 'Enter your current password to set up an authenticator.');
             return $this->redirect('/account/security');
         }
+        $factors = $this->service()->factors((int) $user['id']);
+        if (!$factors['totp'] && count($factors['passkeys']) > 0
+            && (int) session()->get('passkey_reauth_at', 0) < time() - 300) {
+            flash('error', 'Verify an existing passkey before adding an authenticator method.');
+            return $this->redirect('/account/security');
+        }
+        session()->forget('passkey_reauth_at');
         try {
             $setup = $this->service()->beginTotp((int) $user['id'], (string) $user['email']);
             session()->put('mfa_totp_setup_uri', $setup['uri']);
