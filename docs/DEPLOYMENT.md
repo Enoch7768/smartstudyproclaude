@@ -11,7 +11,7 @@
    - `MAIL_HOST`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION=tls`, and `MAIL_TIMEOUT=20` (use port 465 with `MAIL_ENCRYPTION=ssl` when required by your provider)
    - Use SMTP credentials for a mailbox on your domain; keep the password only in the server-side `.env`, never in Git. Production defaults to SMTP when `MAIL_DRIVER` is omitted; local/test environments default to the log driver.
    - `DEVELOPER_EMAILS=you@example.com`
-   - DPO Pay: set `PAYPAL_MODE=sandbox` for testing or `PAYPAL_MODE=live` for production, plus `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and `PAYPAL_WEBHOOK_ID`; configure the webhook URL shown below. The legacy value `PAYPAL_MODE=production` is also accepted as live mode.
+   - DPO Pay: set `DPO_MODE=sandbox` for testing or `DPO_MODE=live` for production, plus `DPO_COMPANY_TOKEN` and `DPO_SERVICE_TYPE`; configure the pushPayments callback URL shown below.
    - DPO: set `DPO_COMPANY_TOKEN`, `DPO_SERVICE_TYPE`, and the currencies enabled for your merchant account; configure the pushPayments callback URL shown below.
    - payment provider credentials
    - Configure DPO Pay pushPayments callback URL as `https://your-domain/payments/webhook/dpo` in the merchant account
