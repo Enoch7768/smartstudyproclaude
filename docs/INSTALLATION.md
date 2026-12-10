@@ -1,6 +1,6 @@
-# SmartStudyPro first installation
+# SmartStudyPro installation
 
-## Hosting requirements
+## Requirements
 
 - PHP 8.2 or newer.
 - PDO with the SQLite driver (`pdo_sqlite`).
@@ -12,25 +12,46 @@
 
 cURL and iconv are not required. DPO payments additionally need SimpleXML. Outbound payment, AI and meeting-provider requests use PHP's HTTPS stream wrapper, so `allow_url_fopen` must be enabled when those integrations are used.
 
-Run `php tools/check-host.php` from the project directory to check the CLI PHP environment. The web installer separately checks the PHP environment serving the website; on shared hosting, those PHP environments can differ.
+Run `php tools/check-host.php` from the project directory to check the CLI PHP environment. The PHP runtime used by the command line can differ from the one serving a hosted website.
 
-## Install
+## Windows first-run setup
 
-1. Upload the complete project. Prefer setting the domain document root to the project's `public/` directory. If your host requires the project root as document root, retain the supplied root `.htaccess`.
-2. Confirm the private `storage/` directory is writable by PHP and is not inside the public web root.
-3. Visit `https://your-domain.example/install`.
-4. On the first visit, the installer creates a random one-time key at `storage/.install-key`. In cPanel File Manager, enable **Show Hidden Files**, open that file and paste its contents into the installer. The file is outside the public web root and is deleted after successful setup.
-5. Enter the public HTTPS URL, time zone, administrator name, email and a password of at least 12 characters.
-6. Review the complete `KEY=value` environment configuration shown in the installer. Enter SMTP, DPO Pay, Groq, Google OAuth and Zoom credentials for the integrations you intend to enable. Leave unused provider secrets blank. The installer accepts only the documented environment keys, rejects duplicate/unknown keys and invalid values, and forces production mode, debug off, the application identity, private database/storage paths and administrator email.
-7. Submit setup over HTTPS. The installer writes the normalized configuration only to the project-root private `.env` file with owner-only permissions (`0600`). Environment secrets are not inserted into SQLite, logs or browser storage, and are not echoed back after submission. The installer generates Ed25519 certificate signing keys when no complete key set is supplied.
-8. The installer creates the SQLite database, applies migrations, seeds the existing SmartStudyPro site, creates or promotes the single administrator and creates a verified initial backup.
-9. Sign in at `/login`.
+1. Install PHP 8.2+ and make sure `php` works in Command Prompt (`php -v`).
+2. Extract or clone the complete SmartStudyPro repository.
+3. Double-click `setup.bat` in the project root.
+4. The script copies `.env.example` to `.env` only when `.env` does not already exist. It never overwrites an existing environment file.
+5. It checks the required PHP extensions, generates a matching Ed25519 certificate-signing key pair and writes the keys to the private `.env`, then runs migrations and base page/settings provisioning.
+6. Enter the administrator email and name when prompted. The administrator command generates a temporary password and prints it once; save it and change it after signing in.
+7. Choose whether to load optional demo courses and products. Demo seeding refuses to run when `APP_ENV=production`.
+8. The script starts the PHP development server. Open http://localhost:3000.
 
-The installer requires HTTPS for remote setup, uses a random 256-bit one-time setup key, CSRF protection, a private lock and resumable state file to prevent concurrent installs and allow recovery after an interrupted setup. Environment configuration is allowlisted and validated before it is written. A completed installation is recorded in `storage/.installed`. Visiting `/install` on a complete installation opens a protected repair/provisioning flow: it creates a new one-time key in private `storage/.install-key`, requires that key, applies pending migrations, runs the idempotent base seeder and creates a verified backup. Repair mode never rewrites `.env`, changes the administrator password or replaces the existing administrator. The key is deleted after success. Keep the marker, environment file and database together; a marker without its required configuration/database remains locked for manual recovery.
+The batch file is deliberately a fresh-install workflow. If `storage/database/smartstudypro.sqlite` already exists, it stops before running the administrator command because that command can reset the password of an existing administrator. It does not delete databases, overwrite existing `.env` files or replace existing signing keys.
+
+## Manual setup (macOS, Linux, or hosting)
+
+Run these commands from the project root:
+
+```bash
+cp .env.example .env
+php tools/check-host.php
+php tools/configure-certificate-keys.php
+php tools/provision.php
+php tools/create-admin.php --email=you@example.com --name="Your Name"
+php tools/seed-demo.php
+php -S localhost:3000 -t public public/router.php
+```
+
+The demo seeding command is optional; omit it for a clean site. It refuses to run in production. If no `--password` is supplied to `create-admin.php`, a temporary password is generated and printed once.
+
+For a public deployment, edit the private `.env` before exposing the site. Set `APP_ENV=production`, `APP_DEBUG=false`, the real HTTPS `APP_URL`, production mail settings and the provider credentials you intend to use. Keep `.env` outside version control and restrict its filesystem permissions. Do not use the PHP development server for public production traffic; configure Apache or the hosting web server with the document root pointed at `public/`.
+
+## Existing installations
+
+For an existing deployment, upload the release files and run `php tools/provision.php` from the project root using the same PHP runtime as the website. This applies pending migrations and safely refreshes only untouched starter privacy/terms pages. Pages with later revisions or draft edits are preserved. It does not reset administrator credentials or recreate the database. Review the resulting policy pages in the CMS before publishing them; do not treat the starter legal copy as approved legal advice.
 
 ## After installation
 
-- If SMTP credentials were left blank during setup, add them to the private `.env` before relying on transactional email. Verify sender-domain SPF, DKIM and DMARC records and test delivery.
+- Configure SMTP credentials in the private `.env` before relying on transactional email. Verify sender-domain SPF, DKIM and DMARC records and test delivery.
 - Configure DPO Pay credentials and verify sandbox callbacks before switching the DPO integration to live mode. Demo payments are disabled in production.
 - Configure Groq, Google OAuth and meeting-provider credentials only if those features are needed.
 - In cPanel Cron Jobs, schedule the PHP CLI command below daily. Use the PHP binary and absolute project path provided by your hosting company:
@@ -43,8 +64,4 @@ The installer requires HTTPS for remote setup, uses a random 256-bit one-time se
 - Keep at least one off-site copy of important backups. A backup stored only on the same hosting account does not protect against account or disk loss.
 - When the first user enrolls an authenticator app, SmartStudyPro creates `STORAGE_PATH/mfa.key` with owner-only permissions. Include this file in a separate encrypted secrets backup with `.env` and certificate-signing keys. It is excluded from routine application backups; losing it makes existing TOTP secrets unreadable. See `docs/MFA.md`.
 
-## Existing installations
-
-Existing deployments with a valid private `.env`, database and install marker can use the protected `/install` repair flow described above. You can also run `php tools/provision.php` from the project root for command-line provisioning. Do not delete the install marker to force a reinstall.
-
-For an existing deployment, upload the release files and run `php tools/provision.php` from the project root using the same PHP runtime as the website. This applies pending migrations and safely refreshes only untouched starter privacy/terms pages. Pages with later revisions or draft edits are preserved. Review the resulting policy pages in the CMS before publishing them; do not treat the starter legal copy as approved legal advice.
+The browser-based `/install` installer has been removed. Setup and provisioning are performed from the command line so installation cannot be triggered by a public HTTP request.
