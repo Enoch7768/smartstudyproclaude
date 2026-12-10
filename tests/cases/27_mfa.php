@@ -101,3 +101,28 @@ T::eq((int) db()->value('SELECT COUNT(*) FROM user_sessions WHERE user_id = ?', 
 T::eq($otherDevice->get('/dashboard')->status, 302, 'previous device must sign in again after MFA enrollment');
 $enrolling->follow();
 T::contains($enrolling->body(), 'Save your recovery codes', 'recovery codes are shown immediately after successful enrollment');
+
+T::group('MFA: brute-force limits and encryption-key recovery');
+T::fresh();
+$limitedId = make_user('mfa.limited@example.com');
+$limitedMfa = new App\Services\MfaService(db(), session());
+$limitedSetup = $limitedMfa->beginTotp($limitedId, 'mfa.limited@example.com');
+$limitedRecovery = $limitedMfa->confirmTotp($limitedId, $totpCode($limitedSetup['secret']));
+for ($attempt = 0; $attempt < 10; $attempt++) {
+    T::ok(!$limitedMfa->verify($limitedId, 'ABCDEF'), 'invalid MFA code is rejected under the per-account attempt limit');
+}
+T::ok(!$limitedMfa->verify($limitedId, $limitedRecovery[0]), 'ten failed attempts also block a valid recovery code during the lockout window');
+
+T::fresh();
+$keyLossId = make_user('mfa.keyloss@example.com');
+$keyLossMfa = new App\Services\MfaService(db(), session());
+$keyLossSetup = $keyLossMfa->beginTotp($keyLossId, 'mfa.keyloss@example.com');
+$keyLossMfa->confirmTotp($keyLossId, $totpCode($keyLossSetup['secret']));
+unlink(T::$tmp . '/storage/mfa.key');
+$keyLossFailedClosed = false;
+try {
+    $keyLossMfa->verify($keyLossId, '000000');
+} catch (Throwable $e) {
+    $keyLossFailedClosed = str_contains($e->getMessage(), 'missing');
+}
+T::ok($keyLossFailedClosed, 'missing MFA encryption key fails closed instead of silently replacing the key');
