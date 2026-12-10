@@ -60,6 +60,29 @@
     node.textContent = message;
     node.dataset.state = error ? 'error' : 'success';
   };
+  document.querySelectorAll('[data-totp-start-reauth]').forEach(form => {
+    form.addEventListener('submit', async event => {
+      if (form.dataset.passkeyReauthDone === '1') return;
+      event.preventDefault();
+      const password = form.querySelector('input[name="current_password"]')?.value || '';
+      const status = form.querySelector('[data-mfa-status]');
+      if (!password) return show(status, 'Enter your current password first.', true);
+      if (!window.PublicKeyCredential || !navigator.credentials?.get) return show(status, 'This browser does not support passkeys.', true);
+      const submit = form.querySelector('button[type="submit"]');
+      if (submit) submit.disabled = true;
+      try {
+        const options = await post('/account/security/passkeys/reauth/options', {current_password: password});
+        const proof = await navigator.credentials.get({publicKey: requestOptions(options.options)});
+        if (!proof) throw new Error('Passkey verification was cancelled.');
+        await post('/account/security/passkeys/reauth/verify', {credential: assertionPayload(proof)});
+        form.dataset.passkeyReauthDone = '1';
+        form.requestSubmit();
+      } catch (error) {
+        show(status, error.message || 'Passkey verification failed.', true);
+        if (submit) submit.disabled = false;
+      }
+    });
+  });
   const register = document.querySelector('[data-passkey-register]');
   if (register) {
     register.addEventListener('click', async () => {
