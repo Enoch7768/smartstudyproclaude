@@ -63,8 +63,14 @@ final class WebAuthnService
             throw new RuntimeException('The passkey response is invalid.');
         }
         $clientDataRaw = $this->decode((string) ($response['clientDataJSON'] ?? ''));
-        $clientData = $this->validateClientData($clientDataRaw, 'webauthn.create', $challenge);
+        if (strlen($clientDataRaw) > 4096) {
+            throw new RuntimeException('The passkey client data is too large.');
+        }
+        $this->validateClientData($clientDataRaw, 'webauthn.create', $challenge);
         $attestationRaw = $this->decode((string) ($response['attestationObject'] ?? ''));
+        if (strlen($attestationRaw) > 32768) {
+            throw new RuntimeException('The passkey attestation response is too large.');
+        }
         $offset = 0;
         $attestation = $this->cbor($attestationRaw, $offset);
         if (!is_array($attestation) || ($attestation['fmt'] ?? null) !== 'none' || ($attestation['attStmt'] ?? null) !== []) {
@@ -155,14 +161,23 @@ final class WebAuthnService
             return false;
         }
         $clientDataRaw = $this->decode((string) ($response['clientDataJSON'] ?? ''));
+        if (strlen($clientDataRaw) > 4096) {
+            throw new RuntimeException('The passkey client data is too large.');
+        }
         $this->validateClientData($clientDataRaw, 'webauthn.get', $challenge);
+        if (isset($response['userHandle']) && is_string($response['userHandle']) && $response['userHandle'] !== '') {
+            $expectedHandle = $this->base64url(hash('sha256', 'smartstudypro-user:' . $userId, true));
+            if (!hash_equals($expectedHandle, $response['userHandle'])) {
+                return false;
+            }
+        }
         $authData = $this->decode((string) ($response['authenticatorData'] ?? ''));
-        if (strlen($authData) < 37) {
+        if (strlen($authData) < 37 || strlen($authData) > 4096) {
             return false;
         }
         $this->validateAuthenticatorData($authData, false);
         $signature = $this->decode((string) ($response['signature'] ?? ''));
-        if ($signature === '') {
+        if ($signature === '' || strlen($signature) > 2048) {
             return false;
         }
         $coseOffset = 0;
@@ -418,7 +433,7 @@ final class WebAuthnService
 
     private function decode(string $value): string
     {
-        if ($value === '' || !preg_match('/^[A-Za-z0-9_-]+$/', $value)) {
+        if ($value === '' || strlen($value) > 131072 || !preg_match('/^[A-Za-z0-9_-]+$/', $value)) {
             throw new RuntimeException('The passkey response encoding is invalid.');
         }
         $decoded = base64_decode(strtr($value, '-_', '+/') . str_repeat('=', (4 - strlen($value) % 4) % 4), true);
