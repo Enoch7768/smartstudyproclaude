@@ -40,7 +40,7 @@ The application already includes:
 - Registration, login, password recovery, email verification and Google OpenID Connect sign-in.
 - Student dashboard, course/lesson delivery, bookmarks, progress, assessments, certificates and live sessions.
 - Digital entitlements, physical inventory, shipment records and online-activity reimbursement workflow.
-- PayPal and DPO payment adapters, provider callbacks and administrator payment reconciliation.
+- DPO Pay payment adapters, provider callbacks and administrator payment reconciliation.
 - Visual page builder, reusable components, media library, revisions, responsive draft previews and legacy-page import preview.
 - Groq AI companion, course/lesson retrieval, usage limits, consent-controlled personalization and user-managed memories.
 - In-app notifications, scheduled learning reminders, SMTP transport, admin reporting and developer diagnostics.
@@ -81,7 +81,7 @@ The current CI baseline is green and core workflows have substantial automated r
 
 **Impact:** unresolved provider payments can remain pending until an administrator manually intervenes.
 
-**Recommended change:** add a CLI-safe scheduled reconciliation command, bounded batch processing, provider rate limits, per-payment failure isolation, structured summaries and alerts for payments that remain unresolved beyond a defined threshold. Validate behavior against PayPal and DPO sandboxes before production.
+**Recommended change:** add a CLI-safe scheduled reconciliation command, bounded batch processing, provider rate limits, per-payment failure isolation, structured summaries and alerts for payments that remain unresolved beyond a defined threshold. Validate behavior against DPO Pay sandboxes before production.
 
 ### P1 — Backup coverage and restore confidence are incomplete
 
@@ -119,7 +119,7 @@ Student account/profile management exists, but no account export or self-service
 
 Automated tests cover provider normalization, request/response handling and internal state transitions. They do not prove merchant account configuration, real callback delivery, production credentials, SMTP deliverability, Google OAuth consent configuration, Groq account access or Zoom/Meet account behavior.
 
-**Recommended change:** run recorded sandbox checklists for PayPal and DPO, real SMTP delivery and reset/verification, Google OAuth, Groq, and meeting-provider flows. Never store secrets in repository issues or documentation.
+**Recommended change:** run recorded sandbox checklists for DPO Pay, real SMTP delivery and reset/verification, Google OAuth, Groq, and meeting-provider flows. Never store secrets in repository issues or documentation.
 
 ### P2 — Contact form is not a support case workflow
 
@@ -205,6 +205,6 @@ The detailed acceptance criteria are in [PRODUCT_IMPROVEMENT_PLAN.md](PRODUCT_IM
 The repository-level source baseline is established, the current application architecture and major modules are inventoried, high-impact code paths were inspected, CI evidence is recorded, known gaps are prioritized and the implementation direction is documented.
 </details>
 
-**Phase 0 is complete as a source and planning phase.** It does not certify production readiness. The following are deliberately carried forward as acceptance gates: real PayPal/DPO and SMTP/Google/Groq/meeting-provider tests; real-browser and accessibility checks; cPanel/shared-host deployment; full backup/restore rehearsal; load/concurrency tests; independent security review and legal review of privacy/terms.
+**Phase 0 is complete as a source and planning phase.** It does not certify production readiness. The following are deliberately carried forward as acceptance gates: real DPO Pay and SMTP/Google/Groq/meeting-provider tests; real-browser and accessibility checks; cPanel/shared-host deployment; full backup/restore rehearsal; load/concurrency tests; independent security review and legal review of privacy/terms.
 
 No application feature code or database schema was changed to close this audit.
