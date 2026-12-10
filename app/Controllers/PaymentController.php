@@ -95,7 +95,7 @@ final class PaymentController extends Controller
 
     public function webhook(Request $r, string $provider): Response
     {
-        if (!in_array($provider, ['paypal', 'dpo'], true)) {
+        if (!in_array($provider, ['dpo'], true)) {
             return Response::json(['received' => false], 404);
         }
         $isDpo = $provider === 'dpo';
