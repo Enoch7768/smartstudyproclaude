@@ -12,6 +12,7 @@ use RuntimeException;
 final class ReimbursementService
 {
     public const ELIGIBLE_KINDS = ['course:app', 'course:live_online'];
+    public const PAYOUT_METHODS = ['dpo', 'bank_transfer', 'mobile_money', 'other'];
 
     public function eligibility(int $orderItemId): array
     {
@@ -32,10 +33,10 @@ final class ReimbursementService
         if (!$payment || (int) $item['total_price_minor'] <= 0) {
             return ['eligible' => false, 'reason' => 'There is no paid amount to reimburse.', 'remaining' => 0, 'item' => $item];
         }
-        $used = (int) db()->value("SELECT COALESCE(SUM(amount_minor),0) FROM reimbursements WHERE order_item_id = ? AND status != 'rejected'", [$orderItemId]);
+        $used = (int) db()->value("SELECT COALESCE(SUM(amount_minor),0) FROM reimbursements WHERE order_item_id = ? AND status NOT IN ('rejected')", [$orderItemId]);
         $remaining = (int) $item['total_price_minor'] - $used;
         if ($remaining <= 0) {
-            return ['eligible' => false, 'reason' => 'This item has already been fully reimbursed.', 'remaining' => 0, 'item' => $item];
+            return ['eligible' => false, 'reason' => 'This item has already been fully reimbursed or reserved for reimbursement.', 'remaining' => 0, 'item' => $item];
         }
         return ['eligible' => true, 'remaining' => $remaining, 'item' => $item, 'payment' => $payment];
     }
@@ -61,25 +62,58 @@ final class ReimbursementService
         });
     }
 
-    public function transition(int $id, string $to): void
+    public function transition(int $id, string $to, array $payout = []): void
     {
-        $allowed = ['pending' => ['approved', 'rejected'], 'approved' => ['completed', 'rejected']];
-        db()->transaction(function (Database $db) use ($id, $to, $allowed) {
+        $allowed = ['pending' => ['approved', 'rejected'], 'approved' => ['paid', 'rejected']];
+        db()->transaction(function (Database $db) use ($id, $to, $allowed, $payout) {
             $r = $db->one('SELECT * FROM reimbursements WHERE id = ?', [$id]);
             if (!$r || !in_array($to, $allowed[$r['status']] ?? [], true)) {
                 throw new RuntimeException('That change is not allowed for this reimbursement.');
             }
             $now = Clock::nowUtc();
             $data = ['status' => $to, 'updated_at' => $now];
-            if ($to !== 'completed') {
-                $data['reviewed_at'] = $now;
+            $after = ['status' => $to];
+            if ($to === 'paid') {
+                $method = trim((string) ($payout['payout_method'] ?? ''));
+                $reference = trim((string) ($payout['payout_reference'] ?? ''));
+                $note = trim((string) ($payout['payout_note'] ?? ''));
+                if (!in_array($method, self::PAYOUT_METHODS, true)) {
+                    throw new RuntimeException('Select the method used to send the repayment.');
+                }
+                if (strlen($reference) < 3 || strlen($reference) > 120 || preg_match('/[\x00-\x1F\x7F]/', $reference)) {
+                    throw new RuntimeException('Enter a valid payout transaction or reference number (3–120 characters).');
+                }
+                if (strlen($note) > 500) {
+                    throw new RuntimeException('The payout note cannot exceed 500 characters.');
+                }
+                $actor = auth()->id();
+                if ($actor === null) {
+                    throw new RuntimeException('An authenticated administrator is required to record a payout.');
+                }
+                $data += [
+                    'payout_method' => $method,
+                    'payout_reference' => $reference,
+                    'payout_note' => $note !== '' ? $note : null,
+                    'paid_at' => $now,
+                    'paid_by_user_id' => $actor,
+                    'completed_at' => $now,
+                ];
+                $after += ['payout_method' => $method, 'payout_reference' => $reference, 'paid_by_user_id' => $actor];
             } else {
-                $data['completed_at'] = $now;
+                $data['reviewed_at'] = $now;
             }
             $db->update('reimbursements', $data, 'id = ?', [$id]);
-            AuditService::admin('reimbursement.' . $to, 'reimbursement', $id, ['status' => $r['status']], ['status' => $to]);
-            if ($to === 'completed') {
-                (new NotificationService())->notify((int) $r['user_id'], 'payment', 'Reimbursement completed', 'A reimbursement of ' . money((int) $r['amount_minor'], $r['currency']) . ' has been recorded for your order.', '/dashboard/orders', true, 'reimbursement:' . $id . ':completed');
+            AuditService::admin('reimbursement.' . $to, 'reimbursement', $id, ['status' => $r['status']], $after);
+            if ($to === 'paid') {
+                (new NotificationService())->notify(
+                    (int) $r['user_id'],
+                    'payment',
+                    'Reimbursement paid',
+                    'A repayment of ' . money((int) $r['amount_minor'], $r['currency']) . ' has been recorded as paid.',
+                    '/dashboard/orders',
+                    true,
+                    'reimbursement:' . $id . ':paid'
+                );
             }
         });
     }
