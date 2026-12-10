@@ -1474,7 +1474,7 @@ The database implementation is ready when:
 
 ## 2026-12-07 migration implementation addendum
 
-The executable migration history currently ends at migration 025:
+The executable migration history currently ends at migration 038:
 
 - **023 — Certificate signatures:** adds the Ed25519 signature payload, signature and key identifier fields used by certificate verification.
 - **024 — Visual builder documents:** adds page builder documents/revisions and the shared site theme record.
