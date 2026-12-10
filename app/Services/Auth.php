@@ -102,12 +102,12 @@ final class Auth
         if ($row['status'] !== 'active') {
             return ['ok' => false, 'reason' => 'inactive'];
         }
+        $this->limiter->clear($accountKey);
         if ((new MfaService($this->db, $this->session))->enabled((int) $row['id'])) {
             $this->session->put('mfa_pending_user', (int) $row['id']);
             $this->session->put('mfa_pending_at', time());
             return ['ok' => false, 'reason' => 'mfa_required'];
         }
-        $this->limiter->clear($accountKey);
         if (password_needs_rehash($row['password_hash'], PASSWORD_BCRYPT, ['cost' => 12])) {
             $this->db->update('users', ['password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12])], 'id = ?', [$row['id']]);
         }
