@@ -197,11 +197,15 @@ final class MfaController extends Controller
         }
         $payload = $r->json();
         try {
-            (new WebAuthnService(db(), session()))->finishRegistration((int) $user['id'], $payload['credential'] ?? [], (string) ($payload['name'] ?? 'Passkey'));
+            $codes = db()->transaction(function () use ($user, $payload): array {
+                (new WebAuthnService(db(), session()))->finishRegistration((int) $user['id'], $payload['credential'] ?? [], (string) ($payload['name'] ?? 'Passkey'));
+                if ($this->service()->factors((int) $user['id'])['recovery_remaining'] === 0) {
+                    return $this->service()->generateRecoveryCodes((int) $user['id']);
+                }
+                return [];
+            });
             session()->forget('passkey_reauth_at');
-            $codes = [];
-            if ($this->service()->factors((int) $user['id'])['recovery_remaining'] === 0) {
-                $codes = $this->service()->generateRecoveryCodes((int) $user['id']);
+            if ($codes) {
                 session()->put('mfa_recovery_codes_once', $codes);
             }
             auth()->revokeAllSessions((int) $user['id']);
