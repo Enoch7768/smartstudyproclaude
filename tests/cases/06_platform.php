@@ -90,7 +90,7 @@ T::ok($overCapacityBlocked, 'capacity cannot be reduced below existing registere
 $otherCourse = make_course('Another live course', 'live_online', 30000, 'UGX', 'published', 0);
 $moveBlocked = false;
 try {
-    (new LiveSessionService())->save($sid, ['course_id' => $otherCourse, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '1'], false);
+    (new LiveSessionService())->save($sid, ['course_id' => $otherCourse, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '2'], false);
 } catch (RuntimeException $e) {
     $moveBlocked = str_contains($e->getMessage(), 'cannot be moved');
 }
