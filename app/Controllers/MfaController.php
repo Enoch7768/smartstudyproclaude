@@ -61,6 +61,8 @@ final class MfaController extends Controller
             session()->forget('mfa_totp_setup_uri');
             session()->forget('mfa_totp_setup_secret');
             session()->put('mfa_recovery_codes_once', $codes);
+            auth()->revokeAllSessions((int) $user['id']);
+            auth()->login(db()->one('SELECT * FROM users WHERE id = ?', [$user['id']]));
             AuditService::activity('auth.mfa.totp_enabled', 'user', (int) $user['id']);
             flash('success', 'Authenticator protection is enabled. Save your recovery codes now.');
         } catch (\Throwable $e) {
@@ -185,6 +187,8 @@ final class MfaController extends Controller
                 $codes = $this->service()->generateRecoveryCodes((int) $user['id']);
                 session()->put('mfa_recovery_codes_once', $codes);
             }
+            auth()->revokeAllSessions((int) $user['id']);
+            auth()->login(db()->one('SELECT * FROM users WHERE id = ?', [$user['id']]));
             AuditService::activity('auth.mfa.passkey_added', 'user', (int) $user['id']);
             return $this->json(['ok' => true, 'recovery_codes' => $codes, 'message' => 'Passkey added to your account.']);
         } catch (\Throwable $e) {
