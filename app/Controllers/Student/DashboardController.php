@@ -152,15 +152,16 @@ final class DashboardController extends Controller
         }
         $payments = new PaymentService();
         $items = $svc->items((int) $order['id']);
+        $pendingPayment = (bool) db()->value("SELECT 1 FROM payments WHERE order_id = ? AND status IN ('initiated','pending')", [$order['id']]);
         page_title('Order ' . $order['order_number']);
         return $this->view('student/order', [
             'order' => $order, 'items' => $items,
             'payments' => db()->all('SELECT * FROM payments WHERE order_id = ? ORDER BY id DESC', [$order['id']]),
             'shipment' => db()->one('SELECT * FROM shipments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$order['id']]),
-            'methods' => in_array($order['status'], ['awaiting_payment'], true) ? $payments->available($order['currency']) : [],
+            'methods' => in_array($order['status'], ['awaiting_payment'], true) && !$pendingPayment ? $payments->available($order['currency']) : [],
             'reimbursements' => db()->all('SELECT * FROM reimbursements WHERE order_id = ? ORDER BY id DESC', [$order['id']]),
             'shipping' => $order['shipping_snapshot_json'] ? json_decode($order['shipping_snapshot_json'], true) : null,
-            'pendingPayment' => (bool) db()->value("SELECT 1 FROM payments WHERE order_id = ? AND status = 'pending' AND updated_at > ?", [$order['id'], Clock::plusMinutes(-15)]),
+            'pendingPayment' => $pendingPayment,
         ], 'student');
     }
 
