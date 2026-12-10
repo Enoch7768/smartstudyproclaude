@@ -65,8 +65,14 @@
       if (form.dataset.passkeyReauthDone === '1') return;
       event.preventDefault();
       const password = form.querySelector('input[name="current_password"]')?.value || '';
+      const recovery = form.querySelector('input[name="mfa_code"]')?.value || '';
       const status = form.querySelector('[data-mfa-status]');
       if (!password) return show(status, 'Enter your current password first.', true);
+      if (recovery) {
+        form.dataset.passkeyReauthDone = '1';
+        form.requestSubmit();
+        return;
+      }
       if (!window.PublicKeyCredential || !navigator.credentials?.get) return show(status, 'This browser does not support passkeys.', true);
       const submit = form.querySelector('button[type="submit"]');
       if (submit) submit.disabled = true;
@@ -94,13 +100,13 @@
       register.disabled = true;
       try {
         const settings = document.querySelector('[data-passkey-totp]');
-        if (settings?.dataset.passkeyReauth === '1') {
+        const mfaCode = document.querySelector('#passkey-mfa-code')?.value || '';
+        if (settings?.dataset.passkeyReauth === '1' && !mfaCode) {
           const reauth = await post('/account/security/passkeys/reauth/options', {current_password: password});
           const proof = await navigator.credentials.get({publicKey: requestOptions(reauth.options)});
           if (!proof) throw new Error('Passkey verification was cancelled.');
           await post('/account/security/passkeys/reauth/verify', {credential: assertionPayload(proof)});
         }
-        const mfaCode = document.querySelector('#passkey-mfa-code')?.value || '';
         const result = await post('/account/security/passkeys/options', {current_password: password, mfa_code: mfaCode});
         const credential = await navigator.credentials.create({publicKey: creationOptions(result.options)});
         if (!credential) throw new Error('Passkey creation was cancelled.');
@@ -119,8 +125,14 @@
       if (form.dataset.passkeyReauthDone === '1') return;
       event.preventDefault();
       const password = form.querySelector('input[name="current_password"]')?.value || '';
+      const recovery = form.querySelector('input[name="code"]')?.value || '';
       const status = form.querySelector('[data-mfa-status]');
       if (!password) return show(status, 'Enter your current password first.', true);
+      if (recovery) {
+        form.dataset.passkeyReauthDone = '1';
+        form.requestSubmit();
+        return;
+      }
       if (!window.PublicKeyCredential || !navigator.credentials?.get) return show(status, 'This browser does not support passkeys.', true);
       const submit = form.querySelector('button[type="submit"]');
       if (submit) submit.disabled = true;
