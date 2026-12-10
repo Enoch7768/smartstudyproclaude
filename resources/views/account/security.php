@@ -40,6 +40,7 @@ $passkeyCount = count($factors['passkeys']);
     <form method="post" action="/account/security/totp/start" class="stack"<?= (!$factors['totp'] && $passkeyCount > 0) ? ' data-totp-start-reauth' : '' ?>>
       <?= csrf_field() ?>
       <?= form_field('current_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
+      <?php if ($passkeyCount > 0): ?><?= form_field('mfa_code', 'Unused recovery code (optional if using a passkey)', ['autocomplete' => 'one-time-code']) ?><?php endif; ?>
       <button class="btn btn-primary" type="submit">Set up authenticator app</button>
       <?php if ($passkeyCount > 0): ?><p class="small muted" role="status" aria-live="polite" data-mfa-status></p><?php endif; ?>
     </form>
@@ -57,9 +58,10 @@ $passkeyCount = count($factors['passkeys']);
           <div class="row between"><strong><?= e($passkey['name']) ?></strong><span class="small muted">Added <?= e(local_time($passkey['created_at'], 'j M Y')) ?></span></div>
           <?php if ($factors['totp']): ?>
             <?= form_field('code', 'Authenticator or recovery code', ['required' => true, 'autocomplete' => 'one-time-code']) ?>
-          <?php elseif ($passkeyCount === 1): ?>
-            <p class="small muted">Removing your final passkey will turn off MFA for this account.</p>
-            <label class="check"><input type="checkbox" name="confirm_disable_mfa" value="1" required> I understand this removes my final MFA method.</label>
+          <?php elseif ($passkeyCount > 0): ?>
+            <?= form_field('code', 'Unused recovery code (or verify with a passkey)', ['autocomplete' => 'one-time-code']) ?>
+            <?php if ($passkeyCount === 1): ?><p class="small muted">Removing your final passkey will turn off MFA for this account.</p>
+            <label class="check"><input type="checkbox" name="confirm_disable_mfa" value="1" required> I understand this removes my final MFA method.</label><?php endif; ?>
           <?php endif; ?>
           <?= form_field('current_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
           <button class="btn btn-danger btn-sm" type="submit">Remove passkey</button>
@@ -74,6 +76,8 @@ $passkeyCount = count($factors['passkeys']);
     <?= form_field('passkey_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password', 'id' => 'passkey-password']) ?>
     <?php if ($factors['totp']): ?>
       <?= form_field('passkey_mfa_code', 'Authenticator or recovery code', ['required' => true, 'autocomplete' => 'one-time-code', 'id' => 'passkey-mfa-code']) ?>
+    <?php elseif ($passkeyCount > 0): ?>
+      <?= form_field('passkey_mfa_code', 'Unused recovery code (or verify with a passkey)', ['autocomplete' => 'one-time-code', 'id' => 'passkey-mfa-code']) ?>
     <?php endif; ?>
     <button class="btn btn-primary" type="button" data-passkey-register>Add a passkey or security key</button>
     <p class="small muted" role="status" aria-live="polite" data-mfa-status></p>
