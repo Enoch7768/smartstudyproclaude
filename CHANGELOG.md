@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Branded desktop setup wizard
+- Matched the Python setup GUI to the website's original SmartStudyPro logo, navy/orange palette and Outfit / Plus Jakarta Sans typography.
+- Added coordinated light and dark appearance modes using the site's theme colours.
+
 ### Repository hardening and builder integration — 7 December 2026
 - Unified visual page editing, publication and revision restoration while preserving an import path for unconverted legacy pages.
 - Connected global theme controls to the public site and added live navigation, CSRF-protected contact forms, data-driven course/product repeaters and product-grid layout controls.
