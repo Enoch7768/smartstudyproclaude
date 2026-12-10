@@ -78,13 +78,15 @@ try {
     $capacityBlocked = str_contains($e->getMessage(), 'at least one');
 }
 T::ok($capacityBlocked, 'session capacity cannot be set to zero');
+(new LiveSessionService())->save($sid, ['course_id' => $live, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '2'], false);
+$a->post("/dashboard/sessions/{$sid}/register");
 $overCapacityBlocked = false;
 try {
-    (new LiveSessionService())->save($sid, ['course_id' => $live, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '0'], false);
+    (new LiveSessionService())->save($sid, ['course_id' => $live, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '1'], false);
 } catch (RuntimeException $e) {
-    $overCapacityBlocked = str_contains($e->getMessage(), 'at least one');
+    $overCapacityBlocked = str_contains($e->getMessage(), 'already registered');
 }
-T::ok($overCapacityBlocked, 'invalid capacity is rejected in the service even when bypassing form validation');
+T::ok($overCapacityBlocked, 'capacity cannot be reduced below existing registered or attended students');
 $otherCourse = make_course('Another live course', 'live_online', 30000, 'UGX', 'published', 0);
 $moveBlocked = false;
 try {
