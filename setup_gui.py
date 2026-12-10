@@ -17,15 +17,15 @@ ENV_EXAMPLE = ROOT / ".env.example"
 SITE_URL = "http://localhost:3000"
 
 BG = "#f5f7fb"
-PANEL = "#111c2e"
-PANEL_LIGHT = "#17263b"
-TEXT = "#edf4ff"
-MUTED = "#91a4bd"
-TEAL = "#31d0bd"
-TEAL_DARK = "#123d42"
-BORDER = "#263750"
-RED = "#ff7777"
-GREEN = "#62d6a5"
+PANEL = "#ffffff"
+PANEL_LIGHT = "#f1f5f9"
+TEXT = "#0f172a"
+MUTED = "#475569"
+TEAL = "#0c086b"
+TEAL_DARK = "#e0e7ff"
+BORDER = "#dbe3ee"
+RED = "#b42318"
+GREEN = "#167044"
 
 
 class SetupApp:
@@ -39,6 +39,7 @@ class SetupApp:
         self.busy = False
         self.server: subprocess.Popen | None = None
         self.php = shutil.which("php")
+        self.theme = "light"
         self._style()
         self._build()
         self.root.after(100, self._poll_events)
@@ -64,10 +65,12 @@ class SetupApp:
         header.pack(fill="x", pady=(0, 20))
         brand = tk.Frame(header, bg=BG)
         brand.pack(side="left")
-        mark = tk.Canvas(brand, width=52, height=52, bg=BG, highlightthickness=0)
-        mark.pack(side="left", padx=(0, 13))
-        mark.create_rectangle(2, 2, 50, 50, fill=TEAL_DARK, outline="")
-        mark.create_text(26, 26, text="S", fill=TEAL, font=("Segoe UI", 28, "bold"))
+        logo_path = ROOT / "public" / "assets" / "images" / "smartstudypro-logo.png"
+        self.logo_image = tk.PhotoImage(file=str(logo_path)).subsample(9, 9) if logo_path.is_file() else None
+        if self.logo_image:
+            tk.Label(brand, image=self.logo_image, bg=BG).pack(side="left", padx=(0, 13))
+        else:
+            tk.Label(brand, text="S", bg=TEAL_DARK, fg=TEAL, width=2, font=("Segoe UI", 25, "bold")).pack(side="left", padx=(0, 13))
         titles = tk.Frame(brand, bg=BG)
         titles.pack(side="left")
         tk.Label(titles, text="SmartStudyPro", bg=BG, fg=TEXT,
@@ -140,7 +143,7 @@ class SetupApp:
         self.progress = ttk.Progressbar(status, mode="determinate", maximum=6)
         self.progress.pack(fill="x")
 
-        self.log = tk.Text(right, bg="#08111e", fg="#c6d7eb", insertbackground=TEXT,
+        self.log = tk.Text(right, bg="#0f172a", fg="#e2e8f0", insertbackground=TEXT,
                            relief="flat", bd=0, wrap="word", padx=15, pady=13,
                            font=("Consolas", 9), height=18, state="disabled")
         self.log.pack(fill="both", expand=True, padx=22, pady=(0, 14))
