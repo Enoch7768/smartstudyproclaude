@@ -33,8 +33,12 @@ final class LearningService
         if ($user && $user['role'] === 'admin') {
             return true;
         }
+        if (($course['status'] ?? '') !== 'published' || ($lesson['status'] ?? '') !== 'published') {
+            return false;
+        }
         if ($enrollment) {
-            return true;
+            return in_array($enrollment['status'] ?? '', ['active', 'completed'], true)
+                && (empty($enrollment['expires_at']) || $enrollment['expires_at'] > Clock::nowUtc());
         }
         return $user !== null && (int) $lesson['is_preview'] === 1;
     }
@@ -43,8 +47,8 @@ final class LearningService
     {
         db()->transaction(function (Database $db) use ($enrollmentId, $lessonId): void {
             $now = Clock::nowUtc();
-            $enrollment = $db->one("SELECT id, course_id FROM enrollments WHERE id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)", [$enrollmentId, $now]);
-            if (!$enrollment || !$db->value("SELECT 1 FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE l.id = ? AND s.course_id = ? AND l.status = 'published' AND l.status = 'published'", [$lessonId, $enrollment['course_id']])) {
+            $enrollment = $db->one("SELECT e.id, e.course_id FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.id = ? AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?) AND c.status = 'published'", [$enrollmentId, $now]);
+            if (!$enrollment || !$db->value("SELECT 1 FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE l.id = ? AND s.course_id = ? AND l.status = 'published'", [$lessonId, $enrollment['course_id']])) {
                 throw new \RuntimeException('This lesson is not available to the enrollment.');
             }
             $db->run(
@@ -61,8 +65,8 @@ final class LearningService
     public function completeLesson(int $enrollmentId, int $lessonId): array
     {
         return db()->transaction(function (Database $db) use ($enrollmentId, $lessonId) {
-            $enrollment = $db->one("SELECT * FROM enrollments WHERE id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)", [$enrollmentId, Clock::nowUtc()]);
-            $valid = $enrollment && $db->value('SELECT 1 FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE l.id = ? AND s.course_id = ?', [$lessonId, $enrollment['course_id']]);
+            $enrollment = $db->one("SELECT e.* FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.id = ? AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?) AND c.status = 'published'", [$enrollmentId, Clock::nowUtc()]);
+            $valid = $enrollment && $db->value("SELECT 1 FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE l.id = ? AND s.course_id = ? AND l.status = 'published'", [$lessonId, $enrollment['course_id']]);
             if (!$valid) {
                 return ['ok' => false];
             }
@@ -79,7 +83,9 @@ final class LearningService
     public function uncompleteLesson(int $enrollmentId, int $lessonId): void
     {
         db()->transaction(function (Database $db) use ($enrollmentId, $lessonId) {
-            $lesson = $db->one('SELECT content_type FROM lessons WHERE id = ?', [$lessonId]);
+            $lesson = $db->one("SELECT l.content_type FROM lessons l JOIN course_sections s ON s.id = l.section_id JOIN courses c ON c.id = s.course_id
+                JOIN enrollments e ON e.course_id = c.id WHERE l.id = ? AND l.status = 'published' AND c.status = 'published'
+                  AND e.id = ? AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?)", [$lessonId, $enrollmentId, Clock::nowUtc()]);
             if (!$lesson || $lesson['content_type'] === 'assessment') {
                 return;
             }
@@ -182,7 +188,7 @@ final class LearningService
             "SELECT b.id, b.created_at, b.note, l.title AS lesson_title, l.slug AS lesson_slug, c.title AS course_title, c.slug AS course_slug
              FROM bookmarks b JOIN lessons l ON l.id = b.lesson_id JOIN course_sections s ON s.id = l.section_id JOIN courses c ON c.id = s.course_id
              JOIN enrollments e ON e.course_id = c.id AND e.user_id = b.user_id AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?)
-             WHERE b.user_id = ? ORDER BY b.id DESC",
+             WHERE b.user_id = ? AND l.status = 'published' AND c.status = 'published' ORDER BY b.id DESC",
             [Clock::nowUtc(), $userId]
         );
     }
@@ -192,8 +198,8 @@ final class LearningService
         return db()->all(
             "SELECT lp.status, lp.updated_at, lp.completed_at, l.title AS lesson_title, l.slug AS lesson_slug, c.title AS course_title, c.slug AS course_slug
              FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id
-             WHERE e.user_id = ? ORDER BY lp.updated_at DESC LIMIT ?",
-            [$userId, $limit]
+             WHERE e.user_id = ? AND l.status = 'published' AND c.status = 'published' AND (e.expires_at IS NULL OR e.expires_at > ?) ORDER BY lp.updated_at DESC LIMIT ?",
+            [$userId, Clock::nowUtc(), $limit]
         );
     }
 
@@ -201,7 +207,7 @@ final class LearningService
     {
         $tz = new DateTimeZone((string) config('app.timezone', 'UTC'));
         $days = [];
-        foreach (db()->all("SELECT lp.updated_at FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id WHERE e.user_id = ? AND lp.updated_at > datetime('now', '-120 days')", [$userId]) as $row) {
+        foreach (db()->all("SELECT lp.updated_at FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND l.status = 'published' AND c.status = 'published' AND (e.expires_at IS NULL OR e.expires_at > ?) AND lp.updated_at > datetime('now', '-120 days')", [$userId, Clock::nowUtc()]) as $row) {
             $days[(new DateTimeImmutable($row['updated_at'], new DateTimeZone('UTC')))->setTimezone($tz)->format('Y-m-d')] = true;
         }
         return $days;
@@ -228,8 +234,8 @@ final class LearningService
     {
         $target = (int) (db()->value('SELECT weekly_lessons_target FROM learning_goals WHERE user_id = ?', [$userId]) ?? 3);
         $done = (int) db()->value(
-            "SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id WHERE e.user_id = ? AND lp.status = 'completed' AND lp.completed_at > datetime('now', '-7 days')",
-            [$userId]
+            "SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND l.status = 'published' AND c.status = 'published' AND (e.expires_at IS NULL OR e.expires_at > ?) AND lp.status = 'completed' AND lp.completed_at > datetime('now', '-7 days')",
+            [$userId, Clock::nowUtc()]
         );
         return ['target' => $target, 'done' => $done, 'percent' => min(100, (int) floor($done * 100 / max(1, $target)))];
     }
@@ -244,7 +250,7 @@ final class LearningService
 
     public function achievements(int $userId): array
     {
-        $lessons = (int) db()->value("SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id WHERE e.user_id = ? AND lp.status = 'completed'", [$userId]);
+        $lessons = (int) db()->value("SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND l.status = 'published' AND c.status = 'published' AND lp.status = 'completed'", [$userId]);
         $courses = (int) db()->value("SELECT COUNT(*) FROM enrollments WHERE user_id = ? AND status = 'completed'", [$userId]);
         $passed = (int) db()->value('SELECT COUNT(*) FROM assessment_attempts WHERE user_id = ? AND passed = 1', [$userId]);
         $streak = $this->streak($userId);
