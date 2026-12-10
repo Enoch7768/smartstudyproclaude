@@ -57,12 +57,13 @@ final class MfaService
             throw new RuntimeException('Start authenticator setup before confirming it.');
         }
         $secret = $this->decrypt($row['totp_secret_enc']);
-        if (!$this->verifyTotp($secret, $code)) {
+        $counter = $this->totpCounter($secret, $code);
+        if ($counter === null) {
             throw new RuntimeException('That authenticator code is incorrect or expired.');
         }
         $now = Clock::nowUtc();
         $this->db->transaction(function (Database $db) use ($userId, $now): void {
-            $db->update('user_mfa', ['totp_confirmed_at' => $now, 'updated_at' => $now], 'user_id = ?', [$userId]);
+            $db->update('user_mfa', ['totp_confirmed_at' => $now, 'totp_last_counter' => $counter, 'updated_at' => $now], 'user_id = ?', [$userId]);
             $db->run('DELETE FROM user_mfa_recovery_codes WHERE user_id = ?', [$userId]);
         });
         return $this->generateRecoveryCodes($userId);
@@ -71,8 +72,14 @@ final class MfaService
     public function verify(int $userId, string $code): bool
     {
         $row = $this->db->one('SELECT totp_secret_enc, totp_confirmed_at FROM user_mfa WHERE user_id = ?', [$userId]);
-        if ($row && $row['totp_secret_enc'] && $row['totp_confirmed_at'] !== null && $this->verifyTotp($this->decrypt($row['totp_secret_enc']), $code)) {
-            return true;
+        if ($row && $row['totp_secret_enc'] && $row['totp_confirmed_at'] !== null) {
+            $counter = $this->totpCounter($this->decrypt($row['totp_secret_enc']), $code);
+            if ($counter !== null) {
+                return $this->db->execute(
+                    'UPDATE user_mfa SET totp_last_counter = ? WHERE user_id = ? AND totp_confirmed_at IS NOT NULL AND (totp_last_counter IS NULL OR totp_last_counter < ?)',
+                    [$counter, $userId, $counter]
+                ) === 1;
+            }
         }
         $normalized = strtoupper(preg_replace('/[^A-Z0-9]/', '', $code) ?? '');
         if ($normalized === '') {
@@ -112,24 +119,28 @@ final class MfaService
         return $codes;
     }
 
-    private function verifyTotp(string $secret, string $code): bool
+    private function totpCounter(string $secret, string $code): ?int
     {
-        $code = preg_replace('/\s+/', '', $code) ?? '';
-        if (!preg_match('/^\d{6}$/', $code)) {
-            return false;
+        $code = preg_replace('/\\s+/', '', $code) ?? '';
+        if (!preg_match('/^\\d{6}$/', $code)) {
+            return null;
         }
         $key = $this->base32Decode($secret);
-        $counter = (int) floor(time() / 30);
+        $current = (int) floor(time() / 30);
         for ($offset = -1; $offset <= 1; $offset++) {
-            $binary = pack('N2', 0, $counter + $offset);
+            $counter = $current + $offset;
+            if ($counter < 0) {
+                continue;
+            }
+            $binary = pack('N2', 0, $counter);
             $hash = hash_hmac('sha1', $binary, $key, true);
             $index = ord($hash[19]) & 0x0f;
             $value = ((ord($hash[$index]) & 0x7f) << 24) | ((ord($hash[$index + 1]) & 0xff) << 16) | ((ord($hash[$index + 2]) & 0xff) << 8) | (ord($hash[$index + 3]) & 0xff);
             if (hash_equals(str_pad((string) ($value % 1000000), 6, '0', STR_PAD_LEFT), $code)) {
-                return true;
+                return $counter;
             }
         }
-        return false;
+        return null;
     }
 
     private function base32Encode(string $data): string
