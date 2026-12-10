@@ -140,6 +140,9 @@ final class MfaController extends Controller
     public function verifyPasskeyReauth(Request $r): Response
     {
         $user = $this->user();
+        if (strlen($r->body()) > 65536) {
+            return $this->json(['ok' => false, 'message' => 'The passkey response is too large.'], 413);
+        }
         try {
             if (!(new WebAuthnService(db(), session()))->finishAssertion((int) $user['id'], $r->json()['credential'] ?? [], 'reauth')) {
                 return $this->json(['ok' => false, 'message' => 'The existing passkey could not be verified.'], 422);
@@ -178,6 +181,9 @@ final class MfaController extends Controller
     public function finishPasskeyRegistration(Request $r): Response
     {
         $user = $this->user();
+        if (strlen($r->body()) > 65536) {
+            return $this->json(['ok' => false, 'message' => 'The passkey response is too large.'], 413);
+        }
         $payload = $r->json();
         try {
             (new WebAuthnService(db(), session()))->finishRegistration((int) $user['id'], $payload['credential'] ?? [], (string) ($payload['name'] ?? 'Passkey'));
@@ -237,6 +243,9 @@ final class MfaController extends Controller
 
     public function verifyPasskeyLogin(Request $r): Response
     {
+        if (strlen($r->body()) > 65536) {
+            return $this->json(['ok' => false, 'message' => 'The passkey response is too large.'], 413);
+        }
         if (!auth()->pendingMfa()) {
             return $this->json(['ok' => false, 'message' => 'The sign-in challenge has expired.'], 401);
         }
