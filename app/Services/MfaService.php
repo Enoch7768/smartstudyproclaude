@@ -62,7 +62,7 @@ final class MfaService
             throw new RuntimeException('That authenticator code is incorrect or expired.');
         }
         $now = Clock::nowUtc();
-        $this->db->transaction(function (Database $db) use ($userId, $now): void {
+        $this->db->transaction(function (Database $db) use ($userId, $now, $counter): void {
             $db->update('user_mfa', ['totp_confirmed_at' => $now, 'totp_last_counter' => $counter, 'updated_at' => $now], 'user_id = ?', [$userId]);
             $db->run('DELETE FROM user_mfa_recovery_codes WHERE user_id = ?', [$userId]);
         });
