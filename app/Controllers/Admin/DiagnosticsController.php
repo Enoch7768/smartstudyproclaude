@@ -46,7 +46,7 @@ final class DiagnosticsController extends Controller
                 'processing' => (int) db()->value("SELECT COUNT(*) FROM notification_outbox WHERE status = 'processing'"),
                 'failed' => (int) db()->value("SELECT COUNT(*) FROM notification_outbox WHERE status = 'failed'"),
             ],
-            'stalePaymentCount' => (int) db()->value("SELECT COUNT(*) FROM payments WHERE status = 'pending' AND provider IN ('paypal','dpo') AND created_at <= datetime('now','-5 minutes')"),
+            'stalePaymentCount' => (int) db()->value("SELECT COUNT(*) FROM payments WHERE status = 'pending' AND provider = 'dpo' AND created_at <= datetime('now','-5 minutes')"),
             'reconciliationErrors' => (int) db()->value("SELECT COUNT(*) FROM payment_reconciliation_locks WHERE last_error IS NOT NULL"),
             'latestBackup' => $latestBackup,
             'failedOutbox' => db()->all("SELECT id, subject, attempts, created_at FROM notification_outbox WHERE status = 'failed' ORDER BY id DESC LIMIT 10"),
@@ -127,13 +127,13 @@ final class DiagnosticsController extends Controller
         $simpleXmlReady = extension_loaded('simplexml');
         $add('DPO XML support', !$dpoConfigured || $simpleXmlReady, $simpleXmlReady ? 'SimpleXML loaded' : ($dpoConfigured ? 'Enable SimpleXML to use DPO' : 'DPO is not configured; SimpleXML is optional'));
         $streamsReady = filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN);
-        $externalConfigured = (string) config('payments.paypal.client_id') !== '' || $dpoConfigured || (string) config('integrations.groq.api_key') !== '' || (string) config('integrations.google.client_id') !== '';
+        $externalConfigured = $dpoConfigured || (string) config('integrations.groq.api_key') !== '' || (string) config('integrations.google.client_id') !== '';
         $add('Native HTTPS stream transport', !$externalConfigured || $streamsReady, $streamsReady ? 'Available; cURL is not required' : ($externalConfigured ? 'Enable allow_url_fopen for configured external integrations' : 'No external integration is configured'));
         $add('iconv transliteration', true, extension_loaded('iconv') ? 'Available' : 'Optional; basic slug fallback is active');
         $add('HTTPS configured', str_starts_with((string) config('app.url'), 'https://') || config('app.env') !== 'production', (string) config('app.url'));
         $add('Debug off in production', !(config('app.env') === 'production' && config('app.debug')), config('app.debug') ? 'Debug on' : 'Debug off');
         $add('Demo payments disabled in production', !(config('app.env') === 'production' && config('payments.demo_enabled')), config('payments.demo_enabled') ? 'Enabled (non-production only)' : 'Disabled');
-        $add('Payment provider configured', (string) config('payments.paypal.client_id') !== '' || (string) config('payments.dpo.company_token') !== '' || config('payments.demo_enabled') === true, 'At least one provider needed to take payments');
+        $add('Payment provider configured', (string) config('payments.dpo.company_token') !== '' || config('payments.demo_enabled') === true, 'At least one provider needed to take payments');
         $add('AI key configured', (string) config('integrations.groq.api_key') !== '', (string) config('integrations.groq.api_key') !== '' ? 'Key present (value hidden)' : 'Companion shows a friendly unavailable message');
         return $checks;
     }
