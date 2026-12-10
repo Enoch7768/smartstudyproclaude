@@ -218,6 +218,7 @@ final class Auth
         $now = Clock::nowUtc();
         $email = strtolower(trim((string) $data['email']));
         $id = $this->db->transaction(function (Database $db) use ($data, $role, $now, $email): int {
+            $db->run('DELETE FROM pending_registrations WHERE expires_at <= ?', [$now]);
             if ($db->value('SELECT 1 FROM users WHERE email = ?', [$email])
                 || $db->value('SELECT 1 FROM pending_registrations WHERE email = ?', [$email])) {
                 throw new \RuntimeException('An account or pending registration already uses this email address.');
