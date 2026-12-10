@@ -82,8 +82,8 @@ final class FakeReconciliationGateway implements PaymentGatewayInterface
     public array $outcomes = [];
     public array $calls = [];
 
-    public function name(): string { return 'paypal'; }
-    public function label(): string { return 'Fake PayPal'; }
+    public function name(): string { return 'dpo'; }
+    public function label(): string { return 'Fake DPO'; }
     public function configured(): bool { return true; }
     public function supportsCurrency(string $currency): bool { return true; }
     public function initialize(array $payment): array { return []; }
@@ -112,11 +112,11 @@ $createPending = function (string $title) use ($buyer): array {
 };
 $oldPayment = $createPending('Old pending payment');
 $freshPayment = $createPending('Recently created payment');
-db()->update('payments', ['provider' => 'paypal', 'created_at' => '2026-12-03 10:00:00'], 'id = ?', [$oldPayment['id']]);
+db()->update('payments', ['provider' => 'dpo', 'created_at' => '2026-12-03 10:00:00'], 'id = ?', [$oldPayment['id']]);
 db()->update('payments', ['provider' => 'paypal', 'created_at' => Clock::nowUtc()], 'id = ?', [$freshPayment['id']]);
 $fakeGateway = new FakeReconciliationGateway();
 $fakeGateway->outcomes[$oldPayment['provider_reference']] = ['status' => 'pending'];
-$reconciler = new PaymentService(gateways: ['paypal' => $fakeGateway]);
+$reconciler = new PaymentService(gateways: ['dpo' => $fakeGateway]);
 $firstBatch = $reconciler->reconcileStalePending(10, 5);
 T::eq($firstBatch['checked'], 1, 'scheduled reconciliation only selects payments older than the configured age');
 T::eq($firstBatch['pending'], 1, 'provider-pending result remains pending');
