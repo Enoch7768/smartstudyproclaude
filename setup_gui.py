@@ -57,6 +57,54 @@ class SetupApp:
         style.map("TCheckbutton", background=[("active", PANEL)],
                   foreground=[("active", TEXT)])
 
+    def _set_theme(self, theme: str):
+        themes = {
+            "light": {"bg": "#f5f7fb", "panel": "#ffffff", "panel_light": "#f1f5f9", "text": "#0f172a", "muted": "#475569", "brand": "#0c086b", "accent": "#e66a00", "border": "#dbe3ee", "log_bg": "#0f172a", "log_fg": "#e2e8f0", "red": "#b42318", "green": "#167044"},
+            "dark": {"bg": "#0b1020", "panel": "#111827", "panel_light": "#172033", "text": "#f8fafc", "muted": "#cbd5e1", "brand": "#c7d2fe", "accent": "#ff8a1a", "border": "#334155", "log_bg": "#070c18", "log_fg": "#dbeafe", "red": "#ff8a7d", "green": "#5fd391"},
+        }
+        if theme not in themes:
+            return
+        old = themes[self.theme]
+        new = themes[theme]
+        replacements = {old[key]: new[key] for key in old}
+        replacements.update({
+            "#070443": "#e0e7ff" if theme == "dark" else "#070443",
+            "#ffffff": "#0b1020" if theme == "dark" else "#ffffff",
+            "#fee4e2": "#3d1815" if theme == "dark" else "#fee4e2",
+            "#fecdca": "#54231e" if theme == "dark" else "#fecdca",
+            "#ffc2c2": "#ffb4aa" if theme == "dark" else "#ffc2c2",
+            "#59313c": "#6b3038" if theme == "dark" else "#59313c",
+        })
+        def recolor(widget):
+            for option in ("bg", "fg", "background", "foreground", "activebackground",
+                           "activeforeground", "highlightbackground", "insertbackground"):
+                try:
+                    value = widget.cget(option)
+                    if value in replacements:
+                        widget.configure(**{option: replacements[value]})
+                except tk.TclError:
+                    pass
+            for child in widget.winfo_children():
+                recolor(child)
+        recolor(self.root)
+        self.root.configure(bg=new["bg"])
+        style = ttk.Style()
+        style.configure("TProgressbar", troughcolor=new["panel_light"], background=new["accent"],
+                        bordercolor=new["panel_light"], lightcolor=new["accent"], darkcolor=new["accent"])
+        style.configure("TEntry", fieldbackground=new["panel_light"], foreground=new["text"],
+                        insertcolor=new["text"], bordercolor=new["border"])
+        style.configure("TCheckbutton", background=new["panel"], foreground=new["text"])
+        style.map("TCheckbutton", background=[("active", new["panel"])],
+                  foreground=[("active", new["text"])])
+        self.log.tag_configure("good", foreground=new["green"])
+        self.log.tag_configure("bad", foreground=new["red"])
+        self.log.tag_configure("accent", foreground=new["accent"])
+        self.light_btn.configure(bg=new["brand"] if theme == "light" else new["panel_light"],
+                                 fg="#ffffff" if theme == "light" else new["text"])
+        self.dark_btn.configure(bg=new["panel_light"] if theme == "light" else new["accent"],
+                                fg=new["text"] if theme == "light" else "#0b1020")
+        self.theme = theme
+
     def _build(self):
         shell = tk.Frame(self.root, bg=BG)
         shell.pack(fill="both", expand=True, padx=28, pady=24)
@@ -77,8 +125,20 @@ class SetupApp:
                  font=("Segoe UI", 23, "bold")).pack(anchor="w")
         tk.Label(titles, text="LOCAL ENVIRONMENT SETUP", bg=BG, fg=TEAL,
                  font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(1, 0))
-        tk.Label(header, text="WELCOME", bg=BG, fg=MUTED,
-                 font=("Segoe UI", 9, "bold")).pack(side="right", pady=15)
+        theme_box = tk.Frame(header, bg=BG)
+        theme_box.pack(side="right", pady=8)
+        tk.Label(theme_box, text="APPEARANCE", bg=BG, fg=MUTED,
+                 font=("Segoe UI", 8, "bold")).pack(anchor="e", pady=(0, 5))
+        theme_actions = tk.Frame(theme_box, bg=BG)
+        theme_actions.pack(anchor="e")
+        self.light_btn = tk.Button(theme_actions, text="Light", command=lambda: self._set_theme("light"),
+                                   bg=TEAL, fg="#ffffff", relief="flat", bd=0,
+                                   padx=12, pady=6, cursor="hand2")
+        self.light_btn.pack(side="left", padx=(0, 5))
+        self.dark_btn = tk.Button(theme_actions, text="Dark", command=lambda: self._set_theme("dark"),
+                                  bg=PANEL_LIGHT, fg=TEXT, relief="flat", bd=0,
+                                  padx=12, pady=6, cursor="hand2")
+        self.dark_btn.pack(side="left")
 
         hero = tk.Frame(shell, bg=PANEL, highlightbackground=BORDER, highlightthickness=1)
         hero.pack(fill="x", pady=(0, 16))
@@ -150,6 +210,7 @@ class SetupApp:
         self.log.tag_configure("good", foreground=GREEN)
         self.log.tag_configure("bad", foreground=RED)
         self.log.tag_configure("accent", foreground=TEAL)
+        self._set_theme("light")
 
         actions = tk.Frame(right, bg=PANEL)
         actions.pack(fill="x", padx=22, pady=(0, 20))
