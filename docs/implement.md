@@ -58,7 +58,7 @@ The implementation covers:
 | Digital products | Reading, downloads, access entitlements |
 | Physical products | Catalog, inventory, delivery |
 | Commerce | Cart, checkout, orders |
-| Payments | PayPal and DPO integrations |
+| Payments | DPO Pay integrations |
 | AI companion | Groq-powered learning assistance |
 | Notifications | In-app notification system |
 | Certificates | Completion validation and certificate generation |
@@ -464,7 +464,6 @@ Deliverables:
 
 Payment providers:
 
-- PayPal.
 - DPO.
 
 Tasks:
@@ -497,7 +496,7 @@ Reimbursements are restricted to eligible online activities. Physical product pu
 Deliverables:
 
 - Payment provider abstraction.
-- PayPal integration.
+- DPO Pay integration.
 - DPO integration.
 - Payment verification.
 - Webhook handling.
@@ -1114,7 +1113,7 @@ SmartStudyPro is ready for production only when all release-critical criteria ar
 
 ### Payments
 
-- [ ] PayPal sandbox tests pass.
+- [ ] DPO Pay sandbox tests pass.
 - [ ] DPO integration tests pass.
 - [ ] Payment verification works.
 - [ ] Duplicate callbacks are safe.
