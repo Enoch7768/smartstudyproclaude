@@ -20,7 +20,11 @@ final class ThrottleMiddleware
         $hits = $limiter->hit($key, $window);
         if ($hits > $max) {
             $retry = max(1, $limiter->retryAfter($key, $window));
-            throw new HttpException(429, 'Too many requests. Try again in ' . $retry . ' seconds.', ['Retry-After' => (string) $retry]);
+            $headers = ['Retry-After' => (string) $retry];
+            if ($name === 'dpo-webhook') {
+                return Response::text('<?xml version="1.0" encoding="utf-8"?><API3G><Response>ERROR</Response></API3G>', 429, 'application/xml')->header('Retry-After', (string) $retry);
+            }
+            throw new HttpException(429, 'Too many requests. Try again in ' . $retry . ' seconds.', $headers);
         }
         return $next($request);
     }
