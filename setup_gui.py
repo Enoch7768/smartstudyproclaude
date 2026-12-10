@@ -66,7 +66,6 @@ class SetupApp:
         brand.pack(side="left")
         mark = tk.Canvas(brand, width=52, height=52, bg=BG, highlightthickness=0)
         mark.pack(side="left", padx=(0, 13))
-        mark.create_rounded_rect = None
         mark.create_rectangle(2, 2, 50, 50, fill=TEAL_DARK, outline="")
         mark.create_text(26, 26, text="S", fill=TEAL, font=("Segoe UI", 28, "bold"))
         titles = tk.Frame(brand, bg=BG)
