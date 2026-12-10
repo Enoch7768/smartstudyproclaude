@@ -276,7 +276,7 @@ final class DocumentRenderer
         $out = [];
         foreach ($rules as $key => $value) {
             if (!isset(self::STYLE_MAP[$key]) || (!is_string($value) && !is_int($value) && !is_float($value))) continue;
-            if (is_string($value) && preg_match('/(?:url\\s*\\(|expression\\s*\\(|javascript:|[{};<>])/i', $value)) continue;
+            if (is_string($value) && preg_match('/(?:url\\s*\\(|expression\\s*\\(|javascript:|[{};<>\\\\]|\\/\\*|\\*\\/)/i', $value)) continue;
             $unitless = in_array($key, ['opacity','zIndex','fontWeight','lineHeight'], true);
             $value = is_numeric($value) && !$unitless ? $value . 'px' : (string) $value;
             $out[] = self::STYLE_MAP[$key] . ':' . $value . ($important ? '!important' : '');
