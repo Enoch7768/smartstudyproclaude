@@ -21,7 +21,6 @@ final class SettingsController extends Controller
             'tagline' => SettingsService::get('site_tagline'), 'email' => SettingsService::get('contact_email'), 'phone' => SettingsService::get('contact_phone'), 'address' => SettingsService::get('contact_address'),
             'aiLimit' => SettingsService::get('ai_daily_token_limit'), 'navMain' => $nav('nav_main'), 'navFooter' => $nav('nav_footer'),
             'integrations' => [
-                'PayPal' => config('payments.paypal.client_id') !== null && config('payments.paypal.client_id') !== '',
                 'DPO Pay' => config('payments.dpo.company_token') !== null && config('payments.dpo.company_token') !== '',
                 'Groq AI' => (string) config('integrations.groq.api_key') !== '',
                 'Zoom' => (string) config('integrations.zoom.account_id') !== '',
