@@ -20,7 +20,7 @@ PHP 8.2 or newer with `pdo_sqlite`, `mbstring`, `fileinfo`, `openssl` and `sodiu
 
 ## First installation
 
-On Windows, double-click `setup.bat` from the project root. It checks PHP, creates `.env` from `.env.example` without overwriting an existing environment file, generates and saves a valid Ed25519 certificate-signing key pair, runs database migrations and base provisioning, asks for the administrator email/name, optionally loads demo courses and products, and starts the local PHP server at http://localhost:3000.
+On Windows, double-click `setup.bat` from the project root to open the SmartStudyPro graphical setup wizard (`setup_gui.py`). The wizard uses Python 3.10+ with its built-in Tkinter GUI module; it checks PHP, creates `.env` from `.env.example` without overwriting an existing environment file, generates and saves a valid Ed25519 certificate-signing key pair, runs database migrations and base provisioning, collects the administrator name/email, optionally loads demo courses and products, and starts the local PHP server at http://localhost:3000. The wizard shows live command output and lets you open the site or stop the server.
 
 The script is for a fresh local installation and deliberately stops if the SmartStudyPro SQLite database already exists, so rerunning it cannot unexpectedly reset an existing administrator password. Keep `.env` private and never commit it.
 
