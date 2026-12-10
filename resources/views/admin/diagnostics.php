@@ -15,7 +15,7 @@
     <h4>Latest backup set</h4>
     <p class="small"><strong><?= e($latestBackup) ?></strong></p>
     <h4>Payment reconciliation</h4>
-    <p class="small">Pending PayPal/DPO older than 5 minutes: <strong><?= (int) $stalePaymentCount ?></strong> · Recorded provider errors: <strong><?= (int) $reconciliationErrors ?></strong></p>
+    <p class="small">Pending DPO Pay older than 5 minutes: <strong><?= (int) $stalePaymentCount ?></strong> · Recorded provider errors: <strong><?= (int) $reconciliationErrors ?></strong></p>
   </div>
 </div>
 <h2 style="font-size:1.25rem">Slow and failed requests</h2>
