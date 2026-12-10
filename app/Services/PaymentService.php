@@ -9,7 +9,6 @@ use App\Core\Logger;
 use App\Integrations\Payments\DemoGateway;
 use App\Integrations\Payments\DpoGateway;
 use App\Integrations\Payments\PaymentGatewayInterface;
-use App\Integrations\Payments\PayPalGateway;
 use App\Support\Clock;
 use App\Support\Str;
 use RuntimeException;
@@ -28,7 +27,6 @@ final class PaymentService
         }
         return match ($name) {
             'demo' => new DemoGateway(),
-            'paypal' => new PayPalGateway(),
             'dpo' => new DpoGateway(),
             default => throw new RuntimeException('Unknown payment provider.'),
         };
@@ -37,7 +35,7 @@ final class PaymentService
     public function available(string $currency): array
     {
         $out = [];
-        foreach (['dpo', 'paypal', 'demo'] as $name) {
+        foreach (['dpo', 'demo'] as $name) {
             $g = $this->gateway($name);
             if ($g->configured() && $g->supportsCurrency($currency)) {
                 $out[$name] = $g;
@@ -225,12 +223,12 @@ final class PaymentService
 
     public function reconcilePending(): array
     {
-        return $this->reconcileBatch(50, 0, ['paypal', 'dpo', 'demo']);
+        return $this->reconcileBatch(50, 0, ['dpo', 'demo']);
     }
 
     public function reconcileStalePending(int $limit = 25, int $minimumAgeMinutes = 5): array
     {
-        return $this->reconcileBatch(max(1, min(100, $limit)), max(1, min(1440, $minimumAgeMinutes)), ['paypal', 'dpo']);
+        return $this->reconcileBatch(max(1, min(100, $limit)), max(1, min(1440, $minimumAgeMinutes)), ['dpo']);
     }
 
     private function reconcileBatch(int $limit, int $minimumAgeMinutes, array $providers): array
