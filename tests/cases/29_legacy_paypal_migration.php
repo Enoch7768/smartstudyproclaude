@@ -86,8 +86,10 @@ VALUES
     (3, 'pay-dpo-pending', 1, 'dpo', 'dpo-token', NULL, 25000, 'UGX', 'pending', 'dpo-key-1', '2025-01-03', '2025-01-03');
 INSERT INTO payment_events (id, payment_id, provider, provider_event_id, event_type, processing_status)
 VALUES (1, 1, 'paypal', 'old-event-1', 'PAYMENT.PENDING', 'processed');
-INSERT INTO reimbursements (id, public_id, order_id, order_item_id, user_id, payment_id, amount_minor, currency, reason, status)
-VALUES (1, 'reimburse-old', 1, 1, 1, 2, 5000, 'UGX', 'Historical payment adjustment', 'approved');
+INSERT INTO reimbursements (id, public_id, order_id, order_item_id, user_id, payment_id, amount_minor, currency, reason, status, completed_at)
+VALUES
+    (1, 'reimburse-old-approved', 1, 1, 1, 2, 5000, 'UGX', 'Historical payment adjustment', 'approved', NULL),
+    (2, 'reimburse-old-completed', 1, 1, 1, 2, 7000, 'UGX', 'Legacy completed without payout proof', 'completed', '2025-01-04');
 INSERT INTO payment_reconciliation_locks (payment_id, next_attempt_at, attempts, updated_at)
 VALUES (1, '2025-01-01', 2, '2025-01-01'), (3, '2025-01-03', 1, '2025-01-03');
 SQL);
@@ -105,7 +107,7 @@ for ($version = 1; $version <= 36; $version++) {
 }
 
 $applied = (new Migrator($legacy, BASE_PATH . '/database/migrations'))->run();
-T::eq($applied, ['037_retire_legacy_paypal_payments'], 'forward migration applies to an already-installed schema');
+T::eq($applied, ['037_retire_legacy_paypal_payments', '038_require_reimbursement_payout_evidence'], 'forward migrations apply to an already-installed schema');
 T::eq((int) $legacy->value("SELECT COUNT(*) FROM payments WHERE provider = 'paypal'"), 0, 'retired PayPal provider value is removed from payment rows');
 T::eq((int) $legacy->value("SELECT COUNT(*) FROM payments WHERE provider = 'legacy_paypal'"), 2, 'historical PayPal payment records are retained under a non-processable legacy provider');
 T::eq($legacy->value('SELECT status FROM payments WHERE id = 1'), 'failed', 'unresolved legacy PayPal payment is closed so it cannot block a new DPO attempt');
@@ -115,6 +117,10 @@ T::eq($legacy->value('SELECT transaction_reference FROM payments WHERE id = 2'),
 T::eq($legacy->value('SELECT status FROM payments WHERE id = 3'), 'pending', 'active DPO payment state is preserved');
 T::eq($legacy->value('SELECT provider FROM payment_events WHERE id = 1'), 'legacy_paypal', 'historical payment events are retained and labelled as legacy');
 T::eq((int) $legacy->value('SELECT payment_id FROM reimbursements WHERE id = 1'), 2, 'reimbursement payment links survive the table rebuild');
+T::eq($legacy->value('SELECT status FROM reimbursements WHERE id = 2'), 'approved', 'legacy completed reimbursements without evidence return to approved for verification');
+T::eq($legacy->value('SELECT payout_reference FROM reimbursements WHERE id = 2'), null, 'legacy completion is not assigned invented payout evidence');
+T::contains($legacy->value('SELECT payout_note FROM reimbursements WHERE id = 2'), 'Legacy completion had no recorded payout evidence', 'legacy records explain why manual verification is required');
+T::eq($legacy->all('PRAGMA foreign_key_check'), [], 'reimbursement payout migration preserves valid foreign keys');
 T::eq((int) $legacy->value('SELECT COUNT(*) FROM payment_reconciliation_locks'), 1, 'only actionable payment reconciliation locks remain');
 T::eq((int) $legacy->value('SELECT payment_id FROM payment_reconciliation_locks LIMIT 1'), 3, 'DPO reconciliation lock is preserved');
 T::eq($legacy->all('PRAGMA foreign_key_check'), [], 'all rebuilt payment foreign keys remain valid');
