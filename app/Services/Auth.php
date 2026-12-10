@@ -205,35 +205,91 @@ final class Auth
 
     public function register(array $data): int
     {
+        return $this->createPendingRegistration($data, 'student');
+    }
+
+    public function registerAdmin(array $data): int
+    {
+        return $this->createPendingRegistration($data, 'admin');
+    }
+
+    private function createPendingRegistration(array $data, string $role): int
+    {
         $now = Clock::nowUtc();
-        $id = $this->db->transaction(function (Database $db) use ($data, $now): int {
-            $id = $db->insert('users', [
-                'public_id' => Str::publicId(),
-                'name' => $data['name'],
-                'email' => strtolower($data['email']),
-                'password_hash' => password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]),
+        $email = strtolower(trim((string) $data['email']));
+        $id = $this->db->transaction(function (Database $db) use ($data, $role, $now, $email): int {
+            if ($db->value('SELECT 1 FROM users WHERE email = ?', [$email])
+                || $db->value('SELECT 1 FROM pending_registrations WHERE email = ?', [$email])) {
+                throw new \\RuntimeException('An account or pending registration already uses this email address.');
+            }
+            return $db->insert('pending_registrations', [
+                'name' => trim((string) $data['name']),
+                'email' => $email,
+                'password_hash' => password_hash((string) $data['password'], PASSWORD_BCRYPT, ['cost' => 12]),
                 'phone' => $data['phone'] ?? null,
-                'role' => 'student',
-                'status' => 'pending_verification',
+                'role' => $role,
+                'expires_at' => Clock::plusMinutes(1440),
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
-            $db->insert('user_profiles', ['user_id' => $id, 'created_at' => $now, 'updated_at' => $now]);
-            $db->insert('notification_preferences', ['user_id' => $id, 'updated_at' => $now]);
-            PolicyAcceptanceService::record($db, $id, 'email_registration');
-            return $id;
         });
-        $this->sendEmailVerification($id);
+        if (!$this->sendPendingRegistrationVerification($id)) {
+            Logger::warning('auth.verification_delivery_failed', 'Registration verification email could not be delivered', ['registration_id' => $id]);
+            throw new \\RuntimeException('We could not send the verification email. Please check the mail configuration and try again.');
+        }
         return $id;
     }
 
     public function resendEmailVerification(string $email): bool
     {
-        $user = $this->db->one('SELECT id, status FROM users WHERE email = ?', [strtolower(trim($email))]);
-        if (!$user || $user['status'] !== 'pending_verification') {
+        $email = strtolower(trim($email));
+        $pending = $this->db->one('SELECT id FROM pending_registrations WHERE email = ? AND expires_at > ?', [$email, Clock::nowUtc()]);
+        if ($pending) {
+            return $this->sendPendingRegistrationVerification((int) $pending['id']);
+        }
+        $legacy = $this->db->one('SELECT id, status FROM users WHERE email = ?', [$email]);
+        if (!$legacy || $legacy['status'] !== 'pending_verification') {
             return false;
         }
-        return $this->sendEmailVerification((int) $user['id']);
+        return $this->sendEmailVerification((int) $legacy['id']);
+    }
+
+    private function sendPendingRegistrationVerification(int $registrationId): bool
+    {
+        $token = Str::token(32);
+        $now = Clock::nowUtc();
+        $registration = $this->db->transaction(function (Database $db) use ($registrationId, $token, $now): ?array {
+            $row = $db->one('SELECT id, name, email FROM pending_registrations WHERE id = ? AND expires_at > ?', [$registrationId, $now]);
+            if (!$row) {
+                return null;
+            }
+            $db->run('UPDATE pending_registration_tokens SET used_at = ? WHERE pending_registration_id = ? AND used_at IS NULL', [$now, $registrationId]);
+            $db->insert('pending_registration_tokens', [
+                'pending_registration_id' => $registrationId,
+                'token_hash' => hash('sha256', $token),
+                'expires_at' => Clock::plusMinutes(1440),
+                'created_at' => $now,
+            ]);
+            return $row;
+        });
+        if (!$registration) {
+            return false;
+        }
+        $link = abs_url('/verify-email/' . $token);
+        $text = "Hello {$registration['name']},\\n\\nConfirm your email address within 24 hours to finish creating your SmartStudyPro account:\\n{$link}\\n\\nIf you did not request this, you can ignore this message.";
+        $html = \\App\\Core\\EmailTemplate::action(
+            'Finish creating your account',
+            'Confirm your email address to complete your SmartStudyPro registration.',
+            $registration['name'],
+            ['Your account will only be created after you confirm ownership of this email address.', 'This verification link expires in 24 hours and can only be used once.'],
+            'Verify my email',
+            $link
+        );
+        $sent = app('mailer')->send($registration['email'], 'Verify your SmartStudyPro email address', $text, $html);
+        if (!$sent) {
+            $this->db->run('UPDATE pending_registration_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL', [Clock::nowUtc(), hash('sha256', $token)]);
+        }
+        return $sent;
     }
 
     private function sendEmailVerification(int $userId): bool
@@ -258,17 +314,9 @@ final class Auth
             return false;
         }
         $link = abs_url('/verify-email/' . $token);
-        $subject = 'Confirm your SmartStudyPro email address';
-        $text = "Hello {$user['name']},\n\nYou are one step away from getting started with SmartStudyPro. Confirm your email address within 24 hours using this link:\n{$link}\n\nIf you did not create this account, you can ignore this message.";
-        $html = \App\Core\EmailTemplate::action(
-            'Let’s get your learning started',
-            'Confirm your email address to activate your SmartStudyPro account.',
-            $user['name'],
-            ['Thanks for joining SmartStudyPro. Confirm this email address to activate your account and access your learning dashboard.', 'This link is valid for 24 hours and can only be used once.'],
-            'Verify my email',
-            $link
-        );
-        return app('mailer')->send($user['email'], $subject, $text, $html);
+        $text = "Hello {$user['name']},\\n\\nConfirm your email address within 24 hours using this link:\\n{$link}\\n\\nIf you did not request this, ignore this message.";
+        $html = \\App\\Core\\EmailTemplate::action('Confirm your email address', 'Confirm your email address to activate your SmartStudyPro account.', $user['name'], ['This link is valid for 24 hours and can only be used once.'], 'Verify my email', $link);
+        return app('mailer')->send($user['email'], 'Confirm your SmartStudyPro email address', $text, $html);
     }
 
     public function verifyEmail(string $token): bool
@@ -278,18 +326,44 @@ final class Auth
         }
         return $this->db->transaction(function (Database $db) use ($token): bool {
             $now = Clock::nowUtc();
-            $row = $db->one(
+            $pending = $db->one(
+                'SELECT p.* FROM pending_registration_tokens t JOIN pending_registrations p ON p.id = t.pending_registration_id WHERE t.token_hash = ? AND t.used_at IS NULL AND t.expires_at > ? AND p.expires_at > ?',
+                [hash('sha256', $token), $now, $now]
+            );
+            if ($pending) {
+                if ($db->value('SELECT 1 FROM users WHERE email = ?', [$pending['email']])) {
+                    return false;
+                }
+                $id = $db->insert('users', [
+                    'public_id' => Str::publicId(),
+                    'name' => $pending['name'],
+                    'email' => $pending['email'],
+                    'password_hash' => $pending['password_hash'],
+                    'phone' => $pending['phone'],
+                    'role' => $pending['role'],
+                    'status' => 'active',
+                    'email_verified_at' => $now,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+                $db->insert('user_profiles', ['user_id' => $id, 'created_at' => $now, 'updated_at' => $now]);
+                $db->insert('notification_preferences', ['user_id' => $id, 'updated_at' => $now]);
+                if ($pending['role'] === 'student') {
+                    PolicyAcceptanceService::record($db, $id, 'email_registration');
+                }
+                $db->run('UPDATE pending_registration_tokens SET used_at = ? WHERE pending_registration_id = ? AND used_at IS NULL', [$now, $pending['id']]);
+                $db->run('DELETE FROM pending_registrations WHERE id = ?', [$pending['id']]);
+                return true;
+            }
+            $legacy = $db->one(
                 'SELECT t.user_id FROM email_verification_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ? AND t.verified_at IS NULL AND t.expires_at > ? AND u.status = ?',
                 [hash('sha256', $token), $now, 'pending_verification']
             );
-            if (!$row) {
+            if (!$legacy) {
                 return false;
             }
-            $userId = (int) $row['user_id'];
-            $updated = $db->execute(
-                'UPDATE users SET status = ?, email_verified_at = ?, updated_at = ? WHERE id = ? AND status = ?',
-                ['active', $now, $now, $userId, 'pending_verification']
-            );
+            $userId = (int) $legacy['user_id'];
+            $updated = $db->execute('UPDATE users SET status = ?, email_verified_at = ?, updated_at = ? WHERE id = ? AND status = ?', ['active', $now, $now, $userId, 'pending_verification']);
             if ($updated !== 1) {
                 return false;
             }
@@ -307,51 +381,37 @@ final class Auth
         if ($subject === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $name === '') {
             return ['ok' => false, 'reason' => 'invalid_identity'];
         }
+        if (!$authoritative) {
+            return ['ok' => false, 'reason' => 'email_unverified'];
+        }
         $now = Clock::nowUtc();
-        $result = $this->db->transaction(function (Database $db) use ($subject, $email, $name, $authoritative, $now, $allowRegistration): array {
+        $result = $this->db->transaction(function (Database $db) use ($subject, $email, $name, $now, $allowRegistration): array {
             $identity = $db->one('SELECT user_id FROM user_identities WHERE provider = ? AND provider_user_id = ?', ['google', $subject]);
             if ($identity) {
                 $user = $db->one('SELECT * FROM users WHERE id = ?', [(int) $identity['user_id']]);
-                if (!$user || in_array($user['status'], ['suspended', 'deactivated'], true)) {
-                    return ['ok' => false, 'reason' => 'inactive'];
-                }
-                if ($user['status'] === 'pending_verification') {
-                    return ['ok' => true, 'verified' => false, 'user' => $user];
-                }
-                if ($user['status'] !== 'active') {
+                if (!$user || $user['status'] !== 'active') {
                     return ['ok' => false, 'reason' => 'inactive'];
                 }
                 return ['ok' => true, 'verified' => true, 'user' => $user];
             }
             $user = $db->one('SELECT * FROM users WHERE email = ?', [$email]);
             if ($user) {
-                if (!$authoritative) {
-                    return ['ok' => false, 'reason' => 'email_conflict'];
-                }
-                if ($user['status'] === 'suspended' || $user['status'] === 'deactivated') {
+                if ($user['status'] !== 'active') {
                     return ['ok' => false, 'reason' => 'inactive'];
                 }
                 $db->insert('user_identities', [
                     'user_id' => $user['id'], 'provider' => 'google', 'provider_user_id' => $subject,
                     'provider_email' => $email, 'created_at' => $now,
                 ]);
-                if ($user['status'] === 'pending_verification') {
-                    $db->update('users', ['status' => 'active', 'email_verified_at' => $now, 'updated_at' => $now], 'id = ?', [$user['id']]);
-                    $db->run('UPDATE email_verification_tokens SET verified_at = ? WHERE user_id = ? AND verified_at IS NULL', [$now, $user['id']]);
-                    $user['status'] = 'active';
-                    $user['email_verified_at'] = $now;
-                }
                 return ['ok' => true, 'verified' => true, 'user' => $user];
             }
             if (!$allowRegistration) {
                 return ['ok' => false, 'reason' => 'policy_required'];
             }
-            $status = $authoritative ? 'active' : 'pending_verification';
             $id = $db->insert('users', [
                 'public_id' => Str::publicId(), 'name' => $name, 'email' => $email,
                 'password_hash' => password_hash(Str::token(48), PASSWORD_BCRYPT, ['cost' => 12]),
-                'role' => 'student', 'status' => $status,
-                'email_verified_at' => $authoritative ? $now : null,
+                'role' => 'student', 'status' => 'active', 'email_verified_at' => $now,
                 'created_at' => $now, 'updated_at' => $now,
             ]);
             $db->insert('user_profiles', ['user_id' => $id, 'created_at' => $now, 'updated_at' => $now]);
@@ -361,13 +421,9 @@ final class Auth
                 'provider_email' => $email, 'created_at' => $now,
             ]);
             PolicyAcceptanceService::record($db, $id, 'google_registration');
-            return ['ok' => true, 'verified' => $authoritative, 'user' => $db->one('SELECT * FROM users WHERE id = ?', [$id])];
+            return ['ok' => true, 'verified' => true, 'user' => $db->one('SELECT * FROM users WHERE id = ?', [$id])];
         });
         if (!$result['ok']) {
-            return $result;
-        }
-        if (!$result['verified']) {
-            $this->sendEmailVerification((int) $result['user']['id']);
             return $result;
         }
         if ((new MfaService($this->db, $this->session))->enabled((int) $result['user']['id'])) {
@@ -383,8 +439,12 @@ final class Auth
 
     public function emailTaken(string $email, ?int $exceptId = null): bool
     {
+        $email = strtolower(trim($email));
         $sql = 'SELECT 1 FROM users WHERE email = ?' . ($exceptId ? ' AND id != ?' : '');
-        return (bool) $this->db->value($sql, $exceptId ? [strtolower($email), $exceptId] : [strtolower($email)]);
+        if ($this->db->value($sql, $exceptId ? [$email, $exceptId] : [$email])) {
+            return true;
+        }
+        return (bool) $this->db->value('SELECT 1 FROM pending_registrations WHERE email = ? AND expires_at > ?', [$email, Clock::nowUtc()]);
     }
 
     public function requestPasswordReset(string $email): ?string
