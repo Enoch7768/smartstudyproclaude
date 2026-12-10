@@ -11,7 +11,7 @@
    - `MAIL_HOST`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION=tls`, and `MAIL_TIMEOUT=20` (use port 465 with `MAIL_ENCRYPTION=ssl` when required by your provider)
    - Use SMTP credentials for a mailbox on your domain; keep the password only in the server-side `.env`, never in Git. Production defaults to SMTP when `MAIL_DRIVER` is omitted; local/test environments default to the log driver.
    - `DEVELOPER_EMAILS=you@example.com`
-   - PayPal: set `PAYPAL_MODE=sandbox` for testing or `PAYPAL_MODE=live` for production, plus `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and `PAYPAL_WEBHOOK_ID`; configure the webhook URL shown below. The legacy value `PAYPAL_MODE=production` is also accepted as live mode.
+   - DPO Pay: set `PAYPAL_MODE=sandbox` for testing or `PAYPAL_MODE=live` for production, plus `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and `PAYPAL_WEBHOOK_ID`; configure the webhook URL shown below. The legacy value `PAYPAL_MODE=production` is also accepted as live mode.
    - DPO: set `DPO_COMPANY_TOKEN`, `DPO_SERVICE_TYPE`, and the currencies enabled for your merchant account; configure the pushPayments callback URL shown below.
    - payment provider credentials
    - Configure DPO Pay pushPayments callback URL as `https://your-domain/payments/webhook/dpo` in the merchant account
@@ -29,7 +29,7 @@
 9. Add a daily cron job for complete backup sets: `php /path/to/tools/backup.php --keep=14`. Each private backup directory contains a consistent SQLite snapshot, `storage/uploads`, `storage/published-pages`, generated `public/assets/published-pages` CSS when present, a manifest and SHA-256 checksums. Verify a set with `php tools/backup.php --verify=/absolute/path/to/backup-set`. Copy completed backup directories to encrypted off-site storage; local retention alone is not disaster recovery.
 10. Add a cron job every 15 minutes for learning and live-session reminders: `php /path/to/tools/send-reminders.php`. The script is CLI-only and records dispatch keys to prevent duplicate reminders.
 11. Add a cron job every minute for transactional email delivery: `php /path/to/tools/send-outbox.php 25`. It claims a bounded batch, sends outside business transactions, retries temporary failures with backoff and records terminal failures. Monitor the outbox through developer diagnostics; do not expose this CLI script over HTTP.
-12. Add a cron job every five minutes for stale PayPal/DPO payment reconciliation: `php /path/to/tools/reconcile-payments.php 25 5`. It checks up to 25 payments at least five minutes old, uses database-backed leases to prevent overlapping workers from verifying the same payment concurrently, and backs off pending/error results. Provider credentials and webhook configuration must be tested before enabling this job.
+12. Add a cron job every five minutes for stale DPO Pay payment reconciliation: `php /path/to/tools/reconcile-payments.php 25 5`. It checks up to 25 payments at least five minutes old, uses database-backed leases to prevent overlapping workers from verifying the same payment concurrently, and backs off pending/error results. Provider credentials and webhook configuration must be tested before enabling this job.
 
 ## Production checklist
 
@@ -39,15 +39,13 @@
 - [ ] `.env` is not reachable in a browser (`/.env` must return 404)
 - [ ] Privacy policy and terms reviewed by a qualified person and edited in Pages
 - [ ] Payment provider is in live mode, return URL and webhook URL set in the provider dashboard
-  - PayPal webhook: `https://your-domain/payments/webhook/paypal`, set `PAYPAL_WEBHOOK_ID`
-  - Subscribe the PayPal app to `CHECKOUT.ORDER.APPROVED`, `CHECKOUT.PAYMENT-APPROVAL.REVERSED`, `PAYMENT.CAPTURE.PENDING`, `PAYMENT.CAPTURE.COMPLETED`, and `PAYMENT.CAPTURE.DENIED` events.
-- [ ] A test purchase completed end to end with a small real amount, then reimbursed
+  - - [ ] A test purchase completed end to end with a small real amount, then reimbursed
 - [ ] Complete backup cron running; verify the manifest/checksums and copy backup sets to encrypted off-site storage
 - [ ] Restore rehearsal completed with `php tools/restore.php --source=/path/to/backup-set --target=/private/restore-stage` on a target outside the application directory; inspect SQLite integrity and uploaded files before any live cutover
 - [ ] Preserve `.env`, OAuth/payment/SMTP credentials and certificate-signing keys in a separate encrypted secrets backup; they are deliberately excluded from application backup sets
 - [ ] Reminder cron running every 15 minutes; verify a test session reminder and weekly learning reminder
 - [ ] Email outbox cron running every minute; verify a queued transactional email is sent and a failed attempt is retried
-- [ ] Payment reconciliation cron running every five minutes; verify stale pending PayPal/DPO sandbox payments and confirm diagnostics show no stuck worker leases
+- [ ] Payment reconciliation cron running every five minutes; verify stale pending DPO Pay sandbox payments and confirm diagnostics show no stuck worker leases
 - [ ] SMTP reset email delivered to a real mailbox and the reset link successfully changes the password
 - [ ] Contact email in Settings is monitored
 
