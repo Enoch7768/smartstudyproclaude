@@ -105,6 +105,9 @@ for ($version = 1; $version <= 36; $version++) {
         $pdo->prepare('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)')->execute([basename($files[0], '.sql'), '2025-01-01']);
     }
 }
+foreach (['039_pending_email_registrations', '040_move_legacy_unverified_users'] as $version) {
+    $pdo->prepare('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)')->execute([$version, '2025-01-01']);
+}
 
 $applied = (new Migrator($legacy, BASE_PATH . '/database/migrations'))->run();
 T::eq($applied, ['037_retire_legacy_paypal_payments', '038_require_reimbursement_payout_evidence'], 'forward migrations apply to an already-installed schema');
