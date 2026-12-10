@@ -223,7 +223,7 @@ final class Auth
                 throw new \RuntimeException('An account or pending registration already uses this email address.');
             }
             if ($role === 'admin' && ($db->value("SELECT 1 FROM users WHERE role = 'admin'") || $db->value("SELECT 1 FROM pending_registrations WHERE role = 'admin'"))) {
-                throw new \\RuntimeException('An administrator account or verification is already pending.');
+                throw new \RuntimeException('An administrator account or verification is already pending.');
             }
             return $db->insert('pending_registrations', [
                 'name' => trim((string) $data['name']),
