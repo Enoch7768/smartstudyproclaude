@@ -1,33 +1,34 @@
 <?php
 $recoveryCodes = session()->get('mfa_recovery_codes_once', []);
 session()->forget('mfa_recovery_codes_once');
+$passkeyCount = count($factors['passkeys']);
 ?>
-<div class="page-head"><h1>Account security</h1><p class="muted">Protect your SmartStudyPro account with an authenticator app. Passkeys and security keys are being added next.</p></div>
+<div class="page-head"><h1>Account security</h1><p class="muted">Add a second layer of protection to your SmartStudyPro account. MFA is available to students and administrators.</p></div>
 <?php component('form-errors'); ?>
 <?php if ($recoveryCodes): ?>
 <section class="card" aria-labelledby="recovery-title">
   <h2 id="recovery-title">Save your recovery codes</h2>
-  <p>Each code works once. Store them somewhere private. They will not be shown again.</p>
+  <p>Each code works once. Store these somewhere private. They will not be shown again.</p>
   <div class="grid cols-2"><?php foreach ($recoveryCodes as $code): ?><code><?= e($code) ?></code><?php endforeach; ?></div>
-  <p class="small muted">Copy or print these codes now. Keep them somewhere private and never share them.</p>
+  <p class="small muted">Copy or print these codes now. Keep them private and never share them.</p>
 </section>
 <?php endif; ?>
-<section class="card">
-  <h2>Authenticator app</h2>
+<section class="card" aria-labelledby="authenticator-title">
+  <h2 id="authenticator-title">Authenticator app</h2>
   <?php if ($factors['totp']): ?>
     <p class="badge badge-success">Enabled</p>
-    <p>Your account requires an authenticator code after your password when you sign in.</p>
+    <p>Your account requires a time-based code after your password when you sign in.</p>
     <form method="post" action="/account/security/totp/disable" class="stack">
       <?= csrf_field() ?>
       <?= form_field('current_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
       <?= form_field('code', 'Authenticator code or unused recovery code', ['required' => true, 'autocomplete' => 'one-time-code']) ?>
       <button class="btn btn-danger" type="submit">Disable authenticator</button>
     </form>
-    <p class="muted small"><?= (int) $factors['recovery_remaining'] ?> recovery codes remaining.</p>
+    <p class="small muted"><?= (int) $factors['recovery_remaining'] ?> recovery codes remaining.</p>
   <?php elseif ($setupSecret): ?>
-    <p>In your authenticator app, add an account manually with this setup key:</p>
+    <p>Add this account to your authenticator app using the setup key below.</p>
     <p><code class="selectable"><?= e($setupSecret) ?></code></p>
-    <p class="small muted">Account: <?= e(current_user()['email']) ?> · Type: time-based · Digits: 6 · Period: 30 seconds</p>
+    <p class="small muted">Account: <?= e(current_user()['email']) ?> · Time-based · 6 digits · 30 seconds</p>
     <p><a href="<?= e($setupUri) ?>">Open in an authenticator app</a></p>
     <form method="post" action="/account/security/totp/confirm" class="stack">
       <?= csrf_field() ?>
@@ -35,7 +36,7 @@ session()->forget('mfa_recovery_codes_once');
       <button class="btn btn-primary" type="submit">Verify and enable</button>
     </form>
   <?php else: ?>
-    <p>Use an authenticator app to generate a fresh sign-in code. This works even when your phone has no network connection.</p>
+    <p>Authenticator apps generate sign-in codes even when your phone has no network connection.</p>
     <form method="post" action="/account/security/totp/start" class="stack">
       <?= csrf_field() ?>
       <?= form_field('current_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
@@ -43,7 +44,34 @@ session()->forget('mfa_recovery_codes_once');
     </form>
   <?php endif; ?>
 </section>
-<section class="card">
-  <h2>Passkeys and security keys</h2>
-  <p>Passkeys can use your device's fingerprint, face unlock or PIN. External FIDO2 security keys are also supported by modern browsers. This enrollment option is the next MFA implementation step; it is not active yet.</p>
+<section class="card" aria-labelledby="passkeys-title">
+  <h2 id="passkeys-title">Passkeys and physical security keys</h2>
+  <p>Use fingerprint, face unlock or your device PIN, or register an external FIDO2 security key. Your biometric data stays on your device; SmartStudyPro receives a cryptographic proof.</p>
+  <?php if ($passkeyCount): ?>
+    <h3>Your registered passkeys</h3>
+    <div class="stack">
+      <?php foreach ($factors['passkeys'] as $passkey): ?>
+        <form class="card" method="post" action="/account/security/passkeys/<?= (int) $passkey['id'] ?>/remove">
+          <?= csrf_field() ?>
+          <div class="row between"><strong><?= e($passkey['name']) ?></strong><span class="small muted">Added <?= e(local_time($passkey['created_at'], 'j M Y')) ?></span></div>
+          <?php if ($factors['totp']): ?>
+            <?= form_field('code', 'Authenticator or recovery code', ['required' => true, 'autocomplete' => 'one-time-code']) ?>
+          <?php elseif ($passkeyCount === 1): ?>
+            <p class="small muted">Removing your final passkey will turn off MFA for this account.</p>
+            <label class="check"><input type="checkbox" name="confirm_disable_mfa" value="1" required> I understand this removes my final MFA method.</label>
+          <?php endif; ?>
+          <?= form_field('current_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
+          <button class="btn btn-danger btn-sm" type="submit">Remove passkey</button>
+        </form>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
+  <div class="stack" style="margin-top:1rem">
+    <?= csrf_field() ?>
+    <?= form_field('passkey_name', 'Name this passkey', ['value' => 'My device', 'maxlength' => 80, 'help' => 'For example: My phone or Laptop security key.', 'id' => 'passkey-name']) ?>
+    <?= form_field('passkey_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password', 'id' => 'passkey-password']) ?>
+    <button class="btn btn-primary" type="button" data-passkey-register>Add a passkey or security key</button>
+    <p class="small muted" role="status" aria-live="polite" data-mfa-status></p>
+  </div>
+  <p class="small muted"><?= (int) $factors['recovery_remaining'] ?> recovery codes available. Save a new set whenever you enroll your first MFA method.</p>
 </section>
