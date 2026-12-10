@@ -46,6 +46,7 @@ try {
         $ring = json_decode($decode($publicValue), true);
         $public = is_array($ring) ? base64_decode((string) ($ring[$decode($keyId)] ?? ''), true) : false;
         $complete = is_string($secret) && is_string($public)
+            && function_exists('sodium_crypto_sign_keypair')
             && strlen($secret) === SODIUM_CRYPTO_SIGN_SECRETKEYBYTES
             && strlen($public) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES
             && hash_equals(sodium_crypto_sign_publickey_from_secretkey($secret), $public);
@@ -56,7 +57,7 @@ try {
         exit(0);
     }
 
-    $keys = App\\Services\\CertificateKeyGenerator::generate();
+    $keys = App\Services\CertificateKeyGenerator::generate();
     $replacements = [
         'CERTIFICATE_SIGNING_KEY_ID' => $keys['key_id'],
         'CERTIFICATE_SIGNING_SECRET_KEY' => $keys['secret_key'],
