@@ -272,7 +272,7 @@ final class WebAuthnService
             return chr(0x02) . (strlen($bytes) < 128 ? chr(strlen($bytes)) : chr(0x81) . chr(strlen($bytes))) . $bytes;
         };
         $rsa = $this->der(0x30, $integer($cose[-1]) . $integer($cose[-2]));
-        $algorithm = $this->der(0x30, $this->oid('2a864886f70d010101') . "\\x05\x00");
+        $algorithm = $this->der(0x30, $this->oid('2a864886f70d010101') . "\x05\x00");
         $spki = $this->der(0x30, $algorithm . $this->der(0x03, "\x00" . $rsa));
         return "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($spki), 64, "\n") . "-----END PUBLIC KEY-----\n";
     }
