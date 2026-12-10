@@ -15,6 +15,7 @@ $links = [
     ['/dashboard/ai', 'AI companion', 'message', false],
     ['/dashboard/notifications', 'Notifications', 'bell', false],
     ['/dashboard/account', 'Account', 'user', false],
+    ['/account/security', 'Account security', 'shield', false],
 ];
 ?>
 <!doctype html>
