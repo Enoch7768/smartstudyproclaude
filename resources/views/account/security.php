@@ -66,10 +66,13 @@ $passkeyCount = count($factors['passkeys']);
       <?php endforeach; ?>
     </div>
   <?php endif; ?>
-  <div class="stack" style="margin-top:1rem">
+  <div class="stack" style="margin-top:1rem" data-passkey-totp="<?= $factors['totp'] ? '1' : '0' ?>" data-passkey-reauth="<?= (!$factors['totp'] && $passkeyCount > 0) ? '1' : '0' ?>">
     <?= csrf_field() ?>
     <?= form_field('passkey_name', 'Name this passkey', ['value' => 'My device', 'maxlength' => 80, 'help' => 'For example: My phone or Laptop security key.', 'id' => 'passkey-name']) ?>
     <?= form_field('passkey_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password', 'id' => 'passkey-password']) ?>
+    <?php if ($factors['totp']): ?>
+      <?= form_field('passkey_mfa_code', 'Authenticator or recovery code', ['required' => true, 'autocomplete' => 'one-time-code', 'id' => 'passkey-mfa-code']) ?>
+    <?php endif; ?>
     <button class="btn btn-primary" type="button" data-passkey-register>Add a passkey or security key</button>
     <p class="small muted" role="status" aria-live="polite" data-mfa-status></p>
   </div>
