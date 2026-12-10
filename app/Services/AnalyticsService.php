@@ -9,7 +9,7 @@ final class AnalyticsService
     public function overview(): array
     {
         $revenue = db()->all("SELECT currency, COALESCE(SUM(amount_minor),0) AS total FROM payments WHERE status IN ('successful','partially_refunded') AND provider != 'free' AND verified_at >= datetime('now','-30 days') GROUP BY currency");
-        $reimbursed = db()->all("SELECT currency, COALESCE(SUM(amount_minor),0) AS total FROM reimbursements WHERE status = 'completed' AND completed_at >= datetime('now','-30 days') GROUP BY currency");
+        $reimbursed = db()->all("SELECT currency, COALESCE(SUM(amount_minor),0) AS total FROM reimbursements WHERE status = 'paid' AND paid_at >= datetime('now','-30 days') GROUP BY currency");
         return [
             'users' => (int) db()->value("SELECT COUNT(*) FROM users WHERE role = 'student'"),
             'active_students' => (int) db()->value("SELECT COUNT(DISTINCT user_id) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id WHERE lp.updated_at >= datetime('now','-30 days')"),
