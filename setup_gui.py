@@ -159,7 +159,7 @@ class SetupApp:
                  bg=PANEL, fg=TEXT, font=("Outfit", 20, "bold")).pack(anchor="w")
         tk.Label(hero_inner,
                  text="We'll configure your environment, prepare the database, create your administrator, and launch your site.",
-                 bg=PANEL, fg=MUTED, font=("Segoe UI", 10),
+                 bg=PANEL, fg=MUTED, font=("Plus Jakarta Sans", 10),
                  wraplength=900, justify="left").pack(anchor="w", pady=(7, 0))
 
         content = tk.Frame(shell, bg=BG)
@@ -174,18 +174,18 @@ class SetupApp:
         form = tk.Frame(left, bg=PANEL)
         form.pack(fill="x", padx=22, pady=22)
         tk.Label(form, text="ADMINISTRATOR", bg=PANEL, fg=TEAL,
-                 font=("Segoe UI", 9, "bold")).pack(anchor="w")
+                 font=("Plus Jakarta Sans", 9, "bold")).pack(anchor="w")
         tk.Label(form, text="Create your admin account", bg=PANEL, fg=TEXT,
                  font=("Outfit", 15, "bold")).pack(anchor="w", pady=(5, 17))
 
         tk.Label(form, text="Full name", bg=PANEL, fg=MUTED,
-                 font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(0, 6))
+                 font=("Plus Jakarta Sans", 9, "bold")).pack(anchor="w", pady=(0, 6))
         self.name_var = tk.StringVar()
         self.name_entry = ttk.Entry(form, textvariable=self.name_var)
         self.name_entry.pack(fill="x", pady=(0, 14))
 
         tk.Label(form, text="Email address", bg=PANEL, fg=MUTED,
-                 font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(0, 6))
+                 font=("Plus Jakarta Sans", 9, "bold")).pack(anchor="w", pady=(0, 6))
         self.email_var = tk.StringVar()
         self.email_entry = ttk.Entry(form, textvariable=self.email_var)
         self.email_entry.pack(fill="x", pady=(0, 15))
@@ -198,7 +198,7 @@ class SetupApp:
                                    command=self.start_setup, bg="#e66a00", fg="#ffffff",
                                    activebackground="#cc5e00", activeforeground="#ffffff",
                                    relief="flat", bd=0, cursor="hand2",
-                                   font=("Segoe UI", 11, "bold"), pady=12)
+                                   font=("Plus Jakarta Sans", 11, "bold"), pady=12)
         self.start_btn.pack(fill="x")
         tk.Label(form, text="Your existing .env is preserved. Existing databases\nare protected from accidental re-installation.",
                  bg=PANEL, fg=MUTED, font=("Plus Jakarta Sans", 9),
@@ -207,10 +207,10 @@ class SetupApp:
         status = tk.Frame(right, bg=PANEL)
         status.pack(fill="x", padx=22, pady=(22, 13))
         tk.Label(status, text="INSTALLATION PROGRESS", bg=PANEL, fg=TEAL,
-                 font=("Segoe UI", 9, "bold")).pack(anchor="w")
+                 font=("Plus Jakarta Sans", 9, "bold")).pack(anchor="w")
         self.status_var = tk.StringVar(value="Waiting to start")
         tk.Label(status, textvariable=self.status_var, bg=PANEL, fg=TEXT,
-                 font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(5, 10))
+                 font=("Plus Jakarta Sans", 14, "bold")).pack(anchor="w", pady=(5, 10))
         self.progress = ttk.Progressbar(status, mode="determinate", maximum=6)
         self.progress.pack(fill="x")
 
@@ -236,7 +236,7 @@ class SetupApp:
         self.stop_btn.pack(side="left", padx=(9, 0))
         self.footer_var = tk.StringVar(value="PHP runtime: checking...")
         tk.Label(shell, textvariable=self.footer_var, bg=BG, fg=MUTED,
-                 font=("Segoe UI", 9)).pack(anchor="w", pady=(13, 0))
+                 font=("Plus Jakarta Sans", 9)).pack(anchor="w", pady=(13, 0))
         if self.php:
             self.footer_var.set(f"PHP executable: {self.php}")
             self._log("PHP executable detected.", "good")
