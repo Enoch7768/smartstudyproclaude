@@ -161,7 +161,7 @@ class SetupApp:
         tk.Label(hero_inner, text="Let's get your platform ready.",
                  bg=PANEL, fg=TEXT, font=("Outfit", 20, "bold")).pack(anchor="w")
         tk.Label(hero_inner,
-                 text="We'll configure your environment, prepare the database, send your administrator verification email, and launch your site.",
+                 text="We'll configure your environment, prepare the database, register your administrator for email verification, and launch your site.",
                  bg=PANEL, fg=MUTED, font=("Plus Jakarta Sans", 10),
                  wraplength=900, justify="left").pack(anchor="w", pady=(7, 0))
 
