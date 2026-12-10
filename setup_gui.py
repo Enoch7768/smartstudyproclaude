@@ -16,7 +16,7 @@ ENV_FILE = ROOT / ".env"
 ENV_EXAMPLE = ROOT / ".env.example"
 SITE_URL = "http://localhost:3000"
 
-BG = "#0b1220"
+BG = "#f5f7fb"
 PANEL = "#111c2e"
 PANEL_LIGHT = "#17263b"
 TEXT = "#edf4ff"
