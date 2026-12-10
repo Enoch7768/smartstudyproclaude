@@ -60,10 +60,6 @@ final class PaymentService
             if (!$fresh || !in_array($fresh['status'], ['awaiting_payment', 'pending'], true) || (int) $fresh['total_minor'] < 1) {
                 throw new RuntimeException('This order can no longer be paid.');
             }
-            $db->run(
-                "UPDATE payments SET status = 'failed', failure_reason = 'initialization_timeout', updated_at = ? WHERE order_id = ? AND status = 'initiated' AND created_at < ?",
-                [$now, $order['id'], Clock::plusMinutes(-10)]
-            );
             if ($db->value("SELECT 1 FROM payments WHERE order_id = ? AND status IN ('initiated', 'pending') LIMIT 1", [$order['id']])) {
                 throw new RuntimeException('A payment is already in progress. Wait for confirmation before trying again.');
             }
@@ -78,8 +74,16 @@ final class PaymentService
         try {
             $result = $gateway->initialize($payment + ['order_number' => $reserved['order']['order_number']]);
         } catch (Throwable $e) {
-            db()->update('payments', ['status' => 'failed', 'failure_reason' => mb_substr($e->getMessage(), 0, 250), 'updated_at' => Clock::nowUtc()], 'id = ?', [$paymentId]);
-            Logger::error('payment.initiate', $e->getMessage(), ['provider' => $provider, 'payment' => $publicId], support_reference());
+            $ambiguousDpo = $provider === 'dpo';
+            db()->update('payments', [
+                'status' => $ambiguousDpo ? 'initiated' : 'failed',
+                'failure_reason' => $ambiguousDpo ? 'initialization_outcome_unknown' : mb_substr($e->getMessage(), 0, 250),
+                'updated_at' => Clock::nowUtc(),
+            ], 'id = ?', [$paymentId]);
+            Logger::error('payment.initiate', $e->getMessage(), ['provider' => $provider, 'payment' => $publicId, 'outcome' => $ambiguousDpo ? 'unknown' : 'failed'], support_reference());
+            if ($ambiguousDpo) {
+                throw new RuntimeException('DPO has not confirmed whether the payment session was created. Do not pay again yet; your order is being checked automatically.');
+            }
             throw new RuntimeException('We could not start the payment. Please try again or choose another method.');
         }
         db()->update('payments', ['status' => 'pending', 'provider_reference' => $result['provider_reference'], 'updated_at' => Clock::nowUtc()], 'id = ?', [$paymentId]);
@@ -112,7 +116,11 @@ final class PaymentService
         }
         $gateway = $this->gateway($payment['provider']);
         try {
-            $result = $gateway->verify((string) $payment['provider_reference']);
+            if ($payment['provider'] === 'dpo' && trim((string) ($payment['provider_reference'] ?? '')) === '' && method_exists($gateway, 'verifyCompanyReference')) {
+                $result = $gateway->verifyCompanyReference((string) $payment['public_id']);
+            } else {
+                $result = $gateway->verify((string) $payment['provider_reference']);
+            }
         } catch (Throwable $e) {
             Logger::error('payment.verify', $e->getMessage(), ['provider' => $payment['provider'], 'payment' => $payment['public_id']], support_reference());
             return ['status' => 'pending', 'error' => true];
@@ -271,7 +279,7 @@ final class PaymentService
             $payment = $db->one(
                 "SELECT p.* FROM payments p
                  LEFT JOIN payment_reconciliation_locks l ON l.payment_id = p.id
-                 WHERE p.status = 'pending' AND p.provider IN ({$marks}) AND p.created_at <= ?
+                 WHERE (p.status = 'pending' OR (p.status = 'initiated' AND p.provider = 'dpo')) AND p.provider IN ({$marks}) AND p.created_at <= ?
                    AND (l.payment_id IS NULL
                      OR (l.locked_until IS NULL AND l.next_attempt_at <= ?)
                      OR (l.locked_until IS NOT NULL AND l.locked_until <= ?))
