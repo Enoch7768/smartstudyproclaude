@@ -14,6 +14,7 @@ use App\Services\NotificationService;
 use App\Services\OrderService;
 use App\Services\PaymentService;
 use App\Services\ReimbursementService;
+use App\Services\ShipmentService;
 use App\Support\Clock;
 use App\Support\Money;
 use RuntimeException;
@@ -73,38 +74,18 @@ final class OrderController extends Controller
             return $this->fail($v->errors(), $r->post, $back);
         }
         $d = $v->data();
-        $order_ = ['pending' => 0, 'processing' => 1, 'dispatched' => 2, 'delivered' => 3, 'cancelled' => -1];
-        if ($d['status'] !== 'cancelled' && $order_[$d['status']] < $order_[$shipment['status']]) {
-            flash('error', 'A shipment cannot move backwards.');
+        try {
+            $result = (new ShipmentService())->transition(db(), (int) $shipment['id'], (string) $d['status'], $d['tracking_number'] ?? null, $d['carrier'] ?? null);
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
             return $this->redirect($back);
         }
-        if ($d['status'] === 'dispatched' && empty($d['tracking_number']) && empty($shipment['tracking_number'])) {
-            flash('error', 'Add a tracking number or reference before marking as dispatched.');
-            return $this->redirect($back);
+        if ($result['changed']) {
+            AuditService::admin('shipment.' . $d['status'], 'order', (int) $order['id'], ['status' => $result['before']['status']], $d);
+            flash('success', 'Shipment updated.');
+        } else {
+            flash('success', 'Shipment details updated.');
         }
-        db()->transaction(function (Database $db) use ($shipment, $order, $d) {
-            $now = Clock::nowUtc();
-            $row = ['status' => $d['status'], 'tracking_number' => $d['tracking_number'] ?: $shipment['tracking_number'], 'carrier' => $d['carrier'] ?: $shipment['carrier'], 'updated_at' => $now];
-            if ($d['status'] === 'dispatched' && !$shipment['shipped_at']) {
-                $row['shipped_at'] = $now;
-            }
-            if ($d['status'] === 'delivered') {
-                $row['delivered_at'] = $now;
-            }
-            $db->update('shipments', $row, 'id = ?', [$shipment['id']]);
-            $db->run("UPDATE order_items SET fulfillment_status = ? WHERE id IN (SELECT order_item_id FROM shipment_items WHERE shipment_id = ?)", [$d['status'], $shipment['id']]);
-            if ($d['status'] === 'delivered') {
-                $pending = $db->value("SELECT COUNT(*) FROM order_items WHERE order_id = ? AND fulfillment_status IN ('pending','processing','dispatched')", [$order['id']]);
-                if ((int) $pending === 0) {
-                    $db->update('orders', ['status' => 'fulfilled', 'updated_at' => $now], 'id = ?', [$order['id']]);
-                }
-            }
-            if (in_array($d['status'], ['dispatched', 'delivered'], true)) {
-                (new NotificationService())->notify((int) $order['user_id'], 'order', $d['status'] === 'dispatched' ? 'Your order is on its way' : 'Your order was delivered', 'Order ' . $order['order_number'] . ' is now ' . $d['status'] . '.', '/dashboard/orders/' . $order['public_id'], true, 'shipment:' . $shipment['id'] . ':' . $d['status']);
-            }
-        });
-        AuditService::admin('shipment.' . $d['status'], 'order', (int) $order['id'], ['status' => $shipment['status']], $d);
-        flash('success', 'Shipment updated.');
         return $this->redirect($back);
     }
 
