@@ -64,4 +64,4 @@ For an existing deployment, upload the release files and run `php tools/provisio
 - Keep at least one off-site copy of important backups. A backup stored only on the same hosting account does not protect against account or disk loss.
 - When the first user enrolls an authenticator app, SmartStudyPro creates `STORAGE_PATH/mfa.key` with owner-only permissions. Include this file in a separate encrypted secrets backup with `.env` and certificate-signing keys. It is excluded from routine application backups; losing it makes existing TOTP secrets unreadable. See `docs/MFA.md`.
 
-The browser-based `/install` installer has been removed. Setup and provisioning are performed from the command line so installation cannot be triggered by a public HTTP request.
+The browser-based `/install` installer has been removed. First-run setup is performed by the local desktop wizard or CLI tools; installation cannot be triggered by a public HTTP request.
