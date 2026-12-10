@@ -103,8 +103,7 @@ The application should not be split into microservices in the initial release.
              ┌──────────────────┼──────────────────┐
              ▼                  ▼                  ▼
        PRIVATE STORAGE     EXTERNAL SERVICES    LOGGING
-                           │                    │
-                           ├─ PayPal            ├─ App logs
+                           │                                               ├─ DPO Pay           ├─ App logs
                            ├─ DPO               ├─ Audit logs
                            ├─ Groq              └─ Diagnostics
                            ├─ Zoom
@@ -126,7 +125,7 @@ The diagram represents logical responsibilities, not a requirement to deploy sep
 | Routing | Native PHP router |
 | Sessions | PHP sessions or protected database-backed sessions |
 | AI | Groq API |
-| Payments | PayPal and DPO |
+| Payments | DPO Pay |
 | Live meetings | Zoom and Google Meet |
 | Browser testing | Playwright |
 | Development server | PHP built-in server |
@@ -184,7 +183,7 @@ smartstudypro/
 │   ├── Integrations/
 │   │   ├── Payments/
 │   │   │   ├── PaymentGatewayInterface.php
-│   │   │   ├── PayPalGateway.php
+│   │   │   ├── DpoGateway.php
 │   │   │   └── DpoGateway.php
 │   │   ├── AI/
 │   │   │   └── GroqClient.php
@@ -694,7 +693,7 @@ Order Creation
 Payment Initialization
    │
    ▼
-PayPal / DPO
+DPO Pay / DPO
    │
    ▼
 Provider Confirmation
@@ -936,7 +935,7 @@ The AI integration must:
 - Track usage.
 - Avoid exposing sensitive conversation context unnecessarily.
 
-## 15.2 PayPal and DPO
+## 15.2 DPO Pay
 
 Payment integrations must:
 
