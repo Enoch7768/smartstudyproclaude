@@ -121,13 +121,51 @@ final class MfaController extends Controller
             : safe_next(is_string($intended) ? $intended : '/dashboard'));
     }
 
-    public function passkeyRegistrationOptions(Request $r): Response
+    public function passkeyReauthOptions(Request $r): Response
     {
         $user = $this->user();
         $hash = (string) db()->value('SELECT password_hash FROM users WHERE id = ?', [$user['id']]);
         if (!password_verify((string) ($r->json()['current_password'] ?? ''), $hash)) {
             return $this->json(['ok' => false, 'message' => 'Your current password is required.'], 422);
         }
+        try {
+            return $this->json(['ok' => true, 'options' => (new WebAuthnService(db(), session()))->assertionOptions((int) $user['id'], 'reauth')]);
+        } catch (\Throwable $e) {
+            return $this->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function verifyPasskeyReauth(Request $r): Response
+    {
+        $user = $this->user();
+        try {
+            if (!(new WebAuthnService(db(), session()))->finishAssertion((int) $user['id'], $r->json()['credential'] ?? [], 'reauth')) {
+                return $this->json(['ok' => false, 'message' => 'The existing passkey could not be verified.'], 422);
+            }
+            session()->put('passkey_reauth_at', time());
+            return $this->json(['ok' => true]);
+        } catch (\Throwable $e) {
+            return $this->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function passkeyRegistrationOptions(Request $r): Response
+    {
+        $user = $this->user();
+        $hash = (string) db()->value('SELECT password_hash FROM users WHERE id = ?', [$user['id']]);
+        $payload = $r->json();
+        if (!password_verify((string) ($payload['current_password'] ?? ''), $hash)) {
+            return $this->json(['ok' => false, 'message' => 'Your current password is required.'], 422);
+        }
+        $factors = $this->service()->factors((int) $user['id']);
+        if ($factors['totp'] && !$this->service()->verify((int) $user['id'], (string) ($payload['mfa_code'] ?? ''))) {
+            return $this->json(['ok' => false, 'message' => 'Verify your authenticator or recovery code before adding another passkey.'], 422);
+        }
+        if (!$factors['totp'] && count($factors['passkeys']) > 0
+            && (int) session()->get('passkey_reauth_at', 0) < time() - 300) {
+            return $this->json(['ok' => false, 'message' => 'Verify an existing passkey before adding another one.'], 403);
+        }
+        session()->forget('passkey_reauth_at');
         try {
             return $this->json(['ok' => true, 'options' => (new WebAuthnService(db(), session()))->registrationOptions((int) $user['id'])]);
         } catch (\Throwable $e) {
@@ -141,6 +179,7 @@ final class MfaController extends Controller
         $payload = $r->json();
         try {
             (new WebAuthnService(db(), session()))->finishRegistration((int) $user['id'], $payload['credential'] ?? [], (string) ($payload['name'] ?? 'Passkey'));
+            session()->forget('passkey_reauth_at');
             $codes = [];
             if ($this->service()->factors((int) $user['id'])['recovery_remaining'] === 0) {
                 $codes = $this->service()->generateRecoveryCodes((int) $user['id']);
