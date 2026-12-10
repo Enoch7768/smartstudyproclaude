@@ -40,7 +40,7 @@ final class WebAuthnService
                 'name' => (string) $user['email'],
                 'displayName' => (string) $user['name'],
             ],
-            'pubKeyCredParams' => [['type' => 'public-key', 'alg' => -7]],
+            'pubKeyCredParams' => [['type' => 'public-key', 'alg' => -7], ['type' => 'public-key', 'alg' => -257]],
             'timeout' => 60000,
             'attestation' => 'none',
             'authenticatorSelection' => [
@@ -86,10 +86,14 @@ final class WebAuthnService
         $keyOffset = 55 + $credentialLength;
         $keyStart = $keyOffset;
         $cose = $this->cbor($authData, $keyOffset);
-        if (!is_array($cose) || ($cose[1] ?? null) !== 2 || ($cose[3] ?? null) !== -7 || ($cose[-1] ?? null) !== 1
-            || !is_string($cose[-2] ?? null) || !is_string($cose[-3] ?? null)
-            || strlen($cose[-2]) !== 32 || strlen($cose[-3]) !== 32) {
-            throw new RuntimeException('This passkey uses an unsupported public-key algorithm. Use an ES256-compatible passkey or security key.');
+        $ecKey = is_array($cose) && ($cose[1] ?? null) === 2 && ($cose[3] ?? null) === -7 && ($cose[-1] ?? null) === 1
+            && is_string($cose[-2] ?? null) && is_string($cose[-3] ?? null)
+            && strlen($cose[-2]) === 32 && strlen($cose[-3]) === 32;
+        $rsaKey = is_array($cose) && ($cose[1] ?? null) === 3 && ($cose[3] ?? null) === -257
+            && is_string($cose[-1] ?? null) && strlen($cose[-1]) >= 256 && strlen($cose[-1]) <= 1024
+            && is_string($cose[-2] ?? null) && strlen($cose[-2]) >= 1 && strlen($cose[-2]) <= 8;
+        if (!$ecKey && !$rsaKey) {
+            throw new RuntimeException('This passkey uses an unsupported public-key algorithm. Use an ES256 or RS256-compatible passkey or security key.');
         }
         $now = Clock::nowUtc();
         $transports = $response['transports'] ?? [];
@@ -163,7 +167,7 @@ final class WebAuthnService
         }
         $coseOffset = 0;
         $cose = $this->cbor($this->decode((string) $row['public_key_cose']), $coseOffset);
-        $pem = $this->ecPublicKeyPem($cose);
+        $pem = $this->publicKeyPem($cose);
         $signed = $authData . hash('sha256', $clientDataRaw, true);
         if (openssl_verify($signed, $signature, $pem, OPENSSL_ALGO_SHA256) !== 1) {
             return false;
@@ -239,6 +243,38 @@ final class WebAuthnService
         if (($flags & 0x01) === 0 || ($flags & 0x04) === 0 || ($registration && ($flags & 0x40) === 0)) {
             throw new RuntimeException('The authenticator did not confirm user presence and verification.');
         }
+    }
+
+    private function publicKeyPem(array $cose): string
+    {
+        if (($cose[3] ?? null) === -7) {
+            return $this->ecPublicKeyPem($cose);
+        }
+        if (($cose[3] ?? null) === -257) {
+            return $this->rsaPublicKeyPem($cose);
+        }
+        throw new RuntimeException('Unsupported passkey signature algorithm.');
+    }
+
+    private function rsaPublicKeyPem(array $cose): string
+    {
+        if (($cose[1] ?? null) !== 3 || ($cose[3] ?? null) !== -257
+            || !is_string($cose[-1] ?? null) || !is_string($cose[-2] ?? null)) {
+            throw new RuntimeException('Unsupported RSA passkey public key.');
+        }
+        $integer = static function (string $bytes): string {
+            $bytes = ltrim($bytes, "\\x00");
+            if ($bytes === '') {
+                $bytes = "\\x00";
+            } elseif ((ord($bytes[0]) & 0x80) !== 0) {
+                $bytes = "\\x00" . $bytes;
+            }
+            return chr(0x02) . (strlen($bytes) < 128 ? chr(strlen($bytes)) : chr(0x81) . chr(strlen($bytes))) . $bytes;
+        };
+        $rsa = $this->der(0x30, $integer($cose[-1]) . $integer($cose[-2]));
+        $algorithm = $this->der(0x30, $this->oid('2a864886f70d010101') . "\\x05\\x00");
+        $spki = $this->der(0x30, $algorithm . $this->der(0x03, "\\x00" . $rsa));
+        return "-----BEGIN PUBLIC KEY-----\\n" . chunk_split(base64_encode($spki), 64, "\\n") . "-----END PUBLIC KEY-----\\n";
     }
 
     private function ecPublicKeyPem(array $cose): string
