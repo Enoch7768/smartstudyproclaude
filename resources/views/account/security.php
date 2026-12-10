@@ -9,7 +9,7 @@ session()->forget('mfa_recovery_codes_once');
   <h2 id="recovery-title">Save your recovery codes</h2>
   <p>Each code works once. Store them somewhere private. They will not be shown again.</p>
   <div class="grid cols-2"><?php foreach ($recoveryCodes as $code): ?><code><?= e($code) ?></code><?php endforeach; ?></div>
-  <button class="btn" type="button" onclick="navigator.clipboard.writeText(<?= e(json_encode(implode("\n", $recoveryCodes))) ?>)">Copy recovery codes</button>
+  <p class="small muted">Copy or print these codes now. Keep them somewhere private and never share them.</p>
 </section>
 <?php endif; ?>
 <section class="card">
