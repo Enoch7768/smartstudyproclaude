@@ -204,7 +204,7 @@ class SetupApp:
         tk.Label(form, text="Confirm password", bg=PANEL, fg=MUTED,
                  font=("Plus Jakarta Sans", 9, "bold")).pack(anchor="w", pady=(0, 6))
         self.password_confirm_var = tk.StringVar()
-        self.password_confirm_entry = ttk.Entry(form, textvariable=self.password_confirm_var, show="•")
+        self.password_confirm_entry = ttk.Entry(form, textvariable=self.password_confirm_var, show="*")
         self.password_confirm_entry.pack(fill="x", pady=(0, 15))
 
         self.demo_var = tk.BooleanVar(value=False)
