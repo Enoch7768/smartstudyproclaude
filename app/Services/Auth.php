@@ -109,6 +109,7 @@ final class Auth
         if ((new MfaService($this->db, $this->session))->enabled((int) $row['id'])) {
             $this->session->put('mfa_pending_user', (int) $row['id']);
             $this->session->put('mfa_pending_at', time());
+            $this->session->put('mfa_pending_provider', 'password');
             return ['ok' => false, 'reason' => 'mfa_required'];
         }
         $this->login($row);
@@ -150,6 +151,7 @@ final class Auth
     {
         $this->session->forget('mfa_pending_user');
         $this->session->forget('mfa_pending_at');
+        $this->session->forget('mfa_pending_provider');
     }
 
     public function login(array $user): void
@@ -371,6 +373,7 @@ final class Auth
         if ((new MfaService($this->db, $this->session))->enabled((int) $result['user']['id'])) {
             $this->session->put('mfa_pending_user', (int) $result['user']['id']);
             $this->session->put('mfa_pending_at', time());
+            $this->session->put('mfa_pending_provider', 'google');
             $result['mfa_required'] = true;
             return $result;
         }
