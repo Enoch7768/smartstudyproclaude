@@ -71,6 +71,52 @@ $b->post("/dashboard/sessions/{$sid}/register");
 T::eq((int) db()->value("SELECT COUNT(*) FROM live_session_attendees WHERE user_id = ? AND status = 'registered'", [$s2]), 1, 'cancelling frees a place');
 $admin->post("/admin/sessions/{$sid}/attendance", ['user_id' => $s2, 'status' => 'attended']);
 T::eq(db()->value('SELECT status FROM live_session_attendees WHERE user_id = ?', [$s2]), 'attended', 'admin marks attendance');
+$capacityBlocked = false;
+try {
+    (new LiveSessionService())->save($sid, ['course_id' => $live, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '0'], false);
+} catch (RuntimeException $e) {
+    $capacityBlocked = str_contains($e->getMessage(), 'between one and 100,000');
+}
+T::ok($capacityBlocked, 'session capacity cannot be set to zero');
+$invalidPlatformBlocked = false;
+try {
+    (new LiveSessionService())->save($sid, ['course_id' => $live, 'title' => 'Bad format', 'platform' => 'javascript', 'meeting_url' => 'https://example.com/meeting', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '1'], false);
+} catch (RuntimeException $e) {
+    $invalidPlatformBlocked = str_contains($e->getMessage(), 'supported session format');
+}
+T::ok($invalidPlatformBlocked, 'unsupported session formats are rejected by the service');
+$invalidCapacityBlocked = false;
+try {
+    (new LiveSessionService())->save($sid, ['course_id' => $live, 'title' => 'Huge capacity', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '100001'], false);
+} catch (RuntimeException $e) {
+    $invalidCapacityBlocked = str_contains($e->getMessage(), 'between one and 100,000');
+}
+T::ok($invalidCapacityBlocked, 'unbounded session capacity values are rejected by the service');
+$appOnlyCourse = make_course('App only course', 'app', 30000, 'UGX', 'published', 0);
+$appCourseBlocked = false;
+try {
+    (new LiveSessionService())->save(null, ['course_id' => $appOnlyCourse, 'title' => 'Invalid live session', 'platform' => 'physical', 'venue_name' => 'Hall', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '1'], false);
+} catch (RuntimeException $e) {
+    $appCourseBlocked = str_contains($e->getMessage(), 'supports live or in-person');
+}
+T::ok($appCourseBlocked, 'app-only courses cannot receive live sessions through direct service calls');
+(new LiveSessionService())->save($sid, ['course_id' => $live, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '2'], false);
+$a->post("/dashboard/sessions/{$sid}/register");
+$overCapacityBlocked = false;
+try {
+    (new LiveSessionService())->save($sid, ['course_id' => $live, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '1'], false);
+} catch (RuntimeException $e) {
+    $overCapacityBlocked = str_contains($e->getMessage(), 'already registered');
+}
+T::ok($overCapacityBlocked, 'capacity cannot be reduced below existing registered or attended students');
+$otherCourse = make_course('Another live course', 'live_online', 30000, 'UGX', 'published', 0);
+$moveBlocked = false;
+try {
+    (new LiveSessionService())->save($sid, ['course_id' => $otherCourse, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '2'], false);
+} catch (RuntimeException $e) {
+    $moveBlocked = str_contains($e->getMessage(), 'cannot be moved');
+}
+T::ok($moveBlocked, 'a session with existing attendees cannot be moved to another course');
 $admin->post("/admin/sessions/{$sid}/attendance", ['user_id' => $s3, 'status' => 'attended']);
 T::eq((int) db()->value('SELECT COUNT(*) FROM live_session_attendees WHERE user_id = ?', [$s3]), 0, 'attendance cannot be recorded for a non-enrolled student');
 $admin->post("/admin/sessions/{$sid}/cancel");

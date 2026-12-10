@@ -30,11 +30,38 @@ final class LiveSessionService
 
     public function save(?int $id, array $data, bool $autoCreate): int
     {
-        $platform = $data['platform'];
-        $start = Clock::localToUtc((string) $data['starts_local']);
+        $platform = (string) ($data['platform'] ?? '');
+        if (!isset(self::PLATFORMS[$platform])) {
+            throw new RuntimeException('Choose a supported session format.');
+        }
+        $courseId = (int) ($data['course_id'] ?? 0);
+        $course = $courseId > 0 ? db()->one("SELECT id, delivery_type, status FROM courses WHERE id = ?", [$courseId]) : null;
+        if (!$course || $course['delivery_type'] === 'app' || $course['status'] === 'archived') {
+            throw new RuntimeException('Choose an available course that supports live or in-person sessions.');
+        }
+        $start = Clock::localToUtc((string) ($data['starts_local'] ?? ''));
+        $end = Clock::localToUtc((string) ($data['ends_local'] ?? ''));
         $end = Clock::localToUtc((string) $data['ends_local']);
         if (!$start || !$end || $end <= $start) {
             throw new RuntimeException('The end time must be after the start time.');
+        }
+        $rawCapacity = $data['capacity'] ?? null;
+        $capacity = $rawCapacity !== null && $rawCapacity !== '' ? (int) $rawCapacity : null;
+        if ($capacity !== null && ($capacity < 1 || $capacity > 100000)) {
+            throw new RuntimeException('Session capacity must be between one and 100,000, or left blank for unlimited places.');
+        }
+        if ($id) {
+            $current = db()->one('SELECT course_id FROM live_sessions WHERE id = ?', [$id]);
+            if (!$current) {
+                throw new RuntimeException('This session no longer exists. Refresh the page and try again.');
+            }
+            $attending = (int) db()->value("SELECT COUNT(*) FROM live_session_attendees WHERE live_session_id = ? AND status IN ('registered','attended')", [$id]);
+            if ($capacity !== null && $capacity < $attending) {
+                throw new RuntimeException('Capacity cannot be lower than the ' . $attending . ' students already registered or marked present.');
+            }
+            if ((int) $current['course_id'] !== (int) $data['course_id'] && $attending > 0) {
+                throw new RuntimeException('A session with registered students cannot be moved to another course.');
+            }
         }
         $url = trim((string) ($data['meeting_url'] ?? ''));
         $externalId = null;
@@ -76,16 +103,29 @@ final class LiveSessionService
         }
         $now = Clock::nowUtc();
         $row = [
-            'course_id' => (int) $data['course_id'], 'title' => $data['title'], 'description' => $data['description'] ?: null, 'platform' => $platform,
+            'course_id' => $courseId, 'title' => trim((string) ($data['title'] ?? '')), 'description' => trim((string) ($data['description'] ?? '')) ?: null, 'platform' => $platform,
             'meeting_url' => $url === '' ? null : $url, 'venue_name' => $data['venue_name'] ?: null, 'venue_address' => $data['venue_address'] ?: null,
-            'starts_at' => $start, 'ends_at' => $end, 'timezone' => (string) config('app.timezone'), 'capacity' => $data['capacity'] !== null && $data['capacity'] !== '' ? (int) $data['capacity'] : null,
+            'starts_at' => $start, 'ends_at' => $end, 'timezone' => (string) config('app.timezone'), 'capacity' => $capacity,
             'updated_at' => $now,
         ];
         if ($externalId) {
             $row['external_meeting_id'] = $externalId;
         }
         if ($id) {
-            db()->update('live_sessions', $row, 'id = ?', [$id]);
+            db()->transaction(function (Database $db) use ($id, $row): void {
+                $current = $db->one('SELECT course_id FROM live_sessions WHERE id = ?', [$id]);
+                if (!$current) {
+                    throw new RuntimeException('This session no longer exists. Refresh the page and try again.');
+                }
+                $attending = (int) $db->value("SELECT COUNT(*) FROM live_session_attendees WHERE live_session_id = ? AND status IN ('registered','attended')", [$id]);
+                if ($row['capacity'] !== null && (int) $row['capacity'] < $attending) {
+                    throw new RuntimeException('Capacity cannot be lower than the ' . $attending . ' students already registered or marked present.');
+                }
+                if ((int) $current['course_id'] !== (int) $row['course_id'] && $attending > 0) {
+                    throw new RuntimeException('A session with registered students cannot be moved to another course.');
+                }
+                $db->update('live_sessions', $row, 'id = ?', [$id]);
+            });
             $this->notifyEnrolled((int) $row['course_id'], 'Session updated', $row['title'] . ' now runs ' . local_time($start) . '.');
             return $id;
         }

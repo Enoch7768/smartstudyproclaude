@@ -115,6 +115,14 @@ final class PayPalGateway implements PaymentGatewayInterface
         ];
     }
 
+    private function captureErrorResult(int $httpStatus): array
+    {
+        if ($httpStatus === 0 || in_array($httpStatus, [408, 425, 429], true) || $httpStatus >= 500) {
+            return ['status' => 'pending'];
+        }
+        return ['status' => 'failed', 'reason' => 'PayPal capture was rejected (HTTP ' . $httpStatus . ').'];
+    }
+
     public function verify(string $reference): array
     {
         $order = $this->call('GET', '/v2/checkout/orders/' . rawurlencode($reference));
@@ -125,7 +133,7 @@ final class PayPalGateway implements PaymentGatewayInterface
         if (($data['status'] ?? '') === 'APPROVED') {
             $capture = $this->call('POST', '/v2/checkout/orders/' . rawurlencode($reference) . '/capture', null, ['PayPal-Request-Id' => 'capture-' . $reference]);
             if (!in_array($capture['status'], [200, 201], true) || !is_array($capture['json'])) {
-                return ['status' => 'failed', 'reason' => 'Capture failed (HTTP ' . $capture['status'] . ').'];
+                return $this->captureErrorResult((int) ($capture['status'] ?? 0));
             }
             $data = $capture['json'];
         }

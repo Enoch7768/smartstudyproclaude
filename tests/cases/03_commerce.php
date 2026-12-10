@@ -162,6 +162,16 @@ T::eq($dpo->processWebhook([], $missingDpoReference)['valid'], false, 'DPO callb
 T::eq($dpo->processWebhook([], '<API3G><Result>000</API3G>')['valid'], false, 'malformed DPO callback XML is rejected');
 T::eq($dpo->processWebhook([], str_repeat('x', 16385))['valid'], false, 'oversized DPO callback bodies are rejected');
 
+T::group('PayPal ambiguous capture responses remain recoverable');
+$paypalError = new ReflectionMethod(PayPalGateway::class, 'captureErrorResult');
+$paypalError->setAccessible(true);
+foreach ([0, 408, 425, 429, 500, 502, 503] as $status) {
+    T::eq($paypalError->invoke(new PayPalGateway(), $status)['status'], 'pending', 'transient PayPal capture response ' . $status . ' stays pending for reconciliation');
+}
+foreach ([400, 401, 403, 422] as $status) {
+    T::eq($paypalError->invoke(new PayPalGateway(), $status)['status'], 'failed', 'definitive PayPal capture rejection ' . $status . ' is not treated as a successful payment');
+}
+
 T::group('PayPal production mode and capture state normalization');
 $originalMode = (string) config('payments.paypal.mode', 'sandbox');
 $paypalGateway = new PayPalGateway();
