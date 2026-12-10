@@ -114,9 +114,13 @@ final class Request
             || str_starts_with($this->path, '/api/');
     }
 
-    public function body(): string
+    public function body(?int $maxBytes = null): string
     {
-        return $this->rawBody ??= (string) file_get_contents('php://input');
+        if ($this->rawBody !== null) {
+            return $this->rawBody;
+        }
+        $length = $maxBytes === null ? null : max(0, $maxBytes) + 1;
+        return $this->rawBody = (string) file_get_contents('php://input', false, null, 0, $length);
     }
 
     public function json(): array
