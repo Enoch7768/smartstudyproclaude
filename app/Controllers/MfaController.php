@@ -215,6 +215,11 @@ final class MfaController extends Controller
             flash('error', 'A valid authenticator or unused recovery code is required to remove a passkey.');
             return $this->redirect('/account/security');
         }
+        if (!$factors['totp'] && (int) session()->get('passkey_reauth_at', 0) < time() - 300) {
+            flash('error', 'Verify one of your existing passkeys before removing a passkey.');
+            return $this->redirect('/account/security');
+        }
+        session()->forget('passkey_reauth_at');
         if (!$factors['totp'] && count($factors['passkeys']) === 1 && $r->post('confirm_disable_mfa') !== '1') {
             flash('error', 'Confirm that you want to remove your final passkey and turn off MFA.');
             return $this->redirect('/account/security');
@@ -222,6 +227,10 @@ final class MfaController extends Controller
         if (!(new WebAuthnService(db(), session()))->remove((int) $user['id'], (int) $id)) {
             flash('error', 'That passkey could not be found.');
         } else {
+            if (!$this->service()->enabled((int) $user['id'])) {
+                auth()->revokeAllSessions((int) $user['id']);
+                auth()->login(db()->one('SELECT * FROM users WHERE id = ?', [$user['id']]));
+            }
             AuditService::activity('auth.mfa.passkey_removed', 'user', (int) $user['id']);
             flash('success', 'Passkey removed.');
         }
