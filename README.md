@@ -11,7 +11,7 @@ Students take courses (in the app, live online, in person or hybrid), sit assess
 | Students | Dashboard, learning player with progress and bookmarks, assessments graded on the server, certificates with public verification, live sessions, library (read online or download), orders, notifications, weekly goal and streak, AI companion |
 | Administrator | Courses, lessons, assessments, products and stock, orders and shipments, payments, reimbursements, sessions and attendance, students, page builder with drafts, publishing and revisions, media library, reports with CSV export, settings |
 | Developer | Diagnostics page (health checks, redacted logs, support references), restricted by email allow-list |
-| Payments | Demo gateway (development only), PayPal (REST v2) and DPO Pay, with server-side verification, idempotent processing and amount/currency checks |
+| Payments | Demo gateway (development only) and DPO Pay, with server-side verification, idempotent processing and amount/currency checks |
 | Authentication | Email verification and optional Google OpenID Connect sign-in (requires private OAuth credentials) |
 
 ## Requirements
@@ -56,7 +56,7 @@ On XAMPP, point a virtual host (or the document root) at the `public/` folder, o
 | `DB_PATH`, `STORAGE_PATH` | SQLite file and the private storage folder (uploads, logs, sessions, mail outbox) |
 | `ADMIN_EMAIL`, `DEVELOPER_EMAILS` | `DEVELOPER_EMAILS` is a comma list of accounts allowed to open `/admin/diagnostics` |
 | `MAIL_DRIVER` | `smtp` uses the native SMTP transport; `log` writes to `storage/mail` (local development/tests); `mail` uses PHP `mail()` |
-| `PAYPAL_*`, `DPO_*` | Provider credentials. A provider appears at checkout only if configured and it supports the order currency |
+| `DPO_*` | Provider credentials. A provider appears at checkout only if configured and it supports the order currency |
 | `GROQ_API_KEY`, `GROQ_MODEL` | Enables the AI companion. Check the model name against Groq's current list |
 | `AI_DAILY_TOKEN_LIMIT`, `AI_REQUESTS_PER_MINUTE` | Per-student limits (the daily limit can also be changed in Settings) |
 | `ZOOM_*`, `GOOGLE_*` | Optional: create meetings automatically. Pasting a link always works |
