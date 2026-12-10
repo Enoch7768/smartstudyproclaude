@@ -368,7 +368,7 @@ function ssp_install_request(): bool
                                     ], 'id = ?', [$userId]);
                                 } else {
                                     $userId = db()->insert('users', [
-                                        'public_id' => App\\Support\\Str::publicId(),
+                                        'public_id' => App\Support\Str::publicId(),
                                         'name' => $name,
                                         'email' => $email,
                                         'password_hash' => password_hash($password, PASSWORD_DEFAULT),
