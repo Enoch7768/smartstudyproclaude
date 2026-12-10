@@ -127,7 +127,7 @@ final class PaymentController extends Controller
                 $knownReference = trim((string) ($candidate['provider_reference'] ?? ''));
                 if ($knownReference === '' || hash_equals($knownReference, (string) $event['provider_reference'])) {
                     if ($knownReference === '') {
-                        db()->run('UPDATE payments SET provider_reference = ?, updated_at = ? WHERE id = ? AND provider = ? AND provider_reference IS NULL', [
+                        db()->run('UPDATE payments SET provider_reference = ?, updated_at = ? WHERE id = ? AND provider = ? AND COALESCE(provider_reference, '') = ''', [
                             (string) $event['provider_reference'], Clock::nowUtc(), $candidate['id'], 'dpo',
                         ]);
                     }
