@@ -85,7 +85,7 @@ final class OrderService
                             'course_id' => $line['item_id'], 'user_id' => $userId, 'order_item_id' => $orderItemId,
                             'status' => 'held', 'expires_at' => Clock::plusMinutes(60), 'created_at' => $now,
                         ]);
-                    } catch (\\PDOException $e) {
+                    } catch (\PDOException $e) {
                         throw new RuntimeException('This course has reached its enrollment limit or a seat is already reserved for your account.', 0, $e);
                     }
                 }
