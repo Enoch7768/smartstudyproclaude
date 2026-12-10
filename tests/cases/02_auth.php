@@ -198,6 +198,24 @@ try {
 T::ok($threw, 'database refuses a second administrator');
 
 
+T::group('Auth: administrator account waits for email verification');
+T::fresh();
+auth()->registerAdmin(['name' => 'Setup Administrator', 'email' => 'setup-admin@example.com', 'password' => 'secure-admin-password-123']);
+T::eq((int) db()->value("SELECT COUNT(*) FROM users WHERE role = 'admin'"), 0, 'setup does not create an administrator before email verification');
+$pendingAdmin = db()->one('SELECT * FROM pending_registrations WHERE email = ?', ['setup-admin@example.com']);
+T::eq($pendingAdmin['role'], 'admin', 'setup administrator is held as a pending registration');
+$adminMail = (glob(T::$tmp . '/storage/mail/*.txt') ?: []);
+T::eq(count($adminMail), 1, 'setup administrator receives a verification email');
+preg_match('#/verify-email/([a-f0-9]{64})#', (string) file_get_contents($adminMail[0]), $adminTokenMatch);
+$adminVerificationToken = $adminTokenMatch[1] ?? '';
+T::ok($adminVerificationToken !== '', 'setup administrator email contains a verification token');
+T::ok(auth()->verifyEmail($adminVerificationToken), 'administrator verification link completes registration');
+$verifiedAdmin = db()->one('SELECT * FROM users WHERE email = ?', ['setup-admin@example.com']);
+T::eq($verifiedAdmin['role'], 'admin', 'verified setup registration creates the administrator role');
+T::eq($verifiedAdmin['status'], 'active', 'verified administrator is active');
+T::ok(password_verify('secure-admin-password-123', $verifiedAdmin['password_hash']), 'administrator chosen password is preserved through verification');
+T::eq((int) db()->value('SELECT COUNT(*) FROM pending_registrations WHERE email = ?', ['setup-admin@example.com']), 0, 'pending administrator registration is removed after verification');
+
 T::group('Auth: Google identity linking');
 T::fresh();
 $googleClaims = [
