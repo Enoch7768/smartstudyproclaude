@@ -32,8 +32,8 @@ class SetupApp:
     def __init__(self, root: tk.Tk):
         self.root = root
         self.root.title("SmartStudyPro | Setup")
-        self.root.geometry("1040x760")
-        self.root.minsize(900, 680)
+        self.root.geometry("1040x820")
+        self.root.minsize(900, 740)
         self.root.configure(bg=BG)
         self.events: queue.Queue = queue.Queue()
         self.busy = False
@@ -50,7 +50,7 @@ class SetupApp:
         style.theme_use("clam")
         style.configure("TProgressbar", troughcolor=PANEL_LIGHT, background=TEAL,
                         bordercolor=PANEL_LIGHT, lightcolor=TEAL, darkcolor=TEAL)
-        style.configure("TEntry", fieldbackground="#0e1929", foreground=TEXT,
+        style.configure("TEntry", fieldbackground=PANEL_LIGHT, foreground=TEXT,
                         insertcolor=TEXT, bordercolor=BORDER, padding=10)
         style.configure("TCheckbutton", background=PANEL, foreground=TEXT,
                         font=("Plus Jakarta Sans", 10))
@@ -95,7 +95,10 @@ class SetupApp:
         style.configure("TProgressbar", troughcolor=new["panel_light"], background=new["accent"],
                         bordercolor=new["panel_light"], lightcolor=new["accent"], darkcolor=new["accent"])
         style.configure("TEntry", fieldbackground=new["panel_light"], foreground=new["text"],
-                        insertcolor=new["text"], bordercolor=new["border"])
+                        insertcolor=new["text"], bordercolor=new["border"],
+                        lightcolor=new["border"], darkcolor=new["border"], padding=10)
+        style.map("TEntry", fieldbackground=[("disabled", new["panel_light"])],
+                  foreground=[("disabled", new["muted"])])
         style.configure("TCheckbutton", background=new["panel"], foreground=new["text"])
         style.map("TCheckbutton", background=[("active", new["panel"])],
                   foreground=[("active", new["text"])])
@@ -188,7 +191,21 @@ class SetupApp:
                  font=("Plus Jakarta Sans", 9, "bold")).pack(anchor="w", pady=(0, 6))
         self.email_var = tk.StringVar()
         self.email_entry = ttk.Entry(form, textvariable=self.email_var)
-        self.email_entry.pack(fill="x", pady=(0, 15))
+        self.email_entry.pack(fill="x", pady=(0, 13))
+
+        tk.Label(form, text="Create password", bg=PANEL, fg=MUTED,
+                 font=("Plus Jakarta Sans", 9, "bold")).pack(anchor="w", pady=(0, 6))
+        self.password_var = tk.StringVar()
+        self.password_entry = ttk.Entry(form, textvariable=self.password_var, show="•")
+        self.password_entry.pack(fill="x", pady=(0, 4))
+        tk.Label(form, text="At least 10 characters", bg=PANEL, fg=MUTED,
+                 font=("Plus Jakarta Sans", 8)).pack(anchor="w", pady=(0, 10))
+
+        tk.Label(form, text="Confirm password", bg=PANEL, fg=MUTED,
+                 font=("Plus Jakarta Sans", 9, "bold")).pack(anchor="w", pady=(0, 6))
+        self.password_confirm_var = tk.StringVar()
+        self.password_confirm_entry = ttk.Entry(form, textvariable=self.password_confirm_var, show="•")
+        self.password_confirm_entry.pack(fill="x", pady=(0, 15))
 
         self.demo_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(form, text="Add sample courses and products",
@@ -251,13 +268,16 @@ class SetupApp:
         self.log.see("end")
         self.log.configure(state="disabled")
 
-    def _run(self, args: list[str], label: str, step: int):
+    def _run(self, args: list[str], label: str, step: int, stdin_text: str | None = None):
         self.events.put(("status", label, step))
         self.events.put(("log", f"> {' '.join(args)}", "accent"))
-        proc = subprocess.Popen(args, cwd=ROOT, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-                                errors="replace", bufsize=1,
+        proc = subprocess.Popen(args, cwd=ROOT, stdin=subprocess.PIPE if stdin_text is not None else subprocess.DEVNULL,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                encoding="utf-8", errors="replace", bufsize=1,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if stdin_text is not None and proc.stdin is not None:
+            proc.stdin.write(stdin_text)
+            proc.stdin.close()
         assert proc.stdout is not None
         for line in proc.stdout:
             self.events.put(("log", line, ""))
@@ -281,6 +301,15 @@ class SetupApp:
             messagebox.showwarning("Valid email required", "Enter a valid administrator email address.")
             self.email_entry.focus_set()
             return
+        password = self.password_var.get()
+        if len(password) < 10:
+            messagebox.showwarning("Password too short", "Choose a password with at least 10 characters.")
+            self.password_entry.focus_set()
+            return
+        if password != self.password_confirm_var.get():
+            messagebox.showwarning("Passwords do not match", "Enter the same password in both password fields.")
+            self.password_confirm_entry.focus_set()
+            return
         if not ENV_FILE.exists() and not ENV_EXAMPLE.is_file():
             messagebox.showerror("Missing configuration", ".env.example could not be found.")
             return
@@ -292,7 +321,7 @@ class SetupApp:
         self.busy = True
         self.start_btn.configure(state="disabled", text="Setting up...")
         self.progress.configure(value=0)
-        threading.Thread(target=self._setup_worker, args=(name, email, self.demo_var.get()),
+        threading.Thread(target=self._setup_worker, args=(name, email, password, self.demo_var.get()),
                          daemon=True).start()
 
     def _database_exists(self) -> bool:
@@ -311,7 +340,7 @@ class SetupApp:
             path = ROOT / path
         return path.exists()
 
-    def _setup_worker(self, name: str, email: str, demo: bool):
+    def _setup_worker(self, name: str, email: str, password: str, demo: bool):
         try:
             if not ENV_FILE.exists():
                 self.events.put(("log", "Creating .env from .env.example...", "accent"))
@@ -324,9 +353,9 @@ class SetupApp:
                       "Preparing certificate signing keys", 2)
             self._run([self.php, "tools/provision.php"],
                       "Running migrations and base provisioning", 3)
-            self._run([self.php, "tools/create-admin.php",
+            self._run([self.php, "tools/create-admin.php", "--password-stdin",
                        f"--email={email}", f"--name={name}"],
-                      "Creating administrator account", 4)
+                      "Creating administrator account", 4, password + "\n")
             if demo:
                 self._run([self.php, "tools/seed-demo.php"],
                           "Loading sample courses and products", 5)
