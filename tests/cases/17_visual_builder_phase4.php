@@ -98,5 +98,5 @@ $cssEscapeHtml = \App\Services\Builder\DocumentRenderer::render($cssEscapeInject
 T::lacks($cssEscapeHtml, 'u/**/rl', 'renderer rejects CSS comment obfuscation in stored builder styles');
 $cssBackslashInjection = $cssEscapeInjection;
 $cssBackslashInjection['nodes'][0]['style']['desktop']['backgroundColor'] = 'u\\72l(https://attacker.example/payload)';
-$cssBackslashHtml = \\App\\Services\\Builder\\DocumentRenderer::render($cssBackslashInjection);
+$cssBackslashHtml = \App\Services\Builder\DocumentRenderer::render($cssBackslashInjection);
 T::lacks($cssBackslashHtml, 'u\\72l', 'renderer rejects CSS escape obfuscation in stored builder styles');
