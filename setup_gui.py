@@ -161,7 +161,7 @@ class SetupApp:
         tk.Label(hero_inner, text="Let's get your platform ready.",
                  bg=PANEL, fg=TEXT, font=("Outfit", 20, "bold")).pack(anchor="w")
         tk.Label(hero_inner,
-                 text="We'll configure your environment, prepare the database, create your administrator, and launch your site.",
+                 text="We'll configure your environment, prepare the database, send your administrator verification email, and launch your site.",
                  bg=PANEL, fg=MUTED, font=("Plus Jakarta Sans", 10),
                  wraplength=900, justify="left").pack(anchor="w", pady=(7, 0))
 
@@ -178,7 +178,7 @@ class SetupApp:
         form.pack(fill="x", padx=22, pady=22)
         tk.Label(form, text="ADMINISTRATOR", bg=PANEL, fg=TEAL,
                  font=("Plus Jakarta Sans", 9, "bold")).pack(anchor="w")
-        tk.Label(form, text="Create your admin account", bg=PANEL, fg=TEXT,
+        tk.Label(form, text="Register your administrator", bg=PANEL, fg=TEXT,
                  font=("Outfit", 15, "bold")).pack(anchor="w", pady=(5, 17))
 
         tk.Label(form, text="Full name", bg=PANEL, fg=MUTED,
@@ -355,7 +355,7 @@ class SetupApp:
                       "Running migrations and base provisioning", 3)
             self._run([self.php, "tools/create-admin.php", "--password-stdin",
                        f"--email={email}", f"--name={name}"],
-                      "Creating administrator account", 4, password + "\n")
+                      "Registering administrator for email verification", 4, password + "\n")
             if demo:
                 self._run([self.php, "tools/seed-demo.php"],
                           "Loading sample courses and products", 5)
@@ -392,7 +392,7 @@ class SetupApp:
                     self.open_btn.configure(state="normal")
                     self.stop_btn.configure(state="normal")
                     self.status_var.set("SmartStudyPro is running")
-                    self._log("Setup complete. Your local site is ready.", "good")
+                    self._log("Setup complete. Verify the administrator email before signing in.", "good")
                     self.busy = False
                     self.start_btn.configure(state="disabled", text="Setup complete")
                 elif kind == "server_exit":
