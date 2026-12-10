@@ -9,6 +9,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Services\AuditService;
 use App\Services\MfaService;
+use App\Services\WebAuthnService;
 
 final class MfaController extends Controller
 {
@@ -21,6 +22,7 @@ final class MfaController extends Controller
     {
         $user = $this->user();
         page_title('Account security');
+        \App\Core\View::set('scripts', ['js/mfa.js']);
         $uri = session()->get('mfa_totp_setup_uri');
         $secret = session()->get('mfa_totp_setup_secret');
         return $this->view('account/security', [
@@ -91,6 +93,7 @@ final class MfaController extends Controller
         }
         page_title('Verify your sign-in');
         \App\Core\View::set('noindex', true);
+        \App\Core\View::set('scripts', ['js/mfa.js']);
         return $this->view('auth/mfa-challenge', [], 'auth');
     }
 
@@ -110,6 +113,106 @@ final class MfaController extends Controller
         return $this->redirect($user['role'] === 'admin'
             ? (is_string($intended) && str_starts_with($intended, '/admin') ? safe_next($intended) : '/admin')
             : safe_next(is_string($intended) ? $intended : '/dashboard'));
+    }
+
+    public function passkeyRegistrationOptions(Request $r): Response
+    {
+        $user = $this->user();
+        $hash = (string) db()->value('SELECT password_hash FROM users WHERE id = ?', [$user['id']]);
+        if (!password_verify((string) ($r->json()['current_password'] ?? ''), $hash)) {
+            return $this->json(['ok' => false, 'message' => 'Your current password is required.'], 422);
+        }
+        try {
+            return $this->json(['ok' => true, 'options' => (new WebAuthnService(db(), session()))->registrationOptions((int) $user['id'])]);
+        } catch (\Throwable $e) {
+            return $this->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function finishPasskeyRegistration(Request $r): Response
+    {
+        $user = $this->user();
+        $payload = $r->json();
+        try {
+            (new WebAuthnService(db(), session()))->finishRegistration((int) $user['id'], $payload['credential'] ?? [], (string) ($payload['name'] ?? 'Passkey'));
+            $codes = [];
+            if ($this->service()->factors((int) $user['id'])['recovery_remaining'] === 0) {
+                $codes = $this->service()->generateRecoveryCodes((int) $user['id']);
+                session()->put('mfa_recovery_codes_once', $codes);
+            }
+            AuditService::activity('auth.mfa.passkey_added', 'user', (int) $user['id']);
+            return $this->json(['ok' => true, 'recovery_codes' => $codes, 'message' => 'Passkey added to your account.']);
+        } catch (\Throwable $e) {
+            return $this->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function removePasskey(Request $r, string $id): Response
+    {
+        $user = $this->user();
+        $hash = (string) db()->value('SELECT password_hash FROM users WHERE id = ?', [$user['id']]);
+        if (!password_verify((string) $r->post('current_password', ''), $hash)) {
+            flash('error', 'Enter your current password to remove a passkey.');
+            return $this->redirect('/account/security');
+        }
+        $factors = $this->service()->factors((int) $user['id']);
+        if ($factors['totp'] && !$this->service()->verify((int) $user['id'], (string) $r->post('code', ''))) {
+            flash('error', 'A valid authenticator or unused recovery code is required to remove a passkey.');
+            return $this->redirect('/account/security');
+        }
+        if (!$factors['totp'] && count($factors['passkeys']) === 1 && $r->post('confirm_disable_mfa') !== '1') {
+            flash('error', 'Confirm that you want to remove your final passkey and turn off MFA.');
+            return $this->redirect('/account/security');
+        }
+        if (!(new WebAuthnService(db(), session()))->remove((int) $user['id'], (int) $id)) {
+            flash('error', 'That passkey could not be found.');
+        } else {
+            AuditService::activity('auth.mfa.passkey_removed', 'user', (int) $user['id']);
+            flash('success', 'Passkey removed.');
+        }
+        return $this->redirect('/account/security');
+    }
+
+    public function passkeyLoginOptions(Request $r): Response
+    {
+        if (!auth()->pendingMfa()) {
+            return $this->json(['ok' => false, 'message' => 'The sign-in challenge has expired.'], 401);
+        }
+        try {
+            $userId = (int) session()->get('mfa_pending_user');
+            return $this->json(['ok' => true, 'options' => (new WebAuthnService(db(), session()))->assertionOptions($userId)]);
+        } catch (\Throwable $e) {
+            return $this->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function verifyPasskeyLogin(Request $r): Response
+    {
+        if (!auth()->pendingMfa()) {
+            return $this->json(['ok' => false, 'message' => 'The sign-in challenge has expired.'], 401);
+        }
+        $userId = (int) session()->get('mfa_pending_user');
+        try {
+            if (!(new WebAuthnService(db(), session()))->finishAssertion($userId, $r->json()['credential'] ?? [])) {
+                return $this->json(['ok' => false, 'message' => 'The passkey could not be verified. Try again or use an authenticator code.'], 422);
+            }
+            $user = db()->one("SELECT * FROM users WHERE id = ? AND status = 'active'", [$userId]);
+            if (!$user) {
+                auth()->cancelPendingMfa();
+                return $this->json(['ok' => false, 'message' => 'This account is no longer active.'], 403);
+            }
+            auth()->cancelPendingMfa();
+            auth()->login($user);
+            AuditService::activity('auth.mfa.passkey_login', 'user', $userId, [], $userId);
+            $intended = session()->get('intended');
+            session()->forget('intended');
+            $target = $user['role'] === 'admin'
+                ? (is_string($intended) && str_starts_with($intended, '/admin') ? safe_next($intended) : '/admin')
+                : safe_next(is_string($intended) ? $intended : '/dashboard');
+            return $this->json(['ok' => true, 'redirect' => $target]);
+        } catch (\Throwable $e) {
+            return $this->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
     }
 
     public function cancelChallenge(Request $r): Response
