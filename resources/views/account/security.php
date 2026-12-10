@@ -37,7 +37,7 @@ $passkeyCount = count($factors['passkeys']);
     </form>
   <?php else: ?>
     <p>Authenticator apps generate sign-in codes even when your phone has no network connection.</p>
-    <form method="post" action="/account/security/totp/start" class="stack">
+    <form method="post" action="/account/security/totp/start" class="stack"<?= (!$factors['totp'] && $passkeyCount > 0) ? ' data-totp-start-reauth' : '' ?>>
       <?= csrf_field() ?>
       <?= form_field('current_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
       <button class="btn btn-primary" type="submit">Set up authenticator app</button>
