@@ -18,12 +18,14 @@
     <dl class="kv" style="grid-template-columns:1fr auto"><dt>Subtotal</dt><dd class="num"><?= e(money((int) $order['subtotal_minor'], $order['currency'])) ?></dd><?php if ($order['delivery_minor']): ?><dt>Delivery</dt><dd class="num"><?= e(money((int) $order['delivery_minor'], $order['currency'])) ?></dd><?php endif; ?><dt><strong>Total</strong></dt><dd class="num price"><?= e(money((int) $order['total_minor'], $order['currency'])) ?></dd></dl>
     <p class="small muted">Placed <?= e(local_time($order['created_at'], 'j M Y, H:i')) ?></p>
     <?php if ($order['status'] === 'awaiting_payment'): ?>
-      <?php if ($methods): ?>
+      <?php if ($pendingPayment): ?>
+        <p class="small">We are checking the payment with DPO. Please do not start another payment or cancel this order while confirmation is pending.</p>
+      <?php elseif ($methods): ?>
       <form method="post" action="/orders/<?= e($order['public_id']) ?>/pay"><?= csrf_field() ?>
         <?php $first = true; foreach ($methods as $k => $g): ?><label class="choice"><input type="radio" name="provider" value="<?= e($k) ?>"<?= $first ? ' checked' : '' ?>><span><?= e($g->label()) ?></span></label><?php $first = false; endforeach; ?>
         <button class="btn btn-primary btn-block" type="submit">Pay now</button></form>
       <?php else: ?><p class="small">No payment method is available for this currency right now.</p><?php endif; ?>
-      <form method="post" action="/orders/<?= e($order['public_id']) ?>/cancel" data-confirm="Cancel this order? Held stock will be released." style="margin-top:.75rem"><?= csrf_field() ?><button class="btn btn-block btn-sm" type="submit" data-no-loading>Cancel order</button></form>
+      <?php if (!$pendingPayment): ?><form method="post" action="/orders/<?= e($order['public_id']) ?>/cancel" data-confirm="Cancel this order? Held stock will be released." style="margin-top:.75rem"><?= csrf_field() ?><button class="btn btn-block btn-sm" type="submit" data-no-loading>Cancel order</button></form><?php endif; ?>
     <?php elseif (in_array($order['status'], ['paid', 'processing', 'fulfilled'], true)): ?>
       <a class="btn btn-block" href="/dashboard">Go to my learning</a>
     <?php endif; ?>
