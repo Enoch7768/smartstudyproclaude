@@ -83,3 +83,20 @@ T::eq($student->get('/account/security')->status, 200, 'student account security
 $admin = new Client();
 $admin->login('mfa.route.admin@example.com');
 T::eq($admin->get('/account/security')->status, 200, 'administrator account security settings are available');
+
+T::group('MFA: enrollment session security');
+T::fresh();
+$enrollingId = make_user('mfa.enroll@example.com', 'MFA Enrollment');
+$enrolling = new Client();
+$enrolling->login('mfa.enroll@example.com');
+$otherDevice = new Client();
+$otherDevice->login('mfa.enroll@example.com');
+T::eq((int) db()->value('SELECT COUNT(*) FROM user_sessions WHERE user_id = ?', [$enrollingId]), 2, 'two authenticated devices have active server-side sessions');
+$enrolling->post('/account/security/totp/start', ['current_password' => 'password123']);
+$enrolling->follow();
+$pendingSecret = (string) ($enrolling->store['mfa_totp_setup_secret'] ?? '');
+T::ok($pendingSecret !== '', 'authenticator enrollment displays the pending secret in the account session');
+$enrolling->post('/account/security/totp/confirm', ['code' => $totpCode($pendingSecret)]);
+T::eq((int) db()->value('SELECT COUNT(*) FROM user_sessions WHERE user_id = ?', [$enrollingId]), 1, 'enabling MFA revokes other authenticated devices');
+T::eq($otherDevice->get('/dashboard')->status, 302, 'previous device must sign in again after MFA enrollment');
+T::contains($enrolling->follow()->body(), 'Save your recovery codes', 'recovery codes are shown immediately after successful enrollment');
