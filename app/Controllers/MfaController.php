@@ -8,6 +8,7 @@ use App\Core\Controller;
 use App\Core\Request;
 use App\Core\Response;
 use App\Services\AuditService;
+use App\Services\CartService;
 use App\Services\MfaService;
 use App\Services\WebAuthnService;
 
@@ -117,11 +118,14 @@ final class MfaController extends Controller
         if (!auth()->pendingMfa()) {
             return $this->redirect('/login');
         }
+        $provider = (string) session()->get('mfa_pending_provider', 'password');
         if (!auth()->completeMfa((string) $r->post('code', ''))) {
             flash('error', 'That code is invalid, already used or expired. Try again.');
             return $this->redirect('/mfa/challenge');
         }
         $user = auth()->user();
+        (new CartService())->mergeGuestCart(is_string(session()->get('cart_key')) ? session()->get('cart_key') : null, (int) $user['id']);
+        AuditService::activity($provider === 'google' ? 'auth.google_login' : 'auth.login', 'user', (int) $user['id'], ['mfa' => true], (int) $user['id']);
         AuditService::activity('auth.mfa.login_verified', 'user', (int) $user['id'], [], (int) $user['id']);
         $intended = session()->get('intended');
         session()->forget('intended');
@@ -266,6 +270,7 @@ final class MfaController extends Controller
             return $this->json(['ok' => false, 'message' => 'The sign-in challenge has expired.'], 401);
         }
         $userId = (int) session()->get('mfa_pending_user');
+        $provider = (string) session()->get('mfa_pending_provider', 'password');
         try {
             if (!(new WebAuthnService(db(), session()))->finishAssertion($userId, $r->json()['credential'] ?? [])) {
                 return $this->json(['ok' => false, 'message' => 'The passkey could not be verified. Try again or use an authenticator code.'], 422);
@@ -277,6 +282,8 @@ final class MfaController extends Controller
             }
             auth()->cancelPendingMfa();
             auth()->login($user);
+            (new CartService())->mergeGuestCart(is_string(session()->get('cart_key')) ? session()->get('cart_key') : null, $userId);
+            AuditService::activity($provider === 'google' ? 'auth.google_login' : 'auth.login', 'user', $userId, ['mfa' => true, 'passkey' => true], $userId);
             AuditService::activity('auth.mfa.passkey_login', 'user', $userId, [], $userId);
             $intended = session()->get('intended');
             session()->forget('intended');
