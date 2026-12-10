@@ -6,7 +6,7 @@ title SmartStudyPro Setup
 
 where py >nul 2>nul
 if not errorlevel 1 (
-    py -3 -c "import tkinter" >nul 2>nul
+    py -3 -c "import sys, tkinter; raise SystemExit(sys.version_info < (3, 10))" >nul 2>nul
     if not errorlevel 1 (
         py -3 "%~dp0setup_gui.py"
         exit /b %ERRORLEVEL%
@@ -15,7 +15,7 @@ if not errorlevel 1 (
 
 where python >nul 2>nul
 if not errorlevel 1 (
-    python -c "import tkinter" >nul 2>nul
+    python -c "import sys, tkinter; raise SystemExit(sys.version_info < (3, 10))" >nul 2>nul
     if not errorlevel 1 (
         python "%~dp0setup_gui.py"
         exit /b %ERRORLEVEL%
