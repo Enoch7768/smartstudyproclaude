@@ -61,7 +61,7 @@ final class AssessmentService
 
     public function start(int $userId, array $assessment, ?int $enrollmentId): array
     {
-        if ($assessment['status'] !== 'published') throw new RuntimeException('This assessment is not available.');
+        if (!$this->availableForStudents((int) $assessment['id'])) throw new RuntimeException('This assessment is not available.');
         $open = $this->inProgress((int) $assessment['id'], $userId);
         if ($open) {
             if ($this->secondsLeft($assessment, $open) === 0 && $assessment['time_limit_minutes']) $this->grade($open, [], true);
@@ -69,8 +69,8 @@ final class AssessmentService
         }
 
         return db()->transaction(function (Database $db) use ($assessment, $userId, $enrollmentId): array {
-            $freshAssessment = $db->one('SELECT * FROM assessments WHERE id = ?', [(int) $assessment['id']]);
-            if (!$freshAssessment || $freshAssessment['status'] !== 'published') throw new RuntimeException('This assessment is not available.');
+            $freshAssessment = $db->one("SELECT a.* FROM assessments a JOIN courses c ON c.id = a.course_id LEFT JOIN lessons l ON l.id = a.lesson_id WHERE a.id = ? AND a.status = 'published' AND c.status = 'published' AND (a.lesson_id IS NULL OR l.status = 'published')", [(int) $assessment['id']]);
+            if (!$freshAssessment) throw new RuntimeException('This assessment is not available.');
             $open = $db->one("SELECT * FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND status = 'in_progress' ORDER BY id DESC LIMIT 1", [(int) $assessment['id'], $userId]);
             if ($open) return $open;
             $max = $freshAssessment['max_attempts'] ? (int) $freshAssessment['max_attempts'] : null;
@@ -166,9 +166,17 @@ final class AssessmentService
         return ['assessment' => $assessment, 'rows' => $rows, 'revealed' => $reveal];
     }
 
+    private function availableForStudents(int $assessmentId): bool
+    {
+        return (bool) db()->value("SELECT 1 FROM assessments a JOIN courses c ON c.id = a.course_id LEFT JOIN lessons l ON l.id = a.lesson_id
+            WHERE a.id = ? AND a.status = 'published' AND c.status = 'published' AND (a.lesson_id IS NULL OR l.status = 'published')", [$assessmentId]);
+    }
+
     public function attemptForUser(int $attemptId, int $userId): ?array
     {
-        return db()->one('SELECT * FROM assessment_attempts WHERE id = ? AND user_id = ?', [$attemptId, $userId]);
+        return db()->one("SELECT aa.* FROM assessment_attempts aa JOIN assessments a ON a.id = aa.assessment_id JOIN courses c ON c.id = a.course_id
+            LEFT JOIN lessons l ON l.id = a.lesson_id
+            WHERE aa.id = ? AND aa.user_id = ? AND a.status = 'published' AND c.status = 'published' AND (a.lesson_id IS NULL OR l.status = 'published')", [$attemptId, $userId]);
     }
 
     public function saveQuestion(int $assessmentId, ?int $questionId, array $data): void
