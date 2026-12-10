@@ -188,18 +188,46 @@ final class MfaService
     private function encryptionKey(): string
     {
         $path = $this->keyPath();
-        if (!is_file($path)) {
-            $key = random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES);
-            $handle = @fopen($path, 'x');
-            if ($handle !== false) {
-                @chmod($path, 0600);
-                fwrite($handle, base64_encode($key));
-                fflush($handle);
-                fclose($handle);
-            }
+        $handle = @fopen($path, 'c+');
+        if ($handle === false) {
+            throw new RuntimeException('Unable to open the private MFA encryption key.');
         }
-        $stored = @file_get_contents($path);
-        $key = is_string($stored) ? base64_decode(trim($stored), true) : false;
+        if (!@chmod($path, 0600) || !flock($handle, LOCK_EX)) {
+            fclose($handle);
+            throw new RuntimeException('Unable to secure or lock the private MFA encryption key.');
+        }
+        rewind($handle);
+        $stored = stream_get_contents($handle);
+        if (!is_string($stored)) {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+            throw new RuntimeException('Unable to read the private MFA encryption key.');
+        }
+        if (trim($stored) === '') {
+            if ($this->db->value('SELECT 1 FROM user_mfa WHERE totp_secret_enc IS NOT NULL LIMIT 1')) {
+                flock($handle, LOCK_UN);
+                fclose($handle);
+                throw new RuntimeException('The private MFA encryption key is missing. Restore the original mfa.key backup before continuing.');
+            }
+            $key = random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES);
+            if (!ftruncate($handle, 0)) {
+                flock($handle, LOCK_UN);
+                fclose($handle);
+                throw new RuntimeException('Unable to initialize the private MFA encryption key.');
+            }
+            rewind($handle);
+            $written = fwrite($handle, base64_encode($key));
+            fflush($handle);
+            if ($written !== strlen(base64_encode($key))) {
+                flock($handle, LOCK_UN);
+                fclose($handle);
+                throw new RuntimeException('Unable to write the private MFA encryption key.');
+            }
+        } else {
+            $key = base64_decode(trim($stored), true);
+        }
+        flock($handle, LOCK_UN);
+        fclose($handle);
         if (!is_string($key) || strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
             throw new RuntimeException('The private MFA encryption key is unavailable or invalid.');
         }
