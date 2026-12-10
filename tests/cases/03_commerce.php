@@ -152,6 +152,8 @@ T::eq($parsedDpo['provider_reference'], 'token-123', 'DPO transaction token is e
 T::eq($parsedDpo['company_reference'], 'payment-public-id', 'DPO company reference is extracted for payment ownership matching');
 T::eq($parsedDpo['event_type'], 'pushPayments', 'DPO push callback event is classified');
 T::ok(str_starts_with($parsedDpo['event_id'], 'dpo-'), 'DPO callback receives a deterministic idempotency reference');
+$otherPaymentCallback = str_replace('<TransactionRef>payment-public-id</TransactionRef>', '<TransactionRef>another-payment-id</TransactionRef>', $validDpoCallback);
+T::ok($dpo->processWebhook([], $parsedDpo['valid'] ? $otherPaymentCallback : '')['event_id'] !== $parsedDpo['event_id'], 'DPO replay identifiers are scoped to both transaction token and merchant reference');
 $badDpoResult = str_replace('<Result>000</Result>', '<Result>900</Result>', $validDpoCallback);
 T::eq($dpo->processWebhook([], $badDpoResult)['valid'], false, 'unpaid DPO callbacks are rejected');
 $badDpoFraud = str_replace('<FraudAlert>000</FraudAlert>', '<FraudAlert>006</FraudAlert>', $validDpoCallback);
