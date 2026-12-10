@@ -24,8 +24,8 @@ jobs:
       - name: Provision fresh application and administrator
         run: |
           php tools/provision.php
-          php tools/create-admin.php --email=ci-admin@example.test --name="CI Administrator" --password="Test-Admin-Password-123!"
-          php -r '$db=new PDO("sqlite:storage/database/smartstudypro.sqlite");$q=$db->prepare("SELECT email FROM users WHERE role = ? LIMIT 1");$q->execute(["admin"]);if($q->fetchColumn()!=="ci-admin@example.test")exit(1);'
+          printf '%s\\n' 'Test-Admin-Password-123!' | php tools/create-admin.php --email=ci-admin@example.test --name="CI Administrator" --password-stdin
+          php -r '$db=new PDO("sqlite:storage/database/smartstudypro.sqlite");$q=$db->prepare("SELECT email,password_hash FROM users WHERE role = ? LIMIT 1");$q->execute(["admin"]);$u=$q->fetch(PDO::FETCH_ASSOC);if(($u["email"]??"")!=="ci-admin@example.test"||!password_verify("Test-Admin-Password-123!",$u["password_hash"]??""))exit(1);'
           php tools/seed-demo.php
       - name: Lint JavaScript
         run: find public/assets/js -name '*.js' -print0 | xargs -0 -n1 node --check
