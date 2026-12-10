@@ -53,7 +53,7 @@ class SetupApp:
         style.configure("TEntry", fieldbackground="#0e1929", foreground=TEXT,
                         insertcolor=TEXT, bordercolor=BORDER, padding=10)
         style.configure("TCheckbutton", background=PANEL, foreground=TEXT,
-                        font=("Segoe UI", 10))
+                        font=("Plus Jakarta Sans", 10))
         style.map("TCheckbutton", background=[("active", PANEL)],
                   foreground=[("active", TEXT)])
 
@@ -68,6 +68,9 @@ class SetupApp:
         new = themes[theme]
         replacements = {old[key]: new[key] for key in old}
         replacements.update({
+            "#062320": "#0b1020" if theme == "dark" else "#ffffff",
+            "#65e5d4": "#ff9a3d" if theme == "dark" else "#cc5e00",
+            "#cc5e00": "#ff9a3d" if theme == "dark" else "#cc5e00",
             "#070443": "#e0e7ff" if theme == "dark" else "#070443",
             "#ffffff": "#0b1020" if theme == "dark" else "#ffffff",
             "#fee4e2": "#3d1815" if theme == "dark" else "#fee4e2",
@@ -122,13 +125,13 @@ class SetupApp:
         titles = tk.Frame(brand, bg=BG)
         titles.pack(side="left")
         tk.Label(titles, text="SmartStudyPro", bg=BG, fg=TEXT,
-                 font=("Segoe UI", 23, "bold")).pack(anchor="w")
+                 font=("Outfit", 23, "bold")).pack(anchor="w")
         tk.Label(titles, text="LOCAL ENVIRONMENT SETUP", bg=BG, fg=TEAL,
-                 font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(1, 0))
+                 font=("Plus Jakarta Sans", 9, "bold")).pack(anchor="w", pady=(1, 0))
         theme_box = tk.Frame(header, bg=BG)
         theme_box.pack(side="right", pady=8)
         tk.Label(theme_box, text="APPEARANCE", bg=BG, fg=MUTED,
-                 font=("Segoe UI", 8, "bold")).pack(anchor="e", pady=(0, 5))
+                 font=("Plus Jakarta Sans", 8, "bold")).pack(anchor="e", pady=(0, 5))
         theme_actions = tk.Frame(theme_box, bg=BG)
         theme_actions.pack(anchor="e")
         self.light_btn = tk.Button(theme_actions, text="Light", command=lambda: self._set_theme("light"),
@@ -145,7 +148,7 @@ class SetupApp:
         hero_inner = tk.Frame(hero, bg=PANEL)
         hero_inner.pack(fill="x", padx=24, pady=21)
         tk.Label(hero_inner, text="Let's get your platform ready.",
-                 bg=PANEL, fg=TEXT, font=("Segoe UI", 20, "bold")).pack(anchor="w")
+                 bg=PANEL, fg=TEXT, font=("Outfit", 20, "bold")).pack(anchor="w")
         tk.Label(hero_inner,
                  text="We'll configure your environment, prepare the database, create your administrator, and launch your site.",
                  bg=PANEL, fg=MUTED, font=("Segoe UI", 10),
@@ -165,7 +168,7 @@ class SetupApp:
         tk.Label(form, text="ADMINISTRATOR", bg=PANEL, fg=TEAL,
                  font=("Segoe UI", 9, "bold")).pack(anchor="w")
         tk.Label(form, text="Create your admin account", bg=PANEL, fg=TEXT,
-                 font=("Segoe UI", 15, "bold")).pack(anchor="w", pady=(5, 17))
+                 font=("Outfit", 15, "bold")).pack(anchor="w", pady=(5, 17))
 
         tk.Label(form, text="Full name", bg=PANEL, fg=MUTED,
                  font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(0, 6))
@@ -184,13 +187,13 @@ class SetupApp:
                         variable=self.demo_var).pack(anchor="w", pady=(0, 18))
 
         self.start_btn = tk.Button(form, text="  Set up SmartStudyPro  ",
-                                   command=self.start_setup, bg=TEAL, fg="#062320",
-                                   activebackground="#65e5d4", activeforeground="#062320",
+                                   command=self.start_setup, bg="#e66a00", fg="#ffffff",
+                                   activebackground="#cc5e00", activeforeground="#ffffff",
                                    relief="flat", bd=0, cursor="hand2",
                                    font=("Segoe UI", 11, "bold"), pady=12)
         self.start_btn.pack(fill="x")
         tk.Label(form, text="Your existing .env is preserved. Existing databases\nare protected from accidental re-installation.",
-                 bg=PANEL, fg=MUTED, font=("Segoe UI", 9),
+                 bg=PANEL, fg=MUTED, font=("Plus Jakarta Sans", 9),
                  justify="left").pack(anchor="w", pady=(15, 0))
 
         status = tk.Frame(right, bg=PANEL)
