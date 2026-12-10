@@ -25,7 +25,7 @@ jobs:
         run: |
           php tools/provision.php
           printf '%s\n' 'Test-Admin-Password-123!' | php tools/create-admin.php --email=ci-admin@example.test --name="CI Administrator" --password-stdin
-          php -r '$db=new PDO("sqlite:storage/database/smartstudypro.sqlite");$q=$db->prepare("SELECT email,password_hash FROM users WHERE role = ? LIMIT 1");$q->execute(["admin"]);$u=$q->fetch(PDO::FETCH_ASSOC);if(($u["email"]??"")!=="ci-admin@example.test"||!password_verify("Test-Admin-Password-123!",$u["password_hash"]??""))exit(1);'
+          php -r '$db=new PDO("sqlite:storage/database/smartstudypro.sqlite");$q=$db->prepare("SELECT email,password_hash,role FROM pending_registrations WHERE email = ?");$q->execute(["ci-admin@example.test"]);$p=$q->fetch(PDO::FETCH_ASSOC);if(($p["role"]??"")!=="admin"||!password_verify("Test-Admin-Password-123!",$p["password_hash"]??""))exit(1);if((int)$db->query("SELECT COUNT(*) FROM users WHERE email = \'ci-admin@example.test\'")->fetchColumn()!==0)exit(1);'
           php tools/seed-demo.php
       - name: Lint JavaScript
         run: find public/assets/js -name '*.js' -print0 | xargs -0 -n1 node --check
