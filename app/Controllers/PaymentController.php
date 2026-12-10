@@ -117,7 +117,7 @@ final class PaymentController extends Controller
                     $headers[str_replace('_', '-', substr($k, 5))] = $v;
                 }
             }
-            $event = $gateway->processWebhook($headers, $r->body());
+            $event = $gateway->processWebhook($headers, $r->body(16384));
         } catch (Throwable $e) {
             Logger::error('payment.webhook', $e->getMessage(), ['provider' => $provider], support_reference());
             return $this->dpoWebhookResponse(false, 503);
