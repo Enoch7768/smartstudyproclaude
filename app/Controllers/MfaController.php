@@ -29,7 +29,7 @@ final class MfaController extends Controller
             'factors' => $this->service()->factors((int) $user['id']),
             'setupUri' => is_string($uri) ? $uri : null,
             'setupSecret' => is_string($secret) ? $secret : null,
-        ], 'student');
+        ], $user['role'] === 'admin' ? 'admin' : 'student');
     }
 
     public function startTotp(Request $r): Response
