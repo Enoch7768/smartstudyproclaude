@@ -128,3 +128,29 @@ try {
     $keyLossFailedClosed = str_contains($e->getMessage(), 'missing');
 }
 T::ok($keyLossFailedClosed, 'missing MFA encryption key fails closed instead of silently replacing the key');
+
+T::group('MFA: recovery-code fallback for passkey management');
+T::fresh();
+$fallbackId = make_user('mfa.fallback@example.com', 'MFA Fallback');
+$fallback = new Client();
+$fallback->login('mfa.fallback@example.com');
+db()->insert('user_passkeys', [
+    'user_id' => $fallbackId,
+    'credential_id' => 'test-credential',
+    'public_key_cose' => 'test-public-key',
+    'sign_count' => 0,
+    'transports_json' => '[]',
+    'name' => 'Test passkey',
+    'created_at' => Clock::nowUtc(),
+]);
+$fallbackCodes = (new App\Services\MfaService(db(), session()))->generateRecoveryCodes($fallbackId);
+$fallback->post('/account/security/totp/start', ['current_password' => 'password123', 'mfa_code' => $fallbackCodes[0]]);
+$fallback->follow();
+T::ok(!empty($fallback->store['mfa_totp_setup_secret']), 'an unused recovery code can authorize adding TOTP to a passkey-only account');
+$fallback->post('/account/security/passkeys/1/remove', [
+    'current_password' => 'password123',
+    'code' => $fallbackCodes[1],
+    'confirm_disable_mfa' => '1',
+]);
+T::eq((int) db()->value('SELECT COUNT(*) FROM user_passkeys WHERE user_id = ?', [$fallbackId]), 0, 'a recovery code can authorize removal of the final passkey');
+T::eq((int) db()->value('SELECT COUNT(*) FROM user_mfa_recovery_codes WHERE user_id = ?', [$fallbackId]), 0, 'recovery codes are cleared when the final MFA factor is removed');
