@@ -767,7 +767,7 @@ Pending Order
       v
 Select Payment Provider
       |
-      +--> PayPal
+      +--> DPO Pay
       |
       +--> DPO
       |
