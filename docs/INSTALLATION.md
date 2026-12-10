@@ -20,9 +20,9 @@ Run `php tools/check-host.php` from the project directory to check the CLI PHP e
 2. Install Python 3.10+ with Tkinter (the standard Windows Python installer includes it) and enable **Add Python to PATH**.
 3. Extract or clone the complete SmartStudyPro repository.
 4. Double-click `setup.bat` in the project root. It launches the native Python/Tkinter setup wizard; no pip packages or third-party GUI libraries are needed. The wizard uses the original SmartStudyPro logo, navy/orange brand colours and Outfit / Plus Jakarta Sans typography, with a Light/Dark appearance switch matching the website themes.
-5. Enter the administrator's name and email in the wizard, and choose whether to load demo courses and products.
+5. Enter the administrator's name and email, choose and confirm a password of at least 10 characters, and choose whether to load demo courses and products. The password is piped privately to the account-creation command; it is not included in the command line or setup log.
 6. Click **Set up SmartStudyPro**. The wizard copies `.env.example` to `.env` only when `.env` does not already exist, checks PHP extensions, generates a matching Ed25519 certificate-signing key pair, and runs migrations and base page/settings provisioning.
-7. The wizard creates the administrator account. A temporary password is generated and printed in the setup log; save it and change it after signing in. Demo seeding refuses to run when `APP_ENV=production`.
+7. The wizard creates the administrator account with the password you chose. Demo seeding refuses to run when `APP_ENV=production`.
 8. The wizard starts the PHP development server. Use **Open website** to visit http://localhost:3000, and **Stop server** when finished.
 
 The batch file is deliberately a fresh-install workflow. If `storage/database/smartstudypro.sqlite` already exists, it stops before running the administrator command because that command can reset the password of an existing administrator. It does not delete databases, overwrite existing `.env` files or replace existing signing keys.
