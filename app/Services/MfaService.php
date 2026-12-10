@@ -221,6 +221,7 @@ final class MfaService
             fclose($handle);
             throw new RuntimeException('Unable to secure or lock the private MFA encryption key.');
         }
+        clearstatcache(true, $path);
         rewind($handle);
         $stored = stream_get_contents($handle);
         if (!is_string($stored)) {
