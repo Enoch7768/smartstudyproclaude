@@ -109,9 +109,9 @@ class SetupApp:
                                  fg="#ffffff" if theme == "light" else new["text"])
         self.dark_btn.configure(bg=new["panel_light"] if theme == "light" else new["accent"],
                                 fg=new["text"] if theme == "light" else "#0b1020")
-        self.start_btn.configure(bg=new["accent"], fg="#ffffff" if theme == "light" else "#0b1020",
+        self.start_btn.configure(bg=new["accent"], fg="#0c086b",
                                  activebackground="#cc5e00" if theme == "light" else "#ff9a3d",
-                                 activeforeground="#ffffff" if theme == "light" else "#0b1020")
+                                 activeforeground="#0c086b")
         self.open_btn.configure(bg=new["panel_light"], fg=new["text"],
                                 activebackground=new["border"], activeforeground=new["text"])
         self.stop_btn.configure(bg="#fee4e2" if theme == "light" else "#3d1815",
@@ -196,7 +196,7 @@ class SetupApp:
         tk.Label(form, text="Create password", bg=PANEL, fg=MUTED,
                  font=("Plus Jakarta Sans", 9, "bold")).pack(anchor="w", pady=(0, 6))
         self.password_var = tk.StringVar()
-        self.password_entry = ttk.Entry(form, textvariable=self.password_var, show="•")
+        self.password_entry = ttk.Entry(form, textvariable=self.password_var, show="*")
         self.password_entry.pack(fill="x", pady=(0, 4))
         tk.Label(form, text="At least 10 characters", bg=PANEL, fg=MUTED,
                  font=("Plus Jakarta Sans", 8)).pack(anchor="w", pady=(0, 10))
@@ -212,8 +212,8 @@ class SetupApp:
                         variable=self.demo_var).pack(anchor="w", pady=(0, 18))
 
         self.start_btn = tk.Button(form, text="  Set up SmartStudyPro  ",
-                                   command=self.start_setup, bg="#e66a00", fg="#ffffff",
-                                   activebackground="#cc5e00", activeforeground="#ffffff",
+                                   command=self.start_setup, bg="#e66a00", fg="#0c086b",
+                                   activebackground="#cc5e00", activeforeground="#0c086b",
                                    relief="flat", bd=0, cursor="hand2",
                                    font=("Plus Jakarta Sans", 11, "bold"), pady=12)
         self.start_btn.pack(fill="x")
