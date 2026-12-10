@@ -4,6 +4,7 @@ use App\Services\NotificationOutboxService;
 use App\Services\NotificationService;
 use App\Support\Clock;
 use App\Services\PaymentService;
+use App\Services\OrderService;
 use App\Integrations\Payments\PaymentGatewayInterface;
 use App\Services\BackupService;
 use App\Services\MediaService;
