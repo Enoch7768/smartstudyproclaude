@@ -91,6 +91,37 @@ try {
 }
 T::ok($replayRejected, 'a consumed WebAuthn challenge cannot be replayed');
 
+$rsaUserId = make_user('passkey.rsa@example.com', 'RSA Passkey User');
+$rsaPrivate = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
+$rsaDetails = openssl_pkey_get_details($rsaPrivate);
+$rsaOptions = $webAuthn->registrationOptions($rsaUserId);
+$rsaCredentialId = random_bytes(32);
+$rsaCose = $head(5, 4)
+    . $cbor(1) . $cbor(3)
+    . $cbor(3) . $cbor(-257)
+    . $cbor(-1) . $bytes($rsaDetails['rsa']['n'])
+    . $cbor(-2) . $bytes($rsaDetails['rsa']['e']);
+$rsaAuthData = hash('sha256', 'localhost', true) . chr(0x45) . pack('N', 0) . str_repeat(chr(0), 16)
+    . pack('n', strlen($rsaCredentialId)) . $rsaCredentialId . $rsaCose;
+$rsaClientData = json_encode(['type' => 'webauthn.create', 'challenge' => $rsaOptions['challenge'], 'origin' => 'http://localhost:3000'], JSON_THROW_ON_ERROR);
+$rsaAttestation = $head(5, 3)
+    . $cbor('fmt') . $cbor('none')
+    . $cbor('authData') . $bytes($rsaAuthData)
+    . $cbor('attStmt') . $head(5, 0);
+$webAuthn->finishRegistration($rsaUserId, [
+    'id' => $b64($rsaCredentialId), 'rawId' => $b64($rsaCredentialId), 'type' => 'public-key',
+    'response' => ['clientDataJSON' => $b64($rsaClientData), 'attestationObject' => $b64($rsaAttestation)],
+], 'RSA security key');
+$rsaAssertionOptions = $webAuthn->assertionOptions($rsaUserId);
+$rsaAssertionClient = json_encode(['type' => 'webauthn.get', 'challenge' => $rsaAssertionOptions['challenge'], 'origin' => 'http://localhost:3000'], JSON_THROW_ON_ERROR);
+$rsaAssertionAuth = hash('sha256', 'localhost', true) . chr(0x05) . pack('N', 1);
+$rsaSignature = '';
+openssl_sign($rsaAssertionAuth . hash('sha256', $rsaAssertionClient, true), $rsaSignature, $rsaPrivate, OPENSSL_ALGO_SHA256);
+T::ok($webAuthn->finishAssertion($rsaUserId, [
+    'id' => $b64($rsaCredentialId), 'rawId' => $b64($rsaCredentialId), 'type' => 'public-key',
+    'response' => ['clientDataJSON' => $b64($rsaAssertionClient), 'authenticatorData' => $b64($rsaAssertionAuth), 'signature' => $b64($rsaSignature)],
+]), 'RS256 passkey/security-key signatures are supported');
+
 T::group('MFA: WebAuthn origin and account isolation');
 T::fresh();
 $ownerId = make_user('passkey.owner@example.com');
