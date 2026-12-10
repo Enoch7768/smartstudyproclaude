@@ -27,7 +27,7 @@
 - Certificate issuance requires PHP Sodium for Ed25519 signing. Verification can display the record without cryptographic confirmation if Sodium is unavailable, but signing is not available.
 - The automated SQLite backup tool does not include uploaded files and there is no automated restore workflow; back up `storage/uploads` separately and rehearse restoration to a separate location before production use.
 - Selected transactional emails are sent synchronously from fulfillment code. A durable outbox/retry worker is not yet implemented, so SMTP latency can extend a payment-processing database transaction.
-- Pending payment reconciliation is currently administrator-triggered; a scheduled CLI reconciliation job and automated stale-payment alerting are not yet implemented.
+- Stale pending DPO payments can be rechecked by an administrator or by the CLI reconciliation worker. Production cron scheduling and operational alerting must be configured and verified.
 - Rate limits and sessions are stored locally (SQLite and files), which suits a single server.
 - Completing a reimbursement records the decision; it does not move money through DPO Pay.
 - DPO Pay, DPO, Groq, Zoom, Google OAuth and SMTP integrations have not been verified against the production accounts in this audit. Run provider-specific sandbox/connection tests before launch.
