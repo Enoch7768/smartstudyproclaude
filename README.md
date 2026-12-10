@@ -20,12 +20,16 @@ PHP 8.2 or newer with `pdo_sqlite`, `mbstring`, `fileinfo`, `openssl` and `sodiu
 
 ## First installation
 
-Upload the project to hosting with PHP 8.2+ and point the site at `public/` (or use the supplied root `.htaccess`). Visit `/install` to check hosting support, create the private SQLite database, seed the initial site, create the single administrator, generate Ed25519 certificate keys and create a verified first backup. The installer locks after success. Keep an encrypted offline copy of the private `.env` file; routine backups deliberately exclude signing secrets. Configure SMTP and payment credentials before relying on production email or accepting payments. See [the complete installation guide](docs/INSTALLATION.md) for the one-time setup key, recovery and scheduled backups.
+On Windows, double-click `setup.bat` from the project root. It checks PHP, creates `.env` from `.env.example` without overwriting an existing environment file, generates and saves a valid Ed25519 certificate-signing key pair, runs database migrations and base provisioning, asks for the administrator email/name, optionally loads demo courses and products, and starts the local PHP server at http://localhost:3000.
 
-## Quick start (local)
+The script is for a fresh local installation and deliberately stops if the SmartStudyPro SQLite database already exists, so rerunning it cannot unexpectedly reset an existing administrator password. Keep `.env` private and never commit it.
+
+## Quick start (manual / macOS / Linux)
 
 ```bash
 cp .env.example .env
+php tools/check-host.php
+php tools/configure-certificate-keys.php
 php tools/provision.php                     # migrations + base pages and settings
 php tools/create-admin.php --email=you@example.com --name="Your Name"
 php tools/seed-demo.php                     # optional sample courses and products (refuses to run in production)
@@ -33,6 +37,8 @@ php -S localhost:3000 -t public public/router.php
 ```
 
 Open http://localhost:3000 and sign in at /login. If you omit `--password`, a temporary one is printed once.
+
+For an existing deployment, run `php tools/provision.php` from the project root using the same PHP runtime as the website. This applies pending migrations and safely refreshes only untouched starter privacy/terms pages. It does not create or reset an administrator.
 
 On XAMPP, point a virtual host (or the document root) at the `public/` folder, or use the root `.htaccess` which forwards to `public/`.
 
@@ -72,7 +78,7 @@ app/Controllers    thin controllers (Admin/, Student/)
 app/Middleware     session, CSRF, auth, admin, developer, throttle
 resources/views    templates, layouts, CMS blocks
 database/          SQL migrations and the base seeder
-tools/             CLI: provision, migrate, create-admin, backup, seed-demo
+tools/             CLI: provision, migrate, create-admin, backup, seed-demo, key configuration
 tests/             test harness and cases
 storage/           private: database, uploads, logs, sessions, backups, mail, published-pages
 docs/              deployment, security, testing, deviations
