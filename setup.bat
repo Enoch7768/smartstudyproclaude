@@ -34,7 +34,6 @@ if errorlevel 1 (
     goto failed
 )
 
-for /f "tokens=2" %%V in ('php -r "echo PHP_VERSION;"') do set "PHP_VERSION=%%V"
 echo   [OK]     PHP is available.
 
 if not exist .env (
