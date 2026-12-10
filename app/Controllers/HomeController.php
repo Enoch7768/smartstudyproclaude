@@ -68,10 +68,17 @@ final class HomeController extends Controller
         ]);
     }
 
+    public function cookies(Request $r): Response
+    {
+        page_title('Cookie and browser storage notice');
+        View::set('description', 'How SmartStudyPro uses essential session storage and your display preferences.');
+        return $this->view('public/cookies', [], 'public');
+    }
+
     public function sitemap(Request $r): Response
     {
         $base = rtrim((string) config('app.url'), '/');
-        $entries = ['/' => null, '/courses' => null, '/products' => null];
+        $entries = ['/' => null, '/courses' => null, '/products' => null, '/cookies' => null];
         $pages = db()->all("SELECT slug, page_type, COALESCE(published_at, updated_at) AS lastmod FROM pages WHERE status = 'published' AND published_revision_id IS NOT NULL AND is_system = 0 ORDER BY slug");
         foreach ($pages as $page) {
             $path = $page['page_type'] === 'home' ? '/' : '/' . rawurlencode((string) $page['slug']);
@@ -100,9 +107,38 @@ final class HomeController extends Controller
         return new Response(implode('', $xml), 200, ['Content-Type' => 'application/xml; charset=UTF-8', 'Cache-Control' => 'public, max-age=300']);
     }
 
+    public function llms(Request $r): Response
+    {
+        $base = rtrim((string) config('app.url'), '/');
+        $body = [
+            '# SmartStudyPro',
+            '',
+            '> SmartStudyPro provides academic support, practical learning programmes and educational products that help students strengthen understanding and make progress.',
+            '',
+            '## Public resources',
+            '',
+            '- [Home](' . $base . '/): Overview of SmartStudyPro and its services.',
+            '- [Courses](' . $base . '/courses): Public course catalogue.',
+            '- [Products](' . $base . '/products): Public educational products catalogue.',
+            '- [About](' . $base . '/about): Company and service information, when published.',
+            '- [Privacy](' . $base . '/privacy): Privacy information.',
+            '- [Terms](' . $base . '/terms): Terms and conditions.',
+            '- [Cookie notice](' . $base . '/cookies): Browser storage and cookie information.',
+            '- [Sitemap](' . $base . '/sitemap.xml): Public indexable pages.',
+            '',
+            '## Guidance',
+            '',
+            'Use only publicly available pages. Do not attempt to access account dashboards, student records, course lessons requiring enrolment, private support requests, checkout information, administrator areas, or unpublished CMS previews. Product and course details, prices, availability and policies can change; verify them on the live page.',
+            '',
+            'SmartStudyPro content is educational information and is not a substitute for qualified professional advice where such advice is required.',
+        ];
+        return Response::text(implode("\n", $body), 200, 'text/plain')
+            ->header('Cache-Control', 'public, max-age=3600');
+    }
+
     public function robots(Request $r): Response
     {
-        $body = "User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /learn\nDisallow: /checkout\nDisallow: /cart\nSitemap: "
+        $body = "User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /learn\nDisallow: /checkout\nDisallow: /cart\nDisallow: /login\nDisallow: /register\nDisallow: /verify-email\nDisallow: /forgot-password\nDisallow: /reset-password\nDisallow: /auth\nDisallow: /orders\nDisallow: /payments\nSitemap: "
             . rtrim((string) config('app.url'), '/') . "/sitemap.xml\n";
         return Response::text($body, 200, 'text/plain')->header('Cache-Control', 'public, max-age=3600');
     }

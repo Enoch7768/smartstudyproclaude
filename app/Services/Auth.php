@@ -172,6 +172,7 @@ final class Auth
             ]);
             $db->insert('user_profiles', ['user_id' => $id, 'created_at' => $now, 'updated_at' => $now]);
             $db->insert('notification_preferences', ['user_id' => $id, 'updated_at' => $now]);
+            PolicyAcceptanceService::record($db, $id, 'email_registration');
             return $id;
         });
         $this->sendEmailVerification($id);
@@ -249,7 +250,7 @@ final class Auth
         });
     }
 
-    public function googleLogin(array $claims): array
+    public function googleLogin(array $claims, bool $allowRegistration = true): array
     {
         $subject = trim((string) ($claims['sub'] ?? ''));
         $email = strtolower(trim((string) ($claims['email'] ?? '')));
@@ -259,7 +260,7 @@ final class Auth
             return ['ok' => false, 'reason' => 'invalid_identity'];
         }
         $now = Clock::nowUtc();
-        $result = $this->db->transaction(function (Database $db) use ($subject, $email, $name, $authoritative, $now): array {
+        $result = $this->db->transaction(function (Database $db) use ($subject, $email, $name, $authoritative, $now, $allowRegistration): array {
             $identity = $db->one('SELECT user_id FROM user_identities WHERE provider = ? AND provider_user_id = ?', ['google', $subject]);
             if ($identity) {
                 $user = $db->one('SELECT * FROM users WHERE id = ?', [(int) $identity['user_id']]);
@@ -294,6 +295,9 @@ final class Auth
                 }
                 return ['ok' => true, 'verified' => true, 'user' => $user];
             }
+            if (!$allowRegistration) {
+                return ['ok' => false, 'reason' => 'policy_required'];
+            }
             $status = $authoritative ? 'active' : 'pending_verification';
             $id = $db->insert('users', [
                 'public_id' => Str::publicId(), 'name' => $name, 'email' => $email,
@@ -308,6 +312,7 @@ final class Auth
                 'user_id' => $id, 'provider' => 'google', 'provider_user_id' => $subject,
                 'provider_email' => $email, 'created_at' => $now,
             ]);
+            PolicyAcceptanceService::record($db, $id, 'google_registration');
             return ['ok' => true, 'verified' => $authoritative, 'user' => $db->one('SELECT * FROM users WHERE id = ?', [$id])];
         });
         if (!$result['ok']) {

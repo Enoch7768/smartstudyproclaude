@@ -1,3 +1,4 @@
+<?php \App\Core\View::set('noindex', true); ?>
 <?php
 $user = current_user();
 $unread = (new \App\Services\NotificationService())->unreadCount((int) $user['id']);

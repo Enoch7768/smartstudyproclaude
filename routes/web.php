@@ -20,8 +20,10 @@ return function (Router $r): void {
     $r->get('/verify', [CertificateController::class, 'verifyForm']);
     $r->post('/verify', [CertificateController::class, 'verifyLookup']);
     $r->get('/health', fn () => ['status' => 'ok']);
+    $r->get('/cookies', [HomeController::class, 'cookies']);
     $r->get('/sitemap.xml', [HomeController::class, 'sitemap']);
     $r->get('/robots.txt', [HomeController::class, 'robots']);
+    $r->get('/llms.txt', [HomeController::class, 'llms']);
 
     $r->get('/cart', [CartController::class, 'show']);
     $r->post('/cart/add', [CartController::class, 'add'], ['throttle:cart,60,60']);

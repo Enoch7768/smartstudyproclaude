@@ -45,3 +45,5 @@ The installer requires HTTPS for remote setup, uses a random 256-bit one-time se
 ## Existing installations
 
 Existing deployments with a private `.env` or database are not eligible for first-time setup. Continue using the existing provisioning and migration tools for maintenance; do not delete the install marker to force a reinstall.
+
+For an existing deployment, upload the release files and run `php tools/provision.php` from the project root using the same PHP runtime as the website. This applies pending migrations and safely refreshes only untouched starter privacy/terms pages. Pages with later revisions or draft edits are preserved. Review the resulting policy pages in the CMS before publishing them; do not treat the starter legal copy as approved legal advice.

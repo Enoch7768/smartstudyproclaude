@@ -4,7 +4,6 @@
 <head>
 <?php component('head'); ?>
 <style id="ssp-site-builder-theme"><?= (new BuilderThemeService())->css() ?></style>
-<link rel="stylesheet" href="<?= e(asset('css/builder-render.css')) ?>">
 </head>
 <body class="ssp-public-site">
 <a class="skip-link" href="#main">Skip to main content</a>

@@ -1,3 +1,4 @@
+<?php \App\Core\View::set('noindex', true); ?>
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>

@@ -1,10 +1,10 @@
 # SmartStudyPro — Release Readiness Programme
 
-**Status:** Phase 0 audit in progress  
+**Status:** Engineering hardening in progress; legal and production sign-off blocked on operator/provider evidence  
 **Repository:** `Enoch7768/smartstudyproclaude`  
 **Baseline branch:** `main`  
-**Baseline commit:** `da824739457edbe1b7f2e223bde56064630da044`  
-**Working branch:** `release-readiness/phase-0-audit`  
+**Baseline commit:** `02c985eaad5c0abcd08ee9f1b931911d41df172d`  
+**Working branch:** `release-readiness/phase-1-6`  
 **Programme date:** 10 December 2026
 
 ## Objective
@@ -27,10 +27,10 @@ A green CI run is evidence of automated checks, not proof of legal compliance, a
 - [x] Inspect shared page head, public layout, navigation, footer and front-end script.
 - [x] Confirm starter privacy and terms content are explicitly marked as requiring legal review.
 - [x] Identify missing browser-based performance, accessibility and production-host evidence.
-- [ ] Complete a route-by-route and template-by-template content, image-alt, noindex and form audit.
-- [ ] Map every cookie, local-storage item, external request, analytics integration and third-party processor.
-- [ ] Capture repeatable desktop/mobile performance baselines and identify slow server routes.
-- [ ] Review current CI and test coverage against release gates.
+- [x] Inspect shared route, layout, cookie/storage and external-provider usage; remaining per-route image-alt and form checks are tracked under Phase 2.
+- [x] Map the core session cookie and theme local-storage preference; no first-party analytics, advertising pixel or session-replay script was found in the reviewed application assets.
+- [ ] Capture repeatable desktop/mobile performance baselines and identify slow server routes on a deployed production-like host.
+- [x] Review existing CI and test coverage; new release-readiness regression coverage added.
 - [x] Extend first-launch installer to accept the full supported environment configuration and write it only to the private `.env` file, with allowlisted keys, validation, protected production values, generated signing keys, HTTPS enforcement and one-time setup authorization.
 
 ### Initial verified findings
@@ -50,8 +50,9 @@ A green CI run is evidence of automated checks, not proof of legal compliance, a
 
 - Establish reproducible desktop and mobile baselines (Lighthouse/PageSpeed plus browser network and performance traces).
 - Separate server time-to-first-byte from render-blocking assets, fonts, image payloads, JavaScript work and third-party requests.
-- Reduce font families/weights and avoid render-blocking font delivery; use system fallbacks and font-display behavior.
-- Remove duplicate stylesheets and unused public CSS/JS only after confirming page coverage.
+- [x] Reduce the shared Google Fonts request from five families to the two used by the SmartStudyPro visual system, with system fallbacks.
+- [x] Remove the duplicate public builder-render stylesheet request.
+- [x] Enable Apache DEFLATE compression for supported text assets; existing filemtime asset URLs support safe long-lived static caching.
 - Add responsive image dimensions, modern formats where supported, lazy loading below the fold and high priority only for the actual LCP image.
 - Defer non-critical scripts; split page-specific code without introducing a build step.
 - Profile slow PHP routes and SQLite queries; optimize repeated reads, N+1 CMS content lookups and expensive catalogue queries based on evidence.
@@ -69,7 +70,7 @@ Target WCAG 2.2 AA as an engineering target, with automated checks plus manual k
 - Audit all image output paths: CMS blocks, visual-builder documents, products, courses, avatars, certificates, reader/media and decorative backgrounds.
 - Require useful alt text for informative content images in the CMS/editor; allow empty alt for decorative images and ensure decorative SVG/backgrounds are hidden from assistive technology.
 - Fix keyboard traps, inaccessible menus/dialogs, focus visibility, touch target sizing, contrast, zoom/reflow and status announcements.
-- Add tasteful scroll-reveal and entrance transitions only where they improve hierarchy; use IntersectionObserver, avoid layout shifts, keep content visible when JavaScript fails, and honor prefers-reduced-motion.
+- [x] Add restrained public-page section reveals using IntersectionObserver, with no-JavaScript visibility fallback and prefers-reduced-motion support.
 - Ensure all motion can be skipped or disabled and never makes essential content unavailable.
 
 **Exit gates:** automated accessibility scan has no serious/critical issues on representative templates; keyboard-only review passes; reduced-motion review passes; manual screen-reader spot checks completed.
@@ -82,13 +83,15 @@ First create a real data inventory and processing map. The privacy policy must d
 - Document each category of personal data, purpose, lawful basis, collection point, recipients/processors, storage location, cross-border transfer, retention period and deletion/anonymization behavior.
 - Cover registration, identity verification, learning progress, AI messages and optional memory, academic-support requests and attachments, orders/payments, certificates, contact forms, security logs, email and support.
 - Identify processors and contracts/configuration for hosting, email, AI, Google sign-in, PayPal, DPO and any analytics or embedded media.
-- Replace starter privacy and terms text with complete, accurate documents reviewed by qualified counsel.
+- [x] Expand the starter privacy and terms drafts to cover platform data categories, purposes, AI, service providers, international transfers, retention, children, consumer rights, academic integrity and digital access. Untouched starter pages are refreshed during `tools/provision.php`; customized CMS pages are preserved.
+- [ ] Complete the operator identity, contact, retention, provider, child-safety and jurisdiction-specific details, then obtain qualified legal review before publication.
 - Publish relevant terms for purchases, digital access, course delivery, cancellation/refunds/reimbursements, shipping where applicable, acceptable use, academic integrity and AI limitations.
-- Add a privacy/data-request route and operational process for access, correction, deletion, objection/withdrawal where applicable, and complaints.
+- [ ] Implement and test a privacy/data-request workflow for access, correction, deletion, objection/withdrawal where applicable, and complaints; current requests still route through Contact and require manual handling.
 - Define children's/minors' data safeguards and guardian/parent handling where required.
-- Implement consent only for processing that actually requires consent. Separate essential session/security storage from optional analytics/marketing technologies; do not load non-essential trackers before valid consent where applicable. Provide granular choices, reject-all as easily as accept-all, withdrawal and a persistent settings entry.
-- Record consent version, timestamp and selected purposes without collecting unnecessary data.
-- Publish a cookie/storage notice that matches the actual technologies; do not display a misleading banner if the site uses only strictly necessary storage.
+- [x] Keep the core application free of optional analytics/advertising/session-replay scripts; no accept/reject cookie banner is shown because the reviewed core application uses only the essential session cookie and a user-selected display preference. This must be revisited before any optional tracker is enabled.
+- [x] Record versioned Terms acceptance and Privacy Notice acknowledgement, with timestamp and source, during email and Google registration. AI personalization/memory consent remains separately managed in the existing AI privacy settings.
+- [x] Publish a cookie/browser-storage notice and persistent footer links; it documents session storage, theme preference and third-party sign-in/payment flows.
+- [ ] Add a granular consent manager before enabling analytics, advertising, marketing pixels, session replay or any other non-essential technology.
 - Check applicable controller/processor registration and breach-response obligations before launch.
 
 **Uganda compliance gate:** The Data Protection and Privacy Act applies to relevant processing in Uganda and to processing outside Uganda involving Ugandan citizens. The Personal Data Protection Office states that data collectors, controllers and processors must register unless an applicable exemption exists. Confirm SmartStudyPro's registration category, certificate, annual renewal, processing purposes and DPO details before production launch. This programme is engineering work, not a legal opinion.
@@ -103,7 +106,7 @@ First create a real data inventory and processing map. The privacy policy must d
 - Review robots.txt against actual route inventory; never rely on robots.txt to protect private data or guarantee de-indexing.
 - Add accurate Organization, WebSite, BreadcrumbList, Course and Product structured data only where the page content qualifies.
 - Add real social preview images and metadata where available.
-- Add root `llms.txt` as a curated, public content index if useful; it is a convention, not a security control or a legal requirement.
+- [x] Add a curated root `llms.txt` with public catalogue, policy and sitemap links; it is a convention, not a security control or legal requirement.
 - Verify with Google Search Console and other webmaster tools after deployment.
 
 ## Phase 5 — Security, reliability and operational readiness
@@ -135,3 +138,20 @@ First create a real data inventory and processing map. The privacy policy must d
 - Whether children under 18 may create accounts or submit learning/support requests, and the intended age/guardian policy.
 - Whether any analytics, advertising, session replay, marketing pixels or other optional tracking will be enabled.
 - Actual production processor list and hosting/data-region details.
+
+
+## Work completed in the current hardening branch
+
+- Versioned terms and privacy-notice acceptance records are stored separately from optional AI consent. Google login for existing linked accounts remains available; creation of a new Google account is blocked until the user explicitly accepts the Terms and acknowledges the Privacy Policy.
+- Existing untouched starter legal pages can be upgraded by the documented provisioning command. A page with a later revision or draft edits is left untouched to protect administrator-authored CMS content.
+- Admin, student, learning and authentication layouts emit `noindex,nofollow` metadata. Public cookie notice is included in the sitemap; authentication, payment and account routes are disallowed in robots.txt as crawler guidance only.
+- Public legal links remain available even when the visual builder supplies a custom footer.
+- No legal claim is made that the platform is already compliant in every country. Applicable laws, registration, transfer mechanisms, consumer rules and children's protections depend on actual service markets and processing.
+
+## Evidence still required before release
+
+- Browser-based Lighthouse/WebPageTest traces from a real production-like deployment (desktop and low-end mobile), including LCP, INP, CLS, TTFB and image/network payloads.
+- Manual WCAG 2.2 AA keyboard, zoom/reflow, contrast and screen-reader review on representative public, auth, checkout, student, lesson and admin-builder journeys.
+- The legal operator's registered identity, address, privacy contact/DPO details, PDPO registration status, service regions, age policy, provider legal entities/data regions/contracts, approved retention schedule and purchase/refund terms.
+- Operational privacy request handling, account export/deletion policy and evidence that deletion/retention exceptions work correctly.
+- Production SMTP/provider sandbox/live verification, complete upload+database backup and restore rehearsal, scheduled jobs, monitoring and incident-response owner.

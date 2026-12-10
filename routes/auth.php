@@ -4,6 +4,7 @@ use App\Controllers\AuthController;
 use App\Core\Router;
 
 return function (Router $r): void {
+    $r->post('/auth/google/consent', [\App\Controllers\GoogleAuthController::class, 'consent']);
     $r->get('/auth/google', [\App\Controllers\GoogleAuthController::class, 'start'], ['throttle:google-auth,20,900']);
     $r->get('/auth/google/callback', [\App\Controllers\GoogleAuthController::class, 'callback'], ['throttle:google-callback,20,900']);
     $r->get('/login', [AuthController::class, 'showLogin']);

@@ -1,7 +1,11 @@
 <span class="eyebrow">Start learning</span>
 <h1 style="font-size:2rem">Create your account</h1>
 <?php if ((new \App\Integrations\GoogleOAuth())->configured()): ?>
-<a class="ssp-google-button" href="/auth/google"><span class="ssp-google-mark" aria-hidden="true">G</span><span>Continue with Google</span></a>
+<form method="post" action="/auth/google/consent" class="ssp-google-consent-form">
+  <?= csrf_field() ?>
+  <label class="field check"><input type="checkbox" name="terms" value="1" required><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and acknowledge the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+  <button class="ssp-google-button" type="submit"><span class="ssp-google-mark" aria-hidden="true">G</span><span>Continue with Google</span></button>
+</form>
 <div class="ssp-auth-divider"><span>or use your email</span></div>
 <?php endif; ?>
 <form class="ssp-auth-form" method="post" action="/register" novalidate>
