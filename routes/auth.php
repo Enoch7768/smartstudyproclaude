@@ -11,6 +11,8 @@ return function (Router $r): void {
     $r->get('/mfa/challenge', [MfaController::class, 'challenge'], ['throttle:mfa-challenge,30,900']);
     $r->post('/mfa/challenge', [MfaController::class, 'verifyChallenge'], ['throttle:mfa-verify,10,600']);
     $r->post('/mfa/cancel', [MfaController::class, 'cancelChallenge']);
+    $r->post('/mfa/passkey/options', [MfaController::class, 'passkeyLoginOptions'], ['throttle:mfa-passkey-options,10,600']);
+    $r->post('/mfa/passkey/verify', [MfaController::class, 'verifyPasskeyLogin'], ['throttle:mfa-passkey-verify,10,600']);
     $r->get('/login', [AuthController::class, 'showLogin']);
     $r->post('/login', [AuthController::class, 'login'], ['throttle:login,40,900']);
     $r->get('/register', [AuthController::class, 'showRegister']);
