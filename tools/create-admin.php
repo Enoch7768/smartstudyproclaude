@@ -7,7 +7,7 @@ require __DIR__ . '/bootstrap.php';
 use App\Support\Clock;
 use App\Support\Str;
 
-$opts = getopt('', ['email:', 'name:', 'password:']);
+$opts = getopt('', ['email:', 'name:', 'password:', 'password-stdin']);
 $email = strtolower(trim((string) ($opts['email'] ?? '')));
 $name = trim((string) ($opts['name'] ?? 'Administrator'));
 $password = (string) ($opts['password'] ?? '');
