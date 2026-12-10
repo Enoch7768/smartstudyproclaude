@@ -171,6 +171,7 @@ $wrongType = $webhookClient->post('/payments/webhook/dpo', [], ['Content-Type' =
 T::eq($wrongType->status, 415, 'DPO webhook rejects a non-XML content type');
 $tooLarge = $webhookClient->post('/payments/webhook/dpo', [], ['Content-Length' => '16385']);
 T::eq($tooLarge->status, 413, 'DPO webhook rejects an oversized declared body before reading it');
+$webhookClient->ip = '198.51.100.42';
 $lastWebhook = null;
 for ($i = 0; $i < 30; $i++) {
     $lastWebhook = $webhookClient->post('/payments/webhook/dpo');
