@@ -94,7 +94,7 @@ final class AuthController extends Controller
         $d = $v->data();
         try {
             auth()->register($d);
-        } catch (\\RuntimeException $e) {
+        } catch (\RuntimeException $e) {
             return $this->fail(['email' => $e->getMessage()], $r->post, '/register');
         }
         session()->flash('old', ['email' => $d['email']]);
