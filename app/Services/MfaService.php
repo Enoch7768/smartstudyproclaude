@@ -210,11 +210,14 @@ final class MfaService
     private function encryptionKey(): string
     {
         $path = $this->keyPath();
+        if (is_link($path)) {
+            throw new RuntimeException('The private MFA encryption key must not be a symbolic link.');
+        }
         $handle = @fopen($path, 'c+');
         if ($handle === false) {
             throw new RuntimeException('Unable to open the private MFA encryption key.');
         }
-        if (!@chmod($path, 0600) || !flock($handle, LOCK_EX)) {
+        if (is_link($path) || !@chmod($path, 0600) || !flock($handle, LOCK_EX)) {
             fclose($handle);
             throw new RuntimeException('Unable to secure or lock the private MFA encryption key.');
         }
