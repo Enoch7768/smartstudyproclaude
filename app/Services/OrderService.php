@@ -77,6 +77,7 @@ final class OrderService
                     $this->inventory->reserve($db, $line['item_id'], $line['quantity'], $orderId);
                 }
                 if ($line['item_type'] === 'course') {
+                    $db->run("UPDATE course_enrollment_reservations SET status = 'released' WHERE course_id = ? AND user_id = ? AND status = 'held' AND expires_at <= ?", [$line['item_id'], $userId, $now]);
                     if ($db->value("SELECT 1 FROM course_enrollment_reservations WHERE course_id = ? AND user_id = ? AND status = 'held' AND expires_at > ?", [$line['item_id'], $userId, $now])) {
                         throw new RuntimeException('You already have a checkout holding a seat in this course. Finish or cancel that order first.');
                     }
