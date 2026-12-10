@@ -26,6 +26,7 @@ $navGroups = [
     ],
     'Configuration' => [
         ['/admin/settings', 'Settings', 'tool', false],
+        ['/account/security', 'Account security', 'shield', false],
     ],
 ];
 ?>
