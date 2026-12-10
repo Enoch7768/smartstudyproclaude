@@ -246,6 +246,7 @@ final class MfaController extends Controller
             flash('error', 'That passkey could not be found.');
         } else {
             if (!$this->service()->enabled((int) $user['id'])) {
+                db()->run('DELETE FROM user_mfa WHERE user_id = ? AND totp_confirmed_at IS NULL', [$user['id']]);
                 db()->run('DELETE FROM user_mfa_recovery_codes WHERE user_id = ?', [$user['id']]);
                 auth()->revokeAllSessions((int) $user['id']);
                 auth()->login(db()->one('SELECT * FROM users WHERE id = ?', [$user['id']]));
