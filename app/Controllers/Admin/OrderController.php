@@ -56,6 +56,7 @@ final class OrderController extends Controller
         return $this->view('admin/order', [
             'order' => $order, 'items' => $items, 'payments' => db()->all('SELECT * FROM payments WHERE order_id = ? ORDER BY id DESC', [$order['id']]),
             'shipment' => db()->one('SELECT * FROM shipments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$order['id']]),
+            'shipmentTransitions' => (new ShipmentService())->allowedTransitions((string) (db()->value('SELECT status FROM shipments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$order['id']]) ?? '')),
             'reimbursements' => db()->all('SELECT * FROM reimbursements WHERE order_id = ? ORDER BY id DESC', [$order['id']]),
             'shipping' => $order['shipping_snapshot_json'] ? json_decode($order['shipping_snapshot_json'], true) : null,
         ], 'admin');
