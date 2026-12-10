@@ -92,10 +92,13 @@ final class AuthController extends Controller
             return $this->fail($errors, $r->post, '/register');
         }
         $d = $v->data();
-        $id = auth()->register($d);
-        AuditService::activity('auth.register', 'user', $id, [], $id);
+        try {
+            auth()->register($d);
+        } catch (\\RuntimeException $e) {
+            return $this->fail(['email' => $e->getMessage()], $r->post, '/register');
+        }
         session()->flash('old', ['email' => $d['email']]);
-        flash('success', 'Your account has been created. Check your email for a verification link before signing in.');
+        flash('success', 'Check your inbox to verify your email. Your account will only be created after you confirm it.');
         return $this->redirect('/verify-email');
     }
 
@@ -112,7 +115,7 @@ final class AuthController extends Controller
             flash('error', 'That verification link is invalid or has expired. Request a new one.');
             return $this->redirect('/verify-email');
         }
-        flash('success', 'Your email is verified. You can now sign in.');
+        flash('success', 'Your email is verified and your SmartStudyPro account has now been created. You can sign in.');
         return $this->redirect('/login');
     }
 
