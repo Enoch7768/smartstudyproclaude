@@ -103,6 +103,7 @@ final class DpoGateway implements PaymentGatewayInterface
                 'amount_minor' => Money::toMinor($amount, $currency),
                 'currency' => $currency,
                 'transaction_reference' => (string) ($r->TransactionApproval ?: $r->TransactionRef),
+                'company_reference' => trim((string) ($r->CompanyRef ?? '')),
             ];
         }
         if (in_array($code, ['001', '003', '005', '007', '900', '002'], true)) {
@@ -119,14 +120,15 @@ final class DpoGateway implements PaymentGatewayInterface
 
     public function processWebhook(array $headers, string $body): array
     {
-        if (!function_exists('simplexml_load_string') || $body === '' || strlen($body) > 16384) {
+        if (!function_exists('simplexml_load_string') || $body === '' || strlen($body) > 16384
+            || stripos($body, '<!DOCTYPE') !== false || stripos($body, '<!ENTITY') !== false) {
             return ['valid' => false];
         }
         $previous = libxml_use_internal_errors(true);
         $payload = simplexml_load_string($body, 'SimpleXMLElement', LIBXML_NONET | LIBXML_NOBLANKS);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
-        if ($payload === false) {
+        if ($payload === false || $payload->getName() !== 'API3G') {
             return ['valid' => false];
         }
         $result = trim((string) ($payload->Result ?? ''));
