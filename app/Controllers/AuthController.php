@@ -25,6 +25,9 @@ final class AuthController extends Controller
 
     public function login(Request $r): Response
     {
+        if (auth()->user()) {
+            return $this->redirect(auth()->isAdmin() ? '/admin' : '/dashboard');
+        }
         $v = Validator::make($r->post, ['email' => 'required|email', 'password' => 'required']);
         if ($v->fails()) {
             return $this->fail($v->errors(), $r->post, '/login');
