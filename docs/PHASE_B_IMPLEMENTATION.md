@@ -44,7 +44,7 @@ Deliver a first-party student support workflow for homework assistance, science-
 - One active quote per request, with amount, currency, description and optional expiry.
 - Student accept/decline is recorded; expired quotes cannot be accepted.
 - Accepted quotes create an ordinary order with a support-service line item.
-- Existing PayPal/DPO/demo payment verification is reused. No new payment endpoint or gateway exists.
+- Existing DPO Pay/demo payment verification is reused. No new payment endpoint or gateway exists.
 - Verified payment marks the quote paid and the request in progress. Cancelling an unpaid order cancels its quote and returns the request to the queue.
 
 ## Data model
@@ -63,5 +63,5 @@ The Phase B regression suite covers request creation and ownership, student/admi
 - Verify student-to-student isolation and internal-note secrecy.
 - Verify quote acceptance creates exactly one payable order and payment fulfillment marks the quote paid.
 - Verify attachment access for owner/admin only, including a real uploaded file on the target host.
-- Production SMTP delivery, real hosting uploads and PayPal/DPO sandbox verification remain deployment checks.
+- Production SMTP delivery, real hosting uploads and DPO Pay sandbox verification remain deployment checks.
 - The default privacy-policy seed now describes support request and attachment processing for new installations. Existing installations must update and republish their CMS privacy page before enabling the Support Desk; define retention/deletion periods and obtain qualified privacy/legal review first.
