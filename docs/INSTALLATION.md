@@ -26,7 +26,7 @@ Run `php tools/check-host.php` from the project directory to check the CLI PHP e
 8. The installer creates the SQLite database, applies migrations, seeds the existing SmartStudyPro site, creates or promotes the single administrator and creates a verified initial backup.
 9. Sign in at `/login`.
 
-The installer requires HTTPS for remote setup, uses a random 256-bit one-time setup key, CSRF protection, a private lock and resumable state file to prevent concurrent installs and allow recovery after an interrupted setup. Environment configuration is allowlisted and validated before it is written. It refuses to overwrite an existing installation. After success, `storage/.installed` permanently disables the installer.
+The installer requires HTTPS for remote setup, uses a random 256-bit one-time setup key, CSRF protection, a private lock and resumable state file to prevent concurrent installs and allow recovery after an interrupted setup. Environment configuration is allowlisted and validated before it is written. A completed installation is recorded in `storage/.installed`. Visiting `/install` on a complete installation opens a protected repair/provisioning flow: it creates a new one-time key in private `storage/.install-key`, requires that key, applies pending migrations, runs the idempotent base seeder and creates a verified backup. Repair mode never rewrites `.env`, changes the administrator password or replaces the existing administrator. The key is deleted after success. Keep the marker, environment file and database together; a marker without its required configuration/database remains locked for manual recovery.
 
 ## After installation
 
@@ -45,6 +45,6 @@ The installer requires HTTPS for remote setup, uses a random 256-bit one-time se
 
 ## Existing installations
 
-Existing deployments with a private `.env` or database are not eligible for first-time setup. Continue using the existing provisioning and migration tools for maintenance; do not delete the install marker to force a reinstall.
+Existing deployments with a valid private `.env`, database and install marker can use the protected `/install` repair flow described above. You can also run `php tools/provision.php` from the project root for command-line provisioning. Do not delete the install marker to force a reinstall.
 
 For an existing deployment, upload the release files and run `php tools/provision.php` from the project root using the same PHP runtime as the website. This applies pending migrations and safely refreshes only untouched starter privacy/terms pages. Pages with later revisions or draft edits are preserved. Review the resulting policy pages in the CMS before publishing them; do not treat the starter legal copy as approved legal advice.
