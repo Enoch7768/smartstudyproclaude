@@ -50,6 +50,15 @@ final class FulfilmentService
 
     public function enrol(Database $db, int $userId, int $courseId, ?int $orderItemId, string $courseTitle): int
     {
+        if ($orderItemId !== null) {
+            $reserved = $db->execute(
+                "UPDATE course_enrollment_reservations SET status = 'consumed' WHERE order_item_id = ? AND course_id = ? AND user_id = ? AND status = 'held' AND expires_at > ?",
+                [$orderItemId, $courseId, $userId, Clock::nowUtc()]
+            );
+            if ($reserved !== 1) {
+                throw new RuntimeException('The reserved course seat is no longer available. Payment requires administrator review.');
+            }
+        }
         $existing = $db->one("SELECT id, order_item_id, status, expires_at FROM enrollments WHERE user_id = ? AND course_id = ? AND status IN ('active','completed','suspended') ORDER BY id DESC LIMIT 1", [$userId, $courseId]);
         if ($existing) {
             if ($existing['status'] === 'suspended') {
