@@ -2,7 +2,7 @@ CREATE TABLE payments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     public_id TEXT NOT NULL UNIQUE,
     order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE RESTRICT,
-    provider TEXT NOT NULL CHECK (provider IN ('paypal', 'dpo', 'demo', 'free')),
+    provider TEXT NOT NULL CHECK (provider IN ('dpo', 'demo', 'free')),
     provider_reference TEXT,
     transaction_reference TEXT,
     amount_minor INTEGER NOT NULL CHECK (amount_minor >= 0),
