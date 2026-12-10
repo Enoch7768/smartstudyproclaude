@@ -281,7 +281,7 @@ final class Auth
         }
         $link = abs_url('/verify-email/' . $token);
         $text = "Hello {$registration['name']},\n\nConfirm your email address within 24 hours to finish creating your SmartStudyPro account:\n{$link}\n\nIf you did not request this, you can ignore this message.";
-        $html = \App\\Core\\EmailTemplate::action(
+        $html = \App\Core\EmailTemplate::action(
             'Finish creating your account',
             'Confirm your email address to complete your SmartStudyPro registration.',
             $registration['name'],
@@ -319,7 +319,7 @@ final class Auth
         }
         $link = abs_url('/verify-email/' . $token);
         $text = "Hello {$user['name']},\n\nConfirm your email address within 24 hours using this link:\n{$link}\n\nIf you did not request this, ignore this message.";
-        $html = \App\\Core\\EmailTemplate::action('Confirm your email address', 'Confirm your email address to activate your SmartStudyPro account.', $user['name'], ['This link is valid for 24 hours and can only be used once.'], 'Verify my email', $link);
+        $html = \App\Core\EmailTemplate::action('Confirm your email address', 'Confirm your email address to activate your SmartStudyPro account.', $user['name'], ['This link is valid for 24 hours and can only be used once.'], 'Verify my email', $link);
         return app('mailer')->send($user['email'], 'Confirm your SmartStudyPro email address', $text, $html);
     }
 
