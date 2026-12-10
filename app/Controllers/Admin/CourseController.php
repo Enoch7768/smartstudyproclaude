@@ -423,7 +423,12 @@ final class CourseController extends Controller
             flash('error', 'No student account found with that email.');
             return $this->redirect('/admin/courses/' . $id . '?tab=students');
         }
-        db()->transaction(fn (Database $db) => (new \App\Services\FulfilmentService())->enrol($db, (int) $user['id'], (int) $course['id'], null, $course['title']));
+        try {
+            db()->transaction(fn (Database $db) => (new \App\Services\FulfilmentService())->enrol($db, (int) $user['id'], (int) $course['id'], null, $course['title']));
+        } catch (\PDOException $e) {
+            flash('error', str_contains($e->getMessage(), 'course is full') ? 'This course has reached its enrollment limit.' : 'The student could not be enrolled. Check the existing enrollment and try again.');
+            return $this->redirect('/admin/courses/' . $id . '?tab=students');
+        }
         AuditService::admin('enrollment.manual', 'course', (int) $course['id'], null, ['user_id' => $user['id']]);
         flash('success', $user['name'] . ' was enrolled.');
         return $this->redirect('/admin/courses/' . $id . '?tab=students');
