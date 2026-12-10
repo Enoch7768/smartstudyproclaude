@@ -117,6 +117,13 @@ try {
 T::ok($appCourseBlocked, 'app-only courses cannot receive live sessions through direct service calls');
 (new LiveSessionService())->save($sid, ['course_id' => $live, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '2'], false);
 $a->post("/dashboard/sessions/{$sid}/register");
+$dbReductionBlocked = false;
+try {
+    db()->run('UPDATE live_sessions SET capacity = 1 WHERE id = ?', [$sid]);
+} catch (Throwable $e) {
+    $dbReductionBlocked = str_contains($e->getMessage(), 'existing attendees');
+}
+T::ok($dbReductionBlocked, 'database trigger prevents capacity reductions below current attendee count');
 $overCapacityBlocked = false;
 try {
     (new LiveSessionService())->save($sid, ['course_id' => $live, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '1'], false);
