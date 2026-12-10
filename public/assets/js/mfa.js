@@ -70,7 +70,15 @@
       if (!window.PublicKeyCredential || !navigator.credentials?.create) return show(status, 'This browser does not support passkeys.', true);
       register.disabled = true;
       try {
-        const result = await post('/account/security/passkeys/options', {current_password: password});
+        const settings = document.querySelector('[data-passkey-totp]');
+        if (settings?.dataset.passkeyReauth === '1') {
+          const reauth = await post('/account/security/passkeys/reauth/options', {current_password: password});
+          const proof = await navigator.credentials.get({publicKey: requestOptions(reauth.options)});
+          if (!proof) throw new Error('Passkey verification was cancelled.');
+          await post('/account/security/passkeys/reauth/verify', {credential: assertionPayload(proof)});
+        }
+        const mfaCode = document.querySelector('#passkey-mfa-code')?.value || '';
+        const result = await post('/account/security/passkeys/options', {current_password: password, mfa_code: mfaCode});
         const credential = await navigator.credentials.create({publicKey: creationOptions(result.options)});
         if (!credential) throw new Error('Passkey creation was cancelled.');
         await post('/account/security/passkeys', {credential: registrationPayload(credential), name});
