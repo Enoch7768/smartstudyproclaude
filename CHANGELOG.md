@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Setup wizard accessibility and account creation
+- Corrected light/dark input styling and improved text, control and action-button contrast.
+- Added administrator password and confirmation fields with a 10-character minimum; the password is passed through standard input instead of command arguments or setup logs.
+
 ### Branded desktop setup wizard
 - Matched the Python setup GUI to the website's original SmartStudyPro logo, navy/orange palette and Outfit / Plus Jakarta Sans typography.
 - Added coordinated light and dark appearance modes using the site's theme colours.
