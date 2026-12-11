@@ -77,6 +77,12 @@ $activeCart = $cartService->cart(false);
 T::eq((int) db()->value("SELECT COUNT(*) FROM carts WHERE user_id = ? AND status = 'active'", [$cartBuyerId]), 1, 'repeated cart access keeps one active cart');
 T::eq((int) db()->value('SELECT COUNT(*) FROM cart_items WHERE cart_id = ? AND item_id = ?', [$activeCart['id'], $cartProductId]), 1, 'repeated add requests keep one product line');
 T::eq((int) db()->value('SELECT quantity FROM cart_items WHERE cart_id = ? AND item_id = ?', [$activeCart['id'], $cartProductId]), 5, 'serialized product additions preserve the combined quantity');
+$cartLineId = (int) db()->value('SELECT id FROM cart_items WHERE cart_id = ? AND item_id = ?', [$activeCart['id'], $cartProductId]);
+$cartService->update($cartLineId, 4);
+T::eq((int) db()->value('SELECT quantity FROM cart_items WHERE id = ?', [$cartLineId]), 4, 'cart quantity updates are committed inside the active-cart transaction');
+$cartService->remove($cartLineId);
+T::eq((int) db()->value('SELECT COUNT(*) FROM cart_items WHERE id = ?', [$cartLineId]), 0, 'cart line removal is committed inside the active-cart transaction');
+
 $cartCourseId = make_course('Single Cart Course', 'app', 25000);
 $cartService->add('course', $cartCourseId, null, 1);
 $cartService->add('course', $cartCourseId, null, 1);
