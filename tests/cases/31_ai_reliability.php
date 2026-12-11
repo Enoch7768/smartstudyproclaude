@@ -188,3 +188,25 @@ $promptHistory = $historyService->messages($historyConversation, 8);
 T::eq(count($promptHistory), 8, 'AI prompt history can be limited to eight messages');
 T::eq($promptHistory[0]['content'], 'message-113', 'Prompt history starts with the eight most recent messages');
 T::eq($promptHistory[7]['content'], 'message-120', 'Prompt history ends with the latest message');
+
+
+T::group('AI course retrieval relevance and course boundaries');
+T::fresh();
+$retrievalUser = make_user('ai-retrieval@example.com');
+$algebraCourse = make_course('Algebra Foundations', 'app', 0, 'UGX', 'published', 1);
+$biologyCourse = make_course('Biology Foundations', 'app', 0, 'UGX', 'published', 1);
+$enrol = new App\\Services\\FulfilmentService();
+db()->transaction(fn ($db) => $enrol->enrol($db, $retrievalUser, $algebraCourse, null, 'Algebra'));
+db()->transaction(fn ($db) => $enrol->enrol($db, $retrievalUser, $biologyCourse, null, 'Biology'));
+db()->run("UPDATE lessons SET title = 'Quadratic equations', content = 'A quadratic equation contains a squared variable and can be solved by factoring.' WHERE section_id IN (SELECT id FROM course_sections WHERE course_id = ?)", [$algebraCourse]);
+db()->run("UPDATE lessons SET title = 'Cellular respiration', content = 'Cells release energy from glucose through cellular respiration.' WHERE section_id IN (SELECT id FROM course_sections WHERE course_id = ?)", [$biologyCourse]);
+$retrieval = new AiService();
+$algebraSources = $retrieval->retrieve($retrievalUser, 'Explain quadratic equations', $algebraCourse);
+T::eq(count($algebraSources), 1, 'Course-specific retrieval returns only matching published lessons from that course');
+T::eq($algebraSources[0]['course_title'], 'Algebra Foundations', 'Course-specific retrieval preserves the selected course boundary');
+$biologySources = $retrieval->retrieve($retrievalUser, 'Explain quadratic equations', $biologyCourse);
+T::eq(count($biologySources), 0, 'A course-specific query does not pull a different enrolled course lesson');
+$stopWordSources = $retrieval->retrieve($retrievalUser, 'what is and how to', null);
+T::eq(count($stopWordSources), 0, 'Stop-word-only questions do not retrieve unrelated lesson content');
+$blockedSources = $retrieval->retrieve($retrievalUser, 'quadratic equations', 0);
+T::eq(count($blockedSources), 0, 'A revoked course context cannot broaden into other enrolled courses');
