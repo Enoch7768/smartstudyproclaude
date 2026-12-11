@@ -61,6 +61,8 @@ Preserve the SmartStudyPro identity, PHP 8.2+/SQLite architecture, one-administr
 **Fix verified on main:** removing a digital product file is now transactional and protects the last file required by a published read/download option, active unexpired entitlements, and non-cancelled orders. Admins can add replacement files before removing redundant originals; archiving a product does not invalidate existing buyers' access. Regression coverage verifies blocked deletion and continued read/download access through replacements.
 
 3. Confirm live prices, stock, delivery, digital entitlements, course availability and permissions always come from trusted server-side data.
+**Fix verified on main:** product status transitions now run in one immediate transaction. Publishing re-reads the current product and revalidates its description, pricing, inventory and digital-file requirements before setting it live, preventing an admin edit from invalidating the publish checks between validation and status update. A failed validation leaves the product in draft.
+
 4. Improve empty, unavailable, out-of-stock, owned and error states without changing product policy.
 
 ### 5.4 Cart, order and inventory reliability
