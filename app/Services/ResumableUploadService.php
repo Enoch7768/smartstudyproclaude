@@ -180,7 +180,8 @@ final class ResumableUploadService
         $row = db()->one('SELECT * FROM resumable_uploads WHERE id = ? AND user_id = ?', [$id, $userId]);
         if (!$row) throw new RuntimeException('Upload session not found or expired.', 404);
         if ((int) $row['expires_at'] < time()) {
-            $this->cancel($id, $userId);
+            db()->run('DELETE FROM resumable_uploads WHERE id = ? AND user_id = ?', [$id, $userId]);
+            $this->removeDirectory($this->sessionDirectory($id));
             throw new RuntimeException('Upload session expired. Start the upload again.', 410);
         }
         return $row;
