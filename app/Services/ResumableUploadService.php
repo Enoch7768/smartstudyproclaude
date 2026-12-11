@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Support\Str;
+use RuntimeException;
+
+final class ResumableUploadService
+{
+    public const CHUNK_BYTES = 1048576;
+    private string $directory;
+
+    public function __construct()
+    {
+        $this->directory = rtrim((string) config('storage.path'), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . '.resumable';
+        if (!is_dir($this->directory) && !mkdir($this->directory, 0700, true) && !is_dir($this->directory)) {
+            throw new RuntimeException('Resumable upload storage is unavailable.');
+        }
+        @chmod($this->directory, 0700);
+        db()->run('CREATE TABLE IF NOT EXISTS resumable_uploads (
+            id TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL,
+            target TEXT NOT NULL,
+            filename TEXT NOT NULL,
+            total_size INTEGER NOT NULL,
+            chunk_size INTEGER NOT NULL,
+            total_chunks INTEGER NOT NULL,
+            received_chunks INTEGER NOT NULL DEFAULT 0,
+            chunk_hashes TEXT NOT NULL DEFAULT "{}",
+            visibility TEXT NOT NULL,
+            category TEXT NOT NULL DEFAULT "",
+            created_at INTEGER NOT NULL,
+            expires_at INTEGER NOT NULL,
+            status TEXT NOT NULL DEFAULT "uploading"
+        )');
+        $this->cleanupExpired();
+    }
+
+    public function initialize(int $userId, string $filename, int $size, string $visibility, string $target, string $category): array
+    {
+        if ($userId < 1) throw new RuntimeException('Sign in to upload files.', 403);
+        $filename = basename(str_replace("\\", '/', trim($filename)));
+        if ($filename === '' || mb_strlen($filename) > 150 || preg_match('/[\x00-\x1F\x7F]/', $filename)) {
+            throw new RuntimeException('The filename is invalid.', 422);
+        }
+        $max = (int) config('storage.max_upload_bytes');
+        if ($size < 1 || $size > $max) throw new RuntimeException('The file is empty or larger than the allowed size.', 422);
+        if (!in_array($visibility, ['public', 'private'], true)) throw new RuntimeException('Invalid file visibility.', 422);
+        if (!in_array($target, ['media', 'builder'], true)) throw new RuntimeException('Invalid upload destination.', 422);
+        if ($target === 'builder' && !in_array($category, ['images', 'videos'], true)) throw new RuntimeException('Only images and videos can be added to the visual editor.', 422);
+        $chunks = (int) ceil($size / self::CHUNK_BYTES);
+        $id = Str::token(32);
+        $now = time();
+        db()->insert('resumable_uploads', [
+            'id' => $id, 'user_id' => $userId, 'target' => $target, 'filename' => $filename,
+            'total_size' => $size, 'chunk_size' => self::CHUNK_BYTES, 'total_chunks' => $chunks,
+            'received_chunks' => 0, 'chunk_hashes' => '{}', 'visibility' => $visibility,
+            'category' => $category, 'created_at' => $now, 'expires_at' => $now + 86400, 'status' => 'uploading',
+        ]);
+        if (!mkdir($this->sessionDirectory($id), 0700, true)) {
+            db()->run('DELETE FROM resumable_uploads WHERE id = ?', [$id]);
+            throw new RuntimeException('Could not prepare secure upload storage.');
+        }
+        return ['upload_id' => $id, 'chunk_size' => self::CHUNK_BYTES, 'total_chunks' => $chunks, 'expires_at' => $now + 86400];
+    }
+
+    public function status(string $id, int $userId): array
+    {
+        $row = $this->owned($id, $userId);
+        $hashes = json_decode((string) $row['chunk_hashes'], true) ?: [];
+        return ['upload_id' => $id, 'chunk_size' => (int) $row['chunk_size'], 'total_chunks' => (int) $row['total_chunks'], 'received' => array_map('intval', array_keys($hashes)), 'received_bytes' => array_sum(array_map(fn ($i) => min((int) $row['chunk_size'], (int) $row['total_size'] - ((int) $i * (int) $row['chunk_size'])), array_keys($hashes)))];
+    }
+
+    public function acceptChunk(string $id, int $userId, int $index, array $file, string $expectedHash): array
+    {
+        $row = $this->owned($id, $userId);
+        if ($row['status'] !== 'uploading') throw new RuntimeException('This upload is no longer accepting chunks.', 409);
+        if ($index < 0 || $index >= (int) $row['total_chunks']) throw new RuntimeException('Invalid chunk number.', 422);
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file((string) ($file['tmp_name'] ?? ''))) {
+            throw new RuntimeException('The upload chunk could not be verified.', 422);
+        }
+        $expectedSize = min((int) $row['chunk_size'], (int) $row['total_size'] - ($index * (int) $row['chunk_size']));
+        if ((int) ($file['size'] ?? 0) !== $expectedSize) throw new RuntimeException('The upload chunk has an unexpected size.', 422);
+        if (!preg_match('/^[a-f0-9]{64}$/D', $expectedHash)) throw new RuntimeException('The upload chunk checksum is invalid.', 422);
+        $actualHash = hash_file('sha256', (string) $file['tmp_name']);
+        if (!hash_equals($expectedHash, (string) $actualHash)) throw new RuntimeException('The upload chunk failed its integrity check.', 422);
+
+        $dir = $this->sessionDirectory($id);
+        $lock = fopen($dir . DIRECTORY_SEPARATOR . '.lock', 'c');
+        if (!$lock || !flock($lock, LOCK_EX)) throw new RuntimeException('Could not lock the upload session.');
+        try {
+            $row = $this->owned($id, $userId);
+            $hashes = json_decode((string) $row['chunk_hashes'], true) ?: [];
+            if (isset($hashes[(string) $index])) {
+                if (!hash_equals((string) $hashes[(string) $index], $actualHash)) throw new RuntimeException('A different chunk already exists at this position.', 409);
+                return ['received' => true, 'duplicate' => true, 'index' => $index];
+            }
+            $target = $dir . DIRECTORY_SEPARATOR . $index . '.part';
+            if (!move_uploaded_file((string) $file['tmp_name'], $target)) throw new RuntimeException('Could not save the upload chunk.');
+            @chmod($target, 0600);
+            $hashes[(string) $index] = $actualHash;
+            db()->update('resumable_uploads', ['chunk_hashes' => json_encode($hashes), 'received_chunks' => count($hashes)], 'id = ? AND user_id = ?', [$id, $userId]);
+            return ['received' => true, 'duplicate' => false, 'index' => $index];
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+
+    public function complete(string $id, int $userId): array
+    {
+        $dir = $this->sessionDirectory($id);
+        $lock = fopen($dir . DIRECTORY_SEPARATOR . '.lock', 'c');
+        if (!$lock || !flock($lock, LOCK_EX)) throw new RuntimeException('Could not lock the upload session.');
+        try {
+            $row = $this->owned($id, $userId);
+            if ($row['status'] !== 'uploading') throw new RuntimeException('This upload has already been finalized.', 409);
+            $hashes = json_decode((string) $row['chunk_hashes'], true) ?: [];
+            if (count($hashes) !== (int) $row['total_chunks']) throw new RuntimeException('Some upload chunks are still missing.', 409);
+            $assembled = $dir . DIRECTORY_SEPARATOR . 'assembled.tmp';
+            $out = fopen($assembled, 'wb');
+            if (!$out) throw new RuntimeException('Could not assemble the uploaded file.');
+            try {
+                for ($i = 0; $i < (int) $row['total_chunks']; $i++) {
+                    $part = $dir . DIRECTORY_SEPARATOR . $i . '.part';
+                    if (!is_file($part) || !isset($hashes[(string) $i]) || !hash_equals((string) $hashes[(string) $i], (string) hash_file('sha256', $part))) {
+                        throw new RuntimeException('An upload chunk is missing or failed its integrity check.', 409);
+                    }
+                    $in = fopen($part, 'rb');
+                    if (!$in) throw new RuntimeException('Could not read an upload chunk.');
+                    stream_copy_to_stream($in, $out);
+                    fclose($in);
+                }
+            } finally {
+                fclose($out);
+            }
+            if ((int) filesize($assembled) !== (int) $row['total_size']) throw new RuntimeException('The assembled file size does not match the original.', 422);
+            db()->update('resumable_uploads', ['status' => 'finalizing'], 'id = ?', [$id]);
+            $allowed = $row['target'] === 'builder' ? [$row['category']] : null;
+            try {
+                $media = (new MediaService())->storeFromPath($assembled, (string) $row['filename'], (string) $row['visibility'], $userId, null, $allowed);
+            } catch (\Throwable $e) {
+                db()->update('resumable_uploads', ['status' => 'uploading'], 'id = ?', [$id]);
+                throw $e;
+            }
+            db()->run('DELETE FROM resumable_uploads WHERE id = ?', [$id]);
+            $this->removeDirectory($dir);
+            return $media;
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+
+    public function cancel(string $id, int $userId): void
+    {
+        $this->owned($id, $userId);
+        db()->run('DELETE FROM resumable_uploads WHERE id = ? AND user_id = ?', [$id, $userId]);
+        $this->removeDirectory($this->sessionDirectory($id));
+    }
+
+    private function owned(string $id, int $userId): array
+    {
+        if (!preg_match('/^[a-f0-9]{64}$/D', $id)) throw new RuntimeException('Invalid upload session.', 404);
+        $row = db()->one('SELECT * FROM resumable_uploads WHERE id = ? AND user_id = ?', [$id, $userId]);
+        if (!$row) throw new RuntimeException('Upload session not found or expired.', 404);
+        if ((int) $row['expires_at'] < time()) {
+            $this->cancel($id, $userId);
+            throw new RuntimeException('Upload session expired. Start the upload again.', 410);
+        }
+        return $row;
+    }
+
+    private function sessionDirectory(string $id): string
+    {
+        return $this->directory . DIRECTORY_SEPARATOR . $id;
+    }
+
+    private function cleanupExpired(): void
+    {
+        $rows = db()->all('SELECT id FROM resumable_uploads WHERE expires_at < ?', [time()]);
+        foreach ($rows as $row) $this->removeDirectory($this->sessionDirectory((string) $row['id']));
+        db()->run('DELETE FROM resumable_uploads WHERE expires_at < ?', [time()]);
+    }
+
+    private function removeDirectory(string $directory): void
+    {
+        if (!is_dir($directory)) return;
+        foreach (new \FilesystemIterator($directory, \FilesystemIterator::SKIP_DOTS) as $entry) {
+            if ($entry->isDir()) $this->removeDirectory($entry->getPathname());
+            else @unlink($entry->getPathname());
+        }
+        @rmdir($directory);
+    }
+}
