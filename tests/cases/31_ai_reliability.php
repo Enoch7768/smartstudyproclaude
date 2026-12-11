@@ -112,3 +112,23 @@ T::eq($aiPrivacy->deleteConversation($ownedPublicId, $otherOwner), false, 'A dif
 T::eq($aiPrivacy->deleteConversation($ownedPublicId, $conversationOwner), true, 'A student can delete their own conversation');
 T::eq((int) db()->value('SELECT COUNT(*) FROM ai_messages WHERE conversation_id = ?', [$ownedConversationId]), 0, 'Deleting a conversation also deletes its messages');
 T::eq((int) db()->value('SELECT COUNT(*) FROM ai_conversations WHERE public_id = ?', [$otherPublicId]), 1, 'Deleting one conversation does not affect another student');
+
+
+T::group('AI usage reservation recovery follows the application clock');
+T::fresh();
+$recoveryUser = make_user('ai-reservation-recovery@example.com');
+App\Support\Clock::$fixed = '2026-12-11 12:00:00';
+$staleReservation = db()->insert('ai_usage', [
+    'user_id' => $recoveryUser, 'provider' => 'groq', 'model' => 'test-model', 'status' => 'reserved',
+    'input_tokens' => 0, 'output_tokens' => 0, 'usage_date' => App\Support\Clock::today(),
+    'created_at' => App\Support\Clock::plusMinutes(-16),
+]);
+$recoveryClient = new class extends GroqClient {
+    public function configured(): bool { return true; }
+    public function chat(array $messages): array {
+        return ['content' => 'Recovered successfully.', 'input_tokens' => 10, 'output_tokens' => 5, 'model' => 'test-model'];
+    }
+};
+(new AiService($recoveryClient))->ask($recoveryUser, 'Continue my lesson', null, null);
+T::eq(db()->value('SELECT status FROM ai_usage WHERE id = ?', [$staleReservation]), 'error', 'Expired in-flight usage reservations are closed using the application clock');
+App\Support\Clock::$fixed = null;
