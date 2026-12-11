@@ -161,3 +161,20 @@ $fallback->post('/account/security/passkeys/1/remove', [
 ]);
 T::eq((int) db()->value('SELECT COUNT(*) FROM user_passkeys WHERE user_id = ?', [$fallbackId]), 0, 'a recovery code can authorize removal of the final passkey');
 T::eq((int) db()->value('SELECT COUNT(*) FROM user_mfa_recovery_codes WHERE user_id = ?', [$fallbackId]), 0, 'recovery codes are cleared when the final MFA factor is removed');
+
+T::group('MFA: password reset invalidates an in-flight second-factor challenge');
+T::fresh();
+$resetMfaUserId = make_user('mfa.reset-pending@example.com', 'Reset Pending MFA');
+$resetMfa = new App\\Services\\MfaService(db(), session());
+$resetMfaSetup = $resetMfa->beginTotp($resetMfaUserId, 'mfa.reset-pending@example.com');
+$resetMfaCodes = $resetMfa->confirmTotp($resetMfaUserId, $totpCode($resetMfaSetup['secret']));
+$pendingLogin = auth()->attempt('mfa.reset-pending@example.com', 'password123', '10.8.8.8');
+T::eq($pendingLogin['reason'] ?? null, 'mfa_required', 'correct password starts a second-factor challenge');
+T::ok(auth()->pendingMfa(), 'the MFA challenge is valid before a password reset');
+$resetToken = auth()->requestPasswordReset('mfa.reset-pending@example.com');
+T::ok(is_string($resetToken) && $resetToken !== '', 'password reset issues a valid reset token');
+T::ok(auth()->resetPassword($resetToken, 'changed-password-123'), 'password reset changes the account password');
+T::ok(!auth()->pendingMfa(), 'password reset invalidates the previously issued MFA challenge');
+T::ok(!auth()->completeMfa($resetMfaCodes[0]), 'an old MFA challenge cannot be completed after password reset');
+$newPasswordLogin = auth()->attempt('mfa.reset-pending@example.com', 'changed-password-123', '10.8.8.8');
+T::eq($newPasswordLogin['reason'] ?? null, 'mfa_required', 'the new password still requires the enrolled second factor');
