@@ -25,7 +25,7 @@ T::fresh();
 $userId = make_user('merge-user@example.com', 'Merge User');
 $userProduct = make_product('UGX Merge Item', 'digital', ['read' => 5000], 'UGX');
 $guestProduct = make_product('USD Guest Item', 'digital', ['read' => 700], 'USD');
-$now = App\Support\\Clock::nowUtc();
+$now = date('Y-m-d H:i:s');
 $userCartId = db()->insert('carts', ['user_id' => $userId, 'session_key_hash' => null, 'status' => 'active', 'created_at' => $now, 'updated_at' => $now]);
 $guestKey = 'guest-cart-currency-test';
 $guestCartId = db()->insert('carts', ['user_id' => null, 'session_key_hash' => hash('sha256', $guestKey), 'status' => 'active', 'created_at' => $now, 'updated_at' => $now]);
@@ -33,7 +33,7 @@ db()->insert('cart_items', ['cart_id' => $userCartId, 'item_type' => 'product', 
 db()->insert('cart_items', ['cart_id' => $guestCartId, 'item_type' => 'product', 'item_id' => $guestProduct, 'access_type' => 'read', 'quantity' => 1, 'created_at' => $now, 'updated_at' => $now]);
 $mergeClient = new Client();
 $mergeClient->login('merge-user@example.com');
-(new App\Services\\CartService())->mergeGuestCart($guestKey, $userId);
+(new CartService())->mergeGuestCart($guestKey, $userId);
 T::eq((int) db()->value('SELECT COUNT(*) FROM cart_items WHERE cart_id = ?', [$userCartId]), 1, 'different-currency guest items are not merged into the account cart');
 T::eq(db()->value('SELECT status FROM carts WHERE id = ?', [$guestCartId]), 'active', 'guest cart remains available rather than being discarded');
 T::eq((int) db()->value('SELECT COUNT(*) FROM cart_items WHERE cart_id = ?', [$guestCartId]), 1, 'guest cart items remain intact');
