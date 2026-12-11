@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\Database;
 use App\Support\Clock;
+use RuntimeException;
 use App\Support\Str;
 
 final class ProductService
@@ -146,7 +148,7 @@ final class ProductService
                 }
             }
 
-            $db->delete('product_files', 'id = ? AND product_id = ?', [$fileId, $productId]);
+            $db->run('DELETE FROM product_files WHERE id = ? AND product_id = ?', [$fileId, $productId]);
             return (int) $file['media_file_id'];
         });
     }
