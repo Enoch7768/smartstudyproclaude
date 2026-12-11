@@ -73,6 +73,8 @@ Preserve the SmartStudyPro identity, PHP 8.2+/SQLite architecture, one-administr
 
 **Fixes verified on main:** cart creation now rechecks for an active cart inside a write transaction, preventing parallel first requests from creating multiple active carts. Cart item additions now revalidate availability and currency and serialize duplicate-line lookup plus insert/update in one transaction; this also protects course lines where SQLite's ordinary unique constraint does not treat `NULL` access types as equal. Guest-to-account cart merging is transactional, combines duplicate physical-product quantities (bounded by the cart quantity cap), keeps course/digital lines single-quantity, and closes the guest cart only after transfer. Regression coverage verifies all three paths.
 
+**Additional fix verified on main:** cart quantity updates and removals now re-check the active cart and mutate its line inside a write transaction. Updates re-resolve current product availability/stock before applying quantity changes, and both actions refresh the cart timestamp. Regression coverage verifies the update and removal paths.
+
 1. Audit guest-to-account cart merge, duplicate line handling, stale carts, price changes, stock changes and course-seat reservations.
 2. Ensure checkout is idempotent under refresh/double-submit and cannot create duplicate orders or double-reserve stock/seats.
 3. Verify abandoned/expired orders release reservations exactly once.
