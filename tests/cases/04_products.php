@@ -20,6 +20,24 @@ function buy_all(Client $c, string $provider = 'demo', array $extra = []): void
 
 $ship = ['ship_name' => 'R', 'ship_phone' => '+256700000000', 'ship_line1' => 'Plot 1', 'ship_city' => 'Kampala', 'ship_country' => 'Uganda'];
 
+T::group('Cart merge: preserve incompatible currencies');
+T::fresh();
+$userId = make_user('merge-user@example.com', 'Merge User');
+$userProduct = make_product('UGX Merge Item', 'digital', ['read' => 5000], 'UGX');
+$guestProduct = make_product('USD Guest Item', 'digital', ['read' => 700], 'USD');
+$now = App\\Support\\Clock::nowUtc();
+$userCartId = db()->insert('carts', ['user_id' => $userId, 'session_key_hash' => null, 'status' => 'active', 'created_at' => $now, 'updated_at' => $now]);
+$guestKey = 'guest-cart-currency-test';
+$guestCartId = db()->insert('carts', ['user_id' => null, 'session_key_hash' => hash('sha256', $guestKey), 'status' => 'active', 'created_at' => $now, 'updated_at' => $now]);
+db()->insert('cart_items', ['cart_id' => $userCartId, 'item_type' => 'product', 'item_id' => $userProduct, 'access_type' => 'read', 'quantity' => 1, 'created_at' => $now, 'updated_at' => $now]);
+db()->insert('cart_items', ['cart_id' => $guestCartId, 'item_type' => 'product', 'item_id' => $guestProduct, 'access_type' => 'read', 'quantity' => 1, 'created_at' => $now, 'updated_at' => $now]);
+$mergeClient = new Client();
+$mergeClient->login('merge-user@example.com');
+(new App\\Services\\CartService())->mergeGuestCart($guestKey, $userId);
+T::eq((int) db()->value('SELECT COUNT(*) FROM cart_items WHERE cart_id = ?', [$userCartId]), 1, 'different-currency guest items are not merged into the account cart');
+T::eq(db()->value('SELECT status FROM carts WHERE id = ?', [$guestCartId]), 'active', 'guest cart remains available rather than being discarded');
+T::eq((int) db()->value('SELECT COUNT(*) FROM cart_items WHERE cart_id = ?', [$guestCartId]), 1, 'guest cart items remain intact');
+
 T::group('Physical products: stock, delivery, fulfilment');
 T::fresh();
 make_user('boss@example.com', 'Boss', 'admin');
