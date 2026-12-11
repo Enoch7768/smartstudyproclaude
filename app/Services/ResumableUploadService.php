@@ -50,6 +50,7 @@ final class ResumableUploadService
         if ($size < 1 || $size > $max) throw new RuntimeException('The file is empty or larger than the allowed size.', 422);
         if (!in_array($visibility, ['public', 'private'], true)) throw new RuntimeException('Invalid file visibility.', 422);
         if (!in_array($target, ['media', 'builder'], true)) throw new RuntimeException('Invalid upload destination.', 422);
+        if ($target === 'builder' && $visibility !== 'public') throw new RuntimeException('Visual editor assets must be public.', 422);
         if ($target === 'builder' && !in_array($category, ['images', 'videos'], true)) throw new RuntimeException('Only images and videos can be added to the visual editor.', 422);
         $chunks = (int) ceil($size / self::CHUNK_BYTES);
         $id = Str::token(32);
@@ -95,11 +96,11 @@ final class ResumableUploadService
         try {
             $row = $this->owned($id, $userId);
             $hashes = json_decode((string) $row['chunk_hashes'], true) ?: [];
+            $target = $dir . DIRECTORY_SEPARATOR . $index . '.part';
             if (isset($hashes[(string) $index])) {
                 if (!hash_equals((string) $hashes[(string) $index], $actualHash)) throw new RuntimeException('A different chunk already exists at this position.', 409);
-                return ['received' => true, 'duplicate' => true, 'index' => $index];
+                if (is_file($target) && hash_equals($actualHash, (string) hash_file('sha256', $target))) return ['received' => true, 'duplicate' => true, 'index' => $index];
             }
-            $target = $dir . DIRECTORY_SEPARATOR . $index . '.part';
             if (!move_uploaded_file((string) $file['tmp_name'], $target)) throw new RuntimeException('Could not save the upload chunk.');
             @chmod($target, 0600);
             $hashes[(string) $index] = $actualHash;
