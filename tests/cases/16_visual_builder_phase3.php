@@ -36,7 +36,7 @@ T::ok(str_contains($editor->body, 'data-template="hero"'), 'editor offers ready-
 T::ok(str_contains($editor->body, 'data-template="features"'), 'editor offers ready-to-use feature section templates');
 T::eq($admin->get('/admin/builder/media')->status, 200, 'administrator can search the public image library from the builder');
 T::eq($admin->get('/admin/builder/media?category=videos')->status, 200, 'administrator can search the public video library from the builder');
-T::eq($admin->post('/admin/builder/media', ['category' => 'videos'], ['Accept' => 'application/json'])->status, 404, 'visual builder no longer accepts direct media uploads');
+T::eq($admin->post('/admin/builder/media', ['category' => 'videos'], ['Accept' => 'application/json'])->status, 405, 'visual builder no longer accepts direct media uploads');
 
 $componentNode = ['id' => 'saved_section_test', 'type' => 'section', 'props' => ['label' => 'Saved section', 'tag' => 'section'], 'style' => ['desktop' => ['padding' => 24]], 'children' => []];
 $savedComponent = $admin->post('/admin/builder/components', ['name' => 'Saved hero section', 'node' => $componentNode], ['Accept' => 'application/json']);
