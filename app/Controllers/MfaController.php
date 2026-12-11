@@ -26,10 +26,15 @@ final class MfaController extends Controller
         \App\Core\View::set('scripts', ['js/mfa.js']);
         $uri = session()->get('mfa_totp_setup_uri');
         $secret = session()->get('mfa_totp_setup_secret');
+        $setupQr = null;
+        if (is_string($uri) && $uri !== '') {
+            $setupQr = (new \App\Services\QrCodeService())->dataUri($uri);
+        }
         return $this->view('account/security', [
             'factors' => $this->service()->factors((int) $user['id']),
             'setupUri' => is_string($uri) ? $uri : null,
             'setupSecret' => is_string($secret) ? $secret : null,
+            'setupQr' => $setupQr,
         ], $user['role'] === 'admin' ? 'admin' : 'student');
     }
 
@@ -51,7 +56,7 @@ final class MfaController extends Controller
         }
         session()->forget('passkey_reauth_at');
         try {
-            $setup = $this->service()->beginTotp((int) $user['id'], (string) $user['email']);
+            $setup = $this->service()->beginTotp((int) $user['id'], (string) $user['email'], (string) ($user['name'] ?? ''));
             session()->put('mfa_totp_setup_uri', $setup['uri']);
             session()->put('mfa_totp_setup_secret', $setup['secret']);
             AuditService::activity('auth.mfa.totp_setup_started', 'user', (int) $user['id']);
