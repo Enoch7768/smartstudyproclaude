@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 5 storefront course availability — 11 December 2026
+- Show remaining places on course detail pages using active/completed enrollments and unexpired checkout seat reservations; full courses no longer present an enrol/add-to-cart action.
+- Kept transactional checkout and database capacity checks as the final authority for concurrent requests.
+- Added regression coverage. CI passed **1,577 assertions, 0 failures**, including PHP/JavaScript lint, fresh provisioning and built-in-server smoke tests.
+
+
 ### Phase 5 commerce currency integrity — 11 December 2026
 - Enforced a single currency across a digital product's active read/download prices; conflicting updates are rejected atomically without replacing the current price.
 - Prevented guest carts with incompatible or mixed currencies from merging into an account cart; both carts and their contents remain intact for the user to resolve.
