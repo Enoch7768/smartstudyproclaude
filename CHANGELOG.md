@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 5 CMS publishing and cart merge — 11 December 2026
+- Moved publish snapshot reads and validation into the same SQLite immediate transaction as published revision creation; verify document page identity before rendering artifacts.
+- Made guest-cart merging transactional and preserve duplicate physical-item quantities rather than silently ignoring them; course and digital access remain single-quantity.
+- CI passed **1,545 assertions, 0 failures**, including fresh provisioning, PHP/JavaScript lint and built-in-server smoke checks.
+
+
 ### Phase 5 checkout integrity — 11 December 2026
 - Revalidated cart ownership, active state, item availability and server-side prices inside the checkout transaction before creating order snapshots or reserving stock/course seats.
 - Made cart conversion conditional on the same authenticated owner and active state; added a checkout replay regression assertion.
