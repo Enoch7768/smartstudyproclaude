@@ -210,3 +210,27 @@ $stopWordSources = $retrieval->retrieve($retrievalUser, 'what is and how to', nu
 T::eq(count($stopWordSources), 0, 'Stop-word-only questions do not retrieve unrelated lesson content');
 $blockedSources = $retrieval->retrieve($retrievalUser, 'quadratic equations', 0);
 T::eq(count($blockedSources), 0, 'A revoked course context cannot broaden into other enrolled courses');
+
+
+T::group('AI reply persistence failure recovery');
+T::fresh();
+$persistUser = make_user('ai-persist-failure@example.com');
+$persistClient = new class extends GroqClient {
+    public function configured(): bool { return true; }
+    public function chat(array $messages): array {
+        return ['content' => 'Provider reply that cannot be saved.', 'input_tokens' => 17, 'output_tokens' => 9, 'model' => 'test-model'];
+    }
+};
+db()->run("CREATE TRIGGER fail_ai_message_insert BEFORE INSERT ON ai_messages BEGIN SELECT RAISE(ABORT, 'simulated storage failure'); END");
+$persistError = '';
+try {
+    (new AiService($persistClient))->ask($persistUser, 'Explain a topic', null, null);
+} catch (RuntimeException $e) {
+    $persistError = $e->getMessage();
+}
+T::contains($persistError, 'could not save this reply', 'A persistence failure returns a controlled student-facing message');
+$failedUsage = db()->one('SELECT status, input_tokens, output_tokens FROM ai_usage WHERE user_id = ?', [$persistUser]);
+T::eq($failedUsage['status'], 'error', 'A successful provider call with failed persistence does not leave a reserved usage row');
+T::eq((int) $failedUsage['input_tokens'], 17, 'Provider input usage is retained when reply persistence fails');
+T::eq((int) $failedUsage['output_tokens'], 9, 'Provider output usage is retained when reply persistence fails');
+T::eq((int) db()->value('SELECT COUNT(*) FROM ai_conversations WHERE user_id = ?', [$persistUser]), 0, 'A failed first message does not leave an empty conversation behind');
