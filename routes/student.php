@@ -49,6 +49,7 @@ return function (Router $r): void {
             $r->post('/account/goal', [DashboardController::class, 'updateGoal']);
             $r->get('/ai', [AiController::class, 'index']);
             $r->get('/ai/{conversation}', [AiController::class, 'show']);
+            $r->post('/ai/{conversation}/delete', [AiController::class, 'delete']);
             $r->post('/ai/message', [AiController::class, 'message']);
             $r->post('/ai/privacy', [AiPrivacyController::class, 'update']);
             $r->post('/ai/memory', [AiPrivacyController::class, 'save']);
