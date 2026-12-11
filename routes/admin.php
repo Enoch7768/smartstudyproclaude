@@ -10,6 +10,7 @@ use App\Controllers\Admin\OrderController;
 use App\Controllers\Admin\PageController;
 use App\Controllers\Admin\ProductController;
 use App\Controllers\Admin\ReportController;
+use App\Controllers\Admin\ResumableUploadController;
 use App\Controllers\Admin\SessionController;
 use App\Controllers\Admin\SettingsController;
 use App\Controllers\Admin\StorefrontController;
@@ -130,6 +131,12 @@ return function (Router $r): void {
         $r->post('/pages/{id}/unpublish', [PageController::class, 'unpublish']);
         $r->post('/pages/{id}/restore/{revisionId}', [PageController::class, 'restore']);
         $r->post('/pages/{id}/delete', [PageController::class, 'delete']);
+
+        $r->post('/uploads/resumable/init', [ResumableUploadController::class, 'initialize'], ['throttle:upload,120,600']);
+        $r->post('/uploads/resumable/chunk', [ResumableUploadController::class, 'chunk'], ['throttle:upload,120,600']);
+        $r->get('/uploads/resumable/{id}', [ResumableUploadController::class, 'status']);
+        $r->post('/uploads/resumable/{id}/complete', [ResumableUploadController::class, 'complete'], ['throttle:upload,120,600']);
+        $r->post('/uploads/resumable/{id}/cancel', [ResumableUploadController::class, 'cancel']);
 
         $r->get('/media', [MediaController::class, 'index']);
         $r->get('/media/search', [MediaController::class, 'searchImages']);

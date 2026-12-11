@@ -79,11 +79,14 @@ final class MediaController extends Controller
             $single = $r->file('file');
             if ($single) $files = [$single];
         }
+        $async = str_contains((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? ''), 'XMLHttpRequest') || str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
         if (!$files) {
+            if ($async) return Response::json(['ok' => false, 'message' => 'Choose a file to upload.'], 422);
             flash('error', 'Choose one or more files to upload.');
             return $this->redirect('/admin/media');
         }
         if (count($files) > 20) {
+            if ($async) return Response::json(['ok' => false, 'message' => 'Upload up to 20 files at a time.'], 422);
             flash('error', 'Upload up to 20 files at a time.');
             return $this->redirect('/admin/media');
         }
@@ -107,6 +110,7 @@ final class MediaController extends Controller
         if ($errors) {
             flash('error', implode(' ', array_slice($errors, 0, 3)) . (count($errors) > 3 ? ' More files were rejected.' : ''));
         }
+        if ($async) return Response::json(['ok' => $uploaded > 0, 'uploaded' => $uploaded, 'errors' => $errors, 'message' => $errors ? implode(' ', array_slice($errors, 0, 3)) : 'Upload complete.'], $uploaded > 0 ? 201 : 422);
         return $this->redirect('/admin/media');
     }
 

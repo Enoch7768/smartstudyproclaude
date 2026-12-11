@@ -1,0 +1,145 @@
+(function(){
+'use strict';
+if(window.SSPUploadFile)return;
+var active=0,panel=null,list=null,rows=new Map(),dbPromise=null,registration=null,backgroundCapable=false,recovering=false;
+var DB='ssp-upload-queue',STORE='uploads',TAG='ssp-upload-queue';
+function mount(){
+ if(panel)return;
+ panel=document.createElement('section');panel.className='ssp-upload-center';panel.setAttribute('aria-label','Upload manager');
+ panel.innerHTML='<button type="button" class="ssp-upload-toggle" aria-expanded="false"><span class="ssp-upload-dot"></span><span>Uploads</span><strong data-upload-count>0</strong></button><div class="ssp-upload-panel" hidden><header><strong>Upload manager</strong><button type="button" data-upload-close aria-label="Close upload manager">×</button></header><div data-upload-list aria-live="polite"><p class="ssp-upload-empty">Your uploads will appear here.</p></div></div>';
+ document.body.appendChild(panel);list=panel.querySelector('[data-upload-list]');
+ panel.querySelector('.ssp-upload-toggle').addEventListener('click',function(){var p=panel.querySelector('.ssp-upload-panel'),open=p.hidden;p.hidden=!open;this.setAttribute('aria-expanded',String(open));});
+ panel.querySelector('[data-upload-close]').addEventListener('click',function(){panel.querySelector('.ssp-upload-panel').hidden=true;panel.querySelector('.ssp-upload-toggle').setAttribute('aria-expanded','false')});
+}
+function format(n){if(n<1024)return n.toFixed(0)+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(1)+' MB'}
+function speed(n){return format(n)+'/s'}
+function csrf(form){var f=form&&form.querySelector('input[name="_csrf"]');return f?f.value:(document.querySelector('input[name="_csrf"]')||{}).value||''}
+function id(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():'up-'+Date.now()+'-'+Math.random().toString(36).slice(2)}
+function openDb(){
+ if(!('indexedDB'in window))return Promise.reject(new Error('Browser storage is unavailable.'));
+ if(dbPromise)return dbPromise;
+ dbPromise=new Promise(function(resolve,reject){var request=indexedDB.open(DB,1);request.onupgradeneeded=function(){var db=request.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'})};request.onsuccess=function(){resolve(request.result)};request.onerror=function(){reject(request.error||new Error('Could not open upload storage.'))}});
+ return dbPromise;
+}
+function store(mode,work){return openDb().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(STORE,mode),result;try{result=work(tx.objectStore(STORE))}catch(e){reject(e);return}tx.oncomplete=function(){resolve(result&&result.result!==undefined?result.result:result)};tx.onerror=function(){reject(tx.error||new Error('Upload storage failed.'))};tx.onabort=function(){reject(tx.error||new Error('Upload storage was interrupted.'))}})})}
+function put(record){return store('readwrite',s=>s.put(record))}
+function remove(id){return store('readwrite',s=>s.delete(id))}
+function all(){return store('readonly',s=>s.getAll())}
+function update(record){return put(record)}
+function registerWorker(){
+ if(!('serviceWorker'in navigator))return Promise.resolve(null);
+ return navigator.serviceWorker.register('/upload-worker.js',{scope:'/admin/'}).then(function(reg){registration=reg;backgroundCapable=!!(reg.sync&&reg.sync.register);return reg}).catch(function(){return null});
+}
+function schedule(){if(!registration||!registration.sync||!registration.sync.register)return Promise.resolve(false);return registration.sync.register(TAG).then(()=>true).catch(()=>false)}
+function countPending(){all().then(function(items){if(!panel)return;panel.querySelector('[data-upload-count]').textContent=String(items.filter(x=>x.state!=='complete').length)}).catch(function(){});}
+function row(file,recordId){
+ mount();var p=panel.querySelector('.ssp-upload-panel');p.hidden=false;panel.querySelector('.ssp-upload-toggle').setAttribute('aria-expanded','true');
+ var el=document.createElement('article');el.className='ssp-upload-item';el.dataset.uploadId=recordId;
+ var name=document.createElement('strong');name.textContent=file.name;
+ var meta=document.createElement('span');meta.className='ssp-upload-meta';meta.textContent='Preparing upload · '+format(file.size);
+ var track=document.createElement('div');track.className='ssp-upload-track';var bar=document.createElement('i');track.appendChild(bar);
+ var pct=document.createElement('span');pct.className='ssp-upload-percent';pct.textContent='0%';
+ el.append(name,meta,track,pct);var empty=list.querySelector('.ssp-upload-empty');if(empty)empty.remove();list.prepend(el);
+ var ui={el:el,meta:meta,bar:bar,pct:pct};rows.set(recordId,ui);return ui;
+}
+function setState(recordId,state,message){
+ var ui=rows.get(recordId);if(!ui)return;
+ ui.meta.textContent=message;
+ ui.el.classList.toggle('is-complete',state==='complete');
+ ui.el.classList.toggle('is-error',state==='failed'||state==='auth');
+ if(state==='background'||state==='queued')ui.pct.textContent='Queued';
+ if(state==='complete'){ui.bar.style.width='100%';ui.pct.textContent='100%'}
+ countPending();
+}
+function broadcast(recordId,state,message){setState(recordId,state,message)}
+function apiUrl(path){return '/admin/uploads/resumable'+path}
+function jsonRequest(url,options){return fetch(url,Object.assign({credentials:'same-origin',headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}},options||{})).then(async function(response){var body={};try{body=await response.json()}catch(e){}if(!response.ok||body.ok===false){var error=new Error(body.message||'Upload request failed (HTTP '+response.status+').');error.status=response.status;throw error}return body})}
+function hashBlob(blob){return crypto.subtle.digest('SHA-256',blob).then(function(buffer){return Array.from(new Uint8Array(buffer)).map(function(b){return b.toString(16).padStart(2,'0')}).join('')})}
+function uploadChunk(record,index,chunk,hash,ui){
+ return new Promise(function(resolve,reject){
+  var data=new FormData();data.append('_csrf',record.csrf);data.append('upload_id',record.uploadId);data.append('index',String(index));data.append('sha256',hash);data.append('chunk',chunk,record.name+'.part');
+  var xhr=new XMLHttpRequest();xhr.open('POST',apiUrl('/chunk'),true);xhr.withCredentials=true;xhr.setRequestHeader('Accept','application/json');xhr.setRequestHeader('X-Requested-With','XMLHttpRequest');
+  var started=Date.now(),lastAt=started,lastLoaded=0;
+  xhr.upload.addEventListener('progress',function(e){if(!e.lengthComputable)return;var now=Date.now(),rate=Math.max(0,(e.loaded-lastLoaded)*1000/Math.max(1,now-lastAt)),sent=index*record.chunkSize+e.loaded,p=Math.min(99,Math.round(sent/record.size*100));ui.bar.style.width=p+'%';ui.pct.textContent=p+'%';ui.meta.textContent=format(Math.min(sent,record.size))+' of '+format(record.size)+' · '+speed(rate);lastAt=now;lastLoaded=e.loaded});
+  xhr.onload=function(){var body={};try{body=JSON.parse(xhr.responseText)}catch(e){}if(xhr.status>=200&&xhr.status<300&&body.ok!==false){resolve(body);return}var error=new Error(body.message||'Chunk upload failed (HTTP '+xhr.status+').');error.status=xhr.status;reject(error)};
+  xhr.onerror=function(){reject(new Error('Connection interrupted while sending a chunk.'))};
+  xhr.onabort=function(){reject(new Error('Chunk upload was paused.'))};
+  xhr.send(data);
+ });
+}
+async function runResumable(record,ui,allowQueue){
+ active++;record.leaseUntil=Date.now()+15000;update(record).catch(function(){});var leaseTimer=setInterval(function(){record.leaseUntil=Date.now()+15000;update(record).catch(function(){})},4000);
+ try{
+  if(!record.uploadId){
+   var initData=new FormData();initData.append('_csrf',record.csrf);initData.append('filename',record.name);initData.append('size',String(record.size));initData.append('visibility',record.visibility||'public');initData.append('target',record.target||'media');if(record.category)initData.append('category',record.category);
+   var initialized=await jsonRequest(apiUrl('/init'),{method:'POST',body:initData});record.uploadId=initialized.upload_id;record.chunkSize=initialized.chunk_size;record.totalChunks=initialized.total_chunks;record.completedChunks=[];await update(record);
+  }
+  var state=await jsonRequest(apiUrl('/'+encodeURIComponent(record.uploadId)));
+  var received=new Set(state.received||[]);
+  record.completedChunks=Array.from(received);record.chunkSize=state.chunk_size;record.totalChunks=state.total_chunks;await update(record);
+  for(var index=0;index<record.totalChunks;index++){
+   if(received.has(index))continue;
+   var begin=index*record.chunkSize,chunk=record.blob.slice(begin,Math.min(record.size,begin+record.chunkSize)),hash=await hashBlob(chunk);
+   await uploadChunk(record,index,chunk,hash,ui);
+   received.add(index);record.completedChunks=Array.from(received);record.state='foreground';await update(record);
+   var bytes=Math.min(record.size,received.size*record.chunkSize),percent=Math.min(99,Math.round(bytes/record.size*100));ui.bar.style.width=percent+'%';ui.pct.textContent=percent+'%';ui.meta.textContent=received.size+' of '+record.totalChunks+' chunks saved · '+format(bytes)+' of '+format(record.size);
+  }
+  var result=await jsonRequest(apiUrl('/'+encodeURIComponent(record.uploadId)+'/complete'),{method:'POST',body:(function(){var d=new FormData();d.append('_csrf',record.csrf);return d})()});
+  await remove(record.id);ui.bar.style.width='100%';ui.pct.textContent='100%';ui.meta.textContent='Uploaded successfully';ui.el.classList.add('is-complete');countPending();return result.item||result;
+ }catch(error){
+  if(error.status===401||error.status===403||error.status===419){record.state='auth';record.lastError=error.message;record.leaseUntil=0;await update(record).catch(function(){});setState(record.id,'auth','Sign in again to resume this upload.');error.auth=true;
+  }else if(allowQueue&&(error.status===undefined||error.status===408||error.status===429||error.status>=500)){
+   record.state='queued';record.leaseUntil=0;record.attempts=(record.attempts||0)+1;record.retryAt=Date.now()+Math.min(3600000,Math.pow(2,record.attempts)*15000);record.lastError=error.message;await update(record).catch(function(){});schedule();setState(record.id,'queued','Chunk '+(record.completedChunks?record.completedChunks.length:0)+' saved · will resume automatically');error.queued=true;
+  }else{record.state='failed';record.lastError=error.message;await update(record).catch(function(){});setState(record.id,'failed',error.message)}
+  throw error;
+ }finally{clearInterval(leaseTimer);active=Math.max(0,active-1);record.leaseUntil=0;await update(record).catch(function(){})}
+}
+async function upload(file,opts){
+ opts=opts||{};var recordId=id(),ui=opts.ui||row(file,recordId),record={id:recordId,name:file.name,size:file.size,blob:file,url:opts.url||'/admin/media',csrf:opts.csrf||csrf(opts.form),visibility:opts.visibility||'public',category:opts.category||'',target:(opts.url||'').indexOf('/builder/media')!==-1?'builder':'media',state:'queued',createdAt:Date.now(),leaseUntil:0,attempts:0,completedChunks:[]};
+ record.leaseUntil=Date.now()+15000;
+ try{await put(record);await registerWorker();if(backgroundCapable)schedule()}catch(e){ui.meta.textContent='Browser storage unavailable. Keep this page open while uploading.';record.state='foreground'}
+ return runResumable(record,ui,true);
+}
+window.SSPUploadFile=function(file,opts){return upload(file,opts)};
+function restore(){
+ registerWorker().then(function(){return all()}).then(async function(items){
+  if(!items.length)return;
+  var token=csrf(),pending=[];
+  items.forEach(function(record){
+   row({name:record.name,size:record.size},record.id);
+   if(record.state==='failed'){setState(record.id,'failed',record.lastError||'Upload needs attention.');return}
+   var leased=record.leaseUntil>Date.now();if(token)record.csrf=token;if(!leased){record.state='queued';record.leaseUntil=0;record.retryAt=0}
+   pending.push(update(record).then(function(){setState(record.id,'queued',leased?'Upload is continuing in the background':'Saved upload · waiting to resume')}));
+  });
+  await Promise.all(pending);
+  if(backgroundCapable){schedule();return}
+  if(items.some(function(record){return record.leaseUntil>Date.now()}))window.setTimeout(resumeForeground,16000);
+  var queued=items.filter(function(record){return record.state!=='failed'});
+  for(var i=0;i<queued.length;i++){var record=queued[i];if(record.leaseUntil>Date.now())continue;record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id),true)}catch(e){}}
+ }).catch(function(){});
+}
+function resumeForeground(){if(backgroundCapable||recovering||document.visibilityState==='hidden')return;recovering=true;all().then(async function(items){var token=csrf();for(var i=0;i<items.length;i++){var record=items[i];if(record.state==='failed')continue;if(record.leaseUntil>Date.now())continue;record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id)||row({name:record.name,size:record.size},record.id),true)}catch(e){if(e.queued)break}}}).catch(function(){}).finally(function(){recovering=false})}
+function handleWorkerMessage(event){
+ var data=event.data||{};if(data.type!=='ssp-upload-update')return;
+ if(data.state==='complete'){setState(data.id,'complete','Uploaded in background');if(data.item&&data.item.url)window.dispatchEvent(new CustomEvent('ssp-upload-complete',{detail:data.item}))}
+ else if(data.state==='auth')setState(data.id,'auth','Sign in again to resume this upload.');
+ else if(data.state==='failed')setState(data.id,'failed',data.message||'Upload needs attention.');
+ else setState(data.id,'queued',data.message||'Waiting for a connection · saved locally');
+}
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',handleWorkerMessage);
+if('BroadcastChannel'in window){var channel=new BroadcastChannel('ssp-upload-events');channel.onmessage=function(e){handleWorkerMessage({data:e.data})}}
+document.addEventListener('submit',function(e){
+ var form=e.target.closest('[data-media-upload-form]');if(!form)return;e.preventDefault();if(form.dataset.uploading==='1')return;
+ var input=form.querySelector('[data-media-upload-input]'),files=Array.from(input&&input.files||[]);if(!files.length)return;
+ if(files.length>20){if(input)input.setCustomValidity('Upload up to 20 files at a time.');input.reportValidity();return}
+ form.dataset.uploading='1';var button=form.querySelector('button[type="submit"]');if(button){button.disabled=true;button.textContent='Uploading…'}
+ var visibility=(form.querySelector('[name="visibility"]')||{}).value||'public',token=csrf(form),done=0,failed=0,queued=0;
+ var run=async function(){for(var i=0;i<files.length;i++){try{await upload(files[i],{form:form,csrf:token,visibility:visibility})}catch(err){if(err.queued)queued++;else failed++}done++;var status=form.querySelector('[data-media-upload-selection]');if(status)status.textContent=done+' of '+files.length+' files processed'}};
+ run().then(function(){form.dataset.uploading='0';if(button){button.disabled=false;button.textContent='Start uploads'}if(input)input.value='';var status=form.querySelector('[data-media-upload-selection]');if(status)status.textContent=failed?done+' processed · '+failed+' failed':queued?queued+' upload(s) saved and will resume automatically':'All '+done+' files uploaded';if(!failed&&!queued)window.setTimeout(function(){window.location.reload()},900)});
+});
+document.addEventListener('change',function(e){var input=e.target.closest('[data-media-upload-input]');if(!input)return;var status=input.closest('form').querySelector('[data-media-upload-selection]');if(status)status.textContent=input.files.length+' file(s) selected · '+format(Array.from(input.files).reduce(function(n,f){return n+f.size},0))});
+window.addEventListener('online',function(){if(backgroundCapable)schedule();else resumeForeground()});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){if(backgroundCapable)schedule();else resumeForeground()}});
+window.addEventListener('beforeunload',function(e){if(active>0&&!backgroundCapable){e.preventDefault();e.returnValue='Uploads are still in progress.'}});
+restore();
+})();

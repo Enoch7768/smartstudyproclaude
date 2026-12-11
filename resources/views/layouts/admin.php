@@ -36,6 +36,7 @@ $navGroups = [
 <?php component('head'); ?>
 <link rel="stylesheet" href="<?= e(asset('css/admin-workspace.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/admin-operations.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/upload-manager.css')) ?>">
 </head>
 <body class="admin-shell">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -78,6 +79,7 @@ $navGroups = [
 </div>
 <?php component('flash'); component('confirm'); ?>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
+<script src="<?= e(asset('js/upload-manager.js')) ?>" defer></script>
 <?php foreach ((array) \App\Core\View::get('scripts', []) as $script): ?><script src="<?= e(asset($script)) ?>" defer></script><?php endforeach; ?>
 </body>
 </html>
