@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 5 product deletion integrity — 11 December 2026
+- Made product deletion atomic with order checks and cart-line cleanup; products with existing orders remain protected, and stale cart entries are removed when an unpurchased product is deleted.
+- Added regression coverage for purchased-product protection and cart cleanup.
+- CI passed **1,566 assertions, 0 failures**.
+
+
 ### Phase 5 product publication integrity — 11 December 2026
 - Moved product status transitions and publish-readiness checks into one SQLite immediate transaction; invalid digital products remain drafts until required files exist.
 - Normalized generated P-256 test coordinates to the fixed-width COSE representation so the WebAuthn regression fixture is deterministic.
