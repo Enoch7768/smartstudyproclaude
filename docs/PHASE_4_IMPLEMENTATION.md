@@ -35,15 +35,19 @@ The browser JSON request path is now covered through the authenticated route, CS
 
 Students can permanently delete an individual conversation from the conversation list. The delete operation is scoped by both public conversation ID and authenticated user ID; message rows cascade with the conversation. A student cannot delete another student's conversation. Provider usage records retain aggregate accounting metadata with their conversation reference cleared by the existing foreign-key rule.
 
-## 6. Regression suites
+## 6. Conversation history bounds
+
+Conversation screens load only the latest 100 user/assistant messages, returned in chronological order. AI prompts load only the latest eight messages. Both limits are enforced in SQL, so older conversations do not require loading every stored message into PHP memory on each request.
+
+## 7. Regression suites
 
 - `tests/cases/08_ai_privacy.php`
 - `tests/cases/31_ai_reliability.php`
 
-## 7. Remaining Phase 4 work
+## 8. Remaining Phase 4 work
 
 1. Capture the sanitized provider validation detail from a real failing request and correct the exact provider-side cause, if present.
-2. Review conversation ownership, history bounds, failure recovery and retention/deletion controls.
+2. Review retention/deletion controls and failure recovery beyond the bounded history reads.
 3. Improve retrieval relevance and ensure course-specific requests never cross enrollment boundaries.
 4. Review usage reservation cleanup and operational visibility without adding a daily student token quota.
 5. Verify the premium chat experience, keyboard behavior, responsive layout and accessible status/error announcements.
