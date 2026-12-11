@@ -333,26 +333,39 @@ try {
     $err = $e->getMessage();
 }
 T::contains($err, 'not found', "cannot continue someone else's conversation");
-\App\Services\SettingsService::set('ai_daily_token_limit', '1000');
+\App\Services\SettingsService::set('ai_daily_token_limit', '1');
+app('rate')->clear('ai:' . $uid);
 $err = '';
-try {
-    $ai->ask($uid, 'one more question please', null, null);
-} catch (RuntimeException $e) {
-    $err = $e->getMessage();
+for ($i = 0; $i < 4; $i++) {
+    try {
+        $ai->ask($uid, 'unlimited token test ' . $i, null, null);
+    } catch (RuntimeException $e) {
+        $err = $e->getMessage();
+    }
 }
-T::contains($err, 'usage limit', 'daily token limit enforced');
-$calls = $fake->calls;
-\App\Services\SettingsService::set('ai_daily_token_limit', '100000');
-for ($i = 0; $i < 8; $i++) {
+T::eq($err, '', 'legacy daily token settings no longer block student requests');
+T::ok((int) db()->value('SELECT SUM(input_tokens + output_tokens) FROM ai_usage WHERE user_id = ?', [$uid]) > 1, 'students can exceed the former daily token quota');
+app('rate')->clear('ai:' . $uid);
+$allowedRequests = max(1, (int) config('integrations.groq.requests_per_minute'));
+$err = '';
+for ($i = 0; $i < $allowedRequests; $i++) {
     try {
         $ai->ask($uid, 'rate test number ' . $i, null, null);
     } catch (RuntimeException $e) {
         $err = $e->getMessage();
     }
 }
-T::contains($err, 'quickly', 'per-minute rate limit enforced');
+T::eq($err, '', 'requests within the configured per-minute allowance are accepted');
+try {
+    $ai->ask($uid, 'one request over the rate limit', null, null);
+} catch (RuntimeException $e) {
+    $err = $e->getMessage();
+}
+T::contains($err, 'quickly', 'requests above the per-student per-minute rate limit are rejected');
 $c2 = new Client();
 T::eq($c2->post('/dashboard/ai/message', ['message' => 'hi'], ['Accept' => 'application/json', 'X-CSRF-Token' => 'bad'])->status, 419, 'AI endpoint requires CSRF');
+$c->get('/dashboard/ai');
+T::lacks($c->body(), 'tokens used today', 'student AI screen no longer displays a daily token quota');
 
 T::group('Diagnostics, errors and logging');
 T::fresh(['APP_ENV' => 'production', 'DEMO_PAYMENTS_ALLOWED' => 'true']);
