@@ -46,6 +46,13 @@ final class AiController extends Controller
         return $this->redirect('/dashboard/ai');
     }
 
+    public function clear(Request $r): Response
+    {
+        $count = (new AiService())->deleteAllConversations((int) $this->user()['id']);
+        flash('success', $count === 1 ? 'Conversation history cleared.' : $count . ' conversations deleted.');
+        return $this->redirect('/dashboard/ai');
+    }
+
     public function message(Request $r): Response
     {
         $data = $r->isJson() || (!$r->post && $r->expectsJson()) ? $r->json() : $r->post;
