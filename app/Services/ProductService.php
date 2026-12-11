@@ -153,6 +153,35 @@ final class ProductService
         });
     }
 
+    public function setStatus(int $productId, string $status): array
+    {
+        if (!in_array($status, ['published', 'draft', 'archived'], true)) {
+            throw new RuntimeException('Invalid product status.');
+        }
+        return db()->transaction(function (Database $db) use ($productId, $status): array {
+            $product = $db->one('SELECT * FROM products WHERE id = ?', [$productId]);
+            if (!$product) {
+                throw new RuntimeException('Product not found.');
+            }
+            if ($status === 'published') {
+                $problems = $this->publishProblems($productId);
+                if ($problems) {
+                    throw new RuntimeException('Cannot publish yet: ' . implode(' ', $problems));
+                }
+            }
+            $now = Clock::nowUtc();
+            $data = ['status' => $status, 'updated_at' => $now];
+            if ($status === 'published' && !$product['published_at']) {
+                $data['published_at'] = $now;
+            }
+            $changed = $db->update('products', $data, 'id = ?', [$productId]);
+            if ($changed !== 1) {
+                throw new RuntimeException('Product status could not be updated.');
+            }
+            return $product;
+        });
+    }
+
     public function publishProblems(int $productId): array
     {
         $p = $this->find($productId);
