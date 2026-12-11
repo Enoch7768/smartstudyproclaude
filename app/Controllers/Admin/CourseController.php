@@ -22,7 +22,7 @@ final class CourseController extends Controller
     private const RULES = [
         'title' => 'required|min:3|max:160', 'short_description' => 'required|max:300', 'description' => 'nullable|max:20000', 'learning_outcomes' => 'nullable|max:3000',
         'requirements' => 'nullable|max:3000', 'category' => 'nullable|max:80', 'course_level' => 'nullable|in:beginner,intermediate,advanced,all',
-        'delivery_type' => 'required|in:app,live_online,physical,hybrid', 'duration_minutes' => 'nullable|int|min:0|max:100000', 'enrollment_limit' => 'nullable|int|min:1|max:100000',
+        'delivery_type' => 'required|in:app,live_online,physical,hybrid', 'cover_media_id' => 'nullable|int', 'duration_minutes' => 'nullable|int|min:0|max:100000', 'enrollment_limit' => 'nullable|int|min:1|max:100000',
     ];
 
     public function index(Request $r): Response
@@ -83,7 +83,7 @@ final class CourseController extends Controller
             $this->notFound();
         }
         $tab = in_array($r->query('tab'), ['details', 'pricing', 'curriculum', 'assessments', 'sessions', 'students'], true) ? $r->query('tab') : 'details';
-        $data = ['course' => $course, 'tab' => $tab, 'problems' => $svc->publishProblems((int) $course['id'])];
+        $data = ['course' => $course, 'tab' => $tab, 'problems' => $svc->publishProblems((int) $course['id']), 'coverMedia' => db()->all("SELECT id, original_name FROM media_files WHERE visibility = 'public' AND media_category = 'images' ORDER BY id DESC LIMIT 300")];
         if ($tab === 'curriculum') {
             $data['curriculum'] = $svc->curriculum((int) $course['id'], false);
         } elseif ($tab === 'assessments') {
@@ -108,15 +108,9 @@ final class CourseController extends Controller
             return $this->fail($v->errors(), $r->post, '/admin/courses/' . $id);
         }
         $d = $v->data();
-        $cover = $course['cover_media_id'];
-        $file = $r->file('cover');
-        if ($file) {
-            try {
-                $m = (new MediaService())->fromUpload($file, 'public', (int) auth()->id(), $d['title'], ['images']);
-                $cover = $m['id'];
-            } catch (RuntimeException $e) {
-                return $this->fail(['cover' => $e->getMessage()], $r->post, '/admin/courses/' . $id);
-            }
+        $cover = $d['cover_media_id'] === null ? null : (int) $d['cover_media_id'];
+        if ($cover !== null && !db()->value("SELECT 1 FROM media_files WHERE id = ? AND visibility = 'public' AND media_category = 'images'", [$cover])) {
+            return $this->fail(['cover_media_id' => 'Choose an image from the public media library.'], $r->post, '/admin/courses/' . $id);
         }
         $currentSeats = (int) db()->value("SELECT COUNT(*) FROM enrollments WHERE course_id = ? AND status IN ('active','completed')", [$course['id']])
             + (int) db()->value("SELECT COUNT(*) FROM course_enrollment_reservations WHERE course_id = ? AND status = 'held' AND expires_at > ?", [$course['id'], Clock::nowUtc()]);
@@ -288,7 +282,7 @@ final class CourseController extends Controller
             $this->notFound();
         }
         page_title('New lesson');
-        return $this->view('admin/lesson-form', ['section' => $s, 'lesson' => null, 'assessments' => $this->assessmentsFor((int) $s['course_id']), 'media' => null], 'admin');
+        return $this->view('admin/lesson-form', ['section' => $s, 'lesson' => null, 'assessments' => $this->assessmentsFor((int) $s['course_id']), 'media' => null, 'mediaOptions' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('videos','audio','images','documents') ORDER BY id DESC LIMIT 500")], 'admin');
     }
 
     public function storeLesson(Request $r, string $sectionId): Response
@@ -308,7 +302,7 @@ final class CourseController extends Controller
         }
         $s = db()->one('SELECT s.*, c.title AS course_title FROM course_sections s JOIN courses c ON c.id = s.course_id WHERE s.id = ?', [$l['section_id']]);
         page_title('Edit lesson');
-        return $this->view('admin/lesson-form', ['section' => $s, 'lesson' => $l, 'assessments' => $this->assessmentsFor((int) $s['course_id']), 'media' => $l['media_id'] ? (new MediaService())->find((int) $l['media_id']) : null], 'admin');
+        return $this->view('admin/lesson-form', ['section' => $s, 'lesson' => $l, 'assessments' => $this->assessmentsFor((int) $s['course_id']), 'media' => $l['media_id'] ? (new MediaService())->find((int) $l['media_id']) : null, 'mediaOptions' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('videos','audio','images','documents') ORDER BY id DESC LIMIT 500")], 'admin');
     }
 
     public function updateLesson(Request $r, string $id): Response
@@ -331,28 +325,19 @@ final class CourseController extends Controller
         $back = $lesson ? '/admin/lessons/' . $lesson['id'] : '/admin/sections/' . $section['id'] . '/lessons/new';
         $v = Validator::make($r->post, [
             'title' => 'required|max:160', 'content_type' => 'required|in:text,video,document,image,audio,resource,assessment', 'content' => 'nullable|max:60000',
-            'duration_minutes' => 'nullable|int|min:0|max:10000', 'status' => 'required|in:draft,published', 'assessment_id' => 'nullable|int',
+            'duration_minutes' => 'nullable|int|min:0|max:10000', 'status' => 'required|in:draft,published', 'assessment_id' => 'nullable|int', 'media_id' => 'nullable|int',
         ]);
         $errors = $v->errors();
         $d = $v->data();
         $type = $d['content_type'] ?? 'text';
-        $mediaId = $lesson['media_id'] ?? null;
+        $mediaId = $d['media_id'] === null ? null : (int) $d['media_id'];
         if (!$errors) {
-            $file = $r->file('media');
-            if ($file) {
-                $allowed = match ($type) { 'video' => ['videos'], 'audio' => ['audio'], 'image' => ['images'], 'document', 'resource' => ['documents', 'images'], default => null };
-                if ($allowed === null) {
-                    $errors['media'] = 'This lesson type does not use a file.';
-                } else {
-                    try {
-                        $mediaId = (new MediaService())->fromUpload($file, 'private', (int) auth()->id(), $d['title'], $allowed)['id'];
-                    } catch (RuntimeException $e) {
-                        $errors['media'] = $e->getMessage();
-                    }
-                }
+            $allowed = match ($type) { 'video' => ['videos'], 'audio' => ['audio'], 'image' => ['images'], 'document', 'resource' => ['documents', 'images'], default => [] };
+            if ($mediaId !== null && (!$allowed || !db()->value("SELECT 1 FROM media_files WHERE id = ? AND visibility = 'private' AND media_category IN (" . implode(',', array_fill(0, count($allowed), '?')) . ")", array_merge([$mediaId], $allowed)))) {
+                $errors['media_id'] = 'Choose a private library file that matches this lesson type.';
             }
-            if (in_array($type, ['video', 'audio', 'image', 'document', 'resource'], true) && !$mediaId && $d['status'] === 'published') {
-                $errors['media'] = 'Upload a file before publishing this lesson.';
+            if ($allowed && !$mediaId && $d['status'] === 'published') {
+                $errors['media_id'] = 'Choose a file from the media library before publishing this lesson.';
             }
             if ($type === 'assessment') {
                 if (!$d['assessment_id'] || !db()->value('SELECT 1 FROM assessments WHERE id = ? AND course_id = ?', [$d['assessment_id'], $section['course_id']])) {
