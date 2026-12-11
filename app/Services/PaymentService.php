@@ -79,14 +79,21 @@ final class PaymentService
                 'status' => $ambiguousDpo ? 'initiated' : 'failed',
                 'failure_reason' => $ambiguousDpo ? 'initialization_outcome_unknown' : mb_substr($e->getMessage(), 0, 250),
                 'updated_at' => Clock::nowUtc(),
-            ], 'id = ?', [$paymentId]);
+            ], "id = ? AND status = 'initiated'", [$paymentId]);
+            $latest = db()->one('SELECT * FROM payments WHERE id = ?', [$paymentId]);
+            if ($ambiguousDpo && $latest && in_array($latest['status'], ['successful', 'refunded', 'partially_refunded'], true)) {
+                Logger::warning('payment.initiate', 'DPO initialization returned an error after its callback had already confirmed payment', ['provider' => $provider, 'payment' => $publicId]);
+                return ['payment' => $latest, 'redirect_url' => '/dashboard/orders/' . $reserved['order']['public_id']];
+            }
             Logger::error('payment.initiate', $e->getMessage(), ['provider' => $provider, 'payment' => $publicId, 'outcome' => $ambiguousDpo ? 'unknown' : 'failed'], support_reference());
             if ($ambiguousDpo) {
                 throw new RuntimeException('DPO has not confirmed whether the payment session was created. Do not pay again yet; your order is being checked automatically.');
             }
             throw new RuntimeException('We could not start the payment. Please try again or choose another method.');
         }
-        db()->update('payments', ['status' => 'pending', 'provider_reference' => $result['provider_reference'], 'updated_at' => Clock::nowUtc()], 'id = ?', [$paymentId]);
+        // The provider may deliver and verify a callback before initialize() returns.
+        // Never let this slower initialization response downgrade a terminal payment.
+        db()->update('payments', ['status' => 'pending', 'provider_reference' => $result['provider_reference'], 'updated_at' => Clock::nowUtc()], "id = ? AND status = 'initiated'", [$paymentId]);
         return ['payment' => db()->one('SELECT * FROM payments WHERE id = ?', [$paymentId]), 'redirect_url' => $result['redirect_url']];
     }
 
