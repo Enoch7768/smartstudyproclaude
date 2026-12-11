@@ -50,19 +50,15 @@ $noLoopClient = new class extends GroqClient {
     }
 };
 $providerFailed = false;
-try {
-    $noLoopClient->chat([['role' => 'user', 'content' => 'Explain fractions']]);
-} catch (RuntimeException $e) {
-    $providerFailed = str_starts_with($e->getMessage(), 'provider_error:');
-}
-T::ok($providerFailed, 'A rejected fallback returns a controlled provider error');
-T::eq($noLoopClient->calls, 1, 'Fallback model is never retried recursively');
 $providerDiagnostic = '';
 try {
     $noLoopClient->chat([['role' => 'user', 'content' => 'Explain fractions']]);
 } catch (RuntimeException $e) {
+    $providerFailed = str_starts_with($e->getMessage(), 'provider_error:');
     $providerDiagnostic = $e->getMessage();
 }
+T::ok($providerFailed, 'A rejected fallback returns a controlled provider error');
+T::eq($noLoopClient->calls, 1, 'Fallback model is never retried recursively');
 T::contains($providerDiagnostic, 'Invalid request: parameter mismatch', 'Provider validation detail is retained for internal diagnostics');
 
 T::group('AI student quota remains request-rate based, not token based');
