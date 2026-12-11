@@ -47,7 +47,8 @@ final class ResumableUploadService
             throw new RuntimeException('The filename is invalid.', 422);
         }
         $max = (int) config('storage.max_upload_bytes');
-        if ($size < 1 || $size > $max) throw new RuntimeException('The file is empty or larger than the allowed size.', 422);
+        if ($size < 1) throw new RuntimeException('The selected file is empty. Choose a file with content and try again.', 422);
+        if ($size > $max) throw new RuntimeException('This file is ' . $this->formatBytes($size) . ', which exceeds the upload limit of ' . $this->formatBytes($max) . '.', 413);
         if (!in_array($visibility, ['public', 'private'], true)) throw new RuntimeException('Invalid file visibility.', 422);
         if (!in_array($target, ['media', 'builder'], true)) throw new RuntimeException('Invalid upload destination.', 422);
         if ($target === 'builder' && $visibility !== 'public') throw new RuntimeException('Visual editor assets must be public.', 422);
@@ -173,6 +174,15 @@ final class ResumableUploadService
         $this->owned($id, $userId);
         db()->run('DELETE FROM resumable_uploads WHERE id = ? AND user_id = ?', [$id, $userId]);
         $this->removeDirectory($this->sessionDirectory($id));
+    }
+
+    private function formatBytes(int $bytes): string
+    {
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        $value = (float) $bytes;
+        $unit = 0;
+        while ($value >= 1024 && $unit < count($units) - 1) { $value /= 1024; $unit++; }
+        return number_format($value, $unit === 0 ? 0 : 2) . ' ' . $units[$unit];
     }
 
     private function owned(string $id, int $userId): array
