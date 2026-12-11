@@ -426,7 +426,7 @@ final class PageService
                 if ((int) ($document['page_id'] ?? 0) !== $pageId) {
                     throw new RuntimeException('The saved visual document belongs to a different page. Publishing was stopped.', 409);
                 }
-                $errors = \\App\\Services\\Builder\\DocumentSchema::validate($document);
+                $errors = \App\Services\Builder\DocumentSchema::validate($document);
                 if ($errors || empty($document['nodes'])) {
                     throw new RuntimeException($errors ? implode(' ', $errors) : 'Add at least one section before publishing.');
                 }
