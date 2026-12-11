@@ -22,6 +22,7 @@ async function processOne(record){
   const init=await requestJson(API+'/init',{method:'POST',body:data});record=await get(record.id);if(!record||record.state==='cancelled'){const cancel=new FormData();cancel.append('_csrf',item.csrf||'');await requestJson(API+'/'+encodeURIComponent(init.upload_id)+'/cancel',{method:'POST',body:cancel}).catch(()=>{});return}record.uploadId=init.upload_id;record.chunkSize=init.chunk_size;record.totalChunks=init.total_chunks;record.completedChunks=[];await put(record);
  }
  const state=await requestJson(API+'/'+encodeURIComponent(record.uploadId));
+ record=await get(record.id);if(!record||record.state==='cancelled')return;
  const received=new Set(state.received||[]);record.chunkSize=state.chunk_size;record.totalChunks=state.total_chunks;record.completedChunks=Array.from(received);record.state='background';await put(record);
  await notify({id:record.id,state:'queued',message:'Resuming '+received.size+' of '+record.totalChunks+' chunks in background…'});
  for(let index=0;index<record.totalChunks;index++){
