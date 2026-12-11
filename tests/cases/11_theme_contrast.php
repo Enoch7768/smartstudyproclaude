@@ -67,6 +67,8 @@ T::ok(str_contains($aiCss, '.ssp-ai-chat .msg.user') && str_contains($aiCss, 'co
 T::ok(str_contains($aiCss, '.ssp-ai-chat .msg-content') && str_contains($aiCss, 'color: var(--ink)'), 'AI assistant messages use the theme-aware text token');
 T::ok(str_contains($aiView, 'data-prompt=') && str_contains($aiView, 'ssp-ai-welcome'), 'AI welcome screen offers focused starter prompts');
 T::ok(str_contains($aiJs, 'function renderMarkdown') && str_contains($aiJs, 'document.createTextNode') && !str_contains($aiJs, 'innerHTML'), 'AI markdown rendering builds safe DOM nodes without injecting HTML');
+T::ok(str_contains($aiJs, "pending.setAttribute('role', 'status')") && str_contains($aiJs, "pending.setAttribute('role', 'alert')") && str_contains($aiJs, "form.setAttribute('aria-busy', 'false')"), 'AI chat announces pending and error states accessibly and clears busy state');
+T::ok(str_contains($mentor, 'min-height: min(520px, 58vh)') && str_contains($mentor, '.ssp-ai-chat .chat-form textarea { min-width: 0; flex: 1 1 0; }'), 'AI chat remains usable on short mobile screens without input overflow');
 
 T::ok((bool) preg_match('/\.btn-primary\{[^}]*color:\s*var\(--on-primary\)/', $admin), 'admin primary buttons use the theme-aware foreground token');
 T::ok(str_contains($brand, ':focus-visible{ outline:3px solid var(--focus)'), 'global keyboard focus uses the accessible focus token');
