@@ -220,6 +220,44 @@ T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$order['id']]), 'pa
 T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', [$buyerId]), 1, 'verified recovery grants the course enrollment');
 Clock::$fixed = null;
 
+T::group('Phase 2: active DPO payments protect order reservations');
+T::fresh();
+$flightBuyerId = make_user('dpo-flight@example.com', 'DPO Flight Buyer');
+$flightBuyer = new Client();
+$flightBuyer->login('dpo-flight@example.com');
+$flightCourse = make_course('DPO in-flight cancellation protection', 'app', 22000);
+$flightBuyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $flightCourse]);
+$flightBuyer->post('/checkout', ['billing_name' => 'DPO Flight Buyer', 'billing_email' => 'dpo-flight@example.com', 'provider' => 'demo']);
+$flightOrder = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+$flightPayment = db()->one('SELECT * FROM payments WHERE order_id = ?', [$flightOrder['id']]);
+db()->update('payments', ['provider' => 'dpo', 'status' => 'pending', 'provider_reference' => 'DPO-FLIGHT-1'], 'id = ?', [$flightPayment['id']]);
+$flightPayment = db()->one('SELECT * FROM payments WHERE id = ?', [$flightPayment['id']]);
+T::eq((new OrderService())->cancelUnpaid((int) $flightOrder['id']), false, 'a known in-flight DPO transaction cannot be cancelled by a customer or administrator');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$flightOrder['id']]), 'awaiting_payment', 'blocked cancellation preserves the payable order');
+T::eq(db()->value('SELECT status FROM course_enrollment_reservations WHERE order_item_id = (SELECT id FROM order_items WHERE order_id = ?)', [$flightOrder['id']]), 'held', 'blocked cancellation preserves the reserved course seat');
+$flightGateway = new FakeReconciliationGateway();
+$flightGateway->outcomes['DPO-FLIGHT-1'] = [
+    'status' => 'successful',
+    'amount_minor' => (int) $flightPayment['amount_minor'],
+    'currency' => $flightPayment['currency'],
+    'transaction_reference' => 'DPO-FLIGHT-SETTLED',
+];
+$flightResult = (new PaymentService(gateways: ['dpo' => $flightGateway]))->verifyAndApply($flightPayment);
+T::eq($flightResult['status'], 'successful', 'the protected order can still be fulfilled after provider confirmation');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$flightOrder['id']]), 'paid', 'confirmed in-flight payment fulfils the original order');
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ? AND course_id = ?', [$flightBuyerId, $flightCourse]), 1, 'confirmed payment grants exactly one enrollment');
+
+$staleCourse = make_course('Expired DPO reservation cleanup', 'app', 23000);
+$flightBuyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $staleCourse]);
+$flightBuyer->post('/checkout', ['billing_name' => 'DPO Flight Buyer', 'billing_email' => 'dpo-flight@example.com', 'provider' => 'demo']);
+$staleOrder = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+$stalePayment = db()->one('SELECT * FROM payments WHERE order_id = ?', [$staleOrder['id']]);
+db()->update('payments', ['provider' => 'dpo', 'status' => 'pending', 'provider_reference' => 'DPO-STALE-1', 'updated_at' => Clock::plusMinutes(-40)], 'id = ?', [$stalePayment['id']]);
+db()->update('orders', ['created_at' => Clock::plusMinutes(-120)], 'id = ?', [$staleOrder['id']]);
+T::eq((new OrderService())->expireStale(), 1, 'stale DPO orders can still expire after the reconciliation grace window');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$staleOrder['id']]), 'cancelled', 'expired unpaid DPO order is closed after its grace period');
+T::eq(db()->value('SELECT status FROM payments WHERE id = ?', [$stalePayment['id']]), 'cancelled', 'expired DPO payment attempt is closed with its order');
+
 T::group('Phase A: scheduled payment reconciliation leases');
 T::fresh();
 $buyerId = make_user('reconcile@example.com', 'Reconcile Buyer');
