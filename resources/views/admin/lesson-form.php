@@ -9,8 +9,8 @@
     <?= form_field('status', 'Status', ['type' => 'select', 'options' => ['published' => 'Published', 'draft' => 'Draft'], 'value' => $l['status'] ?? 'published']) ?>
   </div>
   <?= form_field('content', 'Lesson text', ['type' => 'textarea', 'rows' => 12, 'value' => $l['content'] ?? '', 'help' => 'Supports **bold**, *italic*, [links](https://…), ## headings, - and 1. lists. Optional for file lessons.']) ?>
-  <?php $allowedCategories = match ($l['content_type'] ?? 'text') { 'video' => ['videos'], 'audio' => ['audio'], 'image' => ['images'], 'document', 'resource' => ['documents', 'images'], default => [] }; $availableLessonMedia = array_filter($mediaOptions ?? [], static fn ($item) => in_array($item['media_category'], $allowedCategories, true)); ?>
-  <?= form_field('media_id', 'Lesson file from media library', ['type' => 'select', 'options' => ['' => 'No file selected'] + array_column($availableLessonMedia, 'original_name', 'id'), 'value' => $l['media_id'] ?? '', 'help' => 'Files must first be uploaded in the Media Manager with Private visibility. Only files matching the lesson type are accepted.']) ?>
+  <?php $availableLessonMedia = $mediaOptions ?? []; ?>
+  <?= form_field('media_id', 'Lesson file from media library', ['type' => 'select', 'options' => ['' => 'No file selected'] + array_column($availableLessonMedia, 'original_name', 'id'), 'value' => $l['media_id'] ?? '', 'help' => 'Files must first be uploaded in the Media Manager with Private visibility. The server checks that the selected file matches the lesson type.']) ?>
   <p class="small"><a href="/admin/media" target="_blank" rel="noopener">Open Media Manager ↗</a></p>
   <?= form_field('assessment_id', 'Assessment (for assessment lessons)', ['type' => 'select', 'options' => ['' => 'Choose…'] + array_column($assessments, 'title', 'id'), 'value' => $l['assessment_id'] ?? '']) ?>
   <?= form_field('is_preview', 'Free preview (visible to any signed-in user)', ['type' => 'checkbox', 'value' => $l['is_preview'] ?? 0]) ?>
