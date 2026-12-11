@@ -282,7 +282,7 @@ final class CourseController extends Controller
             $this->notFound();
         }
         page_title('New lesson');
-        return $this->view('admin/lesson-form', ['section' => $s, 'lesson' => null, 'assessments' => $this->assessmentsFor((int) $s['course_id']), 'media' => null, 'mediaOptions' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('videos','audio','images','documents') ORDER BY CASE WHEN id = " . (int) ($l['media_id'] ?? 0) . " THEN 0 ELSE 1 END, id DESC LIMIT 500")], 'admin');
+        return $this->view('admin/lesson-form', ['section' => $s, 'lesson' => null, 'assessments' => $this->assessmentsFor((int) $s['course_id']), 'media' => null, 'mediaOptions' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('videos','audio','images','documents') ORDER BY id DESC LIMIT 500")], 'admin');
     }
 
     public function storeLesson(Request $r, string $sectionId): Response
@@ -302,7 +302,7 @@ final class CourseController extends Controller
         }
         $s = db()->one('SELECT s.*, c.title AS course_title FROM course_sections s JOIN courses c ON c.id = s.course_id WHERE s.id = ?', [$l['section_id']]);
         page_title('Edit lesson');
-        return $this->view('admin/lesson-form', ['section' => $s, 'lesson' => $l, 'assessments' => $this->assessmentsFor((int) $s['course_id']), 'media' => $l['media_id'] ? (new MediaService())->find((int) $l['media_id']) : null, 'mediaOptions' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('videos','audio','images','documents') ORDER BY id DESC LIMIT 500")], 'admin');
+        return $this->view('admin/lesson-form', ['section' => $s, 'lesson' => $l, 'assessments' => $this->assessmentsFor((int) $s['course_id']), 'media' => $l['media_id'] ? (new MediaService())->find((int) $l['media_id']) : null, 'mediaOptions' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('videos','audio','images','documents') ORDER BY CASE WHEN id = " . (int) ($l['media_id'] ?? 0) . " THEN 0 ELSE 1 END, id DESC LIMIT 500")], 'admin');
     }
 
     public function updateLesson(Request $r, string $id): Response
