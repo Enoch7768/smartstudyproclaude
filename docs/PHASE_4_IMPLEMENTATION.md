@@ -27,12 +27,16 @@ The existing opt-in model remains:
 
 No privacy defaults are broadened by this phase.
 
-## 4. Regression suites
+## 4. Conversation privacy
+
+Students can permanently delete an individual conversation from the conversation list. The delete operation is scoped by both public conversation ID and authenticated user ID; message rows cascade with the conversation. A student cannot delete another student's conversation. Provider usage records retain aggregate accounting metadata with their conversation reference cleared by the existing foreign-key rule.
+
+## 5. Regression suites
 
 - `tests/cases/08_ai_privacy.php`
 - `tests/cases/31_ai_reliability.php`
 
-## 5. Remaining Phase 4 work
+## 6. Remaining Phase 4 work
 
 1. Validate the complete JSON message endpoint and eliminate any reproducible 422 path.
 2. Review conversation ownership, history bounds, failure recovery and retention/deletion controls.
