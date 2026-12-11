@@ -24,17 +24,6 @@ final class AiService
         return $this->client->configured();
     }
 
-    public function dailyLimit(): int
-    {
-        $override = SettingsService::get('ai_daily_token_limit');
-        return $override !== null && $override !== '' ? (int) $override : (int) config('integrations.groq.daily_token_limit');
-    }
-
-    public function usedToday(int $userId): int
-    {
-        return (int) db()->value('SELECT COALESCE(SUM(input_tokens + output_tokens), 0) FROM ai_usage WHERE user_id = ? AND usage_date = ?', [$userId, Clock::today()]);
-    }
-
     public function conversations(int $userId): array
     {
         return db()->all('SELECT * FROM ai_conversations WHERE user_id = ? AND status = ? ORDER BY updated_at DESC LIMIT 30', [$userId, 'active']);
@@ -95,11 +84,10 @@ final class AiService
             throw new RuntimeException('The AI companion is not switched on yet. Please check back soon.');
         }
         $limiter = app('rate');
-        $perMinute = (int) config('integrations.groq.requests_per_minute');
+        $perMinute = max(1, (int) config('integrations.groq.requests_per_minute'));
         if ($limiter->hit('ai:' . $userId, 60) > $perMinute) {
             throw new RuntimeException('You are asking quickly. Wait a few seconds and try again.');
         }
-        $limit = $this->dailyLimit();
         if ($courseId && !(new CourseService())->activeEnrollment($userId, $courseId)) {
             $courseId = null;
         }
@@ -144,15 +132,9 @@ final class AiService
         }
         $payload = array_merge([['role' => 'system', 'content' => $system]], $history, [['role' => 'user', 'content' => $message]]);
         $reservationTime = Clock::nowUtc();
-        $estimatedInput = (int) ceil(strlen((string) json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) / 3);
-        $reservedTokens = max(1, $estimatedInput + (int) config('integrations.groq.max_output_tokens'));
-        $reservationId = db()->transaction(function ($db) use ($userId, $limit, $reservedTokens, $reservationTime): int {
+        $reservationId = db()->transaction(function ($db) use ($userId, $reservationTime): int {
             $db->run("UPDATE ai_usage SET status = 'error', input_tokens = 0, output_tokens = 0 WHERE user_id = ? AND status = 'reserved' AND created_at < datetime('now', '-15 minutes')", [$userId]);
-            $used = (int) $db->value('SELECT COALESCE(SUM(input_tokens + output_tokens), 0) FROM ai_usage WHERE user_id = ? AND usage_date = ?', [$userId, Clock::today()]);
-            if ($used + $reservedTokens > $limit) {
-                throw new RuntimeException('You have reached today\'s AI usage limit. It resets tomorrow.');
-            }
-            return $db->insert('ai_usage', ['user_id' => $userId, 'provider' => 'groq', 'model' => (string) config('integrations.groq.model'), 'status' => 'reserved', 'input_tokens' => $reservedTokens, 'output_tokens' => 0, 'usage_date' => Clock::today(), 'created_at' => $reservationTime]);
+            return $db->insert('ai_usage', ['user_id' => $userId, 'provider' => 'groq', 'model' => (string) config('integrations.groq.model'), 'status' => 'reserved', 'input_tokens' => 0, 'output_tokens' => 0, 'usage_date' => Clock::today(), 'created_at' => $reservationTime]);
         });
         try {
             $reply = $this->client->chat($payload);
@@ -182,8 +164,6 @@ final class AiService
             'conversation' => $conversation['public_id'],
             'reply' => $reply['content'],
             'sources' => array_map(fn ($s) => ['title' => $s['course_title'] . ' — ' . $s['title'], 'url' => '/learn/' . $s['course_slug'] . '/' . $s['lesson_slug']], $sources),
-            'used' => $this->usedToday($userId),
-            'limit' => $limit,
         ];
     }
 }
