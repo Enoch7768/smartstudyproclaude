@@ -144,7 +144,9 @@ $uid = make_user('reader@example.com');
 make_user('stranger@example.com');
 $pid = make_product('Study Guide', 'digital', ['read' => 5000, 'download' => 12000]);
 $pricingService = new ProductService();
-T::throws(fn () => $pricingService->savePrice($pid, 'download', 15000, 'USD'), RuntimeException::class, 'digital access prices cannot mix currencies');
+$mixedCurrencyRejected = false;
+try { $pricingService->savePrice($pid, 'download', 15000, 'USD'); } catch (RuntimeException) { $mixedCurrencyRejected = true; }
+T::ok($mixedCurrencyRejected, 'digital access prices cannot mix currencies');
 T::eq((string) db()->value("SELECT currency FROM product_pricing WHERE product_id = ? AND access_type = 'download' AND is_active = 1", [$pid]), 'UGX', 'rejected mixed-currency update preserves the active download price');
 $media = new MediaService();
 $tmp = T::$tmp . '/guide.pdf';
