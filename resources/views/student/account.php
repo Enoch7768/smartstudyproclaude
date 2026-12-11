@@ -1,4 +1,4 @@
-<?php $u = current_user(); ?>
+<?php $u = current_user(); $passkeyCount = count($factors['passkeys'] ?? []); ?>
 <div class="page-head ssp-student-page-head"><h1>Account</h1></div>
 <?php component('form-errors'); ?>
 <div class="grid cols-2 ssp-account-grid">
@@ -11,9 +11,15 @@
     <?= form_field('bio', 'About you', ['type' => 'textarea', 'value' => $profile['bio'] ?? '', 'rows' => 3, 'maxlength' => 500]) ?>
     <button class="btn btn-primary" type="submit">Save profile</button>
   </form>
-  <form class="card" method="post" action="/dashboard/account/password" novalidate><?= csrf_field() ?>
+  <form class="card" method="post" action="/dashboard/account/password" novalidate<?= (!$factors['totp'] && $passkeyCount > 0) ? ' data-passkey-remove-reauth' : '' ?>><?= csrf_field() ?>
     <h3>Change password</h3>
     <?= form_field('current_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
+    <?php if ($factors['totp']): ?>
+      <?= form_field('code', 'Authenticator or unused recovery code', ['required' => true, 'autocomplete' => 'one-time-code']) ?>
+    <?php elseif ($passkeyCount > 0): ?>
+      <?= form_field('code', 'Unused recovery code (or verify with a passkey)', ['autocomplete' => 'one-time-code']) ?>
+      <p class="small muted" role="status" aria-live="polite" data-mfa-status></p>
+    <?php endif; ?>
     <?= form_field('password', 'New password', ['type' => 'password', 'required' => true, 'autocomplete' => 'new-password', 'help' => 'At least 8 characters. Other devices are signed out.']) ?>
     <?= form_field('password_confirmation', 'Confirm new password', ['type' => 'password', 'required' => true, 'autocomplete' => 'new-password']) ?>
     <button class="btn btn-primary" type="submit">Change password</button>
