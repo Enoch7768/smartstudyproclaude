@@ -39,18 +39,26 @@ Students can permanently delete an individual conversation from the conversation
 
 Conversation screens load only the latest 100 user/assistant messages, returned in chronological order. AI prompts load only the latest eight messages. Both limits are enforced in SQL, so older conversations do not require loading every stored message into PHP memory on each request.
 
-## 7. Regression suites
+## 7. Retrieval relevance and course boundaries
+
+Retrieval filters common stop words, weights exact matches in lesson titles and section names above course titles and lesson body text, and returns a bounded ranked set. Explicit course selection is isolated to that course. If a selected course is no longer enrolled or is invalid, retrieval is blocked rather than silently falling back to a conversation's previous course context. Regression coverage verifies unrelated course lessons are not returned and stop-word-only questions do not retrieve unrelated material.
+
+## 8. Student chat accessibility and responsive layout
+
+The chat renderer continues to build Markdown output with safe DOM nodes rather than injecting HTML. Pending responses are announced as a polite status; failed responses are announced assertively as alerts; the form exposes its busy state while a request is in progress and clears it on completion. Short mobile viewports use a bounded chat height and a flexible input width to avoid forcing the chat panel beyond the available screen. These are automated source-level checks; keyboard and screen-reader verification on real browsers remains part of release sign-off.
+
+## 9. Regression suites
 
 - `tests/cases/08_ai_privacy.php`
+- `tests/cases/11_theme_contrast.php`
 - `tests/cases/31_ai_reliability.php`
 
-## 8. Remaining Phase 4 work
+## 10. Remaining Phase 4 work
 
 1. Capture the sanitized provider validation detail from a real failing request and correct the exact provider-side cause, if present.
-2. Review retention/deletion controls and failure recovery beyond the bounded history reads.
-3. Improve retrieval relevance with stop-word filtering and title/section-weighted matching; keep explicit course scope isolated and never broaden a revoked course context to other enrollments.
-4. Review usage reservation cleanup and operational visibility without adding a daily student token quota.
-5. Verify the premium chat experience, keyboard behavior, responsive layout and accessible status/error announcements.
-6. Run full CI and, where credentials are available, verify Groq success, rate-limit and provider-error behavior against the live sandbox/API.
+2. Review retention/deletion controls and failure recovery beyond the bounded history reads, including any operational retention policy for stored conversations and usage records.
+3. Review usage reservation cleanup and operational visibility without adding a daily student token quota.
+4. Run keyboard, screen-reader and responsive checks in real browsers across desktop, tablet and phone sizes.
+5. Where credentials are available, verify Groq success, rate-limit and provider-error behavior against the live API.
 
 Automated provider tests use a deterministic fake client; they do not claim that live Groq credentials or network calls were tested.
