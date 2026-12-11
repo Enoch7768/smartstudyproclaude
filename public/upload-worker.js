@@ -26,8 +26,9 @@ async function processOne(record){
  for(let index=0;index<record.totalChunks;index++){
   if(received.has(index))continue;
   record.leaseUntil=Date.now()+20000;await put(record);
-  const start=index*record.chunkSize,blob=record.blob.slice(start,Math.min(record.size,start+record.chunkSize)),chunkStarted=Date.now(),sha=await digest(blob);
+  const start=index*record.chunkSize,blob=record.blob.slice(start,Math.min(record.size,start+record.chunkSize)),sha=await digest(blob);
   const data=new FormData();data.append('_csrf',record.csrf||'');data.append('upload_id',record.uploadId);data.append('index',String(index));data.append('sha256',sha);data.append('chunk',blob,record.name+'.part');
+  const chunkStarted=Date.now();
   await requestJson(API+'/chunk',{method:'POST',body:data});
   const elapsed=Math.max(0.001,(Date.now()-chunkStarted)/1000),rate=blob.size/elapsed;
   received.add(index);record.completedChunks=Array.from(received);record.leaseUntil=Date.now()+20000;await put(record);
