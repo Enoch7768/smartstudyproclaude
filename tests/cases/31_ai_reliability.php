@@ -266,11 +266,11 @@ $clearOwner = make_user('ai-clear-owner@example.com');
 $clearOther = make_user('ai-clear-other@example.com');
 $clearNow = date('Y-m-d H:i:s');
 $clearOwned = db()->insert('ai_conversations', [
-    'public_id' => \App\Support\Str::publicId(), 'user_id' => $clearOwner, 'title' => 'My chat',
+    'public_id' => bin2hex(random_bytes(16)), 'user_id' => $clearOwner, 'title' => 'My chat',
     'status' => 'active', 'created_at' => $clearNow, 'updated_at' => $clearNow,
 ]);
 $clearOtherId = db()->insert('ai_conversations', [
-    'public_id' => \App\Support\Str::publicId(), 'user_id' => $clearOther, 'title' => 'Other chat',
+    'public_id' => bin2hex(random_bytes(16)), 'user_id' => $clearOther, 'title' => 'Other chat',
     'status' => 'active', 'created_at' => $clearNow, 'updated_at' => $clearNow,
 ]);
 db()->insert('ai_messages', ['conversation_id' => $clearOwned, 'role' => 'user', 'content' => 'Delete me', 'created_at' => $clearNow]);
