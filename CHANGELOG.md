@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 5 commerce currency integrity — 11 December 2026
+- Enforced a single currency across a digital product's active read/download prices; conflicting updates are rejected atomically without replacing the current price.
+- Prevented guest carts with incompatible or mixed currencies from merging into an account cart; both carts and their contents remain intact for the user to resolve.
+- Added regression coverage. CI passed **1,575 assertions, 0 failures**.
+
+
 ### Phase 5 builder renderer cleanup — 11 December 2026
 - Fixed default section rendering when optional `props.tag` is absent; the renderer now uses the validated fallback consistently and no longer emits undefined-array-key warnings.
 - Regression coverage captures renderer warnings; CI passed **1,570 assertions, 0 failures**.
