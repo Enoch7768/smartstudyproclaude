@@ -13,6 +13,10 @@ T::ok(strlen($options['challenge']) >= 40, 'passkey registration uses a random c
 $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
 $details = openssl_pkey_get_details($key);
 T::ok(is_array($details) && isset($details['ec']['x'], $details['ec']['y']), 'test creates a P-256 authenticator key pair');
+$coordinateX = str_pad((string) ($details['ec']['x'] ?? ''), 32, "\0", STR_PAD_LEFT);
+$coordinateY = str_pad((string) ($details['ec']['y'] ?? ''), 32, "\0", STR_PAD_LEFT);
+T::eq(strlen($coordinateX), 32, 'test encodes the P-256 X coordinate at its fixed-width size');
+T::eq(strlen($coordinateY), 32, 'test encodes the P-256 Y coordinate at its fixed-width size');
 $head = static function (int $major, int $length): string {
     if ($length < 24) return chr(($major << 5) | $length);
     if ($length < 256) return chr(($major << 5) | 24) . chr($length);
@@ -41,8 +45,8 @@ $cose = $head(5, 5)
     . $cbor(1) . $cbor(2)
     . $cbor(3) . $cbor(-7)
     . $cbor(-1) . $cbor(1)
-    . $cbor(-2) . $bytes($details['ec']['x'])
-    . $cbor(-3) . $bytes($details['ec']['y']);
+    . $cbor(-2) . $bytes($coordinateX)
+    . $cbor(-3) . $bytes($coordinateY);
 $authData = hash('sha256', 'localhost', true) . chr(0x45) . pack('N', 0) . str_repeat(chr(0), 16)
     . pack('n', strlen($credentialId)) . $credentialId . $cose;
 $clientData = json_encode(['type' => 'webauthn.create', 'challenge' => $options['challenge'], 'origin' => 'http://localhost:3000', 'crossOrigin' => false], JSON_THROW_ON_ERROR);
