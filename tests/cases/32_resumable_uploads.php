@@ -11,6 +11,13 @@ $session = $uploads->initialize($owner, 'project-notes.pdf', 2 * ResumableUpload
 T::eq($session['chunk_size'], ResumableUploadService::CHUNK_BYTES, 'server fixes a bounded chunk size');
 T::eq($session['total_chunks'], 3, 'server derives the exact chunk count from file size');
 $state = $uploads->status($session['upload_id'], $owner);
+$incompleteRejected = false;
+try {
+    $uploads->complete($session['upload_id'], $owner);
+} catch (RuntimeException $e) {
+    $incompleteRejected = $e->getCode() === 409;
+}
+T::ok($incompleteRejected, 'server refuses to finalize an upload while chunks are missing');
 T::eq($state['received'], [], 'new upload sessions start with no accepted chunks');
 T::eq($state['received_bytes'], 0, 'new upload sessions report zero received bytes');
 $wrongOwnerBlocked = false;
