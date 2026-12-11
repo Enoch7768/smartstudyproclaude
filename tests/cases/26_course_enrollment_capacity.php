@@ -20,6 +20,8 @@ try {
 }
 T::ok($blocked, 'database trigger rejects a direct or manual enrolment after the course fills');
 T::eq((int) db()->value("SELECT COUNT(*) FROM enrollments WHERE course_id = ? AND status IN ('active','completed')", [$courseId]), 1, 'course never exceeds its configured enrollment limit');
+$course = (new CourseService())->find($courseId);
+T::eq((int) $course['seats_remaining'], 0, 'course detail data reports no places after the final seat is enrolled');
 
 T::group('Course capacity: checkout holds seats and cancellation releases them');
 T::fresh();
@@ -34,6 +36,7 @@ $buyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $courseId]);
 $buyer->post('/checkout', ['billing_name' => 'Seat Buyer', 'billing_email' => 'seat-buyer@example.com', 'provider' => 'demo']);
 $order = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
 T::eq((int) db()->value("SELECT COUNT(*) FROM course_enrollment_reservations WHERE course_id = ? AND user_id = ? AND status = 'held'", [$courseId, $buyerId]), 1, 'checkout reserves a seat before redirecting to payment');
+T::eq((int) (new CourseService())->find($courseId)['seats_remaining'], 0, 'storefront availability includes seats held by pending checkouts');
 $other = new Client();
 $other->login('seat-other@example.com');
 $other->post('/cart/add', ['item_type' => 'course', 'item_id' => $courseId]);
