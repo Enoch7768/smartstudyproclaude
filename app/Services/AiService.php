@@ -39,6 +39,11 @@ final class AiService
         return db()->execute('DELETE FROM ai_conversations WHERE public_id = ? AND user_id = ?', [$publicId, $userId]) === 1;
     }
 
+    public function deleteAllConversations(int $userId): int
+    {
+        return db()->execute('DELETE FROM ai_conversations WHERE user_id = ?', [$userId]);
+    }
+
     public function messages(int $conversationId, int $limit = 100): array
     {
         $limit = max(1, min(100, $limit));
