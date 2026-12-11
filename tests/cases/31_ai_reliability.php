@@ -97,9 +97,9 @@ T::group('AI conversation privacy and ownership');
 T::fresh();
 $conversationOwner = make_user('ai-delete-owner@example.com');
 $otherOwner = make_user('ai-delete-other@example.com');
-$now = App\Support\Clock::nowUtc();
-$ownedPublicId = App\Support\Str::publicId();
-$otherPublicId = App\Support\Str::publicId();
+$now = \App\Support\Clock::nowUtc();
+$ownedPublicId = \App\Support\Str::publicId();
+$otherPublicId = \App\Support\Str::publicId();
 $ownedConversationId = db()->insert('ai_conversations', [
     'public_id' => $ownedPublicId, 'user_id' => $conversationOwner, 'title' => 'Private study chat',
     'status' => 'active', 'created_at' => $now, 'updated_at' => $now,
@@ -120,11 +120,11 @@ T::eq((int) db()->value('SELECT COUNT(*) FROM ai_conversations WHERE public_id =
 T::group('AI usage reservation recovery follows the application clock');
 T::fresh();
 $recoveryUser = make_user('ai-reservation-recovery@example.com');
-App\Support\Clock::$fixed = '2026-12-11 12:00:00';
+\App\Support\Clock::$fixed = '2026-12-11 12:00:00';
 $staleReservation = db()->insert('ai_usage', [
     'user_id' => $recoveryUser, 'provider' => 'groq', 'model' => 'test-model', 'status' => 'reserved',
-    'input_tokens' => 0, 'output_tokens' => 0, 'usage_date' => App\Support\Clock::today(),
-    'created_at' => App\Support\Clock::plusMinutes(-16),
+    'input_tokens' => 0, 'output_tokens' => 0, 'usage_date' => \App\Support\Clock::today(),
+    'created_at' => \App\Support\Clock::plusMinutes(-16),
 ]);
 $recoveryClient = new class extends GroqClient {
     public function configured(): bool { return true; }
@@ -134,7 +134,7 @@ $recoveryClient = new class extends GroqClient {
 };
 (new AiService($recoveryClient))->ask($recoveryUser, 'Continue my lesson', null, null);
 T::eq(db()->value('SELECT status FROM ai_usage WHERE id = ?', [$staleReservation]), 'error', 'Expired in-flight usage reservations are closed using the application clock');
-App\Support\Clock::$fixed = null;
+\App\Support\Clock::$fixed = null;
 
 
 T::group('AI JSON message endpoint validation');
@@ -168,9 +168,9 @@ T::contains($jsonResponse->body, 'under 2000 characters', 'JSON validation retur
 T::group('AI conversation history is bounded');
 T::fresh();
 $historyUser = make_user('ai-history-bound@example.com');
-$historyNow = App\Support\Clock::nowUtc();
+$historyNow = \App\Support\Clock::nowUtc();
 $historyConversation = db()->insert('ai_conversations', [
-    'public_id' => App\Support\Str::publicId(), 'user_id' => $historyUser, 'title' => 'Long conversation',
+    'public_id' => \App\Support\Str::publicId(), 'user_id' => $historyUser, 'title' => 'Long conversation',
     'status' => 'active', 'created_at' => $historyNow, 'updated_at' => $historyNow,
 ]);
 for ($i = 1; $i <= 120; $i++) {
@@ -242,8 +242,8 @@ $scopeUser = make_user('ai-course-scope@example.com');
 $scopeCourse = make_course('Scoped Course', 'app', 0, 'UGX', 'published', 1);
 $scopeFulfilment = new \App\Services\FulfilmentService();
 db()->transaction(fn ($db) => $scopeFulfilment->enrol($db, $scopeUser, $scopeCourse, null, 'Scoped course'));
-$scopePublicId = \App\Support\Str::publicId();
-$scopeNow = \App\Support\Clock::nowUtc();
+$scopePublicId = \\App\Support\Str::publicId();
+$scopeNow = \\App\Support\Clock::nowUtc();
 db()->insert('ai_conversations', [
     'public_id' => $scopePublicId, 'user_id' => $scopeUser, 'course_id' => $scopeCourse,
     'title' => 'Scoped conversation', 'status' => 'active', 'created_at' => $scopeNow, 'updated_at' => $scopeNow,
@@ -264,19 +264,19 @@ T::group('AI conversation history bulk deletion remains owner-scoped');
 T::fresh();
 $clearOwner = make_user('ai-clear-owner@example.com');
 $clearOther = make_user('ai-clear-other@example.com');
-$clearNow = App\Support\Clock::nowUtc();
+$clearNow = \App\Support\Clock::nowUtc();
 $clearOwned = db()->insert('ai_conversations', [
-    'public_id' => App\Support\Str::publicId(), 'user_id' => $clearOwner, 'title' => 'My chat',
+    'public_id' => \App\Support\Str::publicId(), 'user_id' => $clearOwner, 'title' => 'My chat',
     'status' => 'active', 'created_at' => $clearNow, 'updated_at' => $clearNow,
 ]);
 $clearOtherId = db()->insert('ai_conversations', [
-    'public_id' => App\Support\Str::publicId(), 'user_id' => $clearOther, 'title' => 'Other chat',
+    'public_id' => \App\Support\Str::publicId(), 'user_id' => $clearOther, 'title' => 'Other chat',
     'status' => 'active', 'created_at' => $clearNow, 'updated_at' => $clearNow,
 ]);
 db()->insert('ai_messages', ['conversation_id' => $clearOwned, 'role' => 'user', 'content' => 'Delete me', 'created_at' => $clearNow]);
 db()->insert('ai_usage', [
     'user_id' => $clearOwner, 'conversation_id' => $clearOwned, 'provider' => 'groq', 'model' => 'test-model',
-    'status' => 'ok', 'input_tokens' => 4, 'output_tokens' => 2, 'usage_date' => App\Support\Clock::today(), 'created_at' => $clearNow,
+    'status' => 'ok', 'input_tokens' => 4, 'output_tokens' => 2, 'usage_date' => \App\Support\Clock::today(), 'created_at' => $clearNow,
 ]);
 $clearCount = (new AiService())->deleteAllConversations($clearOwner);
 T::eq($clearCount, 1, 'Bulk deletion reports only the signed-in student conversation count');
