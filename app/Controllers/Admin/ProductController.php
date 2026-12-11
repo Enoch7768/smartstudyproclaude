@@ -220,16 +220,16 @@ final class ProductController extends Controller
 
     public function delete(Request $r, string $id): Response
     {
-        $p = db()->one('SELECT * FROM products WHERE id = ?', [(int) $id]);
-        if (!$p) {
-            $this->notFound();
-        }
-        if (db()->value("SELECT 1 FROM order_items WHERE item_type = 'product' AND item_id = ?", [$p['id']])) {
-            flash('error', 'This product has been ordered, so it cannot be deleted. Archive it instead.');
+        try {
+            $product = (new ProductService())->delete((int) $id);
+        } catch (RuntimeException $e) {
+            if ($e->getMessage() === 'Product not found.') {
+                $this->notFound();
+            }
+            flash('error', $e->getMessage());
             return $this->redirect('/admin/products/' . $id);
         }
-        db()->run('DELETE FROM products WHERE id = ?', [$p['id']]);
-        AuditService::admin('product.delete', 'product', (int) $p['id'], ['name' => $p['name']]);
+        AuditService::admin('product.delete', 'product', (int) $id, ['name' => $product['name']]);
         flash('success', 'Product deleted.');
         return $this->redirect('/admin/products');
     }
