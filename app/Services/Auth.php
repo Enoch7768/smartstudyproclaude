@@ -100,8 +100,9 @@ final class Auth
         $row = $this->db->one('SELECT * FROM users WHERE email = ?', [$email]);
         $valid = password_verify($password, $row['password_hash'] ?? self::dummyHash());
         if (!$row || !$valid) {
-            $this->limiter->hit($accountKey, $window);
-            $this->limiter->hit($ipKey, $window);
+            if (!$this->limiter->hitWithinLimits([$accountKey => 5, $ipKey => 20], $window)) {
+                return ['ok' => false, 'reason' => 'throttled', 'retry_after' => max($this->limiter->retryAfter($accountKey, $window), $this->limiter->retryAfter($ipKey, $window))];
+            }
             Logger::info('auth.failed', 'Failed sign-in attempt', ['ip_hash' => substr(hash('sha256', $ip . '|' . config('app.url')), 0, 32)]);
             return ['ok' => false, 'reason' => 'invalid'];
         }
