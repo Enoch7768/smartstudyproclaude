@@ -10,6 +10,7 @@ async function requestJson(url,options){const response=await fetch(url,Object.as
 async function digest(blob){const bytes=await crypto.subtle.digest('SHA-256',blob);return Array.from(new Uint8Array(bytes)).map(b=>b.toString(16).padStart(2,'0')).join('')}
 async function processOne(record){
  if(!record||!record.id)return;
+ record=await get(record.id);if(!record||record.state==='cancelled')return;
  const deadline=Date.now()+22000;
  while(record.leaseUntil>Date.now()&&Date.now()<deadline){await sleep(Math.min(1200,record.leaseUntil-Date.now()));record=await get(record.id);if(!record)return}
  if(record.leaseUntil>Date.now()){await self.registration.sync.register(TAG);return}
@@ -24,6 +25,7 @@ async function processOne(record){
  const received=new Set(state.received||[]);record.chunkSize=state.chunk_size;record.totalChunks=state.total_chunks;record.completedChunks=Array.from(received);record.state='background';await put(record);
  await notify({id:record.id,state:'queued',message:'Resuming '+received.size+' of '+record.totalChunks+' chunks in background…'});
  for(let index=0;index<record.totalChunks;index++){
+  record=await get(record.id);if(!record||record.state==='cancelled'){await notify({id:record?.id||'',state:'cancelled',message:'Upload cancelled'});return}
   if(received.has(index))continue;
   record.leaseUntil=Date.now()+20000;await put(record);
   const start=index*record.chunkSize,blob=record.blob.slice(start,Math.min(record.size,start+record.chunkSize)),sha=await digest(blob);
@@ -36,6 +38,7 @@ async function processOne(record){
   await notify({id:record.id,state:'progress',percent,message:received.size+' of '+record.totalChunks+' chunks · '+(sentBytes/1048576).toFixed(1)+' MB of '+(record.size/1048576).toFixed(1)+' MB · '+(rate/1048576).toFixed(2)+' MB/s (last chunk average)'});
   await logEvent(record,'success','Background chunk '+(index+1)+'/'+record.totalChunks+' uploaded and verified; '+(rate/1048576).toFixed(2)+' MB/s average.');
  }
+ record=await get(record.id);if(!record||record.state==='cancelled')return;
  record.leaseUntil=Date.now()+20000;await put(record);
  const complete=new FormData();complete.append('_csrf',record.csrf||'');
  const result=await requestJson(API+'/'+encodeURIComponent(record.uploadId)+'/complete',{method:'POST',body:complete});
@@ -44,7 +47,7 @@ async function processOne(record){
 async function runQueue(){
  const records=await getAll();
  for(const item of records){
-  if(item.state==='auth'||item.state==='failed')continue;
+  if(item.state==='auth'||item.state==='failed'||item.state==='cancelled')continue;
   if((item.retryAt||0)>Date.now()){await self.registration.sync.register(TAG);continue}
   try{await processOne(item)}
   catch(error){
