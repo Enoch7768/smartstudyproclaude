@@ -4,7 +4,7 @@ $path = \App\Core\PrivatePath::resolve((string) env('STORAGE_PATH', 'storage'), 
 
 return [
     'path' => $path,
-    'max_upload_bytes' => 50 * 1024 * 1024,
+    'max_upload_bytes' => 1024 * 1024 * 1024,
     'allowed' => [
         'pdf' => ['application/pdf'],
         'jpg' => ['image/jpeg'],
