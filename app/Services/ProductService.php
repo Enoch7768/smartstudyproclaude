@@ -103,6 +103,54 @@ final class ProductService
         return db()->all('SELECT pf.*, m.original_name, m.mime_type, m.extension, m.size_bytes, m.public_id AS media_public_id FROM product_files pf JOIN media_files m ON m.id = pf.media_file_id WHERE pf.product_id = ? ORDER BY pf.id', [$productId]);
     }
 
+    public function removeFile(int $productId, int $fileId): ?int
+    {
+        return db()->transaction(function (Database $db) use ($productId, $fileId): ?int {
+            $product = $db->one('SELECT * FROM products WHERE id = ?', [$productId]);
+            $file = $db->one('SELECT * FROM product_files WHERE id = ? AND product_id = ?', [$fileId, $productId]);
+            if (!$product || !$file) {
+                return null;
+            }
+
+            $required = [];
+            if ($product['status'] === 'published') {
+                foreach (['read', 'download'] as $access) {
+                    if ($db->value('SELECT 1 FROM product_pricing WHERE product_id = ? AND access_type = ? AND is_active = 1', [$productId, $access])) {
+                        $required[] = $access;
+                    }
+                }
+            }
+            foreach ($db->all(
+                "SELECT DISTINCT access_type FROM digital_entitlements WHERE product_id = ? AND status = 'active' AND (expires_at IS NULL OR expires_at > ?)",
+                [$productId, Clock::nowUtc()]
+            ) as $row) {
+                $required[] = (string) $row['access_type'];
+            }
+            foreach ($db->all(
+                "SELECT DISTINCT oi.access_type FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.item_type = 'product' AND oi.item_id = ? AND oi.access_type IN ('read', 'download') AND o.status != 'cancelled'",
+                [$productId]
+            ) as $row) {
+                $required[] = (string) $row['access_type'];
+            }
+
+            foreach (array_unique($required) as $access) {
+                if (!in_array($file['access_type'], [$access, 'both'], true)) {
+                    continue;
+                }
+                $replacement = $db->value(
+                    "SELECT 1 FROM product_files WHERE product_id = ? AND id != ? AND access_type IN (?, 'both') LIMIT 1",
+                    [$productId, $fileId, $access]
+                );
+                if (!$replacement) {
+                    throw new RuntimeException('This is the last file supporting existing ' . $access . ' access. Add a replacement before removing it.');
+                }
+            }
+
+            $db->delete('product_files', 'id = ? AND product_id = ?', [$fileId, $productId]);
+            return (int) $file['media_file_id'];
+        });
+    }
+
     public function publishProblems(int $productId): array
     {
         $p = $this->find($productId);
