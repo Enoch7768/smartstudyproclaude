@@ -78,9 +78,11 @@ async function runResumable(record,ui,allowQueue){
   if(isCancelled(record))throw new Error('Upload cancelled by user.');
   if(!record.uploadId){
    var initData=new FormData();initData.append('_csrf',record.csrf);initData.append('filename',record.name);initData.append('size',String(record.size));initData.append('visibility',record.visibility||'public');initData.append('target',record.target||'media');if(record.category)initData.append('category',record.category);
-   var initialized=await jsonRequest(apiUrl('/init'),{method:'POST',body:initData});record.uploadId=initialized.upload_id;record.chunkSize=initialized.chunk_size;record.totalChunks=initialized.total_chunks;record.completedChunks=[];await update(record);
+   var initialized=await jsonRequest(apiUrl('/init'),{method:'POST',body:initData});record.uploadId=initialized.upload_id;record.chunkSize=initialized.chunk_size;record.totalChunks=initialized.total_chunks;record.completedChunks=[];if(isCancelled(record)){var cancelData=new FormData();cancelData.append('_csrf',record.csrf);await jsonRequest(apiUrl('/'+encodeURIComponent(record.uploadId)+'/cancel'),{method:'POST',body:cancelData}).catch(function(){});throw new Error('Upload cancelled by user.')}await update(record);
   }
+  if(isCancelled(record))throw new Error('Upload cancelled by user.');
   var state=await jsonRequest(apiUrl('/'+encodeURIComponent(record.uploadId)));
+  if(isCancelled(record)){var cancelData=new FormData();cancelData.append('_csrf',record.csrf);await jsonRequest(apiUrl('/'+encodeURIComponent(record.uploadId)+'/cancel'),{method:'POST',body:cancelData}).catch(function(){});throw new Error('Upload cancelled by user.')}
   var received=new Set(state.received||[]);
   record.completedChunks=Array.from(received);record.chunkSize=state.chunk_size;record.totalChunks=state.total_chunks;await update(record);
   for(var index=0;index<record.totalChunks;index++){
