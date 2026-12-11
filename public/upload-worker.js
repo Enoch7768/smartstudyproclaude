@@ -37,7 +37,7 @@ async function processOne(record){
   await sendChunk(record,index,blob,sha);
   record=await get(record.id);if(!record||record.state==='cancelled')return;
   const elapsed=Math.max(0.001,(Date.now()-chunkStarted)/1000),rate=blob.size/elapsed;
-  received.add(index);record.completedChunks=Array.from(received);record.leaseUntil=Date.now()+20000;await put(record);
+  received.add(index);record.completedChunks=Array.from(received);record.leaseUntil=Date.now()+20000;record.retryAt=0;record.lastError='';record.attempts=0;await put(record);
   const sentBytes=Array.from(received).reduce((sum,i)=>sum+Math.min(record.chunkSize,record.size-i*record.chunkSize),0),percent=Math.min(99,Math.round(sentBytes/record.size*100));
   await notify({id:record.id,state:'progress',percent,message:received.size+' of '+record.totalChunks+' chunks · '+(sentBytes/1048576).toFixed(1)+' MB of '+(record.size/1048576).toFixed(1)+' MB · '+(rate/1048576).toFixed(2)+' MB/s (last chunk average)'});
   await logEvent(record,'success','Background chunk '+(index+1)+'/'+record.totalChunks+' uploaded and verified; '+(rate/1048576).toFixed(2)+' MB/s average.');
