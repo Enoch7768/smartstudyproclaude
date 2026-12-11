@@ -264,19 +264,19 @@ T::group('AI conversation history bulk deletion remains owner-scoped');
 T::fresh();
 $clearOwner = make_user('ai-clear-owner@example.com');
 $clearOther = make_user('ai-clear-other@example.com');
-$clearNow = App\Support\\Clock::nowUtc();
+$clearNow = App\Support\Clock::nowUtc();
 $clearOwned = db()->insert('ai_conversations', [
-    'public_id' => App\Support\\Str::publicId(), 'user_id' => $clearOwner, 'title' => 'My chat',
+    'public_id' => App\Support\Str::publicId(), 'user_id' => $clearOwner, 'title' => 'My chat',
     'status' => 'active', 'created_at' => $clearNow, 'updated_at' => $clearNow,
 ]);
 $clearOtherId = db()->insert('ai_conversations', [
-    'public_id' => App\Support\\Str::publicId(), 'user_id' => $clearOther, 'title' => 'Other chat',
+    'public_id' => App\Support\Str::publicId(), 'user_id' => $clearOther, 'title' => 'Other chat',
     'status' => 'active', 'created_at' => $clearNow, 'updated_at' => $clearNow,
 ]);
 db()->insert('ai_messages', ['conversation_id' => $clearOwned, 'role' => 'user', 'content' => 'Delete me', 'created_at' => $clearNow]);
 db()->insert('ai_usage', [
     'user_id' => $clearOwner, 'conversation_id' => $clearOwned, 'provider' => 'groq', 'model' => 'test-model',
-    'status' => 'ok', 'input_tokens' => 4, 'output_tokens' => 2, 'usage_date' => App\Support\\Clock::today(), 'created_at' => $clearNow,
+    'status' => 'ok', 'input_tokens' => 4, 'output_tokens' => 2, 'usage_date' => App\Support\Clock::today(), 'created_at' => $clearNow,
 ]);
 $clearCount = (new AiService())->deleteAllConversations($clearOwner);
 T::eq($clearCount, 1, 'Bulk deletion reports only the signed-in student conversation count');
