@@ -200,24 +200,20 @@ final class ProductController extends Controller
 
     public function status(Request $r, string $id): Response
     {
-        $p = db()->one('SELECT * FROM products WHERE id = ?', [(int) $id]);
         $to = (string) $r->post('status');
-        if (!$p || !in_array($to, ['published', 'draft', 'archived'], true)) {
+        if (!in_array($to, ['published', 'draft', 'archived'], true)) {
             $this->notFound();
         }
-        if ($to === 'published') {
-            $problems = (new ProductService())->publishProblems((int) $p['id']);
-            if ($problems) {
-                flash('error', 'Cannot publish yet: ' . implode(' ', $problems));
-                return $this->redirect('/admin/products/' . $id);
+        try {
+            $previous = (new ProductService())->setStatus((int) $id, $to);
+        } catch (RuntimeException $e) {
+            if ($e->getMessage() === 'Product not found.') {
+                $this->notFound();
             }
+            flash('error', $e->getMessage());
+            return $this->redirect('/admin/products/' . $id);
         }
-        $data = ['status' => $to, 'updated_at' => Clock::nowUtc()];
-        if ($to === 'published' && !$p['published_at']) {
-            $data['published_at'] = Clock::nowUtc();
-        }
-        db()->update('products', $data, 'id = ?', [$p['id']]);
-        AuditService::admin('product.' . $to, 'product', (int) $p['id'], ['status' => $p['status']], ['status' => $to]);
+        AuditService::admin('product.' . $to, 'product', (int) $id, ['status' => $previous['status']], ['status' => $to]);
         flash('success', 'Product is now ' . $to . '.');
         return $this->redirect('/admin/products/' . $id);
     }
