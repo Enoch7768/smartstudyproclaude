@@ -51,7 +51,7 @@ try {
 T::ok($oversizedBlocked, 'upload initialization rejects files larger than 1 GiB');
 $emptyFileBlocked = false;
 try {
-    $uploads->initialize($owner, 'empty.txt', 0, 'public', 'media');
+    $uploads->initialize($owner, 'empty.txt', 0, 'public', 'media', '');
 } catch (RuntimeException $e) {
     $emptyFileBlocked = $e->getCode() === 422 && str_contains($e->getMessage(), 'file is empty');
 }
