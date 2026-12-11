@@ -77,6 +77,8 @@ Preserve the SmartStudyPro identity, PHP 8.2+/SQLite architecture, one-administr
 
 **Additional fix verified on main:** cart quantity updates and removals now re-check the active cart and mutate its line inside a write transaction. Updates re-resolve current product availability/stock before applying quantity changes, and both actions refresh the cart timestamp. Regression coverage verifies the update and removal paths.
 
+**Additional fixes verified on main:** active read/download prices for a digital product must use one currency. A conflicting price update is rejected within the transaction without deactivating the current price. Guest-to-account cart merging now checks the resolved currencies on both carts before transferring lines; when the carts have incompatible or internally mixed currencies, the guest cart and its items remain intact instead of creating a mixed-currency account cart. Regression coverage verifies preservation of both carts. Latest CI passed **1,575 assertions, 0 failures**.
+
 1. Audit guest-to-account cart merge, duplicate line handling, stale carts, price changes, stock changes and course-seat reservations.
 2. Ensure checkout is idempotent under refresh/double-submit and cannot create duplicate orders or double-reserve stock/seats.
 3. Verify abandoned/expired orders release reservations exactly once.
