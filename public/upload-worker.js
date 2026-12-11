@@ -4,7 +4,7 @@ function openDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open(D
 function request(mode,fn){return openDb().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode),req=fn(tx.objectStore(STORE));tx.oncomplete=()=>resolve(req&&req.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)}))}
 const getAll=()=>request('readonly',s=>s.getAll()),get=id=>request('readonly',s=>s.get(id)),put=v=>request('readwrite',s=>s.put(v)),del=id=>request('readwrite',s=>s.delete(id));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function logEvent(record,level,message){record.errorLog=record.errorLog||[];record.errorLog.push({at:Date.now(),level,message:String(message)});if(record.errorLog.length>50)record.errorLog=record.errorLog.slice(-50);await put(record);await notify({id:record.id,state:'queued',level,log:message})}
+async function logEvent(record,level,message){record.errorLog=record.errorLog||[];record.errorLog.push({at:Date.now(),level,message:String(message)});if(record.errorLog.length>50)record.errorLog=record.errorLog.slice(-50);await put(record);await notify({id:record.id,level,log:message})}
 async function notify(data){const payload={type:'ssp-upload-update',...data};try{const channel=new BroadcastChannel('ssp-upload-events');channel.postMessage(payload);channel.close()}catch(e){}const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});clients.forEach(client=>client.postMessage(payload))}
 async function requestJson(url,options){const response=await fetch(url,Object.assign({credentials:'include',headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}},options||{}));let body={};try{body=await response.json()}catch(e){}if(!response.ok||body.ok===false){const error=new Error(body.message||'Upload request failed (HTTP '+response.status+').');error.status=response.status;throw error}return body}
 async function digest(blob){const bytes=await crypto.subtle.digest('SHA-256',blob);return Array.from(new Uint8Array(bytes)).map(b=>b.toString(16).padStart(2,'0')).join('')}
@@ -31,7 +31,7 @@ async function processOne(record){
   await requestJson(API+'/chunk',{method:'POST',body:data});
   const elapsed=Math.max(0.001,(Date.now()-chunkStarted)/1000),rate=blob.size/elapsed;
   received.add(index);record.completedChunks=Array.from(received);record.leaseUntil=Date.now()+20000;await put(record);
-  const sentBytes=Math.min(record.size,received.size*record.chunkSize),percent=Math.min(99,Math.round(sentBytes/record.size*100));
+  const sentBytes=Array.from(received).reduce((sum,i)=>sum+Math.min(record.chunkSize,record.size-i*record.chunkSize),0),percent=Math.min(99,Math.round(sentBytes/record.size*100));
   await notify({id:record.id,state:'progress',percent,message:received.size+' of '+record.totalChunks+' chunks · '+(sentBytes/1048576).toFixed(1)+' MB of '+(record.size/1048576).toFixed(1)+' MB · '+(rate/1048576).toFixed(2)+' MB/s (last chunk average)'});
   await logEvent(record,'success','Background chunk '+(index+1)+'/'+record.totalChunks+' uploaded and verified; '+(rate/1048576).toFixed(2)+' MB/s average.');
  }
