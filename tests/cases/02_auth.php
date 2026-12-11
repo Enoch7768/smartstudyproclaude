@@ -59,7 +59,7 @@ $c2 = new Client();
 $c2->csrf();
 $c2->post('/register', ['name' => 'Dup', 'email' => 'AMINA@example.com', 'password' => 'secret-pass-1', 'password_confirmation' => 'secret-pass-1', 'terms' => '1']);
 $c2->follow();
-T::contains($c2->body(), 'already exists', 'duplicate email (case-insensitive) is rejected');
+T::contains($c2->body(), 'already registered or awaiting verification', 'duplicate email (case-insensitive) is rejected with accurate registration guidance');
 T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['amina@example.com']), 1, 'no duplicate user row created');
 
 $c3 = new Client();
