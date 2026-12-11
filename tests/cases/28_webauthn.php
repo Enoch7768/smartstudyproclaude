@@ -90,6 +90,25 @@ try {
     $replayRejected = true;
 }
 T::ok($replayRejected, 'a consumed WebAuthn challenge cannot be replayed');
+$uvOptions = $webAuthn->assertionOptions($userId);
+$uvClientData = json_encode(['type' => 'webauthn.get', 'challenge' => $uvOptions['challenge'], 'origin' => 'http://localhost:3000'], JSON_THROW_ON_ERROR);
+$uvAuthData = hash('sha256', 'localhost', true) . chr(0x01) . pack('N', 2);
+$uvSignature = '';
+openssl_sign($uvAuthData . hash('sha256', $uvClientData, true), $uvSignature, $key, OPENSSL_ALGO_SHA256);
+$userVerificationRejected = false;
+try {
+    $webAuthn->finishAssertion($userId, [
+        'id' => $b64($credentialId), 'rawId' => $b64($credentialId), 'type' => 'public-key',
+        'response' => [
+            'clientDataJSON' => $b64($uvClientData),
+            'authenticatorData' => $b64($uvAuthData),
+            'signature' => $b64($uvSignature),
+        ],
+    ]);
+} catch (RuntimeException) {
+    $userVerificationRejected = true;
+}
+T::ok($userVerificationRejected, 'passkey assertions without local user verification are rejected');
 
 $rsaUserId = make_user('passkey.rsa@example.com', 'RSA Passkey User');
 $rsaPrivate = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
