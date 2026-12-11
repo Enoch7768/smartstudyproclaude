@@ -39,9 +39,16 @@ final class AiService
         return db()->execute('DELETE FROM ai_conversations WHERE public_id = ? AND user_id = ?', [$publicId, $userId]) === 1;
     }
 
-    public function messages(int $conversationId): array
+    public function messages(int $conversationId, int $limit = 100): array
     {
-        return db()->all("SELECT role, content, created_at FROM ai_messages WHERE conversation_id = ? AND role != 'system' ORDER BY id", [$conversationId]);
+        $limit = max(1, min(100, $limit));
+        $messages = db()->all(
+            "SELECT role, content, created_at FROM ai_messages
+             WHERE conversation_id = ? AND role IN ('user', 'assistant')
+             ORDER BY id DESC LIMIT ?",
+            [$conversationId, $limit]
+        );
+        return array_reverse($messages);
     }
 
     public function retrieve(int $userId, string $question, ?int $courseId, int $limit = 3): array
@@ -131,7 +138,7 @@ final class AiService
         }
         $history = [];
         if ($conversation) {
-            foreach (array_slice($this->messages((int) $conversation['id']), -8) as $m) {
+            foreach ($this->messages((int) $conversation['id'], 8) as $m) {
                 $history[] = ['role' => $m['role'], 'content' => $m['content']];
             }
         }
