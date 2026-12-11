@@ -74,6 +74,10 @@ final class GoogleAuthController extends Controller
                     flash('error', 'Google could not confirm that this email address is verified. Please use a verified Google account or register with email and password.');
                     return $this->redirect('/register');
                 }
+                if ($result['reason'] === 'pending_registration') {
+                    flash('error', 'A registration is already waiting for email verification at this address. Verify that email first, or request a fresh verification link.');
+                    return $this->redirect('/verify-email');
+                }
                 if ($result['reason'] === 'policy_required') {
                     flash('error', 'Please review and accept the Terms and acknowledge the Privacy Policy before creating a SmartStudyPro account with Google.');
                     return $this->redirect('/register');
