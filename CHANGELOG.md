@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 5 cart concurrency hardening — 11 December 2026
+- Serialized active-cart creation and cart-item add/update decisions inside SQLite immediate transactions to prevent duplicate active carts and duplicate course lines under concurrent requests.
+- Revalidated item availability and currency inside the cart mutation transaction; preserved physical quantity aggregation and the single-quantity course/digital rules.
+- CI passed **1,551 assertions, 0 failures** with provisioning, PHP/JavaScript lint and built-in-server smoke tests.
+
+
 ### Phase 5 visual editor interaction reliability — 11 December 2026
 - Added pointer capture to builder resize handles, canvas drag/reorder and slide-grid gestures so interactions complete when the pointer leaves the original element or iframe.
 - Regression checks added; CI passed **1,545 assertions, 0 failures**.
