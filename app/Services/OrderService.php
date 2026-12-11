@@ -164,9 +164,9 @@ final class OrderService
         return db()->all('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', [$orderId]);
     }
 
-    public function cancelUnpaid(int $orderId, string $reason = 'Cancelled before payment'): bool
+    public function cancelUnpaid(int $orderId, string $reason = 'Cancelled before payment', bool $allowExpiredDpo = false): bool
     {
-        return (bool) db()->transaction(function (Database $db) use ($orderId, $reason) {
+        return (bool) db()->transaction(function (Database $db) use ($orderId, $reason, $allowExpiredDpo) {
             $order = $db->one('SELECT * FROM orders WHERE id = ?', [$orderId]);
             if (!$order || !in_array($order['status'], ['awaiting_payment', 'pending'], true)) {
                 return false;
@@ -174,7 +174,7 @@ final class OrderService
             if ($db->value("SELECT 1 FROM payments WHERE order_id = ? AND status = 'successful'", [$orderId])) {
                 return false;
             }
-            if ($db->value("SELECT 1 FROM payments WHERE order_id = ? AND provider = 'dpo' AND status = 'initiated' AND failure_reason = 'initialization_outcome_unknown'", [$orderId])) {
+            if (!$allowExpiredDpo && $db->value("SELECT 1 FROM payments WHERE order_id = ? AND provider = 'dpo' AND status IN ('initiated','pending')", [$orderId])) {
                 return false;
             }
             $db->run("UPDATE course_enrollment_reservations SET status = 'released' WHERE order_item_id IN (SELECT id FROM order_items WHERE order_id = ?) AND status = 'held'", [$orderId]);
@@ -211,7 +211,7 @@ final class OrderService
                 (status = 'initiated' AND provider = 'dpo' AND failure_reason = 'initialization_outcome_unknown')
                 OR (status IN ('initiated','pending') AND updated_at > ?)
             )", [$row['id'], Clock::plusMinutes(-15)]);
-            if (!$hasPending && $this->cancelUnpaid((int) $row['id'], 'Order expired unpaid')) {
+            if (!$hasPending && $this->cancelUnpaid((int) $row['id'], 'Order expired unpaid', true)) {
                 $count++;
             }
         }
