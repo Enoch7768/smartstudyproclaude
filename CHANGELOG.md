@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 5 digital delivery continuity — 11 December 2026
+- Protected the last digital file required by published read/download options, active entitlements and non-cancelled orders; file removal now checks and mutates inside one transaction.
+- Allowed safe replacement workflows when alternate files cover the same access type; verified existing read and download entitlements continue to work after removing a redundant combined file.
+- CI passed **1,556 assertions, 0 failures**.
+
+
 ### Phase 5 cart concurrency hardening — 11 December 2026
 - Serialized active-cart creation and cart-item add/update decisions inside SQLite immediate transactions to prevent duplicate active carts and duplicate course lines under concurrent requests.
 - Revalidated item availability and currency inside the cart mutation transaction; preserved physical quantity aggregation and the single-quantity course/digital rules.
