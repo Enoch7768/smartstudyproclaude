@@ -123,7 +123,7 @@ $recoveryUser = make_user('ai-reservation-recovery@example.com');
 \App\Support\Clock::$fixed = '2026-12-11 12:00:00';
 $staleReservation = db()->insert('ai_usage', [
     'user_id' => $recoveryUser, 'provider' => 'groq', 'model' => 'test-model', 'status' => 'reserved',
-    'input_tokens' => 0, 'output_tokens' => 0, 'usage_date' => \App\Support\Clock::today(),
+    'input_tokens' => 0, 'output_tokens' => 0, 'usage_date' => date('Y-m-d'),
     'created_at' => \App\Support\Clock::plusMinutes(-16),
 ]);
 $recoveryClient = new class extends GroqClient {
@@ -170,7 +170,7 @@ T::fresh();
 $historyUser = make_user('ai-history-bound@example.com');
 $historyNow = \App\Support\Clock::nowUtc();
 $historyConversation = db()->insert('ai_conversations', [
-    'public_id' => \App\Support\Str::publicId(), 'user_id' => $historyUser, 'title' => 'Long conversation',
+    'public_id' => bin2hex(random_bytes(16)), 'user_id' => $historyUser, 'title' => 'Long conversation',
     'status' => 'active', 'created_at' => $historyNow, 'updated_at' => $historyNow,
 ]);
 for ($i = 1; $i <= 120; $i++) {
@@ -242,8 +242,8 @@ $scopeUser = make_user('ai-course-scope@example.com');
 $scopeCourse = make_course('Scoped Course', 'app', 0, 'UGX', 'published', 1);
 $scopeFulfilment = new \App\Services\FulfilmentService();
 db()->transaction(fn ($db) => $scopeFulfilment->enrol($db, $scopeUser, $scopeCourse, null, 'Scoped course'));
-$scopePublicId = \App\Support\Str::publicId();
-$scopeNow = \App\Support\Clock::nowUtc();
+$scopePublicId = bin2hex(random_bytes(16));
+$scopeNow = date('Y-m-d H:i:s');
 db()->insert('ai_conversations', [
     'public_id' => $scopePublicId, 'user_id' => $scopeUser, 'course_id' => $scopeCourse,
     'title' => 'Scoped conversation', 'status' => 'active', 'created_at' => $scopeNow, 'updated_at' => $scopeNow,
@@ -264,7 +264,7 @@ T::group('AI conversation history bulk deletion remains owner-scoped');
 T::fresh();
 $clearOwner = make_user('ai-clear-owner@example.com');
 $clearOther = make_user('ai-clear-other@example.com');
-$clearNow = \App\Support\Clock::nowUtc();
+$clearNow = date('Y-m-d H:i:s');
 $clearOwned = db()->insert('ai_conversations', [
     'public_id' => \App\Support\Str::publicId(), 'user_id' => $clearOwner, 'title' => 'My chat',
     'status' => 'active', 'created_at' => $clearNow, 'updated_at' => $clearNow,
