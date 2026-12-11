@@ -4,6 +4,7 @@ use App\Services\MediaService;
 use App\Services\PaymentService;
 use App\Services\ReimbursementService;
 use App\Services\OrderService;
+use App\Services\ProductService;
 use App\Services\StorefrontLayoutService;
 
 function buy_all(Client $c, string $provider = 'demo', array $extra = []): void
