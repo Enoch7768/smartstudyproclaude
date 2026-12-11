@@ -32,7 +32,7 @@ T::group('Commerce: guest cart merge preserves duplicate quantities');
 T::fresh();
 $mergeUserId = make_user('merge-cart@example.com', 'Merge Cart Buyer');
 $mergeProductId = make_product('Merge Cart Guide', 'physical', ['standard' => 12000], 'UGX', 20);
-$now = \\App\\Support\\Clock::nowUtc();
+$now = \App\Support\Clock::nowUtc();
 $guestKey = bin2hex(random_bytes(24));
 $guestCartId = db()->insert('carts', [
     'user_id' => null,
