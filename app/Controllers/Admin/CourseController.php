@@ -83,7 +83,7 @@ final class CourseController extends Controller
             $this->notFound();
         }
         $tab = in_array($r->query('tab'), ['details', 'pricing', 'curriculum', 'assessments', 'sessions', 'students'], true) ? $r->query('tab') : 'details';
-        $data = ['course' => $course, 'tab' => $tab, 'problems' => $svc->publishProblems((int) $course['id']), 'coverMedia' => db()->all("SELECT id, original_name FROM media_files WHERE visibility = 'public' AND media_category = 'images' ORDER BY id DESC LIMIT 300")];
+        $data = ['course' => $course, 'tab' => $tab, 'problems' => $svc->publishProblems((int) $course['id']), 'coverMedia' => db()->all("SELECT id, original_name FROM media_files WHERE visibility = 'public' AND media_category = 'images' ORDER BY CASE WHEN id = " . (int) ($course['cover_media_id'] ?? 0) . " THEN 0 ELSE 1 END, id DESC LIMIT 300")];
         if ($tab === 'curriculum') {
             $data['curriculum'] = $svc->curriculum((int) $course['id'], false);
         } elseif ($tab === 'assessments') {
@@ -282,7 +282,7 @@ final class CourseController extends Controller
             $this->notFound();
         }
         page_title('New lesson');
-        return $this->view('admin/lesson-form', ['section' => $s, 'lesson' => null, 'assessments' => $this->assessmentsFor((int) $s['course_id']), 'media' => null, 'mediaOptions' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('videos','audio','images','documents') ORDER BY id DESC LIMIT 500")], 'admin');
+        return $this->view('admin/lesson-form', ['section' => $s, 'lesson' => null, 'assessments' => $this->assessmentsFor((int) $s['course_id']), 'media' => null, 'mediaOptions' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('videos','audio','images','documents') ORDER BY CASE WHEN id = " . (int) ($l['media_id'] ?? 0) . " THEN 0 ELSE 1 END, id DESC LIMIT 500")], 'admin');
     }
 
     public function storeLesson(Request $r, string $sectionId): Response
