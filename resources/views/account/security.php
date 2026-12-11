@@ -97,3 +97,45 @@ $passkeyCount = count($factors['passkeys']);
   </div>
   <p class="small muted"><?= (int) $factors['recovery_remaining'] ?> recovery codes available. Save a new set whenever you enroll your first MFA method.</p>
 </section>
+
+<section class="card" aria-labelledby="sessions-title">
+  <h2 id="sessions-title">Active sessions</h2>
+  <p>Review devices currently signed in to your account. You can sign out individual devices or all other sessions. Your current session is kept active.</p>
+  <?php if (count($sessions) > 1): ?>
+    <form method="post" action="/account/security/sessions/revoke-others" class="stack"<?= (!$factors['totp'] && $passkeyCount > 0) ? ' data-passkey-remove-reauth' : '' ?>>
+      <?= csrf_field() ?>
+      <?= form_field('current_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
+      <?php if ($factors['totp']): ?>
+        <?= form_field('code', 'Authenticator or unused recovery code', ['required' => true, 'autocomplete' => 'one-time-code']) ?>
+      <?php elseif ($passkeyCount > 0): ?>
+        <?= form_field('code', 'Unused recovery code (or verify with a passkey)', ['autocomplete' => 'one-time-code']) ?>
+      <?php endif; ?>
+      <button class="btn btn-danger btn-sm" type="submit">Sign out all other devices</button>
+      <?php if (!$factors['totp'] && $passkeyCount > 0): ?><p class="small muted" role="status" aria-live="polite" data-mfa-status></p><?php endif; ?>
+    </form>
+  <?php endif; ?>
+  <div class="stack">
+    <?php foreach ($sessions as $activeSession): ?>
+      <article class="card">
+        <div class="row between">
+          <strong><?= !empty($activeSession['is_current']) ? 'This device' : 'Other signed-in device' ?></strong>
+          <?php if (!empty($activeSession['is_current'])): ?><span class="badge badge-success">Current session</span><?php endif; ?>
+        </div>
+        <p class="small muted">Signed in <?= e(local_time($activeSession['created_at'], 'j M Y, g:i a')) ?> · Last active <?= e(local_time($activeSession['last_activity_at'], 'j M Y, g:i a')) ?></p>
+        <?php if (empty($activeSession['is_current'])): ?>
+          <form method="post" action="/account/security/sessions/<?= (int) $activeSession['id'] ?>/revoke" class="stack"<?= (!$factors['totp'] && $passkeyCount > 0) ? ' data-passkey-remove-reauth' : '' ?>>
+            <?= csrf_field() ?>
+            <?= form_field('current_password', 'Current password', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
+            <?php if ($factors['totp']): ?>
+              <?= form_field('code', 'Authenticator or unused recovery code', ['required' => true, 'autocomplete' => 'one-time-code']) ?>
+            <?php elseif ($passkeyCount > 0): ?>
+              <?= form_field('code', 'Unused recovery code (or verify with a passkey)', ['autocomplete' => 'one-time-code']) ?>
+            <?php endif; ?>
+            <button class="btn btn-danger btn-sm" type="submit">Sign out this device</button>
+            <?php if (!$factors['totp'] && $passkeyCount > 0): ?><p class="small muted" role="status" aria-live="polite" data-mfa-status></p><?php endif; ?>
+          </form>
+        <?php endif; ?>
+      </article>
+    <?php endforeach; ?>
+  </div>
+</section>
