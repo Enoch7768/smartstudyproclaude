@@ -27,8 +27,15 @@ $totpCode = static function (string $secret): string {
     $value = ((ord($hash[$offset]) & 0x7f) << 24) | ((ord($hash[$offset + 1]) & 0xff) << 16) | ((ord($hash[$offset + 2]) & 0xff) << 8) | (ord($hash[$offset + 3]) & 0xff);
     return str_pad((string) ($value % 1000000), 6, '0', STR_PAD_LEFT);
 };
-$setup = $mfa->beginTotp($studentId, 'mfa.student@example.com');
+$setup = $mfa->beginTotp($studentId, 'mfa.student@example.com', 'MFA Student');
 T::ok(str_starts_with($setup['uri'], 'otpauth://totp/'), 'authenticator setup creates a standard TOTP provisioning URI');
+T::contains($setup['uri'], 'SmartStudyPro:MFA%20Student', 'authenticator provisioning uses the account display name and issuer');
+T::contains($setup['uri'], 'algorithm=SHA1&digits=6&period=30', 'authenticator provisioning configures SHA-1, six digits and a 30-second period');
+$qr = (new App\Services\QrCodeService())->dataUri($setup['uri']);
+T::ok(str_starts_with($qr, 'data:image/svg+xml;base64,'), 'authenticator QR is generated locally as an SVG data URI');
+$qrSvg = base64_decode(substr($qr, strlen('data:image/svg+xml;base64,')), true);
+T::ok(is_string($qrSvg) && str_contains($qrSvg, '<svg') && str_contains($qrSvg, 'shape-rendering="crispEdges"'), 'authenticator QR is a crisp self-contained SVG without an external service');
+
 T::ok(is_file(T::$tmp . '/storage/mfa.key'), 'authenticator encryption key is stored in private storage');
 T::eq(fileperms(T::$tmp . '/storage/mfa.key') & 0777, 0600, 'authenticator encryption key is owner-readable only');
 $setupCode = $totpCode($setup['secret']);
