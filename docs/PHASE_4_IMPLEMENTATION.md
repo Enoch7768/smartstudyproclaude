@@ -6,7 +6,7 @@
 
 ## 1. Provider reliability
 
-The Groq client now retries one time with `openai/gpt-oss-120b` when a configured model returns HTTP 400, 404 or 422. This covers stale, retired or unsupported configured model names instead of limiting fallback to two historical Llama identifiers. The fallback is not recursive: if the fallback itself is rejected, the request fails with a controlled provider error. HTTP 429 remains a distinct rate-limit condition.
+The Groq client now retries one time with `openai/gpt-oss-120b` when a configured model returns HTTP 400, 404 or 422. This covers stale, retired or unsupported configured model names instead of limiting fallback to two historical Llama identifiers. The fallback is not recursive: if the fallback itself is rejected, the request fails with a controlled provider error. HTTP 429 remains a distinct rate-limit condition. Stale in-flight usage reservations are also recovered against the application clock, avoiding a second independent clock source.
 
 The configured model and actual model returned by the provider continue to be recorded with usage data. Provider credentials are not included in error messages.
 
@@ -14,7 +14,7 @@ The configured model and actual model returned by the provider continue to be re
 
 Student usage is governed by the configured per-minute request limit (`AI_REQUESTS_PER_MINUTE`, default six requests per minute), not a daily token quota. Provider token counts are retained for operational usage tracking. The input character limit and provider output-token ceiling remain request-shape safeguards, not student token allowances.
 
-Regression coverage verifies six successful requests in a minute, rejection of the next request, no usage reservation for a rate-limited request, and no recursive fallback loop.
+Regression coverage verifies six successful requests in a minute, rejection of the next request, no usage reservation for a rate-limited request, no recursive fallback loop, and stale reservation recovery.
 
 ## 3. Existing privacy and learning context
 
