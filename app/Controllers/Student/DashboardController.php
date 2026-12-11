@@ -205,16 +205,16 @@ final class DashboardController extends Controller
         if (!$errors) {
             $mfa = new MfaService(db(), session());
             $factors = $mfa->factors((int) $u['id']);
-            $code = (string) $r->post('mfa_code', '');
+            $code = (string) $r->post('code', '');
             if ($factors['totp'] && !$mfa->verify((int) $u['id'], $code)) {
-                $errors['mfa_code'] = 'A valid authenticator or unused recovery code is required to change your password.';
+                $errors['code'] = 'A valid authenticator or unused recovery code is required to change your password.';
             } elseif (!$factors['totp'] && count($factors['passkeys']) > 0) {
                 $passkeyVerified = (int) session()->get('passkey_reauth_at', 0) >= time() - 300;
                 if ($code !== '') {
                     $passkeyVerified = $mfa->verify((int) $u['id'], $code);
                 }
                 if (!$passkeyVerified) {
-                    $errors['mfa_code'] = 'Verify a passkey or enter an unused recovery code to change your password.';
+                    $errors['code'] = 'Verify a passkey or enter an unused recovery code to change your password.';
                 }
             }
         }
