@@ -276,7 +276,7 @@ $clearOtherId = db()->insert('ai_conversations', [
 db()->insert('ai_messages', ['conversation_id' => $clearOwned, 'role' => 'user', 'content' => 'Delete me', 'created_at' => $clearNow]);
 db()->insert('ai_usage', [
     'user_id' => $clearOwner, 'conversation_id' => $clearOwned, 'provider' => 'groq', 'model' => 'test-model',
-    'status' => 'ok', 'input_tokens' => 4, 'output_tokens' => 2, 'usage_date' => \App\Support\Clock::today(), 'created_at' => $clearNow,
+    'status' => 'ok', 'input_tokens' => 4, 'output_tokens' => 2, 'usage_date' => date('Y-m-d'), 'created_at' => $clearNow,
 ]);
 $clearCount = (new AiService())->deleteAllConversations($clearOwner);
 T::eq($clearCount, 1, 'Bulk deletion reports only the signed-in student conversation count');
