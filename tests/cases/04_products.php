@@ -232,6 +232,19 @@ db()->insert('product_files', ['product_id' => $publishDigitalId, 'media_file_id
 $publishDigital->setStatus($publishDigitalId, 'published');
 T::eq(db()->value('SELECT status FROM products WHERE id = ?', [$publishDigitalId]), 'published', 'product publishes after the required file is attached');
 
+T::group('Commerce: unpurchased product deletion clears carts atomically');
+T::fresh();
+make_user('delete-admin@example.com', 'Delete Admin', 'admin');
+$deleteBuyerId = make_user('delete-buyer@example.com', 'Delete Buyer');
+$deleteBuyer = new Client();
+$deleteBuyer->login('delete-buyer@example.com');
+$deleteProductId = make_product('Unpurchased Cart Product', 'physical', ['standard' => 9000], 'UGX', 4);
+$deleteBuyer->post('/cart/add', ['item_type' => 'product', 'item_id' => $deleteProductId]);
+T::eq((int) db()->value("SELECT COUNT(*) FROM cart_items WHERE item_type = 'product' AND item_id = ?", [$deleteProductId]), 1, 'product exists in a customer cart before deletion');
+(new ProductService())->delete($deleteProductId);
+T::eq((int) db()->value('SELECT COUNT(*) FROM products WHERE id = ?', [$deleteProductId]), 0, 'unowned product can be deleted');
+T::eq((int) db()->value("SELECT COUNT(*) FROM cart_items WHERE item_type = 'product' AND item_id = ?", [$deleteProductId]), 0, 'deleting an unpurchased product also removes stale cart lines');
+
 T::group('Storefront product detail layout');
 T::fresh();
 make_user('boss@example.com', 'Boss', 'admin');
