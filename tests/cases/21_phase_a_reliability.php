@@ -85,6 +85,7 @@ final class FakeReconciliationGateway implements PaymentGatewayInterface
     public array $companyReferenceOutcomes = [];
     public array $companyReferenceCalls = [];
     public bool $throwOnInitialize = false;
+    public ?\\Closure $onInitialize = null;
 
     public function name(): string { return 'dpo'; }
     public function label(): string { return 'Fake DPO'; }
@@ -92,10 +93,13 @@ final class FakeReconciliationGateway implements PaymentGatewayInterface
     public function supportsCurrency(string $currency): bool { return true; }
     public function initialize(array $payment): array
     {
+        if ($this->onInitialize !== null) {
+            ($this->onInitialize)($payment);
+        }
         if ($this->throwOnInitialize) {
             throw new RuntimeException('simulated DPO response timeout');
         }
-        return [];
+        return ['redirect_url' => '/fake-dpo', 'provider_reference' => 'fake-dpo-token'];
     }
     public function verify(string $reference): array
     {
@@ -113,6 +117,52 @@ final class FakeReconciliationGateway implements PaymentGatewayInterface
     }
     public function processWebhook(array $headers, string $body): array { return []; }
 }
+
+T::group('Phase 2: DPO callbacks racing payment initialization');
+T::fresh();
+$raceBuyerId = make_user('dpo-race@example.com', 'DPO Race Buyer');
+$raceBuyer = new Client();
+$raceBuyer->login('dpo-race@example.com');
+$makeRaceOrder = function (string $title) use ($raceBuyer): array {
+    $courseId = make_course($title, 'app', 27000);
+    $raceBuyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $courseId]);
+    $raceBuyer->post('/checkout', ['billing_name' => 'DPO Race Buyer', 'billing_email' => 'dpo-race@example.com', 'provider' => 'demo']);
+    $order = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+    db()->update('payments', ['status' => 'failed', 'failure_reason' => 'test_replaced_by_dpo'], 'order_id = ?', [$order['id']]);
+    return $order;
+};
+$raceOrder = $makeRaceOrder('DPO callback before initialize returns');
+$raceGateway = new FakeReconciliationGateway();
+$racePayments = new PaymentService(gateways: ['dpo' => $raceGateway]);
+$raceGateway->onInitialize = function (array $payment) use ($racePayments): void {
+    $racePayments->apply((int) $payment['id'], [
+        'status' => 'successful',
+        'amount_minor' => (int) $payment['amount_minor'],
+        'currency' => $payment['currency'],
+        'transaction_reference' => 'DPO-CALLBACK-FIRST',
+    ], 'race-success-event', 'pushPayments');
+};
+$raceInit = $racePayments->initiate($raceOrder, 'dpo');
+T::eq($raceInit['payment']['status'], 'successful', 'a late initialize response cannot downgrade a callback-confirmed payment');
+T::eq(db()->value('SELECT status FROM payments WHERE id = ?', [$raceInit['payment']['id']]), 'successful', 'successful callback state survives the initialization response');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$raceOrder['id']]), 'paid', 'callback-first race fulfils the order');
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', [$raceBuyerId]), 1, 'callback-first race grants exactly one enrollment');
+
+$timeoutRaceOrder = $makeRaceOrder('DPO callback before initialize timeout');
+$raceGateway->throwOnInitialize = true;
+$raceGateway->onInitialize = function (array $payment) use ($racePayments): void {
+    $racePayments->apply((int) $payment['id'], [
+        'status' => 'successful',
+        'amount_minor' => (int) $payment['amount_minor'],
+        'currency' => $payment['currency'],
+        'transaction_reference' => 'DPO-CALLBACK-BEFORE-TIMEOUT',
+    ], 'race-timeout-event', 'pushPayments');
+};
+$timeoutRace = $racePayments->initiate($timeoutRaceOrder, 'dpo');
+T::eq($timeoutRace['payment']['status'], 'successful', 'an initialization timeout after a verified callback returns the terminal payment');
+T::eq(db()->value('SELECT failure_reason FROM payments WHERE id = ?', [$timeoutRace['payment']['id']]), null, 'a late timeout does not replace the verified payment outcome with an unknown status');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$timeoutRaceOrder['id']]), 'paid', 'callback-confirmed order remains paid after initialization timeout');
+T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ?', [$raceBuyerId]), 2, 'timeout race grants only the second intended enrollment');
 
 T::group('Phase A: recover ambiguous DPO initialization by company reference');
 T::fresh();
