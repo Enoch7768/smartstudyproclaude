@@ -58,8 +58,16 @@ final class MediaController extends Controller
         $query = trim(mb_substr((string) $r->query('q', ''), 0, 80));
         $offset = max(0, min(100000, (int) $r->query('offset', 0)));
         $limit = 60;
-        $where = ["visibility = 'public'", "media_category = 'images'"];
-        $params = [];
+        $category = (string) $r->query('category', 'images');
+        $visibility = (string) $r->query('visibility', 'public');
+        if (!in_array($category, ['all', 'images', 'documents', 'videos', 'audio'], true)) $category = 'images';
+        if (!in_array($visibility, ['public', 'private'], true)) $visibility = 'public';
+        $where = ['visibility = ?'];
+        $params = [$visibility];
+        if ($category !== 'all') {
+            $where[] = 'media_category = ?';
+            $params[] = $category;
+        }
         if ($query !== '') {
             $where[] = "(original_name LIKE ? OR COALESCE(alt_text, '') LIKE ?)";
             $needle = '%' . str_replace(['%', '_'], '', $query) . '%';
@@ -68,7 +76,7 @@ final class MediaController extends Controller
         }
         $clause = ' WHERE ' . implode(' AND ', $where);
         $total = (int) db()->value('SELECT COUNT(*) FROM media_files' . $clause, $params);
-        $items = db()->all('SELECT public_id, original_name, alt_text FROM media_files' . $clause . ' ORDER BY id DESC LIMIT ? OFFSET ?', array_merge($params, [$limit, $offset]));
+        $items = db()->all('SELECT id, public_id, original_name, alt_text, media_category, visibility, size_bytes FROM media_files' . $clause . ' ORDER BY id DESC LIMIT ? OFFSET ?', array_merge($params, [$limit, $offset]));
         return Response::json(['items' => $items, 'total' => $total, 'next_offset' => count($items) === $limit ? $offset + $limit : null]);
     }
 
