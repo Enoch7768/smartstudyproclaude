@@ -32,6 +32,7 @@ final class MfaController extends Controller
         }
         return $this->view('account/security', [
             'factors' => $this->service()->factors((int) $user['id']),
+            'sessions' => auth()->activeSessions((int) $user['id']),
             'setupUri' => is_string($uri) ? $uri : null,
             'setupSecret' => is_string($secret) ? $secret : null,
             'setupQr' => $setupQr,
@@ -103,6 +104,53 @@ final class MfaController extends Controller
         auth()->login(db()->one('SELECT * FROM users WHERE id = ?', [$user['id']]));
         AuditService::activity('auth.mfa.totp_disabled', 'user', (int) $user['id']);
         flash('success', 'Authenticator protection and its recovery codes have been removed.');
+        return $this->redirect('/account/security');
+    }
+
+    private function authorizeSessionChange(array $user, array $payload): bool
+    {
+        $userId = (int) $user['id'];
+        $hash = (string) db()->value('SELECT password_hash FROM users WHERE id = ?', [$userId]);
+        if (!password_verify((string) ($payload['current_password'] ?? ''), $hash)) {
+            return false;
+        }
+        $factors = $this->service()->factors($userId);
+        if (!$factors['totp'] && count($factors['passkeys']) === 0) {
+            return true;
+        }
+        if (!$factors['totp'] && (int) session()->get('passkey_reauth_at', 0) >= time() - 300) {
+            session()->forget('passkey_reauth_at');
+            return true;
+        }
+        return $this->service()->verify($userId, (string) ($payload['code'] ?? ''));
+    }
+
+    public function revokeSession(Request $r, string $id): Response
+    {
+        $user = $this->user();
+        if (!$this->authorizeSessionChange($user, $r->post)) {
+            flash('error', 'Your current password and an additional verification factor are required to revoke a session.');
+            return $this->redirect('/account/security');
+        }
+        if (!auth()->revokeSession((int) $user['id'], (int) $id)) {
+            flash('error', 'That session could not be revoked. The current session cannot be removed here.');
+            return $this->redirect('/account/security');
+        }
+        AuditService::activity('auth.session.revoked', 'user', (int) $user['id'], ['session_id' => (int) $id]);
+        flash('success', 'The selected session has been signed out.');
+        return $this->redirect('/account/security');
+    }
+
+    public function revokeOtherSessions(Request $r): Response
+    {
+        $user = $this->user();
+        if (!$this->authorizeSessionChange($user, $r->post)) {
+            flash('error', 'Your current password and an additional verification factor are required to revoke other sessions.');
+            return $this->redirect('/account/security');
+        }
+        $count = auth()->revokeOtherSessions((int) $user['id']);
+        AuditService::activity('auth.sessions.revoked_others', 'user', (int) $user['id'], ['count' => $count]);
+        flash('success', $count > 0 ? $count . ' other session(s) have been signed out.' : 'There are no other active sessions.');
         return $this->redirect('/account/security');
     }
 
