@@ -125,9 +125,9 @@ function resumeForeground(){if(backgroundCapable||recovering||document.visibilit
 function handleWorkerMessage(event){
  var data=event.data||{};if(data.type!=='ssp-upload-update')return;
  if(data.state==='complete'){setState(data.id,'complete','Uploaded in background');if(data.item&&data.item.url)window.dispatchEvent(new CustomEvent('ssp-upload-complete',{detail:data.item}))}
- else if(data.state==='auth')setState(data.id,'auth','Sign in again to resume this upload.');
+ else if(data.state==='auth')setState(data.id,'auth',data.message||'Sign in again to resume this upload.');
  else if(data.state==='failed')setState(data.id,'failed',data.message||'Upload needs attention.');
- else if(data.state==='queued')setState(data.id,'queued',data.message||'Upload queued');else if(data.state==='progress'){var ui=rows.get(data.id);if(ui){ui.bar.style.width=(data.percent||0)+'%';ui.pct.textContent=(data.percent||0)+'%';ui.meta.textContent=data.message||'Background upload progress'}}else setState(data.id,'queued',data.message||'Waiting for a connection');
+ else if(data.state==='queued')setState(data.id,'queued',data.message||'Upload queued');else if(data.state==='progress'){var ui=rows.get(data.id);if(ui){ui.bar.style.width=(data.percent||0)+'%';ui.pct.textContent=(data.percent||0)+'%';ui.meta.textContent=data.message||'Background upload progress'}}
  if(data.log){var recId=data.id,ui=rows.get(recId);if(ui&&ui.log){var line=document.createElement('li');line.className='is-'+(data.level||'info');line.textContent=new Date().toLocaleTimeString()+' · '+data.log;ui.log.prepend(line)}}
 }
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',handleWorkerMessage);
