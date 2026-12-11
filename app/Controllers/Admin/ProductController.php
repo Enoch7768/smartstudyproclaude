@@ -10,7 +10,6 @@ use App\Core\Response;
 use App\Core\Validator;
 use App\Services\AuditService;
 use App\Services\InventoryService;
-use App\Services\MediaService;
 use App\Services\ProductService;
 use App\Support\Clock;
 use App\Support\Money;
@@ -180,12 +179,8 @@ final class ProductController extends Controller
         try {
             $mediaId = (new ProductService())->removeFile((int) $id, (int) $fileId);
             if ($mediaId !== null) {
-                $media = new MediaService();
-                if (!$media->inUse($mediaId)) {
-                    $media->delete($mediaId);
-                }
-                AuditService::admin('product.file_remove', 'product', (int) $id);
-                flash('success', 'File removed.');
+                AuditService::admin('product.file_remove', 'product', (int) $id, null, ['media_id' => $mediaId]);
+                flash('success', 'File detached from the product. The asset remains in the Media Manager.');
             }
         } catch (\RuntimeException $e) {
             flash('error', $e->getMessage());
