@@ -249,7 +249,7 @@ T::eq($secondaryPasswordDevice->get('/dashboard')->status, 302, 'other devices a
 
 T::group('Security: atomic multi-key rate limiting');
 T::fresh();
-$atomicLimiter = new App\\Core\\RateLimiter(db());
+$atomicLimiter = new App\Core\RateLimiter(db());
 $accountLimitKey = 'test:atomic:account';
 $ipLimitKey = 'test:atomic:ip';
 for ($attempt = 1; $attempt <= 3; $attempt++) {
