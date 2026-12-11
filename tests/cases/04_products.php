@@ -90,6 +90,18 @@ $cancelAdmin->post('/admin/orders/' . $cancelOrder['public_id'] . '/shipment', [
 T::eq(db()->value('SELECT status FROM shipments WHERE order_id = ?', [$cancelOrder['id']]), 'cancelled', 'cancelled shipment cannot be marked delivered');
 T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$cancelOrder['id']]), 'processing', 'cancelling delivery does not falsely mark a paid order fulfilled');
 
+$processingCancelProduct = make_product('Processing Cancellation Book', 'physical', ['standard' => 14000], 'UGX', 2, 0);
+$cancelBuyer->post('/cart/add', ['item_type' => 'product', 'item_id' => $processingCancelProduct]);
+buy_all($cancelBuyer, 'demo', $ship);
+$processingCancelOrder = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+$cancelAdmin->post('/admin/orders/' . $processingCancelOrder['public_id'] . '/shipment', ['status' => 'processing']);
+T::eq(db()->value('SELECT status FROM shipments WHERE order_id = ?', [$processingCancelOrder['id']]), 'processing', 'pending shipment enters preparation before cancellation');
+$cancelAdmin->post('/admin/orders/' . $processingCancelOrder['public_id'] . '/shipment', ['status' => 'cancelled']);
+T::eq(db()->value('SELECT status FROM shipments WHERE order_id = ?', [$processingCancelOrder['id']]), 'cancelled', 'prepared shipment may be cancelled before dispatch');
+T::eq(db()->value('SELECT fulfillment_status FROM order_items WHERE order_id = ?', [$processingCancelOrder['id']]), 'cancelled', 'prepared shipment cancellation closes the linked order item');
+$cancelAdmin->post('/admin/orders/' . $processingCancelOrder['public_id'] . '/shipment', ['status' => 'delivered']);
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$processingCancelOrder['id']]), 'processing', 'cancelled prepared shipment cannot complete the paid order');
+
 T::group('Physical products: reservation, contention, cancellation');
 T::fresh();
 make_user('boss@example.com', 'Boss', 'admin');
