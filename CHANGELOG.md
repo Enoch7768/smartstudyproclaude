@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 5 product publication integrity — 11 December 2026
+- Moved product status transitions and publish-readiness checks into one SQLite immediate transaction; invalid digital products remain drafts until required files exist.
+- Normalized generated P-256 test coordinates to the fixed-width COSE representation so the WebAuthn regression fixture is deterministic.
+- CI passed **1,561 assertions, 0 failures** across PHP/JavaScript lint, fresh provisioning, built-in-server smoke test and the complete regression suite.
+
+
 ### Phase 5 digital delivery continuity — 11 December 2026
 - Protected the last digital file required by published read/download options, active entitlements and non-cancelled orders; file removal now checks and mutates inside one transaction.
 - Verified safe replacement workflows and continued access for existing readers and download purchasers after removing a redundant combined file.
