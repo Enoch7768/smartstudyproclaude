@@ -409,36 +409,66 @@ final class PageService
 
     public function publish(int $pageId, ?int $userId): int
     {
-        $page = $this->find($pageId);
-        if (!$page) throw new RuntimeException('Page not found.');
-        $builderRow = db()->one('SELECT document_json FROM page_builder_documents WHERE page_id = ?', [$pageId]);
-        $document = null;
-        $blocks = [];
-        if ($builderRow) {
-            $document = json_decode($builderRow['document_json'], true);
-            if (!is_array($document)) {
-                throw new RuntimeException('The saved visual page document is unreadable. Publishing was stopped.', 500);
+        return (int) db()->transaction(function (Database $db) use ($pageId, $userId): int {
+            $page = $db->one('SELECT * FROM pages WHERE id = ?', [$pageId]);
+            if (!$page) {
+                throw new RuntimeException('Page not found.');
             }
-            $errors = \App\Services\Builder\DocumentSchema::validate($document);
-            if ($errors || empty($document['nodes'])) {
-                throw new RuntimeException($errors ? implode(' ', $errors) : 'Add at least one section before publishing.');
+
+            $builderRow = $db->one('SELECT document_json FROM page_builder_documents WHERE page_id = ?', [$pageId]);
+            $document = null;
+            $blocks = [];
+            if ($builderRow) {
+                $document = json_decode((string) $builderRow['document_json'], true);
+                if (!is_array($document)) {
+                    throw new RuntimeException('The saved visual page document is unreadable. Publishing was stopped.', 500);
+                }
+                if ((int) ($document['page_id'] ?? 0) !== $pageId) {
+                    throw new RuntimeException('The saved visual document belongs to a different page. Publishing was stopped.', 409);
+                }
+                $errors = \\App\\Services\\Builder\\DocumentSchema::validate($document);
+                if ($errors || empty($document['nodes'])) {
+                    throw new RuntimeException($errors ? implode(' ', $errors) : 'Add at least one section before publishing.');
+                }
+            } else {
+                $blocks = $this->draftForRender($pageId);
+                if (!$blocks) {
+                    throw new RuntimeException('Add at least one block before publishing.');
+                }
             }
-        } else {
-            $blocks = $this->draftForRender($pageId);
-            if (!$blocks) throw new RuntimeException('Add at least one block before publishing.');
-        }
-        return (int) db()->transaction(function (Database $db) use ($page, $blocks, $document, $userId) {
-            $number = (int) $db->value('SELECT COALESCE(MAX(revision_number), 0) + 1 FROM page_revisions WHERE page_id = ?', [$page['id']]);
+
+            $number = (int) $db->value('SELECT COALESCE(MAX(revision_number), 0) + 1 FROM page_revisions WHERE page_id = ?', [$pageId]);
             $now = Clock::nowUtc();
-            $snapshot = ['title' => $page['title'], 'seo_title' => $page['seo_title'], 'seo_description' => $page['seo_description'], 'blocks' => $blocks];
-            if ($document !== null) $snapshot['document'] = $document;
-            $snapshot['published_artifacts'] = PublishedPageService::write((int) $page['id'], $number, $snapshot);
+            $snapshot = [
+                'title' => $page['title'],
+                'seo_title' => $page['seo_title'],
+                'seo_description' => $page['seo_description'],
+                'blocks' => $blocks,
+            ];
+            if ($document !== null) {
+                $snapshot['document'] = $document;
+            }
+            $snapshot['published_artifacts'] = PublishedPageService::write($pageId, $number, $snapshot);
+            $snapshotJson = json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+            if ($snapshotJson === false) {
+                throw new RuntimeException('The published page snapshot could not be encoded.', 500);
+            }
+
             $revisionId = $db->insert('page_revisions', [
-                'page_id' => $page['id'], 'revision_number' => $number,
-                'content_snapshot_json' => json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'is_published' => 1, 'created_by' => $userId, 'created_at' => $now,
+                'page_id' => $pageId,
+                'revision_number' => $number,
+                'content_snapshot_json' => $snapshotJson,
+                'is_published' => 1,
+                'created_by' => $userId,
+                'created_at' => $now,
             ]);
-            $db->update('pages', ['status' => 'published', 'published_revision_id' => $revisionId, 'published_at' => $now, 'updated_at' => $now], 'id = ?', [$page['id']]);
+            $updated = $db->execute(
+                'UPDATE pages SET status = ?, published_revision_id = ?, published_at = ?, updated_at = ? WHERE id = ?',
+                ['published', $revisionId, $now, $now, $pageId]
+            );
+            if ($updated !== 1) {
+                throw new RuntimeException('The page changed while it was being published. Try again.', 409);
+            }
             return $revisionId;
         });
     }
