@@ -1,0 +1,43 @@
+<?php
+
+use App\Services\ResumableUploadService;
+
+T::group('Resumable uploads: ownership, bounds and session recovery');
+T::fresh();
+$owner = make_user('resumable-owner@example.com', 'Upload Owner', 'admin');
+$other = make_user('resumable-other@example.com', 'Other User');
+$uploads = new ResumableUploadService();
+$session = $uploads->initialize($owner, 'project-notes.pdf', 2 * ResumableUploadService::CHUNK_BYTES + 17, 'private', 'media', '');
+T::eq($session['chunk_size'], ResumableUploadService::CHUNK_BYTES, 'server fixes a bounded chunk size');
+T::eq($session['total_chunks'], 3, 'server derives the exact chunk count from file size');
+$state = $uploads->status($session['upload_id'], $owner);
+T::eq($state['received'], [], 'new upload sessions start with no accepted chunks');
+T::eq($state['received_bytes'], 0, 'new upload sessions report zero received bytes');
+$wrongOwnerBlocked = false;
+try {
+    $uploads->status($session['upload_id'], $other);
+} catch (RuntimeException $e) {
+    $wrongOwnerBlocked = $e->getCode() === 404;
+}
+T::ok($wrongOwnerBlocked, 'upload sessions cannot be read by another account');
+$badBuilderCategory = false;
+try {
+    $uploads->initialize($owner, 'notes.pdf', 100, 'public', 'builder', 'documents');
+} catch (RuntimeException $e) {
+    $badBuilderCategory = $e->getCode() === 422;
+}
+T::ok($badBuilderCategory, 'visual builder upload sessions reject unsupported categories');
+$oversizedBlocked = false;
+try {
+    $uploads->initialize($owner, 'large.zip', (int) config('storage.max_upload_bytes') + 1, 'private', 'media', '');
+} catch (RuntimeException $e) {
+    $oversizedBlocked = $e->getCode() === 422;
+}
+T::ok($oversizedBlocked, 'upload initialization enforces the configured maximum file size');
+$uploads->cancel($session['upload_id'], $owner);
+T::eq((int) db()->value('SELECT COUNT(*) FROM resumable_uploads WHERE id = ?', [$session['upload_id']]), 0, 'cancelling a session removes its database state');
+T::group('Resumable uploads: expiry cleanup');
+$expired = $uploads->initialize($owner, 'expired.txt', 10, 'private', 'media', '');
+db()->update('resumable_uploads', ['expires_at' => time() - 1], 'id = ?', [$expired['upload_id']]);
+new ResumableUploadService();
+T::eq((int) db()->value('SELECT COUNT(*) FROM resumable_uploads WHERE id = ?', [$expired['upload_id']]), 0, 'expired upload sessions are cleaned up');
