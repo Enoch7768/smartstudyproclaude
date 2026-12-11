@@ -192,7 +192,7 @@ final class ProductController extends Controller
                 AuditService::admin('product.file_remove', 'product', (int) $id);
                 flash('success', 'File removed.');
             }
-        } catch (\\RuntimeException $e) {
+        } catch (\RuntimeException $e) {
             flash('error', $e->getMessage());
         }
         return $this->redirect('/admin/products/' . $id . '?tab=files');
