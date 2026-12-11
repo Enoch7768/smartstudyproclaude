@@ -64,7 +64,7 @@ On XAMPP, point a virtual host (or the document root) at the `public/` folder, o
 | `MAIL_DRIVER` | `smtp` uses the native SMTP transport; `log` writes to `storage/mail` (local development/tests); `mail` uses PHP `mail()` |
 | `DPO_*` | Provider credentials. A provider appears at checkout only if configured and it supports the order currency |
 | `GROQ_API_KEY`, `GROQ_MODEL` | Enables the AI companion. Check the model name against Groq's current list |
-| `AI_DAILY_TOKEN_LIMIT`, `AI_REQUESTS_PER_MINUTE` | Per-student limits (the daily limit can also be changed in Settings) |
+| `AI_REQUESTS_PER_MINUTE` | Maximum AI requests per student in each 60-second window (default: 6) |
 | `ZOOM_*`, `GOOGLE_*` | Optional: create meetings automatically. Pasting a link always works |
 
 ## Project layout
