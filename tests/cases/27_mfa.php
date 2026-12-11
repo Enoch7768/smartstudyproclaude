@@ -185,3 +185,8 @@ T::ok(!auth()->pendingMfa(), 'password reset invalidates the previously issued M
 T::ok(!auth()->completeMfa($resetMfaCodes[0]), 'an old MFA challenge cannot be completed after password reset');
 $newPasswordLogin = auth()->attempt('mfa.reset-pending@example.com', 'changed-password-123', '10.8.8.8');
 T::eq($newPasswordLogin['reason'] ?? null, 'mfa_required', 'the new password still requires the enrolled second factor');
+$plainAccountId = make_user('mfa.switch-plain@example.com', 'Plain Account');
+$plainAccount = db()->one('SELECT * FROM users WHERE id = ?', [$plainAccountId]);
+auth()->login($plainAccount);
+T::ok(!auth()->pendingMfa(), 'signing in to another account clears a stale MFA challenge from the previous account');
+T::eq((int) auth()->user()['id'], $plainAccountId, 'the newly authenticated account remains the active session');
