@@ -24,7 +24,7 @@ final class LearningService
                     (SELECT public_id FROM media_files m WHERE m.id = c.cover_media_id AND m.visibility = 'public') AS cover_public_id
              FROM enrollments e JOIN courses c ON c.id = e.course_id LEFT JOIN course_progress cp ON cp.enrollment_id = e.id
              WHERE e.user_id = ? AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?) ORDER BY COALESCE(cp.last_accessed_at, e.enrolled_at) DESC",
-            [$userId, Clock::nowUtc()]
+            [$userId, Clock::nowUtc(), Clock::plusMinutes(-7 * 24 * 60)]
         );
     }
 
@@ -198,7 +198,7 @@ final class LearningService
         return db()->all(
             "SELECT lp.status, lp.updated_at, lp.completed_at, l.title AS lesson_title, l.slug AS lesson_slug, c.title AS course_title, c.slug AS course_slug
              FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id
-             WHERE e.user_id = ? AND l.status = 'published' AND c.status = 'published' AND (e.expires_at IS NULL OR e.expires_at > ?) ORDER BY lp.updated_at DESC LIMIT ?",
+             WHERE e.user_id = ? AND e.status IN ('active','completed') AND l.status = 'published' AND c.status = 'published' AND (e.expires_at IS NULL OR e.expires_at > ?) ORDER BY lp.updated_at DESC LIMIT ?",
             [$userId, Clock::nowUtc(), $limit]
         );
     }
@@ -207,7 +207,7 @@ final class LearningService
     {
         $tz = new DateTimeZone((string) config('app.timezone', 'UTC'));
         $days = [];
-        foreach (db()->all("SELECT lp.updated_at FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND l.status = 'published' AND c.status = 'published' AND (e.expires_at IS NULL OR e.expires_at > ?) AND lp.updated_at > datetime('now', '-120 days')", [$userId, Clock::nowUtc()]) as $row) {
+        foreach (db()->all("SELECT lp.updated_at FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.status IN ('active','completed') AND l.status = 'published' AND c.status = 'published' AND (e.expires_at IS NULL OR e.expires_at > ?) AND lp.updated_at > ?", [$userId, Clock::nowUtc(), Clock::plusMinutes(-120 * 24 * 60)]) as $row) {
             $days[(new DateTimeImmutable($row['updated_at'], new DateTimeZone('UTC')))->setTimezone($tz)->format('Y-m-d')] = true;
         }
         return $days;
@@ -234,7 +234,7 @@ final class LearningService
     {
         $target = (int) (db()->value('SELECT weekly_lessons_target FROM learning_goals WHERE user_id = ?', [$userId]) ?? 3);
         $done = (int) db()->value(
-            "SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND l.status = 'published' AND c.status = 'published' AND (e.expires_at IS NULL OR e.expires_at > ?) AND lp.status = 'completed' AND lp.completed_at > datetime('now', '-7 days')",
+            "SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.status IN ('active','completed') AND l.status = 'published' AND c.status = 'published' AND (e.expires_at IS NULL OR e.expires_at > ?) AND lp.status = 'completed' AND lp.completed_at > ?",
             [$userId, Clock::nowUtc()]
         );
         return ['target' => $target, 'done' => $done, 'percent' => min(100, (int) floor($done * 100 / max(1, $target)))];
@@ -250,7 +250,7 @@ final class LearningService
 
     public function achievements(int $userId): array
     {
-        $lessons = (int) db()->value("SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND l.status = 'published' AND c.status = 'published' AND lp.status = 'completed'", [$userId]);
+        $lessons = (int) db()->value("SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.status IN ('active','completed') AND l.status = 'published' AND c.status = 'published' AND lp.status = 'completed'", [$userId]);
         $courses = (int) db()->value("SELECT COUNT(*) FROM enrollments WHERE user_id = ? AND status = 'completed'", [$userId]);
         $passed = (int) db()->value('SELECT COUNT(*) FROM assessment_attempts WHERE user_id = ? AND passed = 1', [$userId]);
         $streak = $this->streak($userId);
