@@ -620,7 +620,7 @@
     mediaPickerLoading = true;
     if (mediaPickerMore) mediaPickerMore.disabled = true;
     var url = mediaPicker.getAttribute('data-media-picker-url') + '?q=' + encodeURIComponent(query) + '&offset=' + offset;
-    fetch(url, {credentials:'same-origin', headers:{'Accept':'application/json'}}).then(function (response) {
+    return fetch(url, {credentials:'same-origin', headers:{'Accept':'application/json'}}).then(function (response) {
       if (!response.ok) throw new Error('Could not load the image library.');
       return response.json();
     }).then(function (data) {
@@ -678,6 +678,26 @@
       mediaPickerSearchTimer = window.setTimeout(function () { loadMediaPicker(true); }, 220);
     });
     if (mediaPickerMore) mediaPickerMore.addEventListener('click', function () { loadMediaPicker(false); });
+    var pickerUpload = mediaPicker.querySelector('[data-media-picker-upload]');
+    if (pickerUpload) pickerUpload.addEventListener('change', async function () {
+      var file = pickerUpload.files && pickerUpload.files[0];
+      pickerUpload.value = '';
+      if (!file) return;
+      if (typeof window.SSPUploadFile !== 'function') { if (mediaPickerCount) mediaPickerCount.textContent = 'Upload centre unavailable. Refresh and try again.'; return; }
+      pickerUpload.disabled = true;
+      if (mediaPickerCount) mediaPickerCount.textContent = 'Uploading ' + file.name + '…';
+      try {
+        var token = document.querySelector('input[name="_csrf"]');
+        var saved = await window.SSPUploadFile(file, {csrf: token ? token.value : '', visibility:'public'});
+        await loadMediaPicker(true);
+        var uploaded = Array.from(mediaPickerGrid.querySelectorAll('[data-media-picker-item]')).find(function (item) { return item.getAttribute('data-media-id') === String(saved.public_id || ''); });
+        if (uploaded) uploaded.click();
+        else if (mediaPickerCount) mediaPickerCount.textContent = 'Upload saved. Choose it from the refreshed library.';
+      } catch (error) {
+        if (mediaPickerCount) mediaPickerCount.textContent = error.message || 'Upload failed. Check the shared upload centre.';
+      } finally { pickerUpload.disabled = false; }
+    });
+
     mediaPicker.addEventListener('click', function (event) {
       if (event.target === mediaPicker) mediaPicker.close();
     });
