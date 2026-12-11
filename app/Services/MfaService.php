@@ -67,10 +67,9 @@ final class MfaService
         $secret = $this->decrypt($row['totp_secret_enc']);
         $limiter = new RateLimiter($this->db);
         $key = 'mfa:code:user:' . $userId;
-        if ($limiter->count($key, 600) >= 10) {
+        if (!$limiter->hitWithinLimits([$key => 10], 600)) {
             throw new RuntimeException('Too many verification attempts. Wait ten minutes before trying again.');
         }
-        $limiter->hit($key, 600);
         $counter = $this->totpCounter($secret, $code);
         if ($counter === null) {
             throw new RuntimeException('That authenticator code is incorrect or expired.');
@@ -94,10 +93,9 @@ final class MfaService
     {
         $limiter = new RateLimiter($this->db);
         $key = 'mfa:code:user:' . $userId;
-        if ($limiter->count($key, 600) >= 10) {
+        if (!$limiter->hitWithinLimits([$key => 10], 600)) {
             return false;
         }
-        $limiter->hit($key, 600);
         $row = $this->db->one('SELECT totp_secret_enc, totp_confirmed_at FROM user_mfa WHERE user_id = ?', [$userId]);
         if ($row && $row['totp_secret_enc'] && $row['totp_confirmed_at'] !== null) {
             $counter = $this->totpCounter($this->decrypt($row['totp_secret_enc']), $code);
