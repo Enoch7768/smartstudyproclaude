@@ -153,6 +153,25 @@ final class ProductService
         });
     }
 
+    public function delete(int $productId): array
+    {
+        return db()->transaction(function (Database $db) use ($productId): array {
+            $product = $db->one('SELECT * FROM products WHERE id = ?', [$productId]);
+            if (!$product) {
+                throw new RuntimeException('Product not found.');
+            }
+            if ($db->value("SELECT 1 FROM order_items WHERE item_type = 'product' AND item_id = ? LIMIT 1", [$productId])) {
+                throw new RuntimeException('This product has been ordered, so it cannot be deleted. Archive it instead.');
+            }
+            $db->run("DELETE FROM cart_items WHERE item_type = 'product' AND item_id = ?", [$productId]);
+            $deleted = $db->execute('DELETE FROM products WHERE id = ?', [$productId]);
+            if ($deleted !== 1) {
+                throw new RuntimeException('Product could not be deleted.');
+            }
+            return $product;
+        });
+    }
+
     public function setStatus(int $productId, string $status): array
     {
         if (!in_array($status, ['published', 'draft', 'archived'], true)) {
