@@ -32,8 +32,10 @@ function registerWorker(){
 }
 function schedule(){if(!registration||!registration.sync||!registration.sync.register)return Promise.resolve(false);return registration.sync.register(TAG).then(()=>true).catch(()=>false)}
 async function handoffUploads(){
- if(!backgroundCapable||handingOff)return;
+ if(!registration||handingOff)return;
  handingOff=true;
+ var worker=registration.active||registration.waiting||registration.installing;
+ if(worker)try{worker.postMessage({type:'ssp-upload-handoff'})}catch(e){}
  var requests=Array.from(activeRequests.values());
  requests.forEach(function(xhr){try{xhr.abort()}catch(e){}});
  try{
@@ -46,11 +48,8 @@ async function handoffUploads(){
    setState(record.id,'queued','Continuing upload in the background…');
   }
  }catch(e){}
- if(registration){
-  var worker=registration.active||registration.waiting||registration.installing;
-  if(worker)try{worker.postMessage({type:'ssp-upload-handoff'})}catch(e){}
- }
- await schedule();
+ if(worker)try{worker.postMessage({type:'ssp-upload-handoff'})}catch(e){}
+ if(backgroundCapable)await schedule();
 }
 function countPending(){all().then(function(items){if(!panel)return;panel.querySelector('[data-upload-count]').textContent=String(items.filter(x=>x.state!=='complete').length)}).catch(function(){});}
 function row(file,recordId){
