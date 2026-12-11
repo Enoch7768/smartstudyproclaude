@@ -7,7 +7,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function logEvent(record,level,message){record.errorLog=record.errorLog||[];record.errorLog.push({at:Date.now(),level,message:String(message)});if(record.errorLog.length>50)record.errorLog=record.errorLog.slice(-50);await put(record);await notify({id:record.id,level,log:message})}
 async function notify(data){const payload={type:'ssp-upload-update',...data};try{const channel=new BroadcastChannel('ssp-upload-events');channel.postMessage(payload);channel.close()}catch(e){}const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});clients.forEach(client=>client.postMessage(payload))}
 async function requestJson(url,options){const response=await fetch(url,Object.assign({credentials:'include',headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}},options||{}));let body={};try{body=await response.json()}catch(e){}if(!response.ok||body.ok===false){const error=new Error(body.message||'Upload request failed (HTTP '+response.status+').');error.status=response.status;throw error}return body}
-async function digest(blob){const bytes=await crypto.subtle.digest('SHA-256',blob);return Array.from(new Uint8Array(bytes)).map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function digest(blob){const data=await blob.arrayBuffer();const hash=await crypto.subtle.digest('SHA-256',data);return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('')}
 async function processOne(record){
  if(!record||!record.id)return;
  record=await get(record.id);if(!record||record.state==='cancelled')return;
@@ -19,7 +19,7 @@ async function processOne(record){
  if(destination.origin!==self.location.origin||!/^\/admin\/(media|builder\/media)$/.test(destination.pathname)){record.state='failed';record.lastError='Upload destination is not allowed.';await put(record);await notify({id:record.id,state:'failed',message:record.lastError});return}
  if(!record.uploadId){
   const data=new FormData();data.append('_csrf',record.csrf||'');data.append('filename',record.name);data.append('size',String(record.size));data.append('visibility',record.visibility||'public');data.append('target',record.target|| (destination.pathname==='/admin/builder/media'?'builder':'media'));if(record.category)data.append('category',record.category);
-  const init=await requestJson(API+'/init',{method:'POST',body:data});record=await get(record.id);if(!record||record.state==='cancelled'){const cancel=new FormData();cancel.append('_csrf',item.csrf||'');await requestJson(API+'/'+encodeURIComponent(init.upload_id)+'/cancel',{method:'POST',body:cancel}).catch(()=>{});return}record.uploadId=init.upload_id;record.chunkSize=init.chunk_size;record.totalChunks=init.total_chunks;record.completedChunks=[];await put(record);
+  const init=await requestJson(API+'/init',{method:'POST',body:data});record=await get(record.id);if(!record||record.state==='cancelled'){const cancel=new FormData();cancel.append('_csrf',record.csrf||'');await requestJson(API+'/'+encodeURIComponent(init.upload_id)+'/cancel',{method:'POST',body:cancel}).catch(()=>{});return}record.uploadId=init.upload_id;record.chunkSize=init.chunk_size;record.totalChunks=init.total_chunks;record.completedChunks=[];await put(record);
  }
  const state=await requestJson(API+'/'+encodeURIComponent(record.uploadId));
  record=await get(record.id);if(!record||record.state==='cancelled')return;
