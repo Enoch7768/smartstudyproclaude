@@ -58,6 +58,8 @@ Preserve the SmartStudyPro identity, PHP 8.2+/SQLite architecture, one-administr
 2. Verify catalogue, course detail and product detail layout settings cannot hide required purchase/enrollment actions.
 **Fix verified on main:** removing a digital product file is now transactional and protects the last file required by a published read/download option, active unexpired entitlements, and non-cancelled orders. Admins can replace files first and then remove redundant originals; archiving a product does not invalidate existing buyers' access. Regression coverage verifies both blocked deletion and replacement-file continuity.
 
+**Fix verified on main:** removing a digital product file is now transactional and protects the last file required by a published read/download option, active unexpired entitlements, and non-cancelled orders. Admins can add replacement files before removing redundant originals; archiving a product does not invalidate existing buyers' access. Regression coverage verifies blocked deletion and continued read/download access through replacements.
+
 3. Confirm live prices, stock, delivery, digital entitlements, course availability and permissions always come from trusted server-side data.
 4. Improve empty, unavailable, out-of-stock, owned and error states without changing product policy.
 
