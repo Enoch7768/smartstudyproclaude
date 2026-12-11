@@ -81,8 +81,8 @@ final class PaymentService
                 'updated_at' => Clock::nowUtc(),
             ], "id = ? AND status = 'initiated'", [$paymentId]);
             $latest = db()->one('SELECT * FROM payments WHERE id = ?', [$paymentId]);
-            if ($ambiguousDpo && $latest && in_array($latest['status'], ['successful', 'refunded', 'partially_refunded'], true)) {
-                Logger::warning('payment.initiate', 'DPO initialization returned an error after its callback had already confirmed payment', ['provider' => $provider, 'payment' => $publicId]);
+            if ($ambiguousDpo && $latest && in_array($latest['status'], ['successful', 'refunded', 'partially_refunded', 'failed', 'cancelled'], true)) {
+                Logger::warning('payment.initiate', 'DPO initialization returned an error after a terminal callback outcome was already recorded', ['provider' => $provider, 'payment' => $publicId, 'status' => $latest['status']]);
                 return ['payment' => $latest, 'redirect_url' => '/dashboard/orders/' . $reserved['order']['public_id']];
             }
             Logger::error('payment.initiate', $e->getMessage(), ['provider' => $provider, 'payment' => $publicId, 'outcome' => $ambiguousDpo ? 'unknown' : 'failed'], support_reference());
@@ -94,7 +94,11 @@ final class PaymentService
         // The provider may deliver and verify a callback before initialize() returns.
         // Never let this slower initialization response downgrade a terminal payment.
         db()->update('payments', ['status' => 'pending', 'provider_reference' => $result['provider_reference'], 'updated_at' => Clock::nowUtc()], "id = ? AND status = 'initiated'", [$paymentId]);
-        return ['payment' => db()->one('SELECT * FROM payments WHERE id = ?', [$paymentId]), 'redirect_url' => $result['redirect_url']];
+        $latest = db()->one('SELECT * FROM payments WHERE id = ?', [$paymentId]);
+        $redirect = $latest && $latest['status'] === 'pending'
+            ? $result['redirect_url']
+            : '/dashboard/orders/' . $reserved['order']['public_id'];
+        return ['payment' => $latest, 'redirect_url' => $redirect];
     }
 
     public function completeFree(array $order): void
