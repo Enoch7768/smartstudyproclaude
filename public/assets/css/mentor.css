@@ -1307,3 +1307,5 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .9; }
   .ssp-student-content .ssp-ai-chat .chat-log { scroll-behavior: auto; }
   .ssp-student-content .ssp-ai-prompts button { transition: none; }
 }
+
+.ssp-student-content .ssp-ai-chat .msg.user .msg-content { white-space: pre-wrap; overflow-wrap: anywhere; }
