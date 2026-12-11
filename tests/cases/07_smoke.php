@@ -92,9 +92,11 @@ T::ok(password_verify('newpassword99', db()->value('SELECT password_hash FROM us
 T::eq($student->get('/dashboard')->status, 200, 'student stays signed in after changing password');
 $student->post('/dashboard/account/goal', ['weekly_lessons_target' => '9']);
 T::eq((int) db()->value('SELECT weekly_lessons_target FROM learning_goals WHERE user_id = ?', [$uid]), 9, 'weekly goal saved');
-$admin->post('/admin/settings', ['site_tagline' => 'New tagline', 'contact_email' => 'help@example.com', 'contact_phone' => '', 'contact_address' => '', 'ai_daily_token_limit' => '', 'nav_main' => "Courses | /courses\nBad | javascript:alert(1)", 'nav_footer' => 'FAQ | /faq']);
+$admin->post('/admin/settings', ['site_tagline' => 'New tagline', 'contact_email' => 'help@example.com', 'contact_phone' => '', 'contact_address' => '', 'nav_main' => "Courses | /courses\nBad | javascript:alert(1)", 'nav_footer' => 'FAQ | /faq']);
 T::contains(json_encode($admin->store['_flash_next']['errors'] ?? [], JSON_UNESCAPED_SLASHES), 'Label | /path', 'invalid navigation link rejected');
-$admin->post('/admin/settings', ['site_tagline' => 'New tagline', 'contact_email' => 'help@example.com', 'contact_phone' => '', 'contact_address' => '', 'ai_daily_token_limit' => '', 'nav_main' => "Courses | /courses\nShop | /products", 'nav_footer' => 'FAQ | /faq']);
+$admin->post('/admin/settings', ['site_tagline' => 'New tagline', 'contact_email' => 'help@example.com', 'contact_phone' => '', 'contact_address' => '', 'nav_main' => "Courses | /courses\nShop | /products", 'nav_footer' => 'FAQ | /faq']);
+$admin->get('/admin/settings');
+T::lacks($admin->body(), 'AI daily token limit', 'admin settings no longer expose a student token quota');
 $g = new Client();
 $g->get('/');
 T::contains($g->body(), 'New tagline', 'settings change the public footer');
