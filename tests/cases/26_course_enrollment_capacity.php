@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\CourseService;
 use App\Services\FulfilmentService;
 use App\Services\OrderService;
 use App\Services\PaymentService;
