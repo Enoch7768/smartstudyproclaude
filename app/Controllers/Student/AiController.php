@@ -27,7 +27,7 @@ final class AiController extends Controller
         return $this->view('student/ai', [
             'available' => $ai->available(), 'conversations' => $ai->conversations((int) $u['id']), 'current' => $current,
             'messages' => $current ? $ai->messages((int) $current['id']) : [], 'courses' => (new LearningService())->enrollments((int) $u['id']),
-            'courseId' => (int) $r->query('course', $current['course_id'] ?? 0), 'used' => $ai->usedToday((int) $u['id']), 'limit' => $ai->dailyLimit(),
+            'courseId' => (int) $r->query('course', $current['course_id'] ?? 0),
             'aiSettings' => (new AiMemoryService())->settings((int) $u['id']), 'aiMemories' => (new AiMemoryService())->memories((int) $u['id']),
         ], 'student');
     }
