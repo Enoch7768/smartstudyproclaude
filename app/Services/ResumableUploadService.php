@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class ResumableUploadService
 {
-    public const CHUNK_BYTES = 1048576;
+    public const CHUNK_BYTES = 20971520;
     private string $directory;
 
     public function __construct()
@@ -53,12 +53,13 @@ final class ResumableUploadService
         if (!in_array($target, ['media', 'builder'], true)) throw new RuntimeException('Invalid upload destination.', 422);
         if ($target === 'builder' && $visibility !== 'public') throw new RuntimeException('Visual editor assets must be public.', 422);
         if ($target === 'builder' && !in_array($category, ['images', 'videos'], true)) throw new RuntimeException('Only images and videos can be added to the visual editor.', 422);
-        $chunks = (int) ceil($size / self::CHUNK_BYTES);
+        $chunkSize = $this->effectiveChunkBytes();
+        $chunks = (int) ceil($size / $chunkSize);
         $id = Str::token(32);
         $now = time();
         db()->insert('resumable_uploads', [
             'id' => $id, 'user_id' => $userId, 'target' => $target, 'filename' => $filename,
-            'total_size' => $size, 'chunk_size' => self::CHUNK_BYTES, 'total_chunks' => $chunks,
+            'total_size' => $size, 'chunk_size' => $chunkSize, 'total_chunks' => $chunks,
             'received_chunks' => 0, 'chunk_hashes' => '{}', 'visibility' => $visibility,
             'category' => $category, 'created_at' => $now, 'expires_at' => $now + 86400, 'status' => 'uploading',
         ]);
@@ -66,7 +67,7 @@ final class ResumableUploadService
             db()->run('DELETE FROM resumable_uploads WHERE id = ?', [$id]);
             throw new RuntimeException('Could not prepare secure upload storage.');
         }
-        return ['upload_id' => $id, 'chunk_size' => self::CHUNK_BYTES, 'total_chunks' => $chunks, 'expires_at' => $now + 86400];
+        return ['upload_id' => $id, 'chunk_size' => $chunkSize, 'total_chunks' => $chunks, 'expires_at' => $now + 86400];
     }
 
     public function status(string $id, int $userId): array
@@ -174,6 +175,36 @@ final class ResumableUploadService
         $this->owned($id, $userId);
         db()->run('DELETE FROM resumable_uploads WHERE id = ? AND user_id = ?', [$id, $userId]);
         $this->removeDirectory($this->sessionDirectory($id));
+    }
+
+    private function effectiveChunkBytes(): int
+    {
+        $max = self::CHUNK_BYTES;
+        $uploadLimit = $this->iniSizeBytes((string) ini_get('upload_max_filesize'));
+        $postLimit = $this->iniSizeBytes((string) ini_get('post_max_size'));
+        if ($uploadLimit > 0) $max = min($max, $uploadLimit);
+        if ($postLimit > 0) $max = min($max, max(0, $postLimit - 1024 * 1024));
+        $chunkSize = (int) (floor($max / (1024 * 1024)) * 1024 * 1024);
+        if ($chunkSize < 1024 * 1024) {
+            throw new RuntimeException('PHP upload limits are too low for resumable uploads. Configure upload_max_filesize to at least 1M and post_max_size above 2M.', 422);
+        }
+        return $chunkSize;
+    }
+
+    private function iniSizeBytes(string $value): int
+    {
+        $value = trim($value);
+        if ($value === '' || $value === '-1') return 0;
+        if (!preg_match('/^(\\d+(?:\\.\\d+)?)\\s*([KMGTP]?)$/i', $value, $matches)) return 0;
+        $factor = match (strtoupper($matches[2])) {
+            'K' => 1024,
+            'M' => 1024 ** 2,
+            'G' => 1024 ** 3,
+            'T' => 1024 ** 4,
+            'P' => 1024 ** 5,
+            default => 1,
+        };
+        return (int) ((float) $matches[1] * $factor);
     }
 
     private function formatBytes(int $bytes): string
