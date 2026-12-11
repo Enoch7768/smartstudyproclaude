@@ -64,6 +64,24 @@ T::eq((int) db()->value('SELECT quantity FROM cart_items WHERE cart_id = ? AND i
 T::eq(db()->value('SELECT status FROM carts WHERE id = ?', [$guestCartId]), 'abandoned', 'merged guest cart is closed after transfer');
 T::eq((int) db()->value("SELECT COUNT(*) FROM carts WHERE user_id = ? AND status = 'active'", [$mergeUserId]), 1, 'merge leaves one active signed-in cart');
 
+T::group('Commerce: cart creation and line mutations are serialized');
+T::fresh();
+$cartBuyerId = make_user('cart-lock@example.com', 'Cart Lock Buyer');
+$cartBuyer = new Client();
+$cartBuyer->login('cart-lock@example.com');
+$cartProductId = make_product('Cart Lock Guide', 'physical', ['standard' => 12000], 'UGX', 20);
+$cartService = new CartService();
+$cartService->add('product', $cartProductId, 'standard', 2);
+$cartService->add('product', $cartProductId, 'standard', 3);
+$activeCart = $cartService->cart(false);
+T::eq((int) db()->value("SELECT COUNT(*) FROM carts WHERE user_id = ? AND status = 'active'", [$cartBuyerId]), 1, 'repeated cart access keeps one active cart');
+T::eq((int) db()->value('SELECT COUNT(*) FROM cart_items WHERE cart_id = ? AND item_id = ?', [$activeCart['id'], $cartProductId]), 1, 'repeated add requests keep one product line');
+T::eq((int) db()->value('SELECT quantity FROM cart_items WHERE cart_id = ? AND item_id = ?', [$activeCart['id'], $cartProductId]), 5, 'serialized product additions preserve the combined quantity');
+$cartCourseId = make_course('Single Cart Course', 'app', 25000);
+$cartService->add('course', $cartCourseId, null, 1);
+$cartService->add('course', $cartCourseId, null, 1);
+T::eq((int) db()->value('SELECT COUNT(*) FROM cart_items WHERE cart_id = ? AND item_type = ? AND item_id = ?', [$activeCart['id'], 'course', $cartCourseId]), 1, 'repeated course additions do not create duplicate nullable-access lines');
+
 T::group('Commerce: free course');
 [$c, $uid] = shop();
 $free = make_course('Free Course', 'app', 0);
