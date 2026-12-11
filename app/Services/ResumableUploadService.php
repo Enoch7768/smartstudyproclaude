@@ -33,7 +33,8 @@ final class ResumableUploadService
             category TEXT NOT NULL DEFAULT "",
             created_at INTEGER NOT NULL,
             expires_at INTEGER NOT NULL,
-            status TEXT NOT NULL DEFAULT "uploading"
+            status TEXT NOT NULL DEFAULT "uploading",
+            media_id INTEGER NULL
         )');
         $this->cleanupExpired();
     }
@@ -69,6 +70,7 @@ final class ResumableUploadService
     public function status(string $id, int $userId): array
     {
         $row = $this->owned($id, $userId);
+        if ($row['status'] === 'complete') return ['upload_id' => $id, 'chunk_size' => (int) $row['chunk_size'], 'total_chunks' => (int) $row['total_chunks'], 'received' => range(0, max(0, (int) $row['total_chunks'] - 1)), 'received_bytes' => (int) $row['total_size'], 'complete' => true];
         $hashes = json_decode((string) $row['chunk_hashes'], true) ?: [];
         return ['upload_id' => $id, 'chunk_size' => (int) $row['chunk_size'], 'total_chunks' => (int) $row['total_chunks'], 'received' => array_map('intval', array_keys($hashes)), 'received_bytes' => array_sum(array_map(fn ($i) => min((int) $row['chunk_size'], (int) $row['total_size'] - ((int) $i * (int) $row['chunk_size'])), array_keys($hashes)))];
     }
@@ -111,12 +113,17 @@ final class ResumableUploadService
 
     public function complete(string $id, int $userId): array
     {
+        $row = $this->owned($id, $userId);
+        if ($row['status'] === 'complete') {
+            return (new MediaService())->find((int) $row['media_id']) ?? throw new RuntimeException('The completed media item is unavailable.', 410);
+        }
         $dir = $this->sessionDirectory($id);
         $lock = fopen($dir . DIRECTORY_SEPARATOR . '.lock', 'c');
         if (!$lock || !flock($lock, LOCK_EX)) throw new RuntimeException('Could not lock the upload session.');
         try {
             $row = $this->owned($id, $userId);
-            if ($row['status'] !== 'uploading') throw new RuntimeException('This upload has already been finalized.', 409);
+            if ($row['status'] === 'complete') return (new MediaService())->find((int) $row['media_id']) ?? throw new RuntimeException('The completed media item is unavailable.', 410);
+            if ($row['status'] !== 'uploading') throw new RuntimeException('This upload is already being finalized.', 409);
             $hashes = json_decode((string) $row['chunk_hashes'], true) ?: [];
             if (count($hashes) !== (int) $row['total_chunks']) throw new RuntimeException('Some upload chunks are still missing.', 409);
             $assembled = $dir . DIRECTORY_SEPARATOR . 'assembled.tmp';
@@ -137,15 +144,21 @@ final class ResumableUploadService
                 fclose($out);
             }
             if ((int) filesize($assembled) !== (int) $row['total_size']) throw new RuntimeException('The assembled file size does not match the original.', 422);
-            db()->update('resumable_uploads', ['status' => 'finalizing'], 'id = ?', [$id]);
-            $allowed = $row['target'] === 'builder' ? [$row['category']] : null;
+            $media = null;
             try {
-                $media = (new MediaService())->storeFromPath($assembled, (string) $row['filename'], (string) $row['visibility'], $userId, null, $allowed);
+                $media = db()->transaction(function ($db) use ($assembled, $row, $userId, &$media): array {
+                    $allowed = $row['target'] === 'builder' ? [$row['category']] : null;
+                    $saved = (new MediaService())->storeFromPath($assembled, (string) $row['filename'], (string) $row['visibility'], $userId, null, $allowed);
+                    $media = $saved;
+                    $db->update('resumable_uploads', ['status' => 'complete', 'media_id' => (int) $saved['id'], 'expires_at' => time() + 86400], 'id = ?', [$row['id']]);
+                    return $saved;
+                });
             } catch (\Throwable $e) {
-                db()->update('resumable_uploads', ['status' => 'uploading'], 'id = ?', [$id]);
+                if (is_array($media)) {
+                    try { @unlink((new MediaService())->path($media)); } catch (\Throwable) {}
+                }
                 throw $e;
             }
-            db()->run('DELETE FROM resumable_uploads WHERE id = ?', [$id]);
             $this->removeDirectory($dir);
             return $media;
         } finally {
