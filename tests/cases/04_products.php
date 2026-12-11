@@ -203,6 +203,25 @@ T::ok($lastReadRejected, 'archiving a product does not permit removal of the las
 
 
 
+T::group('Digital product publishing revalidates files transactionally');
+T::fresh();
+make_user('boss@example.com', 'Boss', 'admin');
+$publishDigitalId = make_product('Publishable Digital Notes', 'digital', ['read' => 4000, 'download' => 8000]);
+db()->update('products', ['status' => 'draft', 'description' => 'A digital study resource.'], 'id = ?', [$publishDigitalId]);
+$publishDigital = new ProductService();
+$publishRejected = false;
+try {
+    $publishDigital->setStatus($publishDigitalId, 'published');
+} catch (RuntimeException $e) {
+    $publishRejected = str_contains($e->getMessage(), 'Attach a file');
+}
+T::ok($publishRejected, 'digital product cannot publish without required files');
+T::eq(db()->value('SELECT status FROM products WHERE id = ?', [$publishDigitalId]), 'draft', 'failed publish validation leaves the product in draft');
+$publishMedia = (new MediaService())->storeFromPath($tmp, 'publish-notes.pdf', 'private', 1);
+db()->insert('product_files', ['product_id' => $publishDigitalId, 'media_file_id' => $publishMedia['id'], 'access_type' => 'both', 'created_at' => App\\Support\\Clock::nowUtc()]);
+$publishDigital->setStatus($publishDigitalId, 'published');
+T::eq(db()->value('SELECT status FROM products WHERE id = ?', [$publishDigitalId]), 'published', 'product publishes after the required file is attached');
+
 T::group('Storefront product detail layout');
 T::fresh();
 make_user('boss@example.com', 'Boss', 'admin');
