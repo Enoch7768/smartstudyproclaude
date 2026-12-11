@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 5 visual editor interaction reliability — 11 December 2026
+- Added pointer capture to builder resize handles, canvas drag/reorder and slide-grid gestures so interactions complete when the pointer leaves the original element or iframe.
+- Regression checks added; CI passed **1,545 assertions, 0 failures**.
+
+
 ### Phase 5 CMS publishing and cart merge — 11 December 2026
 - Moved publish snapshot reads and validation into the same SQLite immediate transaction as published revision creation; verify document page identity before rendering artifacts.
 - Made guest-cart merging transactional and preserve duplicate physical-item quantities rather than silently ignoring them; course and digital access remain single-quantity.
