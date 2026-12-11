@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 5 builder renderer cleanup — 11 December 2026
+- Fixed default section rendering when optional `props.tag` is absent; the renderer now uses the validated fallback consistently and no longer emits undefined-array-key warnings.
+- Regression coverage captures renderer warnings; CI passed **1,568 assertions, 0 failures**.
+
+
 ### Phase 5 cart mutation integrity — 11 December 2026
 - Serialized cart quantity updates and removals inside the active-cart transaction; revalidated physical stock before changing quantities and refreshed cart activity timestamps.
 - CI passed **1,568 assertions, 0 failures**.
