@@ -65,3 +65,4 @@ async function runQueue(){
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('sync',event=>{if(event.tag===TAG)event.waitUntil(runQueue())});
+self.addEventListener('message',event=>{if(event.data&&event.data.type==='ssp-upload-handoff')event.waitUntil(runQueue())});
