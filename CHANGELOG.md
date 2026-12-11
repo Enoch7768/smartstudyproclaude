@@ -4,6 +4,12 @@
 
 ### Phase 5 digital delivery continuity — 11 December 2026
 - Protected the last digital file required by published read/download options, active entitlements and non-cancelled orders; file removal now checks and mutates inside one transaction.
+- Verified safe replacement workflows and continued access for existing readers and download purchasers after removing a redundant combined file.
+- CI passed **1,556 assertions, 0 failures**.
+
+
+### Phase 5 digital delivery continuity — 11 December 2026
+- Protected the last digital file required by published read/download options, active entitlements and non-cancelled orders; file removal now checks and mutates inside one transaction.
 - Allowed safe replacement workflows when alternate files cover the same access type; verified existing read and download entitlements continue to work after removing a redundant combined file.
 - CI passed **1,556 assertions, 0 failures**.
 
