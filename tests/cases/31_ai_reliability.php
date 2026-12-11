@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Integrations\AI\GroqClient;
+use App\Services\AiService;
+
+T::group('AI provider fallback and student request limits');
+T::fresh(['GROQ_API_KEY' => 'test-key', 'GROQ_MODEL' => 'retired-provider-model']);
+
+$fallbackClient = new class extends GroqClient {
+    public array $models = [];
+
+    public function configured(): bool
+    {
+        return true;
+    }
+
+    protected function sendRequest(array $headers, array $payload, int $timeout): array
+    {
+        $this->models[] = $payload['model'];
+        if (count($this->models) === 1) {
+            return ['status' => 422, 'json' => ['error' => ['message' => 'Model unavailable']]];
+        }
+        return ['status' => 200, 'json' => [
+            'model' => $payload['model'],
+            'choices' => [['message' => ['content' => 'A clear, helpful answer.']]],
+            'usage' => ['prompt_tokens' => 18, 'completion_tokens' => 9],
+        ]];
+    }
+};
+$providerReply = $fallbackClient->chat([['role' => 'user', 'content' => 'Explain fractions']]);
+T::eq($fallbackClient->models, ['retired-provider-model', 'openai/gpt-oss-120b'], 'Unsupported configured models retry once with the supported fallback');
+T::eq($providerReply['content'], 'A clear, helpful answer.', 'Fallback response is returned');
+T::eq($providerReply['model'], 'openai/gpt-oss-120b', 'Actual fallback model is recorded');
+
+T::fresh(['GROQ_API_KEY' => 'test-key', 'GROQ_MODEL' => 'openai/gpt-oss-120b']);
+$noLoopClient = new class extends GroqClient {
+    public int $calls = 0;
+
+    public function configured(): bool
+    {
+        return true;
+    }
+
+    protected function sendRequest(array $headers, array $payload, int $timeout): array
+    {
+        $this->calls++;
+        return ['status' => 422, 'json' => ['error' => ['message' => 'Invalid request']]];
+    }
+};
+$providerFailed = false;
+try {
+    $noLoopClient->chat([['role' => 'user', 'content' => 'Explain fractions']]);
+} catch (RuntimeException $e) {
+    $providerFailed = str_starts_with($e->getMessage(), 'provider_error:');
+}
+T::ok($providerFailed, 'A rejected fallback returns a controlled provider error');
+T::eq($noLoopClient->calls, 1, 'Fallback model is never retried recursively');
+
+T::group('AI student quota remains request-rate based, not token based');
+T::fresh();
+$studentId = make_user('ai-rate-limit@example.com');
+$rateClient = new class extends GroqClient {
+    public function configured(): bool
+    {
+        return true;
+    }
+
+    public function chat(array $messages): array
+    {
+        return ['content' => str_repeat('Useful explanation. ', 80), 'input_tokens' => 120, 'output_tokens' => 900, 'model' => 'test-model'];
+    }
+};
+$service = new AiService($rateClient);
+$accepted = 0;
+for ($i = 1; $i <= 6; $i++) {
+    $service->ask($studentId, 'Explain topic ' . $i, null, null);
+    $accepted++;
+}
+T::eq($accepted, 6, 'A student can use the configured six requests in one minute');
+T::eq((int) db()->value("SELECT COUNT(*) FROM ai_usage WHERE user_id = ? AND status = 'ok'", [$studentId]), 6, 'Successful requests are recorded for provider usage tracking');
+$limited = false;
+try {
+    $service->ask($studentId, 'Explain one more topic', null, null);
+} catch (RuntimeException $e) {
+    $limited = str_contains($e->getMessage(), 'asking quickly');
+}
+T::ok($limited, 'The next request is blocked by the per-minute request limit');
+T::eq((int) db()->value("SELECT COUNT(*) FROM ai_usage WHERE user_id = ?", [$studentId]), 6, 'Rate-limited requests do not consume provider usage reservations');
