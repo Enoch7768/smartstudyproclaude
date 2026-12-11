@@ -189,7 +189,12 @@ final class Auth
     public function logout(): void
     {
         $this->cancelPendingMfa();
-        foreach (['webauthn_action', 'webauthn_user', 'webauthn_challenge', 'webauthn_started_at', 'passkey_reauth_at'] as $key) {
+        foreach ([
+            'webauthn_action', 'webauthn_user', 'webauthn_challenge', 'webauthn_started_at',
+            'passkey_reauth_at', 'mfa_totp_setup_uri', 'mfa_totp_setup_secret', 'mfa_recovery_codes_once',
+            'google_oauth_state', 'google_oauth_nonce', 'google_oauth_verifier', 'google_oauth_started_at',
+            'google_policy_acceptance', 'intended',
+        ] as $key) {
             $this->session->forget($key);
         }
         $token = $this->session->get('auth_token');
