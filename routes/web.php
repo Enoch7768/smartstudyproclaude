@@ -36,6 +36,8 @@ return function (Router $r): void {
         $r->post('/account/security/totp/start', [MfaController::class, 'startTotp'], ['throttle:mfa-setup,8,900']);
         $r->post('/account/security/totp/confirm', [MfaController::class, 'confirmTotp'], ['throttle:mfa-confirm,10,600']);
         $r->post('/account/security/totp/disable', [MfaController::class, 'disableTotp'], ['throttle:mfa-disable,5,900']);
+        $r->post('/account/security/sessions/{id}/revoke', [MfaController::class, 'revokeSession'], ['throttle:session-revoke,10,900']);
+        $r->post('/account/security/sessions/revoke-others', [MfaController::class, 'revokeOtherSessions'], ['throttle:session-revoke-others,5,900']);
         $r->post('/account/security/passkeys/reauth/options', [MfaController::class, 'passkeyReauthOptions'], ['throttle:passkey-reauth,8,600']);
         $r->post('/account/security/passkeys/reauth/verify', [MfaController::class, 'verifyPasskeyReauth'], ['throttle:passkey-reauth-verify,8,600']);
         $r->post('/account/security/passkeys/options', [MfaController::class, 'passkeyRegistrationOptions'], ['throttle:passkey-options,8,600']);
