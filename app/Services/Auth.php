@@ -45,15 +45,24 @@ final class Auth
             $this->session->flash('expired', true);
             return null;
         }
+        $tokenHash = hash('sha256', $token);
+        $nowUtc = Clock::nowUtc();
         $row = $this->db->one(
-            'SELECT u.* FROM user_sessions s JOIN users u ON u.id = s.user_id WHERE s.session_token_hash = ? AND s.expires_at > ? AND u.id = ?',
-            [hash('sha256', $token), Clock::nowUtc(), (int) $uid]
+            'SELECT u.*, s.last_activity_at AS session_last_activity_at FROM user_sessions s JOIN users u ON u.id = s.user_id WHERE s.session_token_hash = ? AND s.expires_at > ? AND u.id = ?',
+            [$tokenHash, $nowUtc, (int) $uid]
         );
         if (!$row || $row['status'] !== 'active') {
             $this->logout();
             return null;
         }
-        unset($row['password_hash']);
+        $activityCutoff = gmdate('Y-m-d H:i:s', time() - 300);
+        if ((string) $row['session_last_activity_at'] <= $activityCutoff) {
+            $this->db->execute(
+                'UPDATE user_sessions SET last_activity_at = ? WHERE session_token_hash = ? AND last_activity_at <= ?',
+                [$nowUtc, $tokenHash, $activityCutoff]
+            );
+        }
+        unset($row['password_hash'], $row['session_last_activity_at']);
         $this->session->put('last_activity', $now);
         return $this->user = $row;
     }
@@ -211,6 +220,44 @@ final class Auth
         $this->session->regenerate();
         $this->user = null;
         $this->loaded = true;
+    }
+
+    public function activeSessions(int $userId): array
+    {
+        $token = $this->session->get('auth_token');
+        $currentHash = is_string($token) ? hash('sha256', $token) : '';
+        $rows = $this->db->all(
+            'SELECT id, session_token_hash, created_at, last_activity_at, expires_at FROM user_sessions WHERE user_id = ? AND expires_at > ? ORDER BY last_activity_at DESC, id DESC',
+            [$userId, Clock::nowUtc()]
+        );
+        return array_map(static function (array $row) use ($currentHash): array {
+            $row['is_current'] = $currentHash !== '' && hash_equals((string) $row['session_token_hash'], $currentHash);
+            unset($row['session_token_hash']);
+            return $row;
+        }, $rows);
+    }
+
+    public function revokeSession(int $userId, int $sessionId): bool
+    {
+        $token = $this->session->get('auth_token');
+        $currentHash = is_string($token) ? hash('sha256', $token) : '';
+        $row = $this->db->one('SELECT session_token_hash FROM user_sessions WHERE id = ? AND user_id = ?', [$sessionId, $userId]);
+        if (!$row || ($currentHash !== '' && hash_equals((string) $row['session_token_hash'], $currentHash))) {
+            return false;
+        }
+        return $this->db->execute('DELETE FROM user_sessions WHERE id = ? AND user_id = ?', [$sessionId, $userId]) === 1;
+    }
+
+    public function revokeOtherSessions(int $userId): int
+    {
+        $token = $this->session->get('auth_token');
+        if (!is_string($token) || $token === '') {
+            return 0;
+        }
+        return $this->db->execute(
+            'DELETE FROM user_sessions WHERE user_id = ? AND session_token_hash != ?',
+            [$userId, hash('sha256', $token)]
+        );
     }
 
     public function revokeAllSessions(int $userId): void
