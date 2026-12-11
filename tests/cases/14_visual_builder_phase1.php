@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\Builder\DocumentSchema;
+use App\Services\Builder\DocumentRenderer;
 
 T::group('Visual builder Phase 1: schema, persistence and access');
 T::eq(DocumentSchema::VERSION, 1, 'builder document schema has a stable version');
@@ -45,6 +46,16 @@ T::ok(DocumentSchema::validate($badUrl) !== [], 'unsafe node links are rejected'
 
 T::fresh();
 make_user('builder-admin@example.com', 'Builder Admin', 'admin');
+$rendererWarnings = [];
+set_error_handler(static function (int $severity, string $message) use (&$rendererWarnings): bool {
+    $rendererWarnings[] = $message;
+    return true;
+});
+$renderedDefaultSection = DocumentRenderer::render($validDocument);
+restore_error_handler();
+T::contains($renderedDefaultSection, '<section', 'section without an explicit tag renders with the safe default');
+T::eq($rendererWarnings, [], 'default section rendering does not emit undefined-property warnings');
+
 $admin = new Client();
 $admin->login('builder-admin@example.com');
 $admin->post('/admin/pages', ['title' => 'Builder Blank', 'slug' => 'builder-blank']);
