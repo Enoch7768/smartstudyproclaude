@@ -97,7 +97,7 @@ async function runResumable(record,ui,allowQueue){
    await uploadChunkWithRetry(record,index,chunk,hash,ui);
    if(isCancelled(record))throw new Error('Upload cancelled by user.');
    addLog(record,'success','Chunk '+(index+1)+'/'+record.totalChunks+' uploaded and checksum verified ('+format(chunk.size)+').');
-   received.add(index);record.completedChunks=Array.from(received);record.state='foreground';await update(record);
+   received.add(index);record.completedChunks=Array.from(received);record.state='foreground';record.retryAt=0;record.lastError='';record.attempts=0;await update(record);
    var bytes=Math.min(record.size,received.size*record.chunkSize),percent=Math.min(99,Math.round(bytes/record.size*100));ui.bar.style.width=percent+'%';ui.pct.textContent=percent+'%';ui.meta.textContent=received.size+' of '+record.totalChunks+' chunks uploaded · '+format(bytes)+' of '+format(record.size)+' · '+speed(chunk.size/Math.max(0.001,(Date.now()-chunkStart)/1000));
   }
   if(isCancelled(record))throw new Error('Upload cancelled by user.');
@@ -126,17 +126,18 @@ function restore(){
   items.forEach(function(record){
    row({name:record.name,size:record.size},record.id);renderLog(record);
    if(record.state==='cancelled'){remove(record.id);return}if(record.state==='failed'){setState(record.id,'failed',record.lastError||'Upload needs attention.');return}
-   var leased=record.leaseUntil>Date.now();if(token)record.csrf=token;if(!leased){record.state='queued';record.leaseUntil=0;record.retryAt=0}
+   var leased=record.leaseUntil>Date.now();if(token)record.csrf=token;if(!leased){record.state='queued';record.leaseUntil=0;if(!record.lastError)record.retryAt=0}
    pending.push(update(record).then(function(){setState(record.id,'queued',record.lastError?'Error: '+record.lastError+' · retry pending':leased?'Upload is continuing in the background':'Saved upload · waiting to resume')}));
   });
   await Promise.all(pending);
   if(backgroundCapable){schedule();return}
   if(items.some(function(record){return record.leaseUntil>Date.now()}))window.setTimeout(resumeForeground,16000);
-  var queued=items.filter(function(record){return record.state!=='failed'});
-  for(var i=0;i<queued.length;i++){var record=queued[i];if(record.leaseUntil>Date.now())continue;record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id),true)}catch(e){}}
+  var queued=items.filter(function(record){return record.state!=='failed'}),nextRetry=0;
+  for(var i=0;i<queued.length;i++){var record=queued[i];if(record.leaseUntil>Date.now())continue;if((record.retryAt||0)>Date.now()){nextRetry=nextRetry?Math.min(nextRetry,record.retryAt):record.retryAt;continue}record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id),true)}catch(e){}}
+  if(nextRetry)window.setTimeout(resumeForeground,Math.max(1000,nextRetry-Date.now()));
  }).catch(function(){});
 }
-function resumeForeground(){if(backgroundCapable||recovering||document.visibilityState==='hidden')return;recovering=true;all().then(async function(items){var token=csrf();for(var i=0;i<items.length;i++){var record=items[i];if(record.state==='failed')continue;if(record.leaseUntil>Date.now())continue;record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id)||row({name:record.name,size:record.size},record.id),true)}catch(e){if(e.queued)break}}}).catch(function(){}).finally(function(){recovering=false})}
+function resumeForeground(){if(backgroundCapable||recovering||document.visibilityState==='hidden')return;recovering=true;all().then(async function(items){var token=csrf(),nextRetry=0;for(var i=0;i<items.length;i++){var record=items[i];if(record.state==='failed')continue;if(record.leaseUntil>Date.now())continue;if((record.retryAt||0)>Date.now()){nextRetry=nextRetry?Math.min(nextRetry,record.retryAt):record.retryAt;continue}record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id)||row({name:record.name,size:record.size},record.id),true)}catch(e){if(e.queued)break}}if(nextRetry)window.setTimeout(resumeForeground,Math.max(1000,nextRetry-Date.now()))}).catch(function(){}).finally(function(){recovering=false})}
 function handleWorkerMessage(event){
  var data=event.data||{};if(data.type!=='ssp-upload-update')return;
  if(data.state==='complete'){if(data.item)window.dispatchEvent(new CustomEvent('ssp-upload-complete',{detail:data.item}));removeCompletedRow(data.id)}
