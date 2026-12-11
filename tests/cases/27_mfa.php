@@ -218,3 +218,31 @@ $thirdDevice = new Client();
 $thirdDevice->login('mfa.sessions@example.com');
 $primaryDevice->post('/account/security/sessions/revoke-others', ['current_password' => 'password123']);
 T::eq((int) db()->value('SELECT COUNT(*) FROM user_sessions WHERE user_id = ?', [$sessionUserId]), 1, 'signing out all other devices preserves exactly the current session');
+
+T::group('MFA: changing a password requires a second factor');
+T::fresh();
+$passwordMfaUserId = make_user('mfa.password-change@example.com', 'Password Change MFA');
+$passwordMfa = new App\Services\MfaService(db(), session());
+$passwordMfaSetup = $passwordMfa->beginTotp($passwordMfaUserId, 'mfa.password-change@example.com');
+$passwordMfaCodes = $passwordMfa->confirmTotp($passwordMfaUserId, $totpCode($passwordMfaSetup['secret']));
+$primaryPasswordDevice = new Client();
+$primaryPasswordDevice->login('mfa.password-change@example.com');
+$primaryPasswordDevice->post('/mfa/challenge', ['code' => $passwordMfaCodes[0]]);
+$secondaryPasswordDevice = new Client();
+$secondaryPasswordDevice->login('mfa.password-change@example.com');
+$secondaryPasswordDevice->post('/mfa/challenge', ['code' => $passwordMfaCodes[1]]);
+$primaryPasswordDevice->post('/dashboard/account/password', [
+    'current_password' => 'password123',
+    'password' => 'stronger-password-456',
+    'password_confirmation' => 'stronger-password-456',
+]);
+T::ok(password_verify('password123', (string) db()->value('SELECT password_hash FROM users WHERE id = ?', [$passwordMfaUserId])), 'password change is blocked when enrolled MFA is omitted');
+$primaryPasswordDevice->post('/dashboard/account/password', [
+    'current_password' => 'password123',
+    'code' => $passwordMfaCodes[2],
+    'password' => 'stronger-password-456',
+    'password_confirmation' => 'stronger-password-456',
+]);
+T::ok(password_verify('stronger-password-456', (string) db()->value('SELECT password_hash FROM users WHERE id = ?', [$passwordMfaUserId])), 'valid one-time recovery code authorizes a password change');
+T::eq((int) db()->value('SELECT COUNT(*) FROM user_sessions WHERE user_id = ?', [$passwordMfaUserId]), 1, 'password change revokes other devices and preserves a fresh current session');
+T::eq($secondaryPasswordDevice->get('/dashboard')->status, 302, 'other devices are signed out after password change');
