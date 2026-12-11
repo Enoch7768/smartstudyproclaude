@@ -165,7 +165,7 @@ T::eq((int) db()->value('SELECT COUNT(*) FROM user_mfa_recovery_codes WHERE user
 T::group('MFA: password reset invalidates an in-flight second-factor challenge');
 T::fresh();
 $resetMfaUserId = make_user('mfa.reset-pending@example.com', 'Reset Pending MFA');
-$resetMfa = new App\\Services\\MfaService(db(), session());
+$resetMfa = new App\Services\MfaService(db(), session());
 $resetMfaSetup = $resetMfa->beginTotp($resetMfaUserId, 'mfa.reset-pending@example.com');
 $resetMfaCodes = $resetMfa->confirmTotp($resetMfaUserId, $totpCode($resetMfaSetup['secret']));
 $pendingLogin = auth()->attempt('mfa.reset-pending@example.com', 'password123', '10.8.8.8');
