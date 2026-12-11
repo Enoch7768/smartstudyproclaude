@@ -11,7 +11,7 @@ function mount(){
  panel.querySelector('[data-upload-close]').addEventListener('click',function(){panel.querySelector('.ssp-upload-panel').hidden=true;panel.querySelector('.ssp-upload-toggle').setAttribute('aria-expanded','false')});
 }
 function row(file){
- mount();var el=document.createElement('article');el.className='ssp-upload-item';
+ mount();var p=panel.querySelector('.ssp-upload-panel');p.hidden=false;panel.querySelector('.ssp-upload-toggle').setAttribute('aria-expanded','true');var el=document.createElement('article');el.className='ssp-upload-item';
  var name=document.createElement('strong');name.textContent=file.name;
  var meta=document.createElement('span');meta.className='ssp-upload-meta';meta.textContent='Preparing upload · '+format(file.size);
  var track=document.createElement('div');track.className='ssp-upload-track';var bar=document.createElement('i');track.appendChild(bar);
@@ -26,9 +26,9 @@ function upload(file,opts){
  return new Promise(function(resolve,reject){
   var xhr=new XMLHttpRequest();xhr.open('POST',opts.url||'/admin/media',true);xhr.withCredentials=true;xhr.setRequestHeader('Accept','application/json');xhr.setRequestHeader('X-Requested-With','XMLHttpRequest');
   xhr.upload.addEventListener('progress',function(e){if(!e.lengthComputable)return;var p=Math.min(99,Math.round(e.loaded/e.total*100));ui.bar.style.width=p+'%';ui.pct.textContent=p+'%';ui.meta.textContent=format(e.loaded)+' of '+format(e.total)+' · Uploading';if(opts.onProgress)opts.onProgress(p,e.loaded,e.total)});
-  xhr.onload=function(){var body={};try{body=JSON.parse(xhr.responseText)}catch(e){}if(xhr.status>=200&&xhr.status<300&&body.ok!==false){ui.bar.style.width='100%';ui.pct.textContent='100%';ui.meta.textContent='Uploaded successfully';ui.el.classList.add('is-complete');resolve(body.item||body)}else{var message=body.message||'Upload failed (HTTP '+xhr.status+').';ui.meta.textContent=message;ui.el.classList.add('is-error');reject(new Error(message))}};
-  xhr.onerror=function(){ui.meta.textContent='Network error. Please retry.';ui.el.classList.add('is-error');reject(new Error('Network error. Please retry.'))};
-  xhr.onabort=function(){ui.meta.textContent='Upload cancelled.';ui.el.classList.add('is-error');reject(new Error('Upload cancelled.'))};
+  active++;xhr.onload=function(){active--;var body={};try{body=JSON.parse(xhr.responseText)}catch(e){}if(xhr.status>=200&&xhr.status<300&&body.ok!==false){ui.bar.style.width='100%';ui.pct.textContent='100%';ui.meta.textContent='Uploaded successfully';ui.el.classList.add('is-complete');resolve(body.item||body)}else{var message=body.message||'Upload failed (HTTP '+xhr.status+').';ui.meta.textContent=message;ui.el.classList.add('is-error');reject(new Error(message))}};
+  xhr.onerror=function(){active--;ui.meta.textContent='Network error. Please retry.';ui.el.classList.add('is-error');reject(new Error('Network error. Please retry.'))};
+  xhr.onabort=function(){active--;ui.meta.textContent='Upload cancelled.';ui.el.classList.add('is-error');reject(new Error('Upload cancelled.'))};
   xhr.send(data);if(opts.onStart)opts.onStart(xhr);
  });
 }
@@ -44,5 +44,5 @@ document.addEventListener('submit',function(e){
  run().then(function(){form.dataset.uploading='0';if(button){button.disabled=false;button.textContent='Upload selected files'}if(input)input.value='';var status=form.querySelector('[data-media-upload-selection]');if(status)status.textContent=failed?done+' processed · '+failed+' failed':'All '+done+' files uploaded';if(!failed)window.setTimeout(function(){window.location.reload()},900)});
 });
 document.addEventListener('change',function(e){var input=e.target.closest('[data-media-upload-input]');if(!input)return;var status=input.closest('form').querySelector('[data-media-upload-selection]');if(status)status.textContent=input.files.length+' file(s) selected · '+format(Array.from(input.files).reduce(function(n,f){return n+f.size},0))});
-window.addEventListener('beforeunload',function(e){if(document.querySelector('[data-media-upload-form][data-uploading="1"]')){e.preventDefault();e.returnValue='Uploads are still in progress.'}});
+window.addEventListener('beforeunload',function(e){if(active>0||document.querySelector('[data-media-upload-form][data-uploading="1"]')){e.preventDefault();e.returnValue='Uploads are still in progress.'}});
 })();
