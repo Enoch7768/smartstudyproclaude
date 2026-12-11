@@ -85,7 +85,7 @@ final class FakeReconciliationGateway implements PaymentGatewayInterface
     public array $companyReferenceOutcomes = [];
     public array $companyReferenceCalls = [];
     public bool $throwOnInitialize = false;
-    public ?\\Closure $onInitialize = null;
+    public ?\Closure $onInitialize = null;
 
     public function name(): string { return 'dpo'; }
     public function label(): string { return 'Fake DPO'; }
