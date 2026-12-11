@@ -80,7 +80,7 @@ $renderField = function (string $name, array $f, mixed $value, string $prefix, i
     </button><?php endforeach; ?>
     <?php if (!$mediaRows): ?><p class="ssp-admin-media-picker-empty" data-media-picker-empty>No public images yet. Upload an image to the media library, then return here.</p><?php endif; ?>
   </div>
-  <div class="ssp-admin-media-picker-foot"><span class="small muted" data-media-picker-count><?= count($mediaRows) ?> images available</span><button class="btn btn-sm" type="button" data-media-picker-more hidden>Load more</button><a class="btn btn-primary btn-sm" href="/admin/media?category=images" target="_blank" rel="noopener">Upload images</a></div>
+  <div class="ssp-admin-media-picker-foot"><span class="small muted" data-media-picker-count><?= count($mediaRows) ?> images available</span><button class="btn btn-sm" type="button" data-media-picker-more hidden>Load more</button><label class="btn btn-primary btn-sm ssp-media-picker-upload"><span>＋ Upload image</span><input type="file" accept="image/*" data-media-picker-upload></label><a class="btn btn-sm" href="/admin/media?category=images" target="_blank" rel="noopener">Manage library ↗</a></div>
 </dialog>
 
   <section class="ssp-admin-block-library" aria-labelledby="ssp-block-library-title">
