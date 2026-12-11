@@ -48,7 +48,6 @@ async function handoffUploads(){
    setState(record.id,'queued','Continuing upload in the background…');
   }
  }catch(e){}
- if(worker)try{worker.postMessage({type:'ssp-upload-handoff'})}catch(e){}
  if(backgroundCapable)await schedule();
 }
 function countPending(){all().then(function(items){if(!panel)return;panel.querySelector('[data-upload-count]').textContent=String(items.filter(x=>x.state!=='complete').length)}).catch(function(){});}
@@ -154,7 +153,7 @@ function restore(){
    pending.push(update(record).then(function(){setState(record.id,'queued',record.lastError?'Error: '+record.lastError+' · retry pending':leased?'Upload is continuing in the background':'Saved upload · waiting to resume')}));
   });
   await Promise.all(pending);
-  if(backgroundCapable){schedule();return}
+  if(registration){var worker=registration.active||registration.waiting||registration.installing;if(worker)try{worker.postMessage({type:'ssp-upload-handoff'})}catch(e){}if(backgroundCapable)schedule();return}
   if(items.some(function(record){return record.leaseUntil>Date.now()}))window.setTimeout(resumeForeground,16000);
   var queued=items.filter(function(record){return record.state!=='failed'}),nextRetry=0;
   for(var i=0;i<queued.length;i++){var record=queued[i];if(record.leaseUntil>Date.now())continue;if((record.retryAt||0)>Date.now()){nextRetry=nextRetry?Math.min(nextRetry,record.retryAt):record.retryAt;continue}record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id),true)}catch(e){}}
@@ -183,9 +182,9 @@ document.addEventListener('submit',function(e){
  run().then(function(){form.dataset.uploading='0';if(button){button.disabled=false;button.textContent='Start uploads'}if(input)input.value='';var status=form.querySelector('[data-media-upload-selection]');if(status)status.textContent=failed?done+' processed · '+failed+' failed':queued?queued+' upload(s) saved and will resume automatically':'All '+done+' files uploaded';});
 });
 document.addEventListener('change',function(e){var input=e.target.closest('[data-media-upload-input]');if(!input)return;var status=input.closest('form').querySelector('[data-media-upload-selection]');if(status)status.textContent=input.files.length+' file(s) selected · '+format(Array.from(input.files).reduce(function(n,f){return n+f.size},0))});
-window.addEventListener('online',function(){if(backgroundCapable)schedule();else resumeForeground()});
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){handoffUploads();return}handingOff=false;if(backgroundCapable)schedule();else resumeForeground()});
+window.addEventListener('online',function(){if(registration){var worker=registration.active||registration.waiting||registration.installing;if(worker)try{worker.postMessage({type:'ssp-upload-handoff'})}catch(e){}if(backgroundCapable)schedule()}else resumeForeground()});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){handoffUploads();return}handingOff=false;if(registration){var worker=registration.active||registration.waiting||registration.installing;if(worker)try{worker.postMessage({type:'ssp-upload-handoff'})}catch(e){}if(backgroundCapable)schedule()}else resumeForeground()});
 window.addEventListener('pagehide',function(){handoffUploads()});
-window.addEventListener('beforeunload',function(e){if(active>0&&!backgroundCapable){e.preventDefault();e.returnValue='Uploads are still in progress.'}});
+window.addEventListener('beforeunload',function(e){if(active>0&&!registration){e.preventDefault();e.returnValue='Uploads are still in progress.'}});
 restore();
 })();
