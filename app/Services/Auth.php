@@ -335,7 +335,11 @@ final class Auth
                 [hash('sha256', $token), $now, $now]
             );
             if ($pending) {
-                if ($db->value('SELECT 1 FROM users WHERE email = ?', [$pending['email']])) {
+                $claimed = $db->execute(
+                    'UPDATE pending_registration_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?',
+                    [$now, hash('sha256', $token), $now]
+                );
+                if ($claimed !== 1 || $db->value('SELECT 1 FROM users WHERE email = ?', [$pending['email']])) {
                     return false;
                 }
                 $id = $db->insert('users', [
