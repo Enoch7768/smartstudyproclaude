@@ -57,6 +57,8 @@ Preserve the SmartStudyPro identity, PHP 8.2+/SQLite architecture, one-administr
 
 ### 5.4 Cart, order and inventory reliability
 
+**First fix applied:** checkout now re-reads the cart inside the SQLite `BEGIN IMMEDIATE` transaction, verifies the cart still belongs to the authenticated buyer and is active, and recalculates current lines/prices before creating order snapshots. The final cart conversion is conditional on the same owner and active state. This closes the stale-cart/double-submit window where two requests could both carry a pre-transaction cart snapshot. A replay regression assertion was added to `tests/cases/03_commerce.php`; full CI verification is pending.
+
 1. Audit guest-to-account cart merge, duplicate line handling, stale carts, price changes, stock changes and course-seat reservations.
 2. Ensure checkout is idempotent under refresh/double-submit and cannot create duplicate orders or double-reserve stock/seats.
 3. Verify abandoned/expired orders release reservations exactly once.
