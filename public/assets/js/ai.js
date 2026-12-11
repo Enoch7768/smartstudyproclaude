@@ -195,7 +195,10 @@
     add(messageText, 'user', 'user');
     input.value = '';
     send.disabled = true;
+    form.setAttribute('aria-busy', 'true');
     var pending = add('Thinking', 'typing', 'assistant');
+    pending.setAttribute('role', 'status');
+    pending.setAttribute('aria-live', 'polite');
     fetch('/dashboard/ai/message', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'Accept': 'application/json' },
@@ -207,9 +210,13 @@
           var errorContent = pending.querySelector('.msg-content');
           if (errorContent) errorContent.textContent = (data.error && data.error.message) || 'Something went wrong. Please try again.';
           pending.classList.add('msg-error');
+          pending.setAttribute('role', 'alert');
+          pending.setAttribute('aria-live', 'assertive');
           return;
         }
         renderAssistantMessage(pending, data.reply);
+        pending.removeAttribute('role');
+        pending.removeAttribute('aria-live');
         conversation = data.conversation;
         form.setAttribute('data-conversation', conversation);
         if (data.sources && data.sources.length) {
@@ -232,7 +239,9 @@
         var errorContent = pending.querySelector('.msg-content');
         if (errorContent) errorContent.textContent = 'Could not reach the server. Check your connection and try again.';
         pending.classList.add('msg-error');
+        pending.setAttribute('role', 'alert');
+        pending.setAttribute('aria-live', 'assertive');
       })
-      .finally(function () { send.disabled = false; input.focus(); log.scrollTop = log.scrollHeight; });
+      .finally(function () { form.setAttribute('aria-busy', 'false'); send.disabled = false; input.focus(); log.scrollTop = log.scrollHeight; });
   });
 })();
