@@ -234,3 +234,27 @@ T::eq($failedUsage['status'], 'error', 'A successful provider call with failed p
 T::eq((int) $failedUsage['input_tokens'], 17, 'Provider input usage is retained when reply persistence fails');
 T::eq((int) $failedUsage['output_tokens'], 9, 'Provider output usage is retained when reply persistence fails');
 T::eq((int) db()->value('SELECT COUNT(*) FROM ai_conversations WHERE user_id = ?', [$persistUser]), 0, 'A failed first message does not leave an empty conversation behind');
+
+
+T::group('AI invalid course selection cannot reuse conversation course context');
+T::fresh();
+$scopeUser = make_user('ai-course-scope@example.com');
+$scopeCourse = make_course('Scoped Course', 'app', 0, 'UGX', 'published', 1);
+$scopeFulfilment = new App\\Services\\FulfilmentService();
+db()->transaction(fn ($db) => $scopeFulfilment->enrol($db, $scopeUser, $scopeCourse, null, 'Scoped course'));
+$scopePublicId = App\\Support\\Str::publicId();
+$scopeNow = App\\Support\\Clock::nowUtc();
+db()->insert('ai_conversations', [
+    'public_id' => $scopePublicId, 'user_id' => $scopeUser, 'course_id' => $scopeCourse,
+    'title' => 'Scoped conversation', 'status' => 'active', 'created_at' => $scopeNow, 'updated_at' => $scopeNow,
+]);
+$scopeClient = new class extends GroqClient {
+    public array $seenMessages = [];
+    public function configured(): bool { return true; }
+    public function chat(array $messages): array {
+        $this->seenMessages = $messages;
+        return ['content' => 'General explanation.', 'input_tokens' => 12, 'output_tokens' => 6, 'model' => 'test-model'];
+    }
+};
+(new AiService($scopeClient))->ask($scopeUser, 'Explain the topic', $scopePublicId, 999999);
+T::ok(!str_contains($scopeClient->seenMessages[0]['content'], '<course_content>'), 'An invalid explicit course selection cannot silently fall back to a conversation course context');
