@@ -62,8 +62,9 @@ final class ResumableUploadController extends Controller
         try {
             $target = (string) db()->value('SELECT target FROM resumable_uploads WHERE id = ? AND user_id = ?', [$id, (int) auth()->id()]);
             if (!in_array($target, ['media', 'builder'], true)) throw new RuntimeException('Upload session not found or expired.', 404);
+            $alreadyComplete = db()->value('SELECT status FROM resumable_uploads WHERE id = ? AND user_id = ?', [$id, (int) auth()->id()]) === 'complete';
             $media = (new ResumableUploadService())->complete($id, (int) auth()->id());
-            AuditService::admin($target === 'builder' ? 'builder.media.upload' : 'media.upload', 'media', (int) $media['id'], null, ['name' => $media['original_name'], 'visibility' => $media['visibility'], 'resumable' => true]);
+            if (!$alreadyComplete) AuditService::admin($target === 'builder' ? 'builder.media.upload' : 'media.upload', 'media', (int) $media['id'], null, ['name' => $media['original_name'], 'visibility' => $media['visibility'], 'resumable' => true]);
             $item = [
                 'id' => (int) $media['id'],
                 'name' => $media['original_name'],
