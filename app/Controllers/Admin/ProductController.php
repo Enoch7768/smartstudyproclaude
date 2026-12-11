@@ -182,15 +182,18 @@ final class ProductController extends Controller
 
     public function removeFile(Request $r, string $id, string $fileId): Response
     {
-        $f = db()->one('SELECT * FROM product_files WHERE id = ? AND product_id = ?', [(int) $fileId, (int) $id]);
-        if ($f) {
-            db()->run('DELETE FROM product_files WHERE id = ?', [$f['id']]);
-            $media = new MediaService();
-            if (!$media->inUse((int) $f['media_file_id'])) {
-                $media->delete((int) $f['media_file_id']);
+        try {
+            $mediaId = (new ProductService())->removeFile((int) $id, (int) $fileId);
+            if ($mediaId !== null) {
+                $media = new MediaService();
+                if (!$media->inUse($mediaId)) {
+                    $media->delete($mediaId);
+                }
+                AuditService::admin('product.file_remove', 'product', (int) $id);
+                flash('success', 'File removed.');
             }
-            AuditService::admin('product.file_remove', 'product', (int) $id);
-            flash('success', 'File removed.');
+        } catch (\\RuntimeException $e) {
+            flash('error', $e->getMessage());
         }
         return $this->redirect('/admin/products/' . $id . '?tab=files');
     }
