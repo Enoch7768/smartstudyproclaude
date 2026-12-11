@@ -690,7 +690,7 @@
         var token = document.querySelector('input[name="_csrf"]');
         var saved = await window.SSPUploadFile(file, {csrf: token ? token.value : '', visibility:'public'});
         await loadMediaPicker(true);
-        var uploaded = Array.from(mediaPickerGrid.querySelectorAll('[data-media-picker-item]')).find(function (item) { return item.getAttribute('data-media-id') === String(saved.public_id || ''); });
+        var uploaded = Array.from(mediaPickerGrid.querySelectorAll('[data-media-picker-item]')).find(function (item) { return item.getAttribute('data-media-id') === String(saved.publicId || saved.public_id || ''); });
         if (uploaded) uploaded.click();
         else if (mediaPickerCount) mediaPickerCount.textContent = 'Upload saved. Choose it from the refreshed library.';
       } catch (error) {
