@@ -217,8 +217,10 @@ try {
 }
 T::ok($publishRejected, 'digital product cannot publish without required files');
 T::eq(db()->value('SELECT status FROM products WHERE id = ?', [$publishDigitalId]), 'draft', 'failed publish validation leaves the product in draft');
-$publishMedia = (new MediaService())->storeFromPath($tmp, 'publish-notes.pdf', 'private', 1);
-db()->insert('product_files', ['product_id' => $publishDigitalId, 'media_file_id' => $publishMedia['id'], 'access_type' => 'both', 'created_at' => App\\Support\\Clock::nowUtc()]);
+$publishPath = T::$tmp . '/publish-notes.pdf';
+pdf_file($publishPath);
+$publishMedia = (new MediaService())->storeFromPath($publishPath, 'publish-notes.pdf', 'private', 1);
+db()->insert('product_files', ['product_id' => $publishDigitalId, 'media_file_id' => $publishMedia['id'], 'access_type' => 'both', 'created_at' => App\Support\Clock::nowUtc()]);
 $publishDigital->setStatus($publishDigitalId, 'published');
 T::eq(db()->value('SELECT status FROM products WHERE id = ?', [$publishDigitalId]), 'published', 'product publishes after the required file is attached');
 
