@@ -195,7 +195,7 @@ T::fresh();
 $retrievalUser = make_user('ai-retrieval@example.com');
 $algebraCourse = make_course('Algebra Foundations', 'app', 0, 'UGX', 'published', 1);
 $biologyCourse = make_course('Biology Foundations', 'app', 0, 'UGX', 'published', 1);
-$enrol = new App\\Services\\FulfilmentService();
+$enrol = new App\Services\FulfilmentService();
 db()->transaction(fn ($db) => $enrol->enrol($db, $retrievalUser, $algebraCourse, null, 'Algebra'));
 db()->transaction(fn ($db) => $enrol->enrol($db, $retrievalUser, $biologyCourse, null, 'Biology'));
 db()->run("UPDATE lessons SET title = 'Quadratic equations', content = 'A quadratic equation contains a squared variable and can be solved by factoring.' WHERE section_id IN (SELECT id FROM course_sections WHERE course_id = ?)", [$algebraCourse]);
