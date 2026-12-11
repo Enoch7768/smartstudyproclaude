@@ -34,6 +34,13 @@ try {
     $badBuilderCategory = $e->getCode() === 422;
 }
 T::ok($badBuilderCategory, 'visual builder upload sessions reject unsupported categories');
+$privateBuilderBlocked = false;
+try {
+    $uploads->initialize($owner, 'banner.png', 100, 'private', 'builder', 'images');
+} catch (RuntimeException $e) {
+    $privateBuilderBlocked = $e->getCode() === 422;
+}
+T::ok($privateBuilderBlocked, 'visual builder upload sessions cannot create private assets');
 $oversizedBlocked = false;
 try {
     $uploads->initialize($owner, 'large.zip', (int) config('storage.max_upload_bytes') + 1, 'private', 'media', '');
