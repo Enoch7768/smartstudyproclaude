@@ -40,6 +40,13 @@ T::ok(is_file(T::$tmp . '/storage/mfa.key'), 'authenticator encryption key is st
 T::eq(fileperms(T::$tmp . '/storage/mfa.key') & 0777, 0600, 'authenticator encryption key is owner-readable only');
 $setupCode = $totpCode($setup['secret']);
 $recovery = $mfa->confirmTotp($studentId, $setupCode);
+$duplicateConfirmationRejected = false;
+try {
+    $mfa->confirmTotp($studentId, $setupCode);
+} catch (RuntimeException) {
+    $duplicateConfirmationRejected = true;
+}
+T::ok($duplicateConfirmationRejected, 'the same authenticator setup cannot be confirmed twice');
 T::eq(count($recovery), 10, 'enabling TOTP creates ten one-time recovery codes');
 T::ok($mfa->enabled($studentId), 'confirmed authenticator enables MFA for a student');
 T::eq($mfa->factors($studentId)['recovery_remaining'], 10, 'recovery code count is visible without exposing hashes');
