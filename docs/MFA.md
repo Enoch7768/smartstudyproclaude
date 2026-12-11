@@ -8,7 +8,7 @@ SmartStudyPro supports optional multi-factor authentication for **all account ro
 
 Users can enroll a time-based authenticator app compatible with RFC 6238. The implementation uses SHA-1, six-digit codes and a 30-second period, with a one-step clock tolerance. Examples of compatible apps include Google Authenticator, Microsoft Authenticator and 1Password.
 
-The setup screen provides an `otpauth://` link and a manual setup key. Users must confirm a current code before the factor is enabled.
+The setup screen generates a QR code locally in PHP and provides a manual setup key as a fallback. The provisioning URI carries the SmartStudyPro issuer, the user's account display name, SHA-1, six digits and a 30-second period. The QR payload is never sent to an external image or QR service. Users must confirm a current code before the factor is enabled.
 
 ### Passkeys and physical security keys (WebAuthn)
 
