@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\Database;
 use App\Support\Clock;
 use App\Support\Str;
 use RuntimeException;
