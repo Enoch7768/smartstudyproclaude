@@ -1,4 +1,4 @@
-<div class="page-head ssp-student-page-head"><h1>AI companion</h1><span class="small muted" id="usage" data-used="<?= (int) $used ?>" data-limit="<?= (int) $limit ?>"><?= number_format($used) ?> / <?= number_format($limit) ?> tokens used today</span></div>
+<div class="page-head ssp-student-page-head"><h1>AI companion</h1></div>
 <?php if (!$available): ?><div class="alert alert-info"><?= icon('info') ?><div><strong>Not switched on yet</strong>The AI companion needs to be configured by the site administrator. Your lessons are not affected.</div></div><?php endif; ?>
 <div class="detail-grid ssp-ai-grid">
   <div>
