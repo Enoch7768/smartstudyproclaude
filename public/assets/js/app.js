@@ -620,7 +620,7 @@
     mediaPickerLoading = true;
     if (mediaPickerMore) mediaPickerMore.disabled = true;
     var url = mediaPicker.getAttribute('data-media-picker-url') + '?q=' + encodeURIComponent(query) + '&offset=' + offset;
-    fetch(url, {credentials:'same-origin', headers:{'Accept':'application/json'}}).then(function (response) {
+    return fetch(url, {credentials:'same-origin', headers:{'Accept':'application/json'}}).then(function (response) {
       if (!response.ok) throw new Error('Could not load the image library.');
       return response.json();
     }).then(function (data) {
@@ -678,6 +678,26 @@
       mediaPickerSearchTimer = window.setTimeout(function () { loadMediaPicker(true); }, 220);
     });
     if (mediaPickerMore) mediaPickerMore.addEventListener('click', function () { loadMediaPicker(false); });
+    var pickerUpload = mediaPicker.querySelector('[data-media-picker-upload]');
+    if (pickerUpload) pickerUpload.addEventListener('change', async function () {
+      var file = pickerUpload.files && pickerUpload.files[0];
+      pickerUpload.value = '';
+      if (!file) return;
+      if (typeof window.SSPUploadFile !== 'function') { if (mediaPickerCount) mediaPickerCount.textContent = 'Upload centre unavailable. Refresh and try again.'; return; }
+      pickerUpload.disabled = true;
+      if (mediaPickerCount) mediaPickerCount.textContent = 'Uploading ' + file.name + '…';
+      try {
+        var token = document.querySelector('input[name="_csrf"]');
+        var saved = await window.SSPUploadFile(file, {csrf: token ? token.value : '', visibility:'public'});
+        await loadMediaPicker(true);
+        var uploaded = Array.from(mediaPickerGrid.querySelectorAll('[data-media-picker-item]')).find(function (item) { return item.getAttribute('data-media-id') === String(saved.publicId || saved.public_id || ''); });
+        if (uploaded) uploaded.click();
+        else if (mediaPickerCount) mediaPickerCount.textContent = 'Upload saved. Choose it from the refreshed library.';
+      } catch (error) {
+        if (mediaPickerCount) mediaPickerCount.textContent = error.message || 'Upload failed. Check the shared upload centre.';
+      } finally { pickerUpload.disabled = false; }
+    });
+
     mediaPicker.addEventListener('click', function (event) {
       if (event.target === mediaPicker) mediaPicker.close();
     });
@@ -1101,4 +1121,19 @@
     renumberBlocks();
   }
 
+})();
+(function(){
+  var dialog=document.querySelector('[data-drive-picker]');
+  if(!dialog)return;
+  var grid=dialog.querySelector('[data-drive-grid]'),search=dialog.querySelector('[data-drive-search]'),upload=dialog.querySelector('[data-drive-upload]'),status=dialog.querySelector('[data-drive-status]'),context=dialog.querySelector('[data-drive-context]');
+  var target=null,visibility='public',category='images',request=0,timer=null;
+  var csrf=function(){var field=document.querySelector('input[name="_csrf"]');return field?field.value:''};
+  var load=function(){var current=++request;grid.replaceChildren();var loading=document.createElement('p');loading.className='muted';loading.textContent='Loading your library…';grid.append(loading);var query=search.value.trim();return fetch('/admin/media/search?q='+encodeURIComponent(query)+'&category='+encodeURIComponent(category)+'&visibility='+visibility,{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw new Error('Could not load your media library.');return r.json()}).then(function(data){if(current!==request)return;grid.replaceChildren();(data.items||[]).forEach(function(item){var button=document.createElement('button');button.type='button';button.className='ssp-drive-item';var icon=document.createElement('span');icon.className='ssp-drive-item-icon';if(item.media_category==='images'&&item.visibility==='public'&&item.public_id){var thumb=document.createElement('img');thumb.src='/media/'+encodeURIComponent(item.public_id);thumb.alt='';thumb.loading='lazy';icon.append(thumb)}else icon.textContent=item.media_category==='videos'?'▶':item.media_category==='audio'?'♫':'▤';var name=document.createElement('strong');name.textContent=item.original_name;var meta=document.createElement('small');meta.textContent=item.media_category+' · '+(Number(item.size_bytes||0)/1048576).toFixed(2)+' MB';button.dataset.mediaId=String(item.id);button.append(icon,name,meta);button.addEventListener('click',function(){if(!target)return;var value=String(item.id),option=Array.from(target.options).find(function(o){return o.value===value});if(!option){option=document.createElement('option');option.value=value;option.textContent=item.original_name;target.append(option)}target.value=value;target.dispatchEvent(new Event('change',{bubbles:true}));target.dispatchEvent(new Event('input',{bubbles:true}));dialog.close()});grid.append(button)});if(!data.items||!data.items.length){var empty=document.createElement('p');empty.className='muted';empty.textContent=query?'No files match your search.':'No files in this category yet. Upload one to get started.';grid.append(empty)}if(status)status.textContent=(data.total||0)+' files';}).catch(function(e){if(current!==request)return;grid.replaceChildren();var error=document.createElement('p');error.className='muted';error.textContent=e.message;grid.append(error)})};
+  var open=function(select,button){target=select;visibility=select.name==='cover_media_id'?'public':'private';category=select.name==='cover_media_id'?'images':'all';context.textContent=visibility==='public'?'Public images for this field.':'Private assets for this field. Select an existing file or upload a new one.';dialog.querySelectorAll('[data-drive-category]').forEach(function(tab){var active=tab.dataset.driveCategory===category;tab.hidden=visibility==='public'&&tab.dataset.driveCategory!=='images';tab.classList.toggle('is-active',active)});search.value='';upload.accept=category==='images'?'image/*':'.pdf,.doc,.docx,.txt,.rtf,.zip,image/*,video/*,audio/*';load();dialog.showModal();search.focus()};
+  document.querySelectorAll('select[name="cover_media_id"],select[name="media_id"]').forEach(function(select){if(select.dataset.driveEnhanced)return;select.dataset.driveEnhanced='1';var button=document.createElement('button');button.type='button';button.className='btn btn-sm ssp-drive-open';button.textContent='Browse library';button.addEventListener('click',function(){open(select,button)});select.insertAdjacentElement('afterend',button)});
+  dialog.querySelector('[data-drive-close]').addEventListener('click',function(){dialog.close()});
+  dialog.querySelectorAll('[data-drive-category]').forEach(function(tab){tab.addEventListener('click',function(){category=tab.dataset.driveCategory;dialog.querySelectorAll('[data-drive-category]').forEach(function(item){item.classList.toggle('is-active',item===tab)});load()})});
+  search.addEventListener('input',function(){window.clearTimeout(timer);timer=window.setTimeout(load,180)});
+  upload.addEventListener('change',async function(){var file=upload.files&&upload.files[0];upload.value='';if(!file)return;if(typeof window.SSPUploadFile!=='function'){status.textContent='Upload centre unavailable. Refresh and try again.';return}upload.disabled=true;status.textContent='Uploading '+file.name+'…';try{var saved=await window.SSPUploadFile(file,{csrf:csrf(),visibility:visibility});await load();var id=String(saved&&saved.id||'');var item=Array.from(grid.querySelectorAll('.ssp-drive-item')).find(function(button){return button.dataset.mediaId===id});if(item){item.click()}else status.textContent='Upload saved. Search for it or select it from the library.'}catch(error){status.textContent=error.message||'Upload failed. Check the shared upload centre.'}finally{upload.disabled=false}});
+  dialog.addEventListener('click',function(event){if(event.target===dialog)dialog.close()});
 })();

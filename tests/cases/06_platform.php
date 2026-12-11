@@ -577,7 +577,9 @@ T::contains($admin->body(), 'data-media-picker', 'CMS includes a dedicated visua
 T::contains($admin->body(), 'data-media-picker-search', 'visual image library supports filename and description search');
 T::contains($admin->body(), 'data-media-picker-open', 'CMS image fields can open the visual image library');
 T::contains($admin->body(), 'data-media-picker-close', 'visual image library provides an accessible close control');
-T::contains($admin->body(), 'Upload images', 'visual image library links directly to image uploads');
+T::contains($admin->body(), 'data-media-picker-upload', 'visual image library uploads through the shared media centre');
+T::contains($admin->body(), 'data-drive-picker', 'admin pages share one Drive-style media picker');
+T::contains($admin->body(), 'SMARTSTUDYPRO DRIVE', 'shared picker is branded as the SmartStudyPro media library');
 T::contains($admin->body(), 'data-cms-block-choice', 'section library entries can be dragged onto the visual canvas');
 T::contains($admin->body(), 'draggable="true" data-cms-block-choice', 'section library cards expose the native drag interaction');
 T::contains($admin->body(), 'ssp-admin-media-picker-none', 'image picker can clear an existing image selection');

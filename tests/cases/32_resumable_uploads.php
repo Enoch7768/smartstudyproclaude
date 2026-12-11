@@ -29,9 +29,15 @@ T::ok(is_string($adminRoutes) && str_contains($adminRoutes, "post('/media', [Med
 $workerScript = file_get_contents(dirname(__DIR__, 2) . '/public/upload-worker.js');
 $uploadManagerScript = file_get_contents(dirname(__DIR__, 2) . '/public/assets/js/upload-manager.js');
 T::ok(is_string($workerScript) && str_contains($workerScript, "destination.pathname!=='/admin/media'"), 'background uploads are restricted to the Media Manager endpoint');
-T::ok(is_string($uploadManagerScript) && str_contains($uploadManagerScript, "target:'media'") && str_contains($uploadManagerScript, '/upload-worker.js?v=7'), 'foreground uploads always create Media Manager assets and refresh the worker');
+T::ok(is_string($uploadManagerScript) && str_contains($uploadManagerScript, "target:'media'") && str_contains($uploadManagerScript, '/upload-worker.js?v=8'), 'foreground uploads always create Media Manager assets and refresh the worker');
 T::ok(is_string($adminRoutes) && str_contains($adminRoutes, "throttle:resumable-chunk,300,600"), 'resumable chunks use a dedicated 300-request window');
 T::ok(is_string($adminRoutes) && str_contains($adminRoutes, "throttle:resumable-session,30,600"), 'resumable session creation and completion use a separate throttle');
+$uploadManager = file_get_contents(dirname(__DIR__, 2) . '/public/assets/js/upload-manager.js');
+$handoffWorker = file_get_contents(dirname(__DIR__, 2) . '/public/upload-worker.js');
+T::ok(is_string($uploadManager) && str_contains($uploadManager, 'function handoffUploads()'), 'active uploads are explicitly handed to the background worker');
+T::ok(is_string($uploadManager) && str_contains($uploadManager, "window.addEventListener('pagehide'"), 'page navigation hands uploads to the background worker');
+T::ok(is_string($uploadManager) && str_contains($uploadManager, "document.visibilityState==='hidden'"), 'hidden admin pages hand off uploads before navigation completes');
+T::ok(is_string($handoffWorker) && str_contains($handoffWorker, "ssp-upload-handoff") && str_contains($handoffWorker, "event.waitUntil(runQueue())"), 'service worker wakes immediately after foreground upload handoff');
 $session = $uploads->initialize($owner, 'project-notes.pdf', 2 * ResumableUploadService::CHUNK_BYTES + 17, 'private', 'media', '');
 T::ok($session['chunk_size'] >= 1024 * 1024 && $session['chunk_size'] <= ResumableUploadService::CHUNK_BYTES, 'server selects a chunk size within the 20 MiB cap and PHP request limits');
 T::eq($session['total_chunks'], (int) ceil((2 * ResumableUploadService::CHUNK_BYTES + 17) / $session['chunk_size']), 'server derives the exact chunk count from the negotiated chunk size');

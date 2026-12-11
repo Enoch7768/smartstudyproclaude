@@ -78,6 +78,13 @@ $navGroups = [
   </div>
 </div>
 <?php component('flash'); component('confirm'); ?>
+<dialog class="ssp-drive-picker" data-drive-picker aria-labelledby="ssp-drive-picker-title">
+  <header><div><span class="ssp-admin-kicker">SMARTSTUDYPRO DRIVE</span><h2 id="ssp-drive-picker-title">Choose from your media library</h2><p class="small muted" data-drive-context>Select an existing asset or upload a new one.</p></div><button type="button" data-drive-close aria-label="Close media library">×</button></header>
+  <div class="ssp-drive-toolbar"><input type="search" data-drive-search placeholder="Search your files" aria-label="Search your media library"><label class="ssp-drive-upload"><span>＋ Upload</span><input type="file" data-drive-upload></label></div>
+  <nav class="ssp-drive-tabs" aria-label="Media categories"><button type="button" data-drive-category="all">All files</button><button type="button" data-drive-category="images">Images</button><button type="button" data-drive-category="documents">Documents</button><button type="button" data-drive-category="videos">Videos</button><button type="button" data-drive-category="audio">Audio</button></nav>
+  <p class="small muted" data-drive-status role="status" aria-live="polite"></p>
+  <div class="ssp-drive-grid" data-drive-grid><p class="muted">Loading your library…</p></div>
+</dialog>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 <script src="<?= e(asset('js/upload-manager.js')) ?>" defer></script>
 <?php foreach ((array) \App\Core\View::get('scripts', []) as $script): ?><script src="<?= e(asset($script)) ?>" defer></script><?php endforeach; ?>
