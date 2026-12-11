@@ -263,3 +263,18 @@ $conflict = auth()->googleLogin([
 ]);
 T::ok(!$conflict['ok'] && $conflict['reason'] === 'email_conflict', 'non-authoritative Google identity cannot silently link to an existing account');
 T::eq((int) db()->value('SELECT COUNT(*) FROM user_identities'), 0, 'rejected Google identity is not linked');
+
+T::fresh();
+auth()->register([
+    'name' => 'Pending Learner',
+    'email' => 'pending-google@example.com',
+    'password' => 'pending-password-123',
+]);
+$pendingGoogle = auth()->googleLogin([
+    'sub' => 'google-pending-003',
+    'email' => 'pending-google@example.com',
+    'name' => 'Pending Learner',
+    'email_authoritative' => true,
+]);
+T::ok(!$pendingGoogle['ok'] && $pendingGoogle['reason'] === 'pending_registration', 'Google sign-up cannot create a second account while email registration is pending');
+T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['pending-google@example.com']), 0, 'pending email registration remains uncreated after Google sign-up attempt');
