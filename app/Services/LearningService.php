@@ -24,7 +24,7 @@ final class LearningService
                     (SELECT public_id FROM media_files m WHERE m.id = c.cover_media_id AND m.visibility = 'public') AS cover_public_id
              FROM enrollments e JOIN courses c ON c.id = e.course_id LEFT JOIN course_progress cp ON cp.enrollment_id = e.id
              WHERE e.user_id = ? AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?) ORDER BY COALESCE(cp.last_accessed_at, e.enrolled_at) DESC",
-            [$userId, Clock::nowUtc(), Clock::plusMinutes(-7 * 24 * 60)]
+            [$userId, Clock::nowUtc()]
         );
     }
 
@@ -235,7 +235,7 @@ final class LearningService
         $target = (int) (db()->value('SELECT weekly_lessons_target FROM learning_goals WHERE user_id = ?', [$userId]) ?? 3);
         $done = (int) db()->value(
             "SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.status IN ('active','completed') AND l.status = 'published' AND c.status = 'published' AND (e.expires_at IS NULL OR e.expires_at > ?) AND lp.status = 'completed' AND lp.completed_at > ?",
-            [$userId, Clock::nowUtc()]
+            [$userId, Clock::nowUtc(), Clock::plusMinutes(-7 * 24 * 60)]
         );
         return ['target' => $target, 'done' => $done, 'percent' => min(100, (int) floor($done * 100 / max(1, $target)))];
     }
