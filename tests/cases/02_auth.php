@@ -73,10 +73,17 @@ T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['weak@exa
 
 $sid = $c->store['_csrf'];
 $oldHash = hash('sha256', $c->store['auth_token']);
+$c->store['mfa_totp_setup_uri'] = 'otpauth://totp/private';
+$c->store['mfa_totp_setup_secret'] = 'PRIVATESECRET';
+$c->store['mfa_recovery_codes_once'] = ['PRIVATE-CODE'];
+$c->store['google_oauth_verifier'] = 'PRIVATE-VERIFIER';
 $c->post('/logout');
 T::ok(empty($c->store['uid']), 'logout clears the session identity');
 T::ok($c->store['_csrf'] !== $sid, 'CSRF token rotates on logout');
 T::ok(!db()->value('SELECT 1 FROM user_sessions WHERE session_token_hash = ?', [$oldHash]), 'server-side session row is removed on logout');
+foreach (['mfa_totp_setup_uri', 'mfa_totp_setup_secret', 'mfa_recovery_codes_once', 'google_oauth_verifier'] as $sensitiveKey) {
+    T::ok(!array_key_exists($sensitiveKey, $c->store), 'logout clears sensitive transient state: ' . $sensitiveKey);
+}
 
 $c = new Client();
 $c->login('amina@example.com', 'wrong');
