@@ -36,6 +36,8 @@ Preserve the SmartStudyPro identity, PHP 8.2+/SQLite architecture, one-administr
 
 **Fixes verified on main:** publishing now reads the current page metadata and visual document within the same immediate transaction that creates the published revision. It rejects mismatched page identity and revalidates the document before artifact generation. Regression coverage verifies the published snapshot is bound to the correct page and contains the current saved document revision.
 
+**Fix verified on main:** sections without an explicit semantic tag now render with the safe `section` default without reading a missing property. This removes the PHP warnings observed during builder regression rendering; a focused test captures PHP warnings while rendering the default document.
+
 1. Audit document schema, nested node validation, CSS and URL allowlists, renderer escaping, media references, revision restore, and publication artifact lifecycle.
 2. Fix concrete defects with focused regression coverage; preserve the existing editor document format.
 3. Verify save conflicts, unsaved-change protection, autosave recovery, undo/redo, revision restoration and publish sequencing.
