@@ -28,7 +28,7 @@ function all(){return store('readonly',s=>s.getAll())}
 function update(record){return put(record)}
 function registerWorker(){
  if(!('serviceWorker'in navigator))return Promise.resolve(null);
- return navigator.serviceWorker.register('/upload-worker.js?v=6',{scope:'/admin/'}).then(function(reg){registration=reg;backgroundCapable=!!(reg.sync&&reg.sync.register);return reg}).catch(function(){return null});
+ return navigator.serviceWorker.register('/upload-worker.js?v=7',{scope:'/admin/'}).then(function(reg){registration=reg;backgroundCapable=!!(reg.sync&&reg.sync.register);return reg}).catch(function(){return null});
 }
 function schedule(){if(!registration||!registration.sync||!registration.sync.register)return Promise.resolve(false);return registration.sync.register(TAG).then(()=>true).catch(()=>false)}
 function countPending(){all().then(function(items){if(!panel)return;panel.querySelector('[data-upload-count]').textContent=String(items.filter(x=>x.state!=='complete').length)}).catch(function(){});}
@@ -113,7 +113,7 @@ async function runResumable(record,ui,allowQueue){
  }finally{clearInterval(leaseTimer);active=Math.max(0,active-1);record.leaseUntil=0;if(!isCancelled(record))await update(record).catch(function(){})}
 }
 async function upload(file,opts){
- opts=opts||{};if(!file||file.size<1)throw new Error('The selected file is empty. Choose a file with content and try again.');var recordId=id(),ui=opts.ui||row(file,recordId),record={id:recordId,name:file.name,size:file.size,blob:file,url:opts.url||'/admin/media',csrf:opts.csrf||csrf(opts.form),visibility:opts.visibility||'public',category:opts.category||'',target:(opts.url||'').indexOf('/builder/media')!==-1?'builder':'media',state:'queued',createdAt:Date.now(),leaseUntil:0,attempts:0,completedChunks:[],errorLog:[]};
+ opts=opts||{};if(!file||file.size<1)throw new Error('The selected file is empty. Choose a file with content and try again.');var recordId=id(),ui=opts.ui||row(file,recordId),record={id:recordId,name:file.name,size:file.size,blob:file,url:opts.url||'/admin/media',csrf:opts.csrf||csrf(opts.form),visibility:opts.visibility||'public',category:opts.category||'',target:'media',state:'queued',createdAt:Date.now(),leaseUntil:0,attempts:0,completedChunks:[],errorLog:[]};
  record.leaseUntil=Date.now()+15000;
  try{await put(record);await registerWorker();if(backgroundCapable)schedule()}catch(e){ui.meta.textContent='Browser storage unavailable. Keep this page open while uploading.';record.state='foreground'}
  return runResumable(record,ui,true);
