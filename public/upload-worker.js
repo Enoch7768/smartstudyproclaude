@@ -19,7 +19,7 @@ async function processOne(record){
  if(destination.origin!==self.location.origin||!/^\/admin\/(media|builder\/media)$/.test(destination.pathname)){record.state='failed';record.lastError='Upload destination is not allowed.';await put(record);await notify({id:record.id,state:'failed',message:record.lastError});return}
  if(!record.uploadId){
   const data=new FormData();data.append('_csrf',record.csrf||'');data.append('filename',record.name);data.append('size',String(record.size));data.append('visibility',record.visibility||'public');data.append('target',record.target|| (destination.pathname==='/admin/builder/media'?'builder':'media'));if(record.category)data.append('category',record.category);
-  const init=await requestJson(API+'/init',{method:'POST',body:data});record.uploadId=init.upload_id;record.chunkSize=init.chunk_size;record.totalChunks=init.total_chunks;record.completedChunks=[];await put(record);
+  const init=await requestJson(API+'/init',{method:'POST',body:data});record=await get(record.id);if(!record||record.state==='cancelled'){const cancel=new FormData();cancel.append('_csrf',item.csrf||'');await requestJson(API+'/'+encodeURIComponent(init.upload_id)+'/cancel',{method:'POST',body:cancel}).catch(()=>{});return}record.uploadId=init.upload_id;record.chunkSize=init.chunk_size;record.totalChunks=init.total_chunks;record.completedChunks=[];await put(record);
  }
  const state=await requestJson(API+'/'+encodeURIComponent(record.uploadId));
  const received=new Set(state.received||[]);record.chunkSize=state.chunk_size;record.totalChunks=state.total_chunks;record.completedChunks=Array.from(received);record.state='background';await put(record);
@@ -32,6 +32,7 @@ async function processOne(record){
   const data=new FormData();data.append('_csrf',record.csrf||'');data.append('upload_id',record.uploadId);data.append('index',String(index));data.append('sha256',sha);data.append('chunk',blob,record.name+'.part');
   const chunkStarted=Date.now();
   await requestJson(API+'/chunk',{method:'POST',body:data});
+  record=await get(record.id);if(!record||record.state==='cancelled')return;
   const elapsed=Math.max(0.001,(Date.now()-chunkStarted)/1000),rate=blob.size/elapsed;
   received.add(index);record.completedChunks=Array.from(received);record.leaseUntil=Date.now()+20000;await put(record);
   const sentBytes=Array.from(received).reduce((sum,i)=>sum+Math.min(record.chunkSize,record.size-i*record.chunkSize),0),percent=Math.min(99,Math.round(sentBytes/record.size*100));
