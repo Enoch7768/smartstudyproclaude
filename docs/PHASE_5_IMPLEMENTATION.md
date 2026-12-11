@@ -1,0 +1,91 @@
+# SmartStudyPro — Phase 5: CMS and Commerce Quality
+
+**Status:** Started — baseline audit and implementation sequencing  
+**Branch:** `main`  
+**Started:** 11 December 2026
+
+## Objective
+
+Bring the existing SmartStudyPro CMS and commerce workflows to a dependable, polished publishing and shopping experience. Build on the current visual builder and commerce services; do not create a second CMS, a parallel storefront, or a second payment implementation.
+
+Preserve the SmartStudyPro identity, PHP 8.2+/SQLite architecture, one-administrator model, existing course and product behavior, and all Phase 1–4 integrity guarantees.
+
+## Baseline confirmed on main
+
+### CMS and visual builder
+
+- Legacy CMS pages and the visual document builder coexist, with an explicit legacy-import path.
+- Builder documents are schema-validated, size-bounded and revisioned.
+- Saves use optimistic revision checks to prevent silent overwrites.
+- The renderer supports controlled native nodes, legacy CMS blocks, navigation, forms, course/product collections, and global site header/footer documents.
+- Published pages use generated artifacts when they have no live bindings; pages with dynamic collections, navigation, forms, reusable content or site actions retain live rendering.
+- Theme tokens, responsive breakpoints, media selection, page revisions and storefront layout controls already exist.
+- The builder's current implementation is substantial. Phase 5 must improve and complete it rather than replace its data model or regress legacy pages.
+
+### Commerce
+
+- Cart lines are re-resolved against current product/course state and pricing.
+- Checkout snapshots order data inside a database transaction.
+- Physical inventory is reserved transactionally; course seats use expiring enrollment reservations.
+- Existing Phase 2 payment/reconciliation, shipment and reimbursement integrity must remain intact.
+- Product access distinguishes digital read/download and physical fulfillment.
+
+## Workstreams and order
+
+### 5.1 Builder and publishing integrity
+
+1. Audit document schema, nested node validation, CSS and URL allowlists, renderer escaping, media references, revision restore, and publication artifact lifecycle.
+2. Fix concrete defects with focused regression coverage; preserve the existing editor document format.
+3. Verify save conflicts, unsaved-change protection, autosave recovery, undo/redo, revision restoration and publish sequencing.
+4. Ensure preview and published output use the same rendering rules, while draft preview remains isolated from public publication.
+5. Preserve desktop/tablet/mobile style overrides and actual viewport preview behavior.
+
+### 5.2 Visual editing quality
+
+1. Review element insertion, selection, nesting, reorder, free positioning, resizing, alignment, spacing, layers and keyboard operation.
+2. Improve authoring controls so routine layout work is visual and does not require users to edit raw CSS-like properties.
+3. Keep text, image, gallery and video workflows coherent with the existing media library and safety checks.
+4. Preserve global header/footer and site theme editing.
+5. Keep the editor responsive and usable on the user's Windows desktop as well as tablet and phone layouts.
+
+### 5.3 Storefront and catalogue
+
+1. Audit storefront copy/layout controls and their preview behavior.
+2. Verify catalogue, course detail and product detail layout settings cannot hide required purchase/enrollment actions.
+3. Confirm live prices, stock, delivery, digital entitlements, course availability and permissions always come from trusted server-side data.
+4. Improve empty, unavailable, out-of-stock, owned and error states without changing product policy.
+
+### 5.4 Cart, order and inventory reliability
+
+1. Audit guest-to-account cart merge, duplicate line handling, stale carts, price changes, stock changes and course-seat reservations.
+2. Ensure checkout is idempotent under refresh/double-submit and cannot create duplicate orders or double-reserve stock/seats.
+3. Verify abandoned/expired orders release reservations exactly once.
+4. Keep inventory movement records consistent with reservation, release and sale transitions.
+5. Preserve currency consistency, server-side price calculation, private digital delivery and ownership checks.
+
+### 5.5 Integration and release checks
+
+1. Re-run relevant existing tests and the full custom PHP test suite; do not add the retired CMS browser-acceptance suite.
+2. Verify PHP lint, JavaScript syntax, fresh database migration/provisioning and built-in-server smoke tests.
+3. Keep live payment provider verification separate from deterministic regression tests.
+4. Record browser/device and assistive-technology checks as release gates unless actually performed.
+
+## Non-goals
+
+- Replacing the current CMS or builder.
+- Rebuilding payments or changing provider integrations already hardened in Phase 2.
+- Introducing Composer/npm/CDN dependencies, frontend frameworks, daemons or a build step.
+- Adding multi-role administration.
+- Reintroducing the retired CMS acceptance tests.
+- Changing SmartStudyPro branding or redesigning unrelated student/admin surfaces.
+
+## Definition of done
+
+- The existing builder safely supports its documented document model and publishing workflow.
+- Preview, draft and published output remain consistent and isolated.
+- Editing workflows are visual, responsive, accessible and recoverable.
+- Storefront controls affect presentation only and cannot weaken commerce rules.
+- Cart/order/inventory transitions remain atomic, idempotent and recoverable.
+- Focused regression tests and the full suite pass.
+- Changelog and implementation notes reflect verified changes only.
+- External browser/provider/deployment checks are clearly distinguished from automated results.
