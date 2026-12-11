@@ -392,25 +392,15 @@ The old migration was edited so a fresh database's provider constraint permits o
 
 **Acceptance:** upgrade test proves the old database can migrate without losing payment/order history; new payment writes accept only intended providers.
 
-#### P1.2 Shipment cancellation is not terminal
+#### P1.2 Shipment cancellation is terminal — RESOLVED IN SOURCE AND REGRESSION TESTS
 
-**File:** `app/Controllers/Admin/OrderController.php`, shipment transition handling.
+**Files:** `app/Services/ShipmentService.php`, `tests/cases/04_products.php`.
 
-The reviewed transition logic treats cancellation as a special negative state but does not consistently make it terminal.
+The service enforces an explicit transition map inside a database transaction. Delivered and cancelled shipments are terminal; dispatched shipments cannot be cancelled or moved backwards; dispatch requires a tracking reference. Cancellation marks linked order items cancelled, and cancelled items cannot satisfy the order's delivered/fulfilled condition.
 
-**Impact scenarios:**
-- A delivered shipment can be cancelled.
-- A cancelled shipment can be moved back to pending.
-- A cancelled shipment can later be marked delivered, potentially moving the order into a fulfilled state.
+Regression coverage exercises pending-to-processing, processing-to-dispatched, dispatched-to-delivered, pending/processing cancellation, backwards transitions, missing tracking, terminal-state mutation and the rule that a cancelled shipment cannot fulfil a paid order.
 
-**Required action:**
-- Define an explicit shipment state machine.
-- Decide which transitions are legal from each state.
-- Make cancellation terminal unless a separately named administrator recovery/reopen action is intentionally supported.
-- Prevent a cancelled shipment from satisfying order-fulfilment conditions.
-- Add transition-matrix tests for every state and role.
-
-**Acceptance:** illegal transitions are rejected at the service/business layer, not merely hidden in the UI.
+**Remaining verification:** confirm the workflow in a real administrator browser session and validate delivery operations with the actual carrier. No shipment state may be reopened implicitly; any future recovery must be a separately named, audited administrator action.
 
 #### P1.3 Unpublished lessons can be marked complete
 
@@ -428,23 +418,15 @@ The reviewed lesson-completion path finds a lesson by ID and verifies enrollment
 
 **Acceptance:** a student cannot view or complete an unpublished lesson through direct requests.
 
-#### P1.4 Ambiguous DPO initialization failures need recovery
+#### P1.4 Ambiguous DPO initialization failures — IMPLEMENTED AND AUTOMATED-TESTED
 
-**File:** `app/Services/PaymentService.php`, DPO initiation and failure handling.
+**File:** `app/Services/PaymentService.php` and the DPO reconciliation worker.
 
-The application reserves a local payment record before calling DPO. If DPO creates a transaction but the response is lost or times out, the local exception path can mark the payment failed even though the provider may have created an external transaction.
+DPO initialization exceptions are retained as `initiated` with `failure_reason=initialization_outcome_unknown`; they are not falsely marked failed. The stable local payment public ID is sent as the merchant CompanyRef. Duplicate payment attempts and order cancellation are blocked while the outcome is unresolved. The scheduled worker claims stale payments with database-backed leases and verifies uncertain transactions by CompanyRef when the provider token response was lost. Callback payloads are treated as triggers; server-side DPO verification checks the exact CompanyRef, amount and currency before fulfilment.
 
-**Impact:** an orphaned provider-side transaction can exist without a stored local provider reference. This can confuse customers and administrators and may require manual investigation.
+Regression tests cover timeout, duplicate initiation, callback-before-initialize-return, callback-before-timeout, CompanyRef recovery, provider errors, retry backoff and stale-order protection. A further guard prevents cancellation of any known in-flight DPO payment; only the stale-order expiry path may close an aged attempt after its grace window.
 
-**Required action:**
-- Distinguish a definite provider rejection from an ambiguous network/timeout outcome.
-- Persist an explicit initialization-unknown/reconciliation-required state.
-- Use an idempotency/reference strategy supported by DPO where available.
-- Provide a bounded recovery path and an administrator-visible exception queue.
-- Never create a second charge blindly after an ambiguous timeout.
-- Test connection timeout, response timeout, duplicate submit and provider success with lost response.
-
-**Acceptance:** ambiguous outcomes are recoverable without duplicate charges or falsely definitive failure states.
+**Remaining verification:** run the DPO merchant sandbox through success, decline, cancellation, response-loss and callback retry scenarios; configure and monitor the production reconciliation cron. Automated tests do not prove live provider behavior.
 
 #### P1.5 Administrator MFA is missing
 
@@ -487,34 +469,19 @@ The current implementation has stronger backup coverage than older documentation
 
 ### P2 — Medium priority
 
-#### P2.1 Public DPO webhook lacks endpoint-specific throttling
+#### P2.1 Public DPO webhook throttling — IMPLEMENTED AND AUTOMATED-TESTED
 
-**Files:** `routes/web.php`, `app/Controllers/PaymentController.php`, throttle middleware/configuration.
+The DPO callback endpoint has a dedicated per-source-IP limit of 30 requests per minute. Excess requests receive an XML protocol error with HTTP 429. Payload size/content-type/XML entity checks, provider-side verification and event deduplication remain in place. `tests/cases/03_commerce.php` verifies the endpoint-specific limit.
 
-The webhook is correctly exempted from browser CSRF because it relies on provider-side verification. However, no endpoint-specific rate limit was found in the reviewed route/controller path.
+**Remaining verification:** confirm the limit is compatible with real DPO retry bursts and review proxy configuration so the application uses a trustworthy client IP. Do not add a provider IP allowlist unless DPO publishes stable ranges and the deployment can maintain them.
 
-**Impact:** repeated callback requests can consume application and DPO verification resources. This is a resource-exhaustion concern, not evidence that callback data can forge a successful payment.
+#### P2.2 Reimbursement settlement — MANUAL EVIDENCE WORKFLOW IMPLEMENTED; AUTOMATIC REFUNDS OUT OF SCOPE
 
-**Required action:**
-- Apply a bounded webhook request limit compatible with DPO retry behavior.
-- Keep idempotency and provider verification intact.
-- Consider IP allowlisting only if DPO publishes stable ranges and the deployment can maintain them safely.
-- Log and alert on abnormal callback volume without logging secrets.
+**File:** `app/Services/ReimbursementService.php` and `resources/views/admin/reimbursements.php`.
 
-#### P2.2 Reimbursement completion does not execute a DPO refund
+The workflow distinguishes `pending`, `approved`, `rejected` and `paid`. Approval does not send money. An administrator must first execute the repayment through DPO or the selected payout channel, then provide a payout method, transaction/reference evidence and explicit confirmation that the repayment was sent and the reference verified. Only then is the record marked paid and the student notified. Online-only eligibility and remaining-amount checks are retained; physical products are excluded.
 
-**File:** `app/Services/ReimbursementService.php`.
-
-The current workflow records approval/completion and notifies the student; it does not send money back through DPO.
-
-**Impact:** an administrator can mark a reimbursement complete while the actual funds have not been returned.
-
-**Required action:**
-- Rename/clarify states so internal approval and actual refund settlement are distinct.
-- Document the manual refund procedure if DPO refund API support is not implemented.
-- Require a provider refund reference or documented manual evidence before marking funds returned.
-- Reconcile refund records against provider settlement/reporting.
-- Keep the existing online-only eligibility policy.
+Automatic DPO refund execution is not implemented and is not claimed. The manual procedure is disclosed in the administrator interface and deviations documentation. Production operations must reconcile recorded payout evidence against provider/bank settlement reports. Historical completed records without evidence are returned to approved for manual verification.
 
 #### P2.3 Archive uploads are not deeply inspected
 
