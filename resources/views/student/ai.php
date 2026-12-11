@@ -1,11 +1,28 @@
 <div class="page-head ssp-student-page-head"><h1>AI companion</h1><span class="small muted" id="usage" data-used="<?= (int) $used ?>" data-limit="<?= (int) $limit ?>"><?= number_format($used) ?> / <?= number_format($limit) ?> tokens used today</span></div>
 <?php if (!$available): ?><div class="alert alert-info"><?= icon('info') ?><div><strong>Not switched on yet</strong>The AI companion needs to be configured by the site administrator. Your lessons are not affected.</div></div><?php endif; ?>
-<div class="detail-grid ssp-ai-grid" style="grid-template-columns:minmax(0,1fr) 300px">
+<div class="detail-grid ssp-ai-grid">
   <div>
     <div class="chat ssp-ai-chat">
       <div class="chat-log" id="chat-log" aria-live="polite" aria-label="Conversation">
-        <?php if (!$messages): ?><div class="msg">Hi! Ask me about your lessons, a topic you are studying, or courses available on SmartStudyPro. I’ll distinguish course material from general explanations.</div><?php endif; ?>
-        <?php foreach ($messages as $m): ?><div class="msg <?= $m['role'] === 'user' ? 'user' : '' ?>"><?= e($m['content']) ?></div><?php endforeach; ?>
+        <?php if (!$messages): ?>
+          <section class="ssp-ai-welcome" aria-labelledby="ssp-ai-welcome-title">
+            <span class="ssp-ai-welcome-mark" aria-hidden="true">S</span>
+            <p class="ssp-ai-kicker">YOUR LEARNING COMPANION</p>
+            <h2 id="ssp-ai-welcome-title">A clearer way to learn.</h2>
+            <p>Bring a question, a tricky topic or a learning goal. We’ll work through it together, one clear step at a time.</p>
+            <div class="ssp-ai-prompts" aria-label="Try asking">
+              <button type="button" data-prompt="Can you explain a difficult topic in simple steps?">Explain a difficult topic <span aria-hidden="true">↗</span></button>
+              <button type="button" data-prompt="Help me create a study plan for my next test.">Build a study plan <span aria-hidden="true">↗</span></button>
+              <button type="button" data-prompt="Help me find a course that matches my learning goal.">Explore courses <span aria-hidden="true">↗</span></button>
+            </div>
+          </section>
+        <?php endif; ?>
+        <?php foreach ($messages as $m): ?>
+          <div class="msg <?= $m['role'] === 'user' ? 'user' : 'assistant' ?>" data-role="<?= e($m['role']) ?>">
+            <div class="msg-meta"><?= $m['role'] === 'user' ? 'YOU' : 'SMARTSTUDYPRO AI' ?></div>
+            <div class="msg-content"><?= e($m['content']) ?></div>
+          </div>
+        <?php endforeach; ?>
       </div>
       <form class="chat-form" id="chat-form" data-conversation="<?= e($current['public_id'] ?? '') ?>" data-csrf="<?= e(csrf_token()) ?>">
         <label class="sr-only" for="chat-input">Your question</label>
