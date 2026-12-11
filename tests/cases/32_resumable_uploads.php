@@ -46,9 +46,16 @@ $oversizedBlocked = false;
 try {
     $uploads->initialize($owner, 'large.zip', (int) config('storage.max_upload_bytes') + 1, 'private', 'media', '');
 } catch (RuntimeException $e) {
-    $oversizedBlocked = $e->getCode() === 422;
+    $oversizedBlocked = $e->getCode() === 413 && str_contains($e->getMessage(), 'exceeds the upload limit');
 }
 T::ok($oversizedBlocked, 'upload initialization rejects files larger than 1 GiB');
+$emptyFileBlocked = false;
+try {
+    $uploads->initialize($owner, 'empty.txt', 0, 'public', 'media');
+} catch (RuntimeException $e) {
+    $emptyFileBlocked = $e->getCode() === 422 && str_contains($e->getMessage(), 'file is empty');
+}
+T::ok($emptyFileBlocked, 'upload initialization clearly rejects empty files');
 $uploads->cancel($session['upload_id'], $owner);
 T::eq((int) db()->value('SELECT COUNT(*) FROM resumable_uploads WHERE id = ?', [$session['upload_id']]), 0, 'cancelling a session removes its database state');
 T::group('Resumable uploads: expiry cleanup');
