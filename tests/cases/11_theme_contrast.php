@@ -46,6 +46,14 @@ T::ok($contrast($token($dark, 'accent-text'), $token($dark, 'surface')) >= 4.5, 
 T::ok($contrast($token($dark, 'on-primary'), $token($dark, 'primary')) >= 4.5, 'dark primary button text meets WCAG AA contrast');
 T::ok($contrast($token($dark, 'on-accent'), $token($dark, 'accent')) >= 4.5, 'dark accent button text meets WCAG AA contrast');
 T::ok($contrast($token($dark, 'focus'), $token($dark, 'surface')) >= 3, 'dark focus indicator meets non-text contrast');
+T::ok($contrast($token($light, 'ink'), $token($light, 'surface-2')) >= 4.5, 'light authenticator QR details meet WCAG AA contrast');
+T::ok($contrast($token($dark, 'ink'), $token($dark, 'surface-2')) >= 4.5, 'dark authenticator QR details meet WCAG AA contrast');
+T::ok($contrast($token($light, 'muted'), $token($light, 'surface-2')) >= 4.5, 'light authenticator QR metadata meets WCAG AA contrast');
+T::ok($contrast($token($dark, 'muted'), $token($dark, 'surface-2')) >= 4.5, 'dark authenticator QR metadata meets WCAG AA contrast');
+$mfaCss = (string) file_get_contents($root . '/public/assets/css/app.css');
+T::ok(str_contains($mfaCss, '.mfa-qr-panel') && str_contains($mfaCss, 'background:var(--surface-2);color:var(--ink)'), 'authenticator QR panel uses theme-aware surface and text colours');
+T::ok(str_contains($mfaCss, '.mfa-qr-details span{color:var(--muted)'), 'authenticator QR metadata uses the accessible muted text token');
+
 T::ok($contrast($token($light, 'ink'), $token($light, 'surface')) >= 4.5, 'light AI assistant messages meet WCAG AA text contrast');
 T::ok($contrast($token($dark, 'ink'), $token($dark, 'surface')) >= 4.5, 'dark AI assistant messages meet WCAG AA text contrast');
 T::ok($contrast($token($light, 'on-primary'), $token($light, 'primary')) >= 4.5, 'light AI student message bubbles meet WCAG AA text contrast');
