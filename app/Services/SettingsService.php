@@ -16,7 +16,6 @@ final class SettingsService
         'contact_phone' => ['', 'string', 1],
         'contact_address' => ['', 'string', 1],
         'currency' => ['UGX', 'string', 1],
-        'ai_daily_token_limit' => ['', 'int', 0],
         'nav_main' => ['[{"label":"Home","url":"/"},{"label":"About","url":"/about"},{"label":"Courses","url":"/courses"},{"label":"Products","url":"/products"},{"label":"Contact","url":"/contact"}]', 'json', 1],
         'nav_footer' => ['[{"label":"FAQ","url":"/faq"},{"label":"Privacy policy","url":"/privacy"},{"label":"Terms and conditions","url":"/terms"},{"label":"Contact","url":"/contact"}]', 'json', 1],
     ];
