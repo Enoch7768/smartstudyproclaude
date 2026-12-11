@@ -7,6 +7,7 @@ T::fresh();
 $owner = make_user('resumable-owner@example.com', 'Upload Owner', 'admin');
 $other = make_user('resumable-other@example.com', 'Other User');
 $uploads = new ResumableUploadService();
+T::eq((int) config('storage.max_upload_bytes'), 1024 * 1024 * 1024, 'configured maximum upload size is exactly 1 GiB');
 $session = $uploads->initialize($owner, 'project-notes.pdf', 2 * ResumableUploadService::CHUNK_BYTES + 17, 'private', 'media', '');
 T::eq($session['chunk_size'], ResumableUploadService::CHUNK_BYTES, 'server fixes a bounded chunk size');
 T::eq($session['total_chunks'], 3, 'server derives the exact chunk count from file size');
@@ -47,7 +48,7 @@ try {
 } catch (RuntimeException $e) {
     $oversizedBlocked = $e->getCode() === 422;
 }
-T::ok($oversizedBlocked, 'upload initialization enforces the configured maximum file size');
+T::ok($oversizedBlocked, 'upload initialization rejects files larger than 1 GiB');
 $uploads->cancel($session['upload_id'], $owner);
 T::eq((int) db()->value('SELECT COUNT(*) FROM resumable_uploads WHERE id = ?', [$session['upload_id']]), 0, 'cancelling a session removes its database state');
 T::group('Resumable uploads: expiry cleanup');
