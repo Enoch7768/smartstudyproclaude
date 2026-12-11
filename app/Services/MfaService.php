@@ -78,7 +78,13 @@ final class MfaService
         $limiter->clear($key);
         $now = Clock::nowUtc();
         return $this->db->transaction(function (Database $db) use ($userId, $now, $counter): array {
-            $db->update('user_mfa', ['totp_confirmed_at' => $now, 'totp_last_counter' => $counter, 'updated_at' => $now], 'user_id = ?', [$userId]);
+            $claimed = $db->execute(
+                'UPDATE user_mfa SET totp_confirmed_at = ?, totp_last_counter = ?, updated_at = ? WHERE user_id = ? AND totp_confirmed_at IS NULL',
+                [$now, $counter, $now, $userId]
+            );
+            if ($claimed !== 1) {
+                throw new RuntimeException('Authenticator setup has already been confirmed. Start a new setup if you need to replace it.');
+            }
             $db->run('DELETE FROM user_mfa_recovery_codes WHERE user_id = ?', [$userId]);
             return $this->generateRecoveryCodes($userId);
         });
