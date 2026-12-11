@@ -428,6 +428,9 @@ final class Auth
                 ]);
                 return ['ok' => true, 'verified' => true, 'user' => $user];
             }
+            if ($db->value('SELECT 1 FROM pending_registrations WHERE email = ? AND expires_at > ?', [$email, $now])) {
+                return ['ok' => false, 'reason' => 'pending_registration'];
+            }
             if (!$allowRegistration) {
                 return ['ok' => false, 'reason' => 'policy_required'];
             }
