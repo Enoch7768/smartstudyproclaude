@@ -63,6 +63,8 @@ Preserve the SmartStudyPro identity, PHP 8.2+/SQLite architecture, one-administr
 3. Confirm live prices, stock, delivery, digital entitlements, course availability and permissions always come from trusted server-side data.
 **Fix verified on main:** product status transitions now run in one immediate transaction. Publishing re-reads the current product and revalidates its description, pricing, inventory and digital-file requirements before setting it live, preventing an admin edit from invalidating the publish checks between validation and status update. A failed validation leaves the product in draft.
 
+**Fix verified on main:** product deletion now runs transactionally with its order check. Purchased products remain protected, while deleting an unpurchased product also removes its stale cart lines. This prevents a checkout racing product deletion from creating an order for a missing product.
+
 4. Improve empty, unavailable, out-of-stock, owned and error states without changing product policy.
 
 ### 5.4 Cart, order and inventory reliability
