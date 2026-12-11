@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 5 checkout integrity — 11 December 2026
+- Revalidated cart ownership, active state, item availability and server-side prices inside the checkout transaction before creating order snapshots or reserving stock/course seats.
+- Made cart conversion conditional on the same authenticated owner and active state; added a checkout replay regression assertion.
+
+
 ### Phase 4 AI companion reliability closeout — 11 December 2026
 - Closed implementation after the latest main-branch CI run passed 1,538 assertions with zero failures; live Groq credentials and real-browser assistive-technology checks remain explicit release gates.
 - Documented user-controlled conversation deletion, retained aggregate usage accounting, bounded history, request-rate-only student limits and provider verification requirements.
