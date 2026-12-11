@@ -53,6 +53,15 @@ $c->post('/checkout', ['billing_name' => 'Buyer', 'billing_email' => 'buyer@exam
 T::contains($c->loc(), '/payments/demo/', 'checkout redirects to the provider page');
 $order = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
 T::eq($order['status'], 'awaiting_payment', 'order awaits payment');
+$orderCountBeforeReplay = (int) db()->value('SELECT COUNT(*) FROM orders');
+$replayRejected = false;
+try {
+    (new OrderService())->createFromCart($uid, null, ['name' => 'Buyer', 'email' => 'buyer@example.com']);
+} catch (RuntimeException $e) {
+    $replayRejected = true;
+}
+T::ok($replayRejected, 'a converted cart cannot be checked out again');
+T::eq((int) db()->value('SELECT COUNT(*) FROM orders'), $orderCountBeforeReplay, 'replaying checkout does not create a second order');
 $duplicateBlocked = false;
 try {
     (new PaymentService())->initiate($order, 'demo');
