@@ -46,6 +46,20 @@ T::ok($contrast($token($dark, 'accent-text'), $token($dark, 'surface')) >= 4.5, 
 T::ok($contrast($token($dark, 'on-primary'), $token($dark, 'primary')) >= 4.5, 'dark primary button text meets WCAG AA contrast');
 T::ok($contrast($token($dark, 'on-accent'), $token($dark, 'accent')) >= 4.5, 'dark accent button text meets WCAG AA contrast');
 T::ok($contrast($token($dark, 'focus'), $token($dark, 'surface')) >= 3, 'dark focus indicator meets non-text contrast');
+T::ok($contrast($token($light, 'ink'), $token($light, 'surface')) >= 4.5, 'light AI assistant messages meet WCAG AA text contrast');
+T::ok($contrast($token($dark, 'ink'), $token($dark, 'surface')) >= 4.5, 'dark AI assistant messages meet WCAG AA text contrast');
+T::ok($contrast($token($light, 'on-primary'), $token($light, 'primary')) >= 4.5, 'light AI student message bubbles meet WCAG AA text contrast');
+T::ok($contrast($token($dark, 'on-primary'), $token($dark, 'primary')) >= 4.5, 'dark AI student message bubbles meet WCAG AA text contrast');
+T::ok($contrast($token($light, 'primary'), $token($light, 'primary-soft')) >= 4.5, 'light AI suggested prompts meet WCAG AA text contrast');
+T::ok($contrast($token($dark, 'primary'), $token($dark, 'primary-soft')) >= 4.5, 'dark AI suggested prompts meet WCAG AA text contrast');
+$aiCss = (string) file_get_contents($root . '/public/assets/css/mentor.css');
+$aiJs = (string) file_get_contents($root . '/public/assets/js/ai.js');
+$aiView = (string) file_get_contents($root . '/resources/views/student/ai.php');
+T::ok(str_contains($aiCss, '.ssp-ai-chat .msg.user') && str_contains($aiCss, 'color: var(--on-primary)'), 'AI student bubbles use the theme-aware foreground token');
+T::ok(str_contains($aiCss, '.ssp-ai-chat .msg-content') && str_contains($aiCss, 'color: var(--ink)'), 'AI assistant messages use the theme-aware text token');
+T::ok(str_contains($aiView, 'data-prompt=') && str_contains($aiView, 'ssp-ai-welcome'), 'AI welcome screen offers focused starter prompts');
+T::ok(str_contains($aiJs, 'function renderMarkdown') && str_contains($aiJs, 'document.createTextNode') && !str_contains($aiJs, 'innerHTML'), 'AI markdown rendering builds safe DOM nodes without injecting HTML');
+
 T::ok((bool) preg_match('/\.btn-primary\{[^}]*color:\s*var\(--on-primary\)/', $admin), 'admin primary buttons use the theme-aware foreground token');
 T::ok(str_contains($brand, ':focus-visible{ outline:3px solid var(--focus)'), 'global keyboard focus uses the accessible focus token');
 T::ok(str_contains($brand, '.ssp-admin-content :focus-visible{outline:2px solid var(--focus)'), 'admin keyboard focus uses the accessible focus token');
