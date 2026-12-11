@@ -36,7 +36,10 @@ class GroqClient
             throw new RuntimeException('rate_limited');
         }
         if ($res['status'] !== 200 || !isset($res['json']['choices'][0]['message']['content']) || trim((string) $res['json']['choices'][0]['message']['content']) === '') {
-            throw new RuntimeException('provider_error:' . (int) $res['status']);
+            $providerMessage = is_array($res['json'] ?? null) ? (string) ($res['json']['error']['message'] ?? '') : '';
+            $providerMessage = trim(preg_replace('/[\\x00-\\x1F\\x7F]+/u', ' ', $providerMessage) ?? '');
+            $providerMessage = mb_substr($providerMessage, 0, 240);
+            throw new RuntimeException('provider_error:' . (int) $res['status'] . ($providerMessage !== '' ? ':' . $providerMessage : ''));
         }
         return [
             'content' => (string) $res['json']['choices'][0]['message']['content'],
