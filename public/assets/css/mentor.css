@@ -1295,10 +1295,11 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .9; }
   .ssp-student-content .ssp-ai-chat { height: min(72vh, 760px); }
 }
 @media (max-width: 560px) {
-  .ssp-student-content .ssp-ai-chat { min-height: 520px; height: 70vh; }
+  .ssp-student-content .ssp-ai-chat { min-height: min(520px, 58vh); height: min(70vh, 720px); }
   .ssp-student-content .ssp-ai-chat .msg,
   .ssp-student-content .ssp-ai-chat .msg.user { max-width: 100%; padding: 13px 14px; }
-  .ssp-student-content .ssp-ai-chat .chat-form { padding: 10px; }
+  .ssp-student-content .ssp-ai-chat .chat-form { padding: 10px; gap: 8px; }
+  .ssp-student-content .ssp-ai-chat .chat-form textarea { min-width: 0; flex: 1 1 0; }
   .ssp-student-content .ssp-ai-chat .chat-form .btn-primary { padding-inline: 13px; }
   .ssp-student-content .ssp-ai-prompts { display: grid; grid-template-columns: minmax(0, 1fr); }
   .ssp-student-content .ssp-ai-prompts button { justify-content: space-between; }
