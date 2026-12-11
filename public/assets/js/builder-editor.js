@@ -265,12 +265,9 @@ frame.addEventListener('load',()=>{
  d.addEventListener('pointerdown',e=>{wasSelected=e.target.closest('[data-node-id].selected')},true);
  d.addEventListener('click',e=>{const el=e.target.closest('[data-node-id]');if(!el||el!==wasSelected||el.isContentEditable||e.target.closest('[data-editor-ui]'))return;const n=find(doc.nodes,el.dataset.nodeId);if(n&&!n.locked&&['heading','text'].includes(n.type))editText(el)},true);
  d.addEventListener('dblclick',e=>{const el=e.target.closest('[data-node-id]'),n=el&&find(doc.nodes,el.dataset.nodeId);if(n&&!n.locked&&n.type==='image'){e.preventDefault();select(n.id);openMediaPicker()}});
- const upload=async file=>{throw new Error('Uploads are managed in the Media Manager. Open the media library, upload your file, then choose it here.')};
- const placeImage=async(file,targetId)=>{setStatus('Uploading '+file.name+'…');try{const item=await upload(file);if(!item.url)throw new Error('Upload returned no image address');const target=targetId?find(doc.nodes,targetId):null,node=target?.type==='image'?null:defaults('image');
-  change('Place image',state=>{const t=targetId?find(state.nodes,targetId):null,n=node||t;if(!n)return;n.props=n.props||{};n.props.src=item.url;n.props.alt=item.alt||item.name||file.name;if(!node)return;if(canContain(t))t.children.push(n);else{const at=t?locate(state.nodes,targetId):null;if(at)at.list.splice(at.index+1,0,n);else state.nodes.push(n)}});select(node?node.id:targetId)}catch(error){setStatus(error.message,true)}};
  d.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});
- d.addEventListener('drop',e=>{const file=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(!file)return;e.preventDefault();placeImage(file,e.target.closest('[data-node-id]')?.dataset.nodeId||null)});
- d.addEventListener('paste',e=>{if(e.target.closest?.('[contenteditable="true"]'))return;const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(file){e.preventDefault();placeImage(file,selected)}});
+ d.addEventListener('drop',e=>{if(![...e.dataTransfer.files].some(f=>f.type.startsWith('image/')))return;e.preventDefault();setStatus('Upload images in the Media Manager, then choose them from the library.')});
+ d.addEventListener('paste',e=>{if(e.target.closest?.('[contenteditable="true"]'))return;if([...e.clipboardData.files].some(f=>f.type.startsWith('image/'))){e.preventDefault();setStatus('Upload images in the Media Manager, then choose them from the library.')}});
  const isSlide=n=>n&&n.type==='section'&&n.style?.desktop?.display==='grid';
  const cell=s=>String(s||'').split(' / span ').map(Number);
  const desk=n=>{n.style=n.style||{};if(!n.style.desktop||Array.isArray(n.style.desktop))n.style.desktop={};return n.style.desktop};
