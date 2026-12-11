@@ -48,7 +48,7 @@ Conversation screens load only the latest 100 user/assistant messages, returned 
 
 1. Capture the sanitized provider validation detail from a real failing request and correct the exact provider-side cause, if present.
 2. Review retention/deletion controls and failure recovery beyond the bounded history reads.
-3. Improve retrieval relevance and ensure course-specific requests never cross enrollment boundaries.
+3. Improve retrieval relevance with stop-word filtering and title/section-weighted matching; keep explicit course scope isolated and never broaden a revoked course context to other enrollments.
 4. Review usage reservation cleanup and operational visibility without adding a daily student token quota.
 5. Verify the premium chat experience, keyboard behavior, responsive layout and accessible status/error announcements.
 6. Run full CI and, where credentials are available, verify Groq success, rate-limit and provider-error behavior against the live sandbox/API.
