@@ -47,25 +47,52 @@ final class CartService
 
     public function mergeGuestCart(?string $guestKey, int $userId): void
     {
-        if (!$guestKey) {
+        if (!$guestKey || $userId < 1) {
             return;
         }
-        $guest = db()->one("SELECT * FROM carts WHERE user_id IS NULL AND session_key_hash = ? AND status = 'active' ORDER BY id DESC LIMIT 1", [hash('sha256', $guestKey)]);
-        if (!$guest) {
-            return;
-        }
-        $userCart = db()->one("SELECT * FROM carts WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1", [$userId]);
-        if (!$userCart) {
-            db()->update('carts', ['user_id' => $userId, 'session_key_hash' => null, 'updated_at' => Clock::nowUtc()], 'id = ?', [$guest['id']]);
-            return;
-        }
-        foreach (db()->all('SELECT * FROM cart_items WHERE cart_id = ?', [$guest['id']]) as $item) {
-            db()->run(
-                'INSERT OR IGNORE INTO cart_items (cart_id, item_type, item_id, access_type, quantity, created_at, updated_at) VALUES (?,?,?,?,?,?,?)',
-                [$userCart['id'], $item['item_type'], $item['item_id'], $item['access_type'], $item['quantity'], Clock::nowUtc(), Clock::nowUtc()]
-            );
-        }
-        db()->update('carts', ['status' => 'abandoned', 'updated_at' => Clock::nowUtc()], 'id = ?', [$guest['id']]);
+        db()->transaction(function (Database $db) use ($guestKey, $userId): void {
+            $guest = $db->one("SELECT * FROM carts WHERE user_id IS NULL AND session_key_hash = ? AND status = 'active' ORDER BY id DESC LIMIT 1", [hash('sha256', $guestKey)]);
+            if (!$guest) {
+                return;
+            }
+            $userCart = $db->one("SELECT * FROM carts WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1", [$userId]);
+            $now = Clock::nowUtc();
+            if (!$userCart) {
+                $claimed = $db->execute(
+                    "UPDATE carts SET user_id = ?, session_key_hash = NULL, updated_at = ? WHERE id = ? AND user_id IS NULL AND status = 'active'",
+                    [$userId, $now, (int) $guest['id']]
+                );
+                if ($claimed === 1) {
+                    return;
+                }
+                return;
+            }
+
+            foreach ($db->all('SELECT * FROM cart_items WHERE cart_id = ? ORDER BY id', [(int) $guest['id']]) as $item) {
+                $existing = $db->one(
+                    'SELECT * FROM cart_items WHERE cart_id = ? AND item_type = ? AND item_id = ? AND COALESCE(access_type, "") = COALESCE(?, "") ORDER BY id LIMIT 1',
+                    [(int) $userCart['id'], $item['item_type'], $item['item_id'], $item['access_type']]
+                );
+                $singleQuantity = $item['item_type'] === 'course' || in_array($item['access_type'], ['read', 'download'], true);
+                $quantity = $singleQuantity ? 1 : max(1, min(20, (int) $item['quantity']));
+                if ($existing) {
+                    $quantity = $singleQuantity ? 1 : min(20, (int) $existing['quantity'] + $quantity);
+                    $db->update('cart_items', ['quantity' => $quantity, 'updated_at' => $now], 'id = ?', [(int) $existing['id']]);
+                    continue;
+                }
+                $db->insert('cart_items', [
+                    'cart_id' => (int) $userCart['id'],
+                    'item_type' => $item['item_type'],
+                    'item_id' => (int) $item['item_id'],
+                    'access_type' => $item['access_type'],
+                    'quantity' => $quantity,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+            $db->update('carts', ['updated_at' => $now], 'id = ?', [(int) $userCart['id']]);
+            $db->execute("UPDATE carts SET status = 'abandoned', updated_at = ? WHERE id = ? AND user_id IS NULL AND status = 'active'", [$now, (int) $guest['id']]);
+        });
     }
 
     public function add(string $type, int $id, ?string $access, int $quantity): void
