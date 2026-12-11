@@ -250,7 +250,7 @@ final class LearningService
 
     public function achievements(int $userId): array
     {
-        $lessons = (int) db()->value("SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.status IN ('active','completed') AND l.status = 'published' AND c.status = 'published' AND lp.status = 'completed'", [$userId]);
+        $lessons = (int) db()->value("SELECT COUNT(*) FROM lesson_progress lp JOIN enrollments e ON e.id = lp.enrollment_id JOIN lessons l ON l.id = lp.lesson_id JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?) AND l.status = 'published' AND c.status = 'published' AND lp.status = 'completed'", [$userId, Clock::nowUtc()]);
         $courses = (int) db()->value("SELECT COUNT(*) FROM enrollments WHERE user_id = ? AND status = 'completed'", [$userId]);
         $passed = (int) db()->value('SELECT COUNT(*) FROM assessment_attempts WHERE user_id = ? AND passed = 1', [$userId]);
         $streak = $this->streak($userId);
