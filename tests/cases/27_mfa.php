@@ -246,3 +246,18 @@ $primaryPasswordDevice->post('/dashboard/account/password', [
 T::ok(password_verify('stronger-password-456', (string) db()->value('SELECT password_hash FROM users WHERE id = ?', [$passwordMfaUserId])), 'valid one-time recovery code authorizes a password change');
 T::eq((int) db()->value('SELECT COUNT(*) FROM user_sessions WHERE user_id = ?', [$passwordMfaUserId]), 1, 'password change revokes other devices and preserves a fresh current session');
 T::eq($secondaryPasswordDevice->get('/dashboard')->status, 302, 'other devices are signed out after password change');
+
+T::group('Security: atomic multi-key rate limiting');
+T::fresh();
+$atomicLimiter = new App\\Core\\RateLimiter(db());
+$accountLimitKey = 'test:atomic:account';
+$ipLimitKey = 'test:atomic:ip';
+for ($attempt = 1; $attempt <= 3; $attempt++) {
+    T::ok($atomicLimiter->hitWithinLimits([$accountLimitKey => 5, $ipLimitKey => 3], 600), 'attempt within every configured rate limit is recorded');
+}
+T::ok(!$atomicLimiter->hitWithinLimits([$accountLimitKey => 5, $ipLimitKey => 3], 600), 'an exhausted IP limit rejects the next attempt atomically');
+T::eq($atomicLimiter->count($accountLimitKey, 600), 3, 'rejected multi-key attempt does not increment the account counter');
+T::eq($atomicLimiter->count($ipLimitKey, 600), 3, 'rejected multi-key attempt does not increment the exhausted IP counter');
+T::ok($atomicLimiter->hitWithinLimits([$accountLimitKey => 5, $ipLimitKey => 4], 600), 'a permitted attempt increments all applicable counters together');
+T::eq($atomicLimiter->count($accountLimitKey, 600), 4, 'account counter advances with the permitted attempt');
+T::eq($atomicLimiter->count($ipLimitKey, 600), 4, 'IP counter advances with the permitted attempt');
