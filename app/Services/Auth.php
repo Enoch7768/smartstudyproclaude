@@ -165,6 +165,7 @@ final class Auth
 
     public function login(array $user): void
     {
+        $this->cancelPendingMfa();
         $this->session->regenerate();
         $token = Str::token(32);
         $absolute = ((int) config('app.session.absolute_hours', 12)) * 60;
