@@ -69,7 +69,8 @@ final class DocumentRenderer
 
         switch ($type) {
             case 'section':
-                $tag = in_array($props['tag'] ?? 'section', ['section','header','footer','main','div'], true) ? $props['tag'] : 'section';
+                $tagValue = $props['tag'] ?? 'section';
+                $tag = in_array($tagValue, ['section','header','footer','main','div'], true) ? $tagValue : 'section';
                 $chromeClass = $tag === 'header' ? 'site-header ssp-site-header ssp-header' : ($tag === 'footer' ? 'site-footer ssp-site-footer ssp-footer' : '');
                 $chromeAttrs = $chromeClass !== '' ? str_replace(' class="', ' class="' . $chromeClass . ' ', $styledAttrs) : $styledAttrs;
                 $dataAttrs = $tag === 'header' ? ' data-site-header' : '';
