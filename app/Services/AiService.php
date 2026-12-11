@@ -53,7 +53,15 @@ final class AiService
 
     public function retrieve(int $userId, string $question, ?int $courseId, int $limit = 3): array
     {
-        $terms = array_values(array_filter(array_unique(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($question)) ?: []), fn ($t) => mb_strlen($t) >= 4));
+        if ($courseId === 0) {
+            return [];
+        }
+        $stopWords = ['about', 'after', 'again', 'also', 'and', 'are', 'because', 'been', 'before', 'being', 'between', 'could', 'does', 'from', 'have', 'into', 'just', 'more', 'most', 'only', 'other', 'over', 'same', 'should', 'some', 'such', 'than', 'that', 'their', 'them', 'then', 'there', 'these', 'they', 'this', 'those', 'through', 'under', 'very', 'what', 'when', 'where', 'which', 'while', 'with', 'would', 'your'];
+        $tokenize = static function (string $value) use ($stopWords): array {
+            $tokens = preg_split('/[^\\p{L}\\p{N}]+/u', mb_strtolower($value), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            return array_values(array_filter($tokens, fn ($token) => mb_strlen($token) >= 3 && !in_array($token, $stopWords, true)));
+        };
+        $terms = array_values(array_unique($tokenize($question)));
         if (!$terms) {
             return [];
         }
@@ -62,24 +70,34 @@ final class AiService
                 FROM lessons l JOIN course_sections s ON s.id = l.section_id JOIN courses c ON c.id = s.course_id
                 JOIN enrollments e ON e.course_id = c.id AND e.user_id = ? AND e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?)
                 WHERE l.status = 'published' AND c.status = 'published' AND l.content_type = 'text' AND l.content IS NOT NULL";
-        if ($courseId) {
+        if ($courseId !== null) {
             $sql .= ' AND c.id = ?';
             $params[] = $courseId;
         }
         $scored = [];
         foreach (db()->all($sql . ' LIMIT 400', $params) as $row) {
-            $haystack = mb_strtolower($row['title'] . ' ' . $row['content']);
+            $titleTokens = $tokenize((string) $row['title']);
+            $sectionTokens = $tokenize((string) $row['section_title']);
+            $courseTokens = $tokenize((string) $row['course_title']);
+            $contentTokens = $tokenize(Markup::plain((string) $row['content']));
             $score = 0;
-            foreach ($terms as $t) {
-                $score += substr_count($haystack, $t) + (str_contains(mb_strtolower($row['title']), $t) ? 3 : 0);
+            foreach ($terms as $term) {
+                $score += 6 * count(array_filter($titleTokens, fn ($token) => $token === $term));
+                $score += 3 * count(array_filter($sectionTokens, fn ($token) => $token === $term));
+                $score += count(array_filter($courseTokens, fn ($token) => $token === $term));
+                $score += count(array_filter($contentTokens, fn ($token) => $token === $term));
+            }
+            $phrase = trim(mb_strtolower($question));
+            if (mb_strlen($phrase) >= 8 && str_contains(mb_strtolower($row['title'] . ' ' . Markup::plain((string) $row['content'])), $phrase)) {
+                $score += 8;
             }
             if ($score > 0) {
                 $row['score'] = $score;
                 $scored[] = $row;
             }
         }
-        usort($scored, fn ($a, $b) => $b['score'] <=> $a['score']);
-        return array_slice($scored, 0, $limit);
+        usort($scored, fn ($a, $b) => ($b['score'] <=> $a['score']) ?: strcmp($a['title'], $b['title']));
+        return array_slice($scored, 0, max(1, min(10, $limit)));
     }
 
     public function ask(int $userId, string $message, ?string $conversationPublicId, ?int $courseId): array
@@ -107,7 +125,13 @@ final class AiService
         if ($conversationPublicId && !$conversation) {
             throw new RuntimeException('Conversation not found.');
         }
-        $sources = $this->retrieve($userId, $message, $courseId ?: ($conversation['course_id'] ?? null));
+        $requestedCourseId = $courseId ?? (isset($conversation['course_id']) ? (int) $conversation['course_id'] : null);
+        $retrievalCourseId = $requestedCourseId;
+        if ($requestedCourseId && !(new CourseService())->activeEnrollment($userId, $requestedCourseId)) {
+            $courseId = null;
+            $retrievalCourseId = 0;
+        }
+        $sources = $this->retrieve($userId, $message, $retrievalCourseId);
         $catalog = db()->all("SELECT title, short_description, category, course_level, delivery_type FROM courses WHERE status = 'published' ORDER BY published_at DESC LIMIT 8");
         $catalogContext = '';
         foreach ($catalog as $course) {
