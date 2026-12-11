@@ -10,6 +10,7 @@ use App\Controllers\Admin\OrderController;
 use App\Controllers\Admin\PageController;
 use App\Controllers\Admin\ProductController;
 use App\Controllers\Admin\ReportController;
+use App\Controllers\Admin\ResumableUploadController;
 use App\Controllers\Admin\SessionController;
 use App\Controllers\Admin\SettingsController;
 use App\Controllers\Admin\StorefrontController;
