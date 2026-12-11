@@ -135,3 +135,31 @@ $recoveryClient = new class extends GroqClient {
 (new AiService($recoveryClient))->ask($recoveryUser, 'Continue my lesson', null, null);
 T::eq(db()->value('SELECT status FROM ai_usage WHERE id = ?', [$staleReservation]), 'error', 'Expired in-flight usage reservations are closed using the application clock');
 App\Support\Clock::$fixed = null;
+
+
+T::group('AI JSON message endpoint validation');
+T::fresh(['GROQ_API_KEY' => 'test-key']);
+$jsonUser = make_user('ai-json-endpoint@example.com');
+$jsonClient = new Client();
+$jsonClient->login('ai-json-endpoint@example.com');
+$csrf = $jsonClient->csrf();
+App\Core\Kernel::build(['session' => ['driver' => 'array', 'store' => &$jsonClient->store]]);
+$jsonRequest = new App\Core\Request(
+    'POST',
+    '/dashboard/ai/message',
+    [],
+    [],
+    [],
+    [
+        'REMOTE_ADDR' => $jsonClient->ip,
+        'REQUEST_METHOD' => 'POST',
+        'CONTENT_TYPE' => 'application/json; charset=UTF-8',
+        'HTTP_ACCEPT' => 'application/json',
+        'HTTP_X_CSRF_TOKEN' => $csrf,
+    ],
+    [],
+    json_encode(['message' => str_repeat('x', 2001)], JSON_THROW_ON_ERROR)
+);
+$jsonResponse = App\Core\Kernel::handle($jsonRequest);
+T::eq($jsonResponse->status, 422, 'JSON AI requests reach the message validator with their decoded payload');
+T::contains($jsonResponse->body, 'under 2000 characters', 'JSON validation returns the correct message instead of treating the request as empty');
