@@ -68,6 +68,7 @@ function uploadChunk(record,index,chunk,hash,ui){
  });
 }
 async function runResumable(record,ui,allowQueue){
+ record.leaseUntil=Date.now()+15000;update(record).catch(function(){});var leaseTimer=setInterval(function(){record.leaseUntil=Date.now()+15000;update(record).catch(function(){})},4000);
  try{
   if(!record.uploadId){
    var initData=new FormData();initData.append('_csrf',record.csrf);initData.append('filename',record.name);initData.append('size',String(record.size));initData.append('visibility',record.visibility||'public');initData.append('target',record.target||'media');if(record.category)initData.append('category',record.category);
@@ -86,11 +87,12 @@ async function runResumable(record,ui,allowQueue){
   var result=await jsonRequest(apiUrl('/'+encodeURIComponent(record.uploadId)+'/complete'),{method:'POST',body:(function(){var d=new FormData();d.append('_csrf',record.csrf);return d})()});
   await remove(record.id);ui.bar.style.width='100%';ui.pct.textContent='100%';ui.meta.textContent='Uploaded successfully';ui.el.classList.add('is-complete');countPending();return result.item||result;
  }catch(error){
-  if(allowQueue&&(error.status===undefined||error.status===408||error.status===429||error.status>=500)){
+  if(error.status===401||error.status===403||error.status===419){record.state='auth';record.lastError=error.message;record.leaseUntil=0;await update(record).catch(function(){});setState(record.id,'auth','Sign in again to resume this upload.');error.auth=true;
+  }else if(allowQueue&&(error.status===undefined||error.status===408||error.status===429||error.status>=500)){
    record.state='queued';record.leaseUntil=0;record.attempts=(record.attempts||0)+1;record.retryAt=Date.now()+Math.min(3600000,Math.pow(2,record.attempts)*15000);record.lastError=error.message;await update(record).catch(function(){});schedule();setState(record.id,'queued','Chunk '+(record.completedChunks?record.completedChunks.length:0)+' saved · will resume automatically');error.queued=true;
   }else{record.state='failed';record.lastError=error.message;await update(record).catch(function(){});setState(record.id,'failed',error.message)}
   throw error;
- }
+ }finally{clearInterval(leaseTimer);record.leaseUntil=0;await update(record).catch(function(){})}
 }
 async function upload(file,opts){
  opts=opts||{};var recordId=id(),ui=opts.ui||row(file,recordId),record={id:recordId,name:file.name,size:file.size,blob:file,url:opts.url||'/admin/media',csrf:opts.csrf||csrf(opts.form),visibility:opts.visibility||'public',category:opts.category||'',target:(opts.url||'').indexOf('/builder/media')!==-1?'builder':'media',state:'queued',createdAt:Date.now(),leaseUntil:0,attempts:0,completedChunks:[]};
@@ -114,7 +116,7 @@ function restore(){
   for(var i=0;i<queued.length;i++){var record=queued[i];record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id),true)}catch(e){}}
  }).catch(function(){});
 }
-function resumeForeground(){if(backgroundCapable||recovering||document.visibilityState==='hidden')return;recovering=true;all().then(async function(items){var token=csrf();for(var i=0;i<items.length;i++){var record=items[i];if(record.state==='failed')continue;record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id)||row({name:record.name,size:record.size},record.id),true)}catch(e){if(e.queued)break}}}).catch(function(){}).finally(function(){recovering=false})}
+function resumeForeground(){if(backgroundCapable||recovering||document.visibilityState==='hidden')return;recovering=true;all().then(async function(items){var token=csrf();for(var i=0;i<items.length;i++){var record=items[i];if(record.state==='failed')continue;if(record.leaseUntil>Date.now())continue;record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id)||row({name:record.name,size:record.size},record.id),true)}catch(e){if(e.queued)break}}}).catch(function(){}).finally(function(){recovering=false})}
 function handleWorkerMessage(event){
  var data=event.data||{};if(data.type!=='ssp-upload-update')return;
  if(data.state==='complete'){setState(data.id,'complete','Uploaded in background');if(data.item&&data.item.url)window.dispatchEvent(new CustomEvent('ssp-upload-complete',{detail:data.item}))}
