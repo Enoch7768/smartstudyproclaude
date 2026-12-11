@@ -88,3 +88,27 @@ try {
 }
 T::ok($limited, 'The next request is blocked by the per-minute request limit');
 T::eq((int) db()->value("SELECT COUNT(*) FROM ai_usage WHERE user_id = ?", [$studentId]), 6, 'Rate-limited requests do not consume provider usage reservations');
+
+
+T::group('AI conversation privacy and ownership');
+T::fresh();
+$conversationOwner = make_user('ai-delete-owner@example.com');
+$otherOwner = make_user('ai-delete-other@example.com');
+$now = App\Support\Clock::nowUtc();
+$ownedPublicId = App\Support\Str::publicId();
+$otherPublicId = App\Support\Str::publicId();
+$ownedConversationId = db()->insert('ai_conversations', [
+    'public_id' => $ownedPublicId, 'user_id' => $conversationOwner, 'title' => 'Private study chat',
+    'status' => 'active', 'created_at' => $now, 'updated_at' => $now,
+]);
+$otherConversationId = db()->insert('ai_conversations', [
+    'public_id' => $otherPublicId, 'user_id' => $otherOwner, 'title' => 'Another student chat',
+    'status' => 'active', 'created_at' => $now, 'updated_at' => $now,
+]);
+db()->insert('ai_messages', ['conversation_id' => $ownedConversationId, 'role' => 'user', 'content' => 'Private question', 'created_at' => $now]);
+db()->insert('ai_messages', ['conversation_id' => $otherConversationId, 'role' => 'user', 'content' => 'Other private question', 'created_at' => $now]);
+$aiPrivacy = new AiService();
+T::eq($aiPrivacy->deleteConversation($ownedPublicId, $otherOwner), false, 'A different student cannot delete another user conversation');
+T::eq($aiPrivacy->deleteConversation($ownedPublicId, $conversationOwner), true, 'A student can delete their own conversation');
+T::eq((int) db()->value('SELECT COUNT(*) FROM ai_messages WHERE conversation_id = ?', [$ownedConversationId]), 0, 'Deleting a conversation also deletes its messages');
+T::eq((int) db()->value('SELECT COUNT(*) FROM ai_conversations WHERE public_id = ?', [$otherPublicId]), 1, 'Deleting one conversation does not affect another student');
