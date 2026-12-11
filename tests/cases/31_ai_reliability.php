@@ -240,9 +240,9 @@ T::group('AI invalid course selection cannot reuse conversation course context')
 T::fresh();
 $scopeUser = make_user('ai-course-scope@example.com');
 $scopeCourse = make_course('Scoped Course', 'app', 0, 'UGX', 'published', 1);
-$scopeFulfilment = new App\Services\\FulfilmentService();
+$scopeFulfilment = new App\Services\FulfilmentService();
 db()->transaction(fn ($db) => $scopeFulfilment->enrol($db, $scopeUser, $scopeCourse, null, 'Scoped course'));
-$scopePublicId = App\Support\\Str::publicId();
+$scopePublicId = App\Support\Str::publicId();
 $scopeNow = App\Support\\Clock::nowUtc();
 db()->insert('ai_conversations', [
     'public_id' => $scopePublicId, 'user_id' => $scopeUser, 'course_id' => $scopeCourse,
