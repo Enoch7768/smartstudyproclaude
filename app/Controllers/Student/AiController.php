@@ -37,6 +37,15 @@ final class AiController extends Controller
         return $this->index($r, $conversation);
     }
 
+    public function delete(Request $r, string $conversation): Response
+    {
+        if (!(new AiService())->deleteConversation($conversation, (int) $this->user()['id'])) {
+            $this->notFound();
+        }
+        flash('success', 'Conversation deleted.');
+        return $this->redirect('/dashboard/ai');
+    }
+
     public function message(Request $r): Response
     {
         $data = $r->isJson() || (!$r->post && $r->expectsJson()) ? $r->json() : $r->post;
