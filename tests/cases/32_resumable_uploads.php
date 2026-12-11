@@ -9,8 +9,8 @@ $other = make_user('resumable-other@example.com', 'Other User');
 $uploads = new ResumableUploadService();
 T::eq((int) config('storage.max_upload_bytes'), 1024 * 1024 * 1024, 'configured maximum upload size is exactly 1 GiB');
 $session = $uploads->initialize($owner, 'project-notes.pdf', 2 * ResumableUploadService::CHUNK_BYTES + 17, 'private', 'media', '');
-T::eq($session['chunk_size'], ResumableUploadService::CHUNK_BYTES, 'server fixes a bounded chunk size');
-T::eq($session['total_chunks'], 3, 'server derives the exact chunk count from file size');
+T::ok($session['chunk_size'] >= 1024 * 1024 && $session['chunk_size'] <= ResumableUploadService::CHUNK_BYTES, 'server selects a chunk size within the 20 MiB cap and PHP request limits');
+T::eq($session['total_chunks'], (int) ceil((2 * ResumableUploadService::CHUNK_BYTES + 17) / $session['chunk_size']), 'server derives the exact chunk count from the negotiated chunk size');
 $state = $uploads->status($session['upload_id'], $owner);
 $incompleteRejected = false;
 try {
