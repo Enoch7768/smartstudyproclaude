@@ -27,18 +27,22 @@ The existing opt-in model remains:
 
 No privacy defaults are broadened by this phase.
 
-## 4. Conversation privacy
+## 4. Message endpoint diagnostics
+
+The browser JSON request path is now covered through the authenticated route, CSRF middleware and controller. The regression test sends a JSON payload with a deliberate 2,001-character question and verifies that the endpoint returns the specific 2,000-character validation message rather than treating the body as empty. Groq validation failures retain a sanitized, length-bounded provider error message in internal logs while the student still receives a generic temporary-unavailability response. This gives operators actionable evidence for a provider-side 422 without exposing provider details to students.
+
+## 5. Conversation privacy
 
 Students can permanently delete an individual conversation from the conversation list. The delete operation is scoped by both public conversation ID and authenticated user ID; message rows cascade with the conversation. A student cannot delete another student's conversation. Provider usage records retain aggregate accounting metadata with their conversation reference cleared by the existing foreign-key rule.
 
-## 5. Regression suites
+## 6. Regression suites
 
 - `tests/cases/08_ai_privacy.php`
 - `tests/cases/31_ai_reliability.php`
 
-## 6. Remaining Phase 4 work
+## 7. Remaining Phase 4 work
 
-1. Validate the complete JSON message endpoint and eliminate any reproducible 422 path.
+1. Capture the sanitized provider validation detail from a real failing request and correct the exact provider-side cause, if present.
 2. Review conversation ownership, history bounds, failure recovery and retention/deletion controls.
 3. Improve retrieval relevance and ensure course-specific requests never cross enrollment boundaries.
 4. Review usage reservation cleanup and operational visibility without adding a daily student token quota.
