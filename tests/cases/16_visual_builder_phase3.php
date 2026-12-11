@@ -36,8 +36,8 @@ T::ok(str_contains($editor->body, 'data-template="hero"'), 'editor offers ready-
 T::ok(str_contains($editor->body, 'data-template="features"'), 'editor offers ready-to-use feature section templates');
 T::eq($admin->get('/admin/builder/media')->status, 200, 'administrator can search the public image library from the builder');
 T::eq($admin->get('/admin/builder/media?category=videos')->status, 200, 'administrator can search the public video library from the builder');
-T::eq($admin->post('/admin/builder/media', ['category' => 'videos'], ['Accept' => 'application/json'])->status, 422, 'video upload validates that a video is supplied');
-T::eq($admin->post('/admin/builder/media', [], ['Accept' => 'application/json'])->status, 422, 'inline media upload validates that an image is supplied');
+T::eq($admin->post('/admin/builder/media', ['category' => 'videos'], ['Accept' => 'application/json'])->status, 404, 'visual builder no longer accepts direct media uploads');
+
 $componentNode = ['id' => 'saved_section_test', 'type' => 'section', 'props' => ['label' => 'Saved section', 'tag' => 'section'], 'style' => ['desktop' => ['padding' => 24]], 'children' => []];
 $savedComponent = $admin->post('/admin/builder/components', ['name' => 'Saved hero section', 'node' => $componentNode], ['Accept' => 'application/json']);
 T::eq($savedComponent->status, 201, 'administrator can save a reusable visual section');
@@ -57,5 +57,5 @@ make_user('builder-phase3-student@example.com', 'Builder Student');
 $student->login('builder-phase3-student@example.com');
 T::eq($student->get('/admin/builder/pages/' . $pageId)->status, 403, 'students cannot open the visual editor');
 T::eq($student->get('/admin/builder/media')->status, 403, 'students cannot access the builder media library');
-T::eq($student->post('/admin/builder/media', [], ['Accept' => 'application/json'])->status, 403, 'students cannot upload images through the builder');
+
 T::eq($student->get('/admin/builder/components')->status, 403, 'students cannot access saved website sections');
