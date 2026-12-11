@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 5 cart mutation integrity — 11 December 2026
+- Serialized cart quantity updates and removals inside the active-cart transaction; revalidated physical stock before changing quantities and refreshed cart activity timestamps.
+- CI passed **1,568 assertions, 0 failures**.
+
+
 ### Phase 5 product deletion integrity — 11 December 2026
 - Made product deletion atomic with order checks and cart-line cleanup; products with existing orders remain protected, and stale cart entries are removed when an unpurchased product is deleted.
 - Added regression coverage for purchased-product protection and cart cleanup.
