@@ -28,7 +28,7 @@ function all(){return store('readonly',s=>s.getAll())}
 function update(record){return put(record)}
 function registerWorker(){
  if(!('serviceWorker'in navigator))return Promise.resolve(null);
- return navigator.serviceWorker.register('/upload-worker.js?v=3',{scope:'/admin/'}).then(function(reg){registration=reg;backgroundCapable=!!(reg.sync&&reg.sync.register);return reg}).catch(function(){return null});
+ return navigator.serviceWorker.register('/upload-worker.js?v=4',{scope:'/admin/'}).then(function(reg){registration=reg;backgroundCapable=!!(reg.sync&&reg.sync.register);return reg}).catch(function(){return null});
 }
 function schedule(){if(!registration||!registration.sync||!registration.sync.register)return Promise.resolve(false);return registration.sync.register(TAG).then(()=>true).catch(()=>false)}
 function countPending(){all().then(function(items){if(!panel)return;panel.querySelector('[data-upload-count]').textContent=String(items.filter(x=>x.state!=='complete').length)}).catch(function(){});}
@@ -58,7 +58,7 @@ function apiUrl(path){return '/admin/uploads/resumable'+path}
 function isCancelled(record){return cancelledUploads.has(record.id)||record.state==='cancelled'}
 async function cancelUpload(recordId){var record;try{record=(await all()).find(function(item){return item.id===recordId})}catch(e){}if(!record)return;cancelledUploads.add(recordId);record.state='cancelled';record.leaseUntil=0;record.retryAt=0;record.lastError='Cancelled by user.';await update(record).catch(function(){});var xhr=activeRequests.get(recordId);if(xhr){try{xhr.abort()}catch(e){}}setState(recordId,'cancelling','Cancelling upload…');if(record.uploadId){var data=new FormData();data.append('_csrf',csrf());try{await jsonRequest(apiUrl('/'+encodeURIComponent(record.uploadId)+'/cancel'),{method:'POST',body:data})}catch(e){addLog(record,'error','Server cleanup could not be confirmed: '+e.message)}}addLog(record,'info','Upload cancelled by user; queued data removed.');await remove(recordId).catch(function(){});setState(recordId,'cancelled','Upload cancelled');}
 function jsonRequest(url,options){return fetch(url,Object.assign({credentials:'same-origin',headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}},options||{})).then(async function(response){var body={};try{body=await response.json()}catch(e){}if(!response.ok||body.ok===false){var error=new Error(body.message||'Upload request failed (HTTP '+response.status+').');error.status=response.status;throw error}return body})}
-function hashBlob(blob){return crypto.subtle.digest('SHA-256',blob).then(function(buffer){return Array.from(new Uint8Array(buffer)).map(function(b){return b.toString(16).padStart(2,'0')}).join('')})}
+function hashBlob(blob){return blob.arrayBuffer().then(function(data){return crypto.subtle.digest('SHA-256',data)}).then(function(hash){return Array.from(new Uint8Array(hash)).map(function(b){return b.toString(16).padStart(2,'0')}).join('')})}
 function recordIdForUi(ui){return ui.el.dataset.uploadId}
 function uploadChunk(record,index,chunk,hash,ui){
  return new Promise(function(resolve,reject){
