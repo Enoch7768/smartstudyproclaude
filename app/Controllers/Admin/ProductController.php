@@ -71,7 +71,7 @@ final class ProductController extends Controller
         page_title('Edit ' . $p['name']);
         return $this->view('admin/product-edit', [
             'p' => $p, 'tab' => $tab, 'problems' => $svc->publishProblems((int) $p['id']), 'files' => $svc->files((int) $p['id']),
-            'coverMedia' => db()->all("SELECT id, original_name FROM media_files WHERE visibility = 'public' AND media_category = 'images' ORDER BY id DESC LIMIT 300"), 'fileMedia' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('documents','images') ORDER BY id DESC LIMIT 500"), 'inv' => db()->one('SELECT * FROM product_inventory WHERE product_id = ?', [$p['id']]),
+            'coverMedia' => db()->all("SELECT id, original_name FROM media_files WHERE visibility = 'public' AND media_category = 'images' ORDER BY CASE WHEN id = " . (int) ($p['cover_media_id'] ?? 0) . " THEN 0 ELSE 1 END, id DESC LIMIT 300"), 'fileMedia' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('documents','images') ORDER BY id DESC LIMIT 500"), 'inv' => db()->one('SELECT * FROM product_inventory WHERE product_id = ?', [$p['id']]),
             'moves' => db()->all('SELECT * FROM inventory_movements WHERE product_id = ? ORDER BY id DESC LIMIT 15', [$p['id']]),
         ], 'admin');
     }
