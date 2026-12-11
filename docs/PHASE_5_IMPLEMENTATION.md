@@ -44,6 +44,8 @@ Preserve the SmartStudyPro identity, PHP 8.2+/SQLite architecture, one-administr
 
 ### 5.2 Visual editing quality
 
+**Fix verified on main:** canvas resize handles, free dragging/reordering and slide-grid placement now capture the active pointer. Releasing the pointer outside the original element or iframe no longer leaves an editor gesture stuck. Regression checks cover the pointer-capture hooks. Browser-level pointer and touch testing remains a release gate.
+
 1. Review element insertion, selection, nesting, reorder, free positioning, resizing, alignment, spacing, layers and keyboard operation.
 2. Improve authoring controls so routine layout work is visual and does not require users to edit raw CSS-like properties.
 3. Keep text, image, gallery and video workflows coherent with the existing media library and safety checks.
