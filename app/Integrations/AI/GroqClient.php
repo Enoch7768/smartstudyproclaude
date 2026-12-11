@@ -9,6 +9,8 @@ use RuntimeException;
 
 class GroqClient
 {
+    private const FALLBACK_MODEL = 'openai/gpt-oss-120b';
+
     public function configured(): bool
     {
         return (string) config('integrations.groq.api_key') !== '';
@@ -24,27 +26,17 @@ class GroqClient
             'Authorization' => 'Bearer ' . config('integrations.groq.api_key'),
             'Content-Type' => 'application/json',
         ];
-        $request = static function (string $model) use ($headers, $messages): array {
-            $payload = [
-                'model' => $model,
-                'messages' => $messages,
-                'max_completion_tokens' => (int) config('integrations.groq.max_output_tokens'),
-            ];
-            if (!str_starts_with($model, 'openai/gpt-oss-')) {
-                $payload['temperature'] = 0.3;
-            }
-            return HttpClient::request('POST', 'https://api.groq.com/openai/v1/chat/completions', $headers, json_encode($payload), (int) config('integrations.groq.timeout'));
-        };
-        $res = $request($model);
-        if (in_array($res['status'], [400, 404, 422], true) && in_array($model, ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'], true)) {
-            $model = 'openai/gpt-oss-120b';
-            $res = $request($model);
+        $timeout = (int) config('integrations.groq.timeout');
+        $res = $this->sendRequest($headers, $this->payload($model, $messages), $timeout);
+        if (in_array($res['status'], [400, 404, 422], true) && $model !== self::FALLBACK_MODEL) {
+            $model = self::FALLBACK_MODEL;
+            $res = $this->sendRequest($headers, $this->payload($model, $messages), $timeout);
         }
         if ($res['status'] === 429) {
             throw new RuntimeException('rate_limited');
         }
-        if ($res['status'] !== 200 || empty($res['json']['choices'][0]['message']['content'])) {
-            throw new RuntimeException('provider_error:' . $res['status']);
+        if ($res['status'] !== 200 || !isset($res['json']['choices'][0]['message']['content']) || trim((string) $res['json']['choices'][0]['message']['content']) === '') {
+            throw new RuntimeException('provider_error:' . (int) $res['status']);
         }
         return [
             'content' => (string) $res['json']['choices'][0]['message']['content'],
@@ -52,5 +44,29 @@ class GroqClient
             'output_tokens' => (int) ($res['json']['usage']['completion_tokens'] ?? 0),
             'model' => (string) ($res['json']['model'] ?? $model),
         ];
+    }
+
+    protected function sendRequest(array $headers, array $payload, int $timeout): array
+    {
+        return HttpClient::request(
+            'POST',
+            'https://api.groq.com/openai/v1/chat/completions',
+            $headers,
+            json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            $timeout
+        );
+    }
+
+    private function payload(string $model, array $messages): array
+    {
+        $payload = [
+            'model' => $model,
+            'messages' => $messages,
+            'max_completion_tokens' => (int) config('integrations.groq.max_output_tokens'),
+        ];
+        if (!str_starts_with($model, 'openai/gpt-oss-')) {
+            $payload['temperature'] = 0.3;
+        }
+        return $payload;
     }
 }
