@@ -14,15 +14,173 @@
   var conversation = form.getAttribute('data-conversation') || '';
   var csrf = form.getAttribute('data-csrf');
 
-  function add(text, cls) {
+  function appendInline(parent, value) {
+    var pattern = /(\*\*[^*]+\*\*|\x60[^\x60]+\x60|\*[^*]+\*|\[[^\]]+\]\((?:https?:\/\/[^\s)]+|\/(?!\/)[^\s)]*)\))/g;
+    var last = 0;
+    var match;
+    while ((match = pattern.exec(value))) {
+      if (match.index > last) parent.appendChild(document.createTextNode(value.slice(last, match.index)));
+      var token = match[0];
+      var node;
+      if (token.slice(0, 2) === '**') {
+        node = document.createElement('strong');
+        node.textContent = token.slice(2, -2);
+      } else if (token.charAt(0) === '`') {
+        node = document.createElement('code');
+        node.textContent = token.slice(1, -1);
+      } else if (token.charAt(0) === '*') {
+        node = document.createElement('em');
+        node.textContent = token.slice(1, -1);
+      } else {
+        var link = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/(?!\/)[^\s)]*)\)$/.exec(token);
+        if (link) {
+          node = document.createElement('a');
+          node.href = link[2];
+          node.textContent = link[1];
+          if (/^https?:\/\//i.test(link[2])) {
+            node.target = '_blank';
+            node.rel = 'noopener noreferrer';
+          }
+        } else {
+          node = document.createTextNode(token);
+        }
+      }
+      parent.appendChild(node);
+      last = pattern.lastIndex;
+    }
+    if (last < value.length) parent.appendChild(document.createTextNode(value.slice(last)));
+  }
+
+  function renderMarkdown(parent, value) {
+    var lines = String(value || '').replace(/\r\n?/g, '\n').split('\n');
+    var paragraph = [];
+    var list = null;
+    var listType = '';
+    var codeLines = [];
+    var inCode = false;
+
+    function flushParagraph() {
+      if (!paragraph.length) return;
+      var p = document.createElement('p');
+      appendInline(p, paragraph.join(' '));
+      parent.appendChild(p);
+      paragraph = [];
+    }
+    function flushList() {
+      if (!list) return;
+      parent.appendChild(list);
+      list = null;
+      listType = '';
+    }
+    function flushCode() {
+      if (!codeLines.length) return;
+      var pre = document.createElement('pre');
+      var code = document.createElement('code');
+      code.textContent = codeLines.join('\n');
+      pre.appendChild(code);
+      parent.appendChild(pre);
+      codeLines = [];
+    }
+
+    lines.forEach(function (line) {
+      if (/^\s*```/.test(line)) {
+        flushParagraph();
+        flushList();
+        if (inCode) flushCode();
+        inCode = !inCode;
+        return;
+      }
+      if (inCode) {
+        codeLines.push(line);
+        return;
+      }
+      if (!line.trim()) {
+        flushParagraph();
+        flushList();
+        return;
+      }
+      var heading = /^(#{1,3})\s+(.+)$/.exec(line);
+      if (heading) {
+        flushParagraph();
+        flushList();
+        var h = document.createElement(heading[1].length === 1 ? 'h2' : 'h3');
+        appendInline(h, heading[2]);
+        parent.appendChild(h);
+        return;
+      }
+      var unordered = /^\s*[-*]\s+(.+)$/.exec(line);
+      var ordered = /^\s*\d+[.)]\s+(.+)$/.exec(line);
+      if (unordered || ordered) {
+        flushParagraph();
+        var type = ordered ? 'ol' : 'ul';
+        if (!list || listType !== type) {
+          flushList();
+          list = document.createElement(type);
+          listType = type;
+        }
+        var li = document.createElement('li');
+        appendInline(li, (unordered || ordered)[1]);
+        list.appendChild(li);
+        return;
+      }
+      flushList();
+      var quote = /^>\s?(.*)$/.exec(line);
+      if (quote) {
+        flushParagraph();
+        var blockquote = document.createElement('blockquote');
+        appendInline(blockquote, quote[1]);
+        parent.appendChild(blockquote);
+        return;
+      }
+      paragraph.push(line.trim());
+    });
+    flushParagraph();
+    flushList();
+    if (inCode) flushCode();
+  }
+
+  function renderAssistantMessage(message, value) {
+    var meta = message.querySelector('.msg-meta');
+    var content = document.createElement('div');
+    content.className = 'msg-content';
+    renderMarkdown(content, value);
+    message.replaceChildren();
+    if (meta) message.appendChild(meta);
+    message.appendChild(content);
+  }
+
+  function add(value, cls, role) {
     var div = document.createElement('div');
     div.className = 'msg' + (cls ? ' ' + cls : '');
-    div.textContent = text;
+    if (role) div.setAttribute('data-role', role);
+    if (role) {
+      var meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      meta.textContent = role === 'user' ? 'YOU' : 'SMARTSTUDYPRO AI';
+      div.appendChild(meta);
+    }
+    var content = document.createElement('div');
+    content.className = 'msg-content';
+    content.textContent = value;
+    div.appendChild(content);
     log.appendChild(div);
     log.scrollTop = log.scrollHeight;
     return div;
   }
+
+  log.querySelectorAll('.msg[data-role="assistant"]').forEach(function (message) {
+    var content = message.querySelector('.msg-content');
+    if (content) renderAssistantMessage(message, content.textContent);
+  });
   log.scrollTop = log.scrollHeight;
+
+  log.addEventListener('click', function (event) {
+    var prompt = event.target.closest('[data-prompt]');
+    if (!prompt || !log.contains(prompt)) return;
+    input.value = prompt.getAttribute('data-prompt') || '';
+    input.focus();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
@@ -30,36 +188,39 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var text = input.value.trim();
-    if (!text || send.disabled) return;
-    add(text, 'user');
+    var messageText = input.value.trim();
+    if (!messageText || send.disabled) return;
+    var welcome = log.querySelector('.ssp-ai-welcome');
+    if (welcome) welcome.remove();
+    add(messageText, 'user', 'user');
     input.value = '';
     send.disabled = true;
-    var pending = add('Thinking', 'typing');
+    var pending = add('Thinking', 'typing', 'assistant');
     fetch('/dashboard/ai/message', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'Accept': 'application/json' },
-      body: JSON.stringify({ message: text, conversation: conversation, course_id: course && course.value ? parseInt(course.value, 10) : null })
+      body: JSON.stringify({ message: messageText, conversation: conversation, course_id: course && course.value ? parseInt(course.value, 10) : null })
     }).then(function (res) { return res.json().catch(function () { return { success: false, error: { message: 'Unexpected response from the server.' } }; }); })
       .then(function (data) {
         pending.classList.remove('typing');
         if (!data.success) {
-          pending.textContent = (data.error && data.error.message) || 'Something went wrong. Please try again.';
-          pending.style.borderColor = 'var(--danger)';
+          var errorContent = pending.querySelector('.msg-content');
+          if (errorContent) errorContent.textContent = (data.error && data.error.message) || 'Something went wrong. Please try again.';
+          pending.classList.add('msg-error');
           return;
         }
-        pending.textContent = data.reply;
+        renderAssistantMessage(pending, data.reply);
         conversation = data.conversation;
         form.setAttribute('data-conversation', conversation);
         if (data.sources && data.sources.length) {
           var src = document.createElement('div');
           src.className = 'sources';
           src.appendChild(document.createTextNode('From your courses: '));
-          data.sources.forEach(function (s, i) {
-            if (i) src.appendChild(document.createTextNode(', '));
+          data.sources.forEach(function (source, index) {
+            if (index) src.appendChild(document.createTextNode(', '));
             var a = document.createElement('a');
-            a.href = s.url;
-            a.textContent = s.title;
+            a.href = source.url;
+            a.textContent = source.title;
             src.appendChild(a);
           });
           pending.appendChild(src);
@@ -70,7 +231,9 @@
       })
       .catch(function () {
         pending.classList.remove('typing');
-        pending.textContent = 'Could not reach the server. Check your connection and try again.';
+        var errorContent = pending.querySelector('.msg-content');
+        if (errorContent) errorContent.textContent = 'Could not reach the server. Check your connection and try again.';
+        pending.classList.add('msg-error');
       })
       .finally(function () { send.disabled = false; input.focus(); log.scrollTop = log.scrollHeight; });
   });
