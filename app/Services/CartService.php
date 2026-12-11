@@ -168,27 +168,43 @@ final class CartService
         if (!$cart) {
             return;
         }
-        $item = db()->one('SELECT * FROM cart_items WHERE id = ? AND cart_id = ?', [$itemId, $cart['id']]);
-        if (!$item) {
-            return;
-        }
-        $line = $this->resolve($item);
-        if (($line['kind'] ?? '') !== 'product:physical') {
-            return;
-        }
-        $quantity = max(1, min(20, $quantity));
-        if ($line['stock'] !== null && $quantity > $line['stock']) {
-            throw new RuntimeException('Only ' . $line['stock'] . ' left in stock.');
-        }
-        db()->update('cart_items', ['quantity' => $quantity, 'updated_at' => Clock::nowUtc()], 'id = ?', [$itemId]);
+        db()->transaction(function (Database $db) use ($cart, $itemId, $quantity): void {
+            $activeCart = $db->one("SELECT * FROM carts WHERE id = ? AND status = 'active'", [(int) $cart['id']]);
+            if (!$activeCart) {
+                return;
+            }
+            $item = $db->one('SELECT * FROM cart_items WHERE id = ? AND cart_id = ?', [$itemId, (int) $activeCart['id']]);
+            if (!$item) {
+                return;
+            }
+            $line = $this->resolve($item);
+            if (($line['kind'] ?? '') !== 'product:physical' || !empty($line['error'])) {
+                return;
+            }
+            $quantity = max(1, min(20, $quantity));
+            if ($line['stock'] !== null && $quantity > $line['stock']) {
+                throw new RuntimeException('Only ' . $line['stock'] . ' left in stock.');
+            }
+            $now = Clock::nowUtc();
+            $db->execute('UPDATE cart_items SET quantity = ?, updated_at = ? WHERE id = ? AND cart_id = ?', [$quantity, $now, $itemId, (int) $activeCart['id']]);
+            $db->update('carts', ['updated_at' => $now], 'id = ?', [(int) $activeCart['id']]);
+        });
     }
 
     public function remove(int $itemId): void
     {
         $cart = $this->cart(false);
-        if ($cart) {
-            db()->run('DELETE FROM cart_items WHERE id = ? AND cart_id = ?', [$itemId, $cart['id']]);
+        if (!$cart) {
+            return;
         }
+        db()->transaction(function (Database $db) use ($cart, $itemId): void {
+            $activeCart = $db->one("SELECT * FROM carts WHERE id = ? AND status = 'active'", [(int) $cart['id']]);
+            if (!$activeCart) {
+                return;
+            }
+            $db->execute('DELETE FROM cart_items WHERE id = ? AND cart_id = ?', [$itemId, (int) $activeCart['id']]);
+            $db->update('carts', ['updated_at' => Clock::nowUtc()], 'id = ?', [(int) $activeCart['id']]);
+        });
     }
 
     public function count(): int
