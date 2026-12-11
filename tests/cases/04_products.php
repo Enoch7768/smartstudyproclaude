@@ -178,9 +178,9 @@ T::eq((new Client())->get('/media/' . $m['public_id'])->status, 404, 'private me
 $rng = $c->request('GET', "/dashboard/library/{$slug}/file/{$fileId}", [], ['Range' => 'bytes=0-9']);
 T::eq($rng->status, 206, 'range requests are honoured');
 $readMedia = $media->storeFromPath($tmp, 'guide-read.pdf', 'private', 1);
-$readFileId = db()->insert('product_files', ['product_id' => $pid, 'media_file_id' => $readMedia['id'], 'access_type' => 'read', 'created_at' => App\\Support\\Clock::nowUtc()]);
+$readFileId = db()->insert('product_files', ['product_id' => $pid, 'media_file_id' => $readMedia['id'], 'access_type' => 'read', 'created_at' => App\Support\Clock::nowUtc()]);
 $downloadMedia = $media->storeFromPath($tmp, 'guide-download.pdf', 'private', 1);
-$downloadFileId = db()->insert('product_files', ['product_id' => $pid, 'media_file_id' => $downloadMedia['id'], 'access_type' => 'download', 'created_at' => App\\Support\\Clock::nowUtc()]);
+$downloadFileId = db()->insert('product_files', ['product_id' => $pid, 'media_file_id' => $downloadMedia['id'], 'access_type' => 'download', 'created_at' => App\Support\Clock::nowUtc()]);
 $removeRejected = false;
 try {
     (new ProductService())->removeFile($pid, $fileId);
