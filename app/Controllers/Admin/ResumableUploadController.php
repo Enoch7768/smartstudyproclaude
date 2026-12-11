@@ -26,7 +26,7 @@ final class ResumableUploadController extends Controller
                 (string) $request->post('category', '')
             ), 201);
         } catch (RuntimeException $e) {
-            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->httpStatus($e));
         }
     }
 
@@ -89,7 +89,7 @@ final class ResumableUploadController extends Controller
         }
     }
 
-    private function status(RuntimeException $error): int
+    private function httpStatus(RuntimeException $error): int
     {
         return in_array($error->getCode(), [403, 404, 409, 410, 422], true) ? $error->getCode() : 500;
     }
