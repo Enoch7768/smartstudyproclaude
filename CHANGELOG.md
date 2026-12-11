@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Phase 4 AI companion reliability closeout — 11 December 2026
+- Closed implementation after the latest main-branch CI run passed 1,538 assertions with zero failures; live Groq credentials and real-browser assistive-technology checks remain explicit release gates.
+- Documented user-controlled conversation deletion, retained aggregate usage accounting, bounded history, request-rate-only student limits and provider verification requirements.
+
+### Phase 5 CMS and commerce — started 11 December 2026
+- Began a focused audit of the existing visual builder, publishing pipeline, storefront controls, cart/order creation and inventory reservations. The existing CMS and payment architecture will be extended, not replaced.
+
+
 ### Setup wizard accessibility and account creation
 - Corrected light/dark input styling and improved text, control and action-button contrast.
 - Added administrator password and confirmation fields with a 10-character minimum; the password is passed through standard input instead of command arguments or setup logs.
