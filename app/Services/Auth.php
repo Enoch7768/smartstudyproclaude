@@ -175,6 +175,9 @@ final class Auth
     public function login(array $user): void
     {
         $this->cancelPendingMfa();
+        foreach (['webauthn_action', 'webauthn_user', 'webauthn_challenge', 'webauthn_started_at', 'passkey_reauth_at'] as $key) {
+            $this->session->forget($key);
+        }
         $this->session->regenerate();
         $token = Str::token(32);
         $absolute = ((int) config('app.session.absolute_hours', 12)) * 60;
