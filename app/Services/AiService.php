@@ -184,18 +184,38 @@ final class AiService
             throw new RuntimeException('The AI companion could not answer right now. Your lessons are not affected. Please try again shortly.');
         }
         $now = Clock::nowUtc();
-        if (!$conversation) {
-            $id = db()->insert('ai_conversations', [
-                'public_id' => Str::publicId(), 'user_id' => $userId, 'course_id' => $courseId, 'title' => mb_substr($message, 0, 60), 'status' => 'active', 'created_at' => $now, 'updated_at' => $now,
-            ]);
-            $conversation = db()->one('SELECT * FROM ai_conversations WHERE id = ?', [$id]);
+        $createdConversation = false;
+        try {
+            if (!$conversation) {
+                $id = db()->insert('ai_conversations', [
+                    'public_id' => Str::publicId(), 'user_id' => $userId, 'course_id' => $courseId, 'title' => mb_substr($message, 0, 60), 'status' => 'active', 'created_at' => $now, 'updated_at' => $now,
+                ]);
+                $conversation = db()->one('SELECT * FROM ai_conversations WHERE id = ?', [$id]);
+                $createdConversation = true;
+            }
+            db()->transaction(function ($db) use ($conversation, $message, $reply, $userId, $now, $reservationId) {
+                $db->insert('ai_messages', ['conversation_id' => $conversation['id'], 'role' => 'user', 'content' => $message, 'created_at' => $now]);
+                $db->insert('ai_messages', ['conversation_id' => $conversation['id'], 'role' => 'assistant', 'content' => $reply['content'], 'model' => $reply['model'], 'input_tokens' => $reply['input_tokens'], 'output_tokens' => $reply['output_tokens'], 'created_at' => $now]);
+                $db->update('ai_usage', ['conversation_id' => $conversation['id'], 'model' => $reply['model'], 'status' => 'ok', 'input_tokens' => $reply['input_tokens'], 'output_tokens' => $reply['output_tokens']], 'id = ? AND user_id = ?', [$reservationId, $userId]);
+                $db->update('ai_conversations', ['updated_at' => $now], 'id = ?', [$conversation['id']]);
+            });
+        } catch (Throwable $e) {
+            try {
+                if ($createdConversation && $conversation) {
+                    db()->execute('DELETE FROM ai_conversations WHERE id = ? AND user_id = ?', [$conversation['id'], $userId]);
+                }
+                db()->update('ai_usage', [
+                    'conversation_id' => null, 'model' => $reply['model'], 'status' => 'error',
+                    'input_tokens' => (int) $reply['input_tokens'], 'output_tokens' => (int) $reply['output_tokens'],
+                ], 'id = ? AND user_id = ?', [$reservationId, $userId]);
+            } catch (Throwable $recoveryError) {
+                Logger::warning('ai.persistence_recovery_failed', 'AI response persistence recovery failed', [
+                    'reservation_id' => $reservationId, 'exception' => get_class($recoveryError),
+                ]);
+            }
+            Logger::warning('ai.persistence_failed', 'AI response could not be saved', ['exception' => get_class($e)]);
+            throw new RuntimeException('The AI companion could not save this reply. Please try again shortly.');
         }
-        db()->transaction(function ($db) use ($conversation, $message, $reply, $userId, $now, $reservationId) {
-            $db->insert('ai_messages', ['conversation_id' => $conversation['id'], 'role' => 'user', 'content' => $message, 'created_at' => $now]);
-            $db->insert('ai_messages', ['conversation_id' => $conversation['id'], 'role' => 'assistant', 'content' => $reply['content'], 'model' => $reply['model'], 'input_tokens' => $reply['input_tokens'], 'output_tokens' => $reply['output_tokens'], 'created_at' => $now]);
-            $db->update('ai_usage', ['conversation_id' => $conversation['id'], 'model' => $reply['model'], 'status' => 'ok', 'input_tokens' => $reply['input_tokens'], 'output_tokens' => $reply['output_tokens']], 'id = ? AND user_id = ?', [$reservationId, $userId]);
-            $db->update('ai_conversations', ['updated_at' => $now], 'id = ?', [$conversation['id']]);
-        });
         return [
             'conversation' => $conversation['public_id'],
             'reply' => $reply['content'],
