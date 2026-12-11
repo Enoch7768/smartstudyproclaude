@@ -225,8 +225,6 @@
           });
           pending.appendChild(src);
         }
-        var usage = document.getElementById('usage');
-        if (usage) usage.textContent = Number(data.used).toLocaleString() + ' / ' + Number(data.limit).toLocaleString() + ' tokens used today';
         if (window.history && window.history.replaceState) window.history.replaceState(null, '', '/dashboard/ai/' + conversation);
       })
       .catch(function () {
