@@ -46,7 +46,7 @@ $noLoopClient = new class extends GroqClient {
     protected function sendRequest(array $headers, array $payload, int $timeout): array
     {
         $this->calls++;
-        return ['status' => 422, 'json' => ['error' => ['message' => 'Invalid request']]];
+        return ['status' => 422, 'json' => ['error' => ['message' => 'Invalid request: parameter mismatch']]];
     }
 };
 $providerFailed = false;
@@ -57,6 +57,13 @@ try {
 }
 T::ok($providerFailed, 'A rejected fallback returns a controlled provider error');
 T::eq($noLoopClient->calls, 1, 'Fallback model is never retried recursively');
+$providerDiagnostic = '';
+try {
+    $noLoopClient->chat([['role' => 'user', 'content' => 'Explain fractions']]);
+} catch (RuntimeException $e) {
+    $providerDiagnostic = $e->getMessage();
+}
+T::contains($providerDiagnostic, 'Invalid request: parameter mismatch', 'Provider validation detail is retained for internal diagnostics');
 
 T::group('AI student quota remains request-rate based, not token based');
 T::fresh();
