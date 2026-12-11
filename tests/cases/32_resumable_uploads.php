@@ -19,6 +19,7 @@ $productForm = file_get_contents(dirname(__DIR__, 2) . '/resources/views/admin/p
 $builderScript = file_get_contents(dirname(__DIR__, 2) . '/public/assets/js/builder-editor.js');
 T::ok(!str_contains($courseController, "fromUpload("), 'course covers cannot bypass the media library');
 T::ok(!str_contains($productController, "fromUpload("), 'product covers and digital files cannot bypass the media library');
+T::ok(!str_contains($productController, '$media->delete('), 'detaching product files never deletes the source library asset');
 T::ok(!str_contains($builderController, 'function uploadMedia(') && !str_contains($builderRoutes, "post('/builder/media'"), 'visual builder has no direct media upload endpoint');
 T::ok(!str_contains($courseForm, "'type' => 'file'") && str_contains($courseForm, 'cover_media_id'), 'course cover is selected from the media library');
 T::ok(!str_contains($lessonForm, "'type' => 'file'") && str_contains($lessonForm, 'media_id'), 'lesson media is selected from the media library');
