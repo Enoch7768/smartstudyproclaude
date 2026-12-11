@@ -33,7 +33,7 @@ The browser JSON request path is now covered through the authenticated route, CS
 
 ## 5. Conversation privacy
 
-Students can permanently delete an individual conversation from the conversation list. The delete operation is scoped by both public conversation ID and authenticated user ID; message rows cascade with the conversation. A student cannot delete another student's conversation. Provider usage records retain aggregate accounting metadata with their conversation reference cleared by the existing foreign-key rule.
+Students can permanently delete an individual conversation from the conversation list. The delete operation is scoped by both public conversation ID and authenticated user ID; message rows cascade with the conversation. A student cannot delete another student's conversation. Provider usage records retain aggregate accounting metadata with their conversation reference cleared by the existing foreign-key rule. If a provider reply succeeds but saving the conversation fails, the service closes the usage reservation with the actual provider token counts and removes a newly-created empty conversation where possible; the student receives a controlled save-failure message.
 
 ## 6. Conversation history bounds
 
