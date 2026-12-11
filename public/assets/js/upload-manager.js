@@ -19,13 +19,14 @@ function row(file){
  el.append(name,meta,track,pct);var empty=list.querySelector('.ssp-upload-empty');if(empty)empty.remove();list.prepend(el);
  return {el:el,meta:meta,bar:bar,pct:pct};
 }
-function format(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(1)+' MB'}
+function format(n){if(n<1024)return n.toFixed(0)+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(1)+' MB'}
+function speed(n){return format(n)+'/s'}
 function csrf(form){var f=form&&form.querySelector('input[name="_csrf"]');return f?f.value:(document.querySelector('input[name="_csrf"]')||{}).value||''}
 function upload(file,opts){
  opts=opts||{};var ui=opts.ui||row(file),data=new FormData();data.append('_csrf',opts.csrf||csrf(opts.form));data.append('file',file,file.name);data.append('visibility',opts.visibility||'public');if(opts.category)data.append('category',opts.category);
  return new Promise(function(resolve,reject){
   var xhr=new XMLHttpRequest();xhr.open('POST',opts.url||'/admin/media',true);xhr.withCredentials=true;xhr.setRequestHeader('Accept','application/json');xhr.setRequestHeader('X-Requested-With','XMLHttpRequest');
-  xhr.upload.addEventListener('progress',function(e){if(!e.lengthComputable)return;var p=Math.min(99,Math.round(e.loaded/e.total*100));ui.bar.style.width=p+'%';ui.pct.textContent=p+'%';ui.meta.textContent=format(e.loaded)+' of '+format(e.total)+' · Uploading';if(opts.onProgress)opts.onProgress(p,e.loaded,e.total)});
+  var started=Date.now(),lastAt=started,lastLoaded=0; xhr.upload.addEventListener('progress',function(e){if(!e.lengthComputable)return;var now=Date.now(),elapsed=Math.max(1,now-lastAt),rate=Math.max(0,(e.loaded-lastLoaded)*1000/elapsed),p=Math.min(99,Math.round(e.loaded/e.total*100));ui.bar.style.width=p+'%';ui.pct.textContent=p+'%';ui.meta.textContent=format(e.loaded)+' of '+format(e.total)+' · '+speed(rate);lastAt=now;lastLoaded=e.loaded;if(opts.onProgress)opts.onProgress(p,e.loaded,e.total,rate)});
   active++;xhr.onload=function(){active--;var body={};try{body=JSON.parse(xhr.responseText)}catch(e){}if(xhr.status>=200&&xhr.status<300&&body.ok!==false){ui.bar.style.width='100%';ui.pct.textContent='100%';ui.meta.textContent='Uploaded successfully';ui.el.classList.add('is-complete');resolve(body.item||body)}else{var message=body.message||'Upload failed (HTTP '+xhr.status+').';ui.meta.textContent=message;ui.el.classList.add('is-error');reject(new Error(message))}};
   xhr.onerror=function(){active--;ui.meta.textContent='Network error. Please retry.';ui.el.classList.add('is-error');reject(new Error('Network error. Please retry.'))};
   xhr.onabort=function(){active--;ui.meta.textContent='Upload cancelled.';ui.el.classList.add('is-error');reject(new Error('Upload cancelled.'))};
