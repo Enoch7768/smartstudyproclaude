@@ -156,6 +156,7 @@ final class QrCodeService
             $set($a, $b, $bit);
             $set($b, $a, $bit);
         }
+        $this->drawFormat($matrix, $function, 0);
         $bitIndex = 0;
         for ($right = $size - 1; $right >= 1; $right -= 2) {
             if ($right === 6) {
@@ -179,7 +180,6 @@ final class QrCodeService
                 }
             }
         }
-        $this->drawFormat($matrix, $function, 0);
         return $matrix;
     }
 
