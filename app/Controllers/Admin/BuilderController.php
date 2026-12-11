@@ -222,29 +222,6 @@ final class BuilderController extends Controller
         return Response::json(['items' => $items]);
     }
 
-    public function uploadMedia(Request $request): Response
-    {
-        $file = $request->file('file');
-        $category = (string) $request->post('category', 'images');
-        if (!in_array($category, ['images', 'videos'], true)) return Response::json(['ok' => false, 'message' => 'Only images and videos can be added to the visual editor.'], 422);
-        if (!$file) {
-            return Response::json(['ok' => false, 'message' => 'Choose a file to upload.'], 422);
-        }
-        try {
-            $media = (new MediaService())->fromUpload($file, 'public', auth()->id(), null, [$category]);
-            AuditService::admin('builder.media.upload', 'media', (int) $media['id'], null, ['name' => $media['original_name'], 'category' => $category]);
-            return Response::json(['ok' => true, 'item' => [
-                'name' => $media['original_name'],
-                'alt' => $media['alt_text'] ?? '',
-                'publicId' => $media['public_id'],
-                'url' => '/media/' . $media['public_id'],
-                'category' => $media['media_category'],
-            ]], 201);
-        } catch (RuntimeException $e) {
-            return Response::json(['ok' => false, 'message' => $e->getMessage()], 422);
-        }
-    }
-
     public function components(Request $request): Response
     {
         return Response::json(['components' => (new BuilderComponentService())->list()]);

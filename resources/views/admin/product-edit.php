@@ -7,13 +7,14 @@
 <nav class="tabs ssp-admin-tabs ssp-admin-editor-tabs"><?php foreach ($tabs as $k => $l): ?><a href="/admin/products/<?= $id ?>?tab=<?= $k ?>"<?= $tab === $k ? ' class="is-active" aria-current="page"' : '' ?>><?= e($l) ?></a><?php endforeach; ?></nav>
 <?php component('form-errors'); ?>
 <?php if ($tab === 'details'): ?>
-<form class="card ssp-admin-form" method="post" action="/admin/products/<?= $id ?>" enctype="multipart/form-data" novalidate style="max-width:760px"><?= csrf_field() ?>
+<form class="card ssp-admin-form" method="post" action="/admin/products/<?= $id ?>" novalidate style="max-width:760px"><?= csrf_field() ?>
   <?= form_field('name', 'Name', ['required' => true, 'value' => $p['name']]) ?>
   <?= form_field('short_description', 'Short description', ['type' => 'textarea', 'rows' => 2, 'required' => true, 'value' => $p['short_description']]) ?>
   <?= form_field('category', 'Category', ['value' => $p['category']]) ?>
   <?= form_field('description', 'Full description', ['type' => 'textarea', 'rows' => 8, 'value' => $p['description']]) ?>
   <?php if (!$digital): ?><?= form_field('delivery_fee', 'Delivery fee per order line (' . $cur . ')', ['type' => 'number', 'step' => 'any', 'min' => 0, 'value' => \App\Support\Money::toInput((int) $p['delivery_fee_minor'], $cur), 'help' => 'Charged once per product line, not per unit. 0 means delivery is included.']) ?><?php endif; ?>
-  <?= form_field('cover', 'Cover image', ['type' => 'file', 'accept' => 'image/png,image/jpeg,image/webp']) ?>
+  <?= form_field('cover_media_id', 'Cover image from media library', ['type' => 'select', 'options' => ['' => 'No cover image'] + array_column($coverMedia, 'original_name', 'id'), 'value' => $p['cover_media_id'] ?? '', 'help' => 'Upload or manage images in the Media Manager, then select one here.']) ?>
+  <p class="small"><a href="/admin/media?category=images" target="_blank" rel="noopener">Open Media Manager ↗</a></p>
   <button class="btn btn-primary" type="submit">Save details</button>
 </form>
 <div class="row" style="margin-top:1.5rem"><?php if ($p['status'] === 'draft'): ?><form method="post" action="/admin/products/<?= $id ?>/status" data-confirm="Archive this product?"><?= csrf_field() ?><input type="hidden" name="status" value="archived"><button class="btn btn-sm" type="submit" data-no-loading>Archive</button></form><?php endif; ?>
@@ -31,10 +32,11 @@
 </form>
 <?php elseif ($tab === 'files'): ?>
 <?php if ($files): ?><div class="table-wrap ssp-admin-table" style="margin-bottom:1.5rem"><table class="table"><thead><tr><th>File</th><th>For</th><th class="right">Size</th><th></th></tr></thead><tbody><?php foreach ($files as $f): ?><tr><td><?= e($f['original_name']) ?></td><td><?= e(ucfirst($f['access_type'])) ?></td><td class="num"><?= number_format($f['size_bytes'] / 1024, 0) ?> KB</td><td class="right"><form method="post" action="/admin/products/<?= $id ?>/files/<?= (int) $f['id'] ?>/delete" data-confirm="Remove this file?"><?= csrf_field() ?><button class="btn btn-sm btn-danger" type="submit" data-no-loading>Remove</button></form></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
-<form class="card ssp-admin-form" method="post" action="/admin/products/<?= $id ?>/files" enctype="multipart/form-data" novalidate style="max-width:620px"><?= csrf_field() ?><h3>Attach a file</h3>
-  <?= form_field('file', 'File', ['type' => 'file', 'required' => true, 'help' => 'PDF, Word, Excel, PowerPoint, text, ZIP or image. Stored privately.']) ?>
+<form class="card ssp-admin-form" method="post" action="/admin/products/<?= $id ?>/files" novalidate style="max-width:620px"><?= csrf_field() ?><h3>Attach a file</h3>
+  <?= form_field('media_id', 'Private file from media library', ['type' => 'select', 'required' => true, 'options' => ['' => 'Choose a library file'] + array_column($fileMedia, 'original_name', 'id'), 'help' => 'Upload documents or images in the Media Manager with Private visibility.']) ?>
+  <p class="small"><a href="/admin/media?category=documents" target="_blank" rel="noopener">Open Media Manager ↗</a></p>
   <?= form_field('access_type', 'Who can use it', ['type' => 'select', 'options' => ['read' => 'Online reading only', 'download' => 'Download only', 'both' => 'Reading and download'], 'help' => 'Only PDF, text and image files can be read in the browser.']) ?>
-  <button class="btn btn-primary" type="submit">Upload</button></form>
+  <button class="btn btn-primary" type="submit">Attach file</button></form>
 <?php else: ?>
 <div class="grid cols-2" style="align-items:start">
 <form class="card ssp-admin-form" method="post" action="/admin/products/<?= $id ?>/inventory" novalidate><?= csrf_field() ?><h3>Stock</h3>

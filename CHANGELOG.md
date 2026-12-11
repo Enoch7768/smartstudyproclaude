@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Central media library ingestion — 12 December 2026
+- Made the Media Manager the only administrator-facing upload destination for reusable application media. Course covers, lesson assets and product files now select validated existing library records instead of uploading separate copies.
+- Removed the visual builder's direct upload endpoint and file-drop/paste upload paths; its picker now only selects public library images and videos.
+- Restricted new resumable upload sessions and the background worker to the Media Manager endpoint while retaining the shared secure media validation/storage service for private support attachments.
+- Kept detached product files in the Media Manager instead of silently deleting unreferenced library assets.
+- Added regression coverage for media-library-only selection, upload routing and asset retention.
+
+
 ### Phase 5 storefront course availability — 11 December 2026
 - Show remaining places on course detail pages using active/completed enrollments and unexpired checkout seat reservations; full courses no longer present an enrol/add-to-cart action.
 - Kept transactional checkout and database capacity checks as the final authority for concurrent requests.

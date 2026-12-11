@@ -1,6 +1,6 @@
 <?php $l = $lesson ?? []; $isNew = !$l; ?>
 <div class="page-head ssp-admin-page-head"><div><a class="small" href="/admin/courses/<?= (int) $section['course_id'] ?>?tab=curriculum"><?= icon('back') ?> Curriculum</a><h1><?= $isNew ? 'New lesson' : 'Edit lesson' ?></h1><p class="muted" style="margin:0"><?= e($section['title']) ?></p></div></div>
-<form class="card ssp-admin-form" method="post" enctype="multipart/form-data" novalidate style="max-width:860px" action="<?= $isNew ? '/admin/sections/' . (int) $section['id'] . '/lessons' : '/admin/lessons/' . (int) $l['id'] ?>"><?= csrf_field() ?>
+<form class="card ssp-admin-form" method="post" novalidate style="max-width:860px" action="<?= $isNew ? '/admin/sections/' . (int) $section['id'] . '/lessons' : '/admin/lessons/' . (int) $l['id'] ?>"><?= csrf_field() ?>
   <?php component('form-errors'); ?>
   <?= form_field('title', 'Lesson title', ['required' => true, 'value' => $l['title'] ?? '']) ?>
   <div class="form-grid">
@@ -9,7 +9,9 @@
     <?= form_field('status', 'Status', ['type' => 'select', 'options' => ['published' => 'Published', 'draft' => 'Draft'], 'value' => $l['status'] ?? 'published']) ?>
   </div>
   <?= form_field('content', 'Lesson text', ['type' => 'textarea', 'rows' => 12, 'value' => $l['content'] ?? '', 'help' => 'Supports **bold**, *italic*, [links](https://…), ## headings, - and 1. lists. Optional for file lessons.']) ?>
-  <?= form_field('media', 'File (video, audio, image, PDF or resource)', ['type' => 'file', 'help' => $media ? 'Current file: ' . $media['original_name'] . '. Upload to replace. Files are private and only served to enrolled students.' : 'Stored privately and only served to enrolled students.']) ?>
+  <?php $availableLessonMedia = $mediaOptions ?? []; ?>
+  <?= form_field('media_id', 'Lesson file from media library', ['type' => 'select', 'options' => ['' => 'No file selected'] + array_column($availableLessonMedia, 'original_name', 'id'), 'value' => $l['media_id'] ?? '', 'help' => 'Files must first be uploaded in the Media Manager with Private visibility. The server checks that the selected file matches the lesson type.']) ?>
+  <p class="small"><a href="/admin/media" target="_blank" rel="noopener">Open Media Manager ↗</a></p>
   <?= form_field('assessment_id', 'Assessment (for assessment lessons)', ['type' => 'select', 'options' => ['' => 'Choose…'] + array_column($assessments, 'title', 'id'), 'value' => $l['assessment_id'] ?? '']) ?>
   <?= form_field('is_preview', 'Free preview (visible to any signed-in user)', ['type' => 'checkbox', 'value' => $l['is_preview'] ?? 0]) ?>
   <button class="btn btn-primary" type="submit">Save lesson</button>

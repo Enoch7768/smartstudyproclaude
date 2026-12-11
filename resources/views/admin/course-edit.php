@@ -8,7 +8,7 @@
 <?php component('form-errors'); ?>
 
 <?php if ($tab === 'details'): ?>
-<form class="card ssp-admin-form" method="post" action="/admin/courses/<?= $id ?>" enctype="multipart/form-data" novalidate style="max-width:820px"><?= csrf_field() ?>
+<form class="card ssp-admin-form" method="post" action="/admin/courses/<?= $id ?>" novalidate style="max-width:820px"><?= csrf_field() ?>
   <?= form_field('title', 'Title', ['required' => true, 'value' => $course['title']]) ?>
   <?= form_field('short_description', 'Short description', ['type' => 'textarea', 'required' => true, 'rows' => 2, 'value' => $course['short_description']]) ?>
   <div class="form-grid">
@@ -21,7 +21,8 @@
   <?= form_field('description', 'Full description', ['type' => 'textarea', 'rows' => 8, 'value' => $course['description']]) ?>
   <?= form_field('learning_outcomes', 'What students will learn (one per line)', ['type' => 'textarea', 'rows' => 4, 'value' => $course['learning_outcomes']]) ?>
   <?= form_field('requirements', 'Requirements (one per line)', ['type' => 'textarea', 'rows' => 3, 'value' => $course['requirements']]) ?>
-  <?= form_field('cover', 'Cover image', ['type' => 'file', 'accept' => 'image/png,image/jpeg,image/webp', 'help' => $course['cover_public_id'] ? 'A cover is set. Upload to replace it.' : 'Optional. Without one, a generated cover is shown.']) ?>
+  <?= form_field('cover_media_id', 'Cover image from media library', ['type' => 'select', 'options' => ['' => 'Use generated cover'] + array_column($coverMedia, 'original_name', 'id'), 'value' => $course['cover_media_id'] ?? '', 'help' => 'Upload or manage images in the Media Manager, then select one here.']) ?>
+  <p class="small"><a href="/admin/media?category=images" target="_blank" rel="noopener">Open Media Manager ↗</a></p>
   <button class="btn btn-primary" type="submit">Save details</button>
 </form>
 <?php if (in_array($course['status'], ['draft', 'archived'], true)): ?>

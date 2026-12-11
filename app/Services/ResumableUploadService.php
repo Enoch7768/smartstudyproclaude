@@ -50,9 +50,7 @@ final class ResumableUploadService
         if ($size < 1) throw new RuntimeException('The selected file is empty. Choose a file with content and try again.', 422);
         if ($size > $max) throw new RuntimeException('This file is ' . $this->formatBytes($size) . ', which exceeds the upload limit of ' . $this->formatBytes($max) . '.', 413);
         if (!in_array($visibility, ['public', 'private'], true)) throw new RuntimeException('Invalid file visibility.', 422);
-        if (!in_array($target, ['media', 'builder'], true)) throw new RuntimeException('Invalid upload destination.', 422);
-        if ($target === 'builder' && $visibility !== 'public') throw new RuntimeException('Visual editor assets must be public.', 422);
-        if ($target === 'builder' && !in_array($category, ['images', 'videos'], true)) throw new RuntimeException('Only images and videos can be added to the visual editor.', 422);
+        if ($target !== 'media') throw new RuntimeException('All application media must be uploaded through the Media Manager.', 422);
         $chunkSize = $this->effectiveChunkBytes();
         $chunks = (int) ceil($size / $chunkSize);
         $id = Str::token(32);

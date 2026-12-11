@@ -10,7 +10,6 @@ use App\Core\Response;
 use App\Core\Validator;
 use App\Services\AuditService;
 use App\Services\InventoryService;
-use App\Services\MediaService;
 use App\Services\ProductService;
 use App\Support\Clock;
 use App\Support\Money;
@@ -72,7 +71,7 @@ final class ProductController extends Controller
         page_title('Edit ' . $p['name']);
         return $this->view('admin/product-edit', [
             'p' => $p, 'tab' => $tab, 'problems' => $svc->publishProblems((int) $p['id']), 'files' => $svc->files((int) $p['id']),
-            'inv' => db()->one('SELECT * FROM product_inventory WHERE product_id = ?', [$p['id']]),
+            'coverMedia' => db()->all("SELECT id, original_name FROM media_files WHERE visibility = 'public' AND media_category = 'images' ORDER BY CASE WHEN id = " . (int) ($p['cover_media_id'] ?? 0) . " THEN 0 ELSE 1 END, id DESC LIMIT 300"), 'fileMedia' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('documents','images') ORDER BY id DESC LIMIT 500"), 'inv' => db()->one('SELECT * FROM product_inventory WHERE product_id = ?', [$p['id']]),
             'moves' => db()->all('SELECT * FROM inventory_movements WHERE product_id = ? ORDER BY id DESC LIMIT 15', [$p['id']]),
         ], 'admin');
     }
@@ -83,18 +82,14 @@ final class ProductController extends Controller
         if (!$p) {
             $this->notFound();
         }
-        $v = Validator::make($r->post, ['name' => 'required|min:2|max:160', 'short_description' => 'required|max:300', 'description' => 'nullable|max:20000', 'category' => 'nullable|max:80', 'delivery_fee' => 'nullable|numeric|min:0']);
+        $v = Validator::make($r->post, ['name' => 'required|min:2|max:160', 'short_description' => 'required|max:300', 'description' => 'nullable|max:20000', 'category' => 'nullable|max:80', 'delivery_fee' => 'nullable|numeric|min:0', 'cover_media_id' => 'nullable|int']);
         if ($v->fails()) {
             return $this->fail($v->errors(), $r->post, '/admin/products/' . $id);
         }
         $d = $v->data();
-        $cover = $p['cover_media_id'];
-        if ($file = $r->file('cover')) {
-            try {
-                $cover = (new MediaService())->fromUpload($file, 'public', (int) auth()->id(), $d['name'], ['images'])['id'];
-            } catch (RuntimeException $e) {
-                return $this->fail(['cover' => $e->getMessage()], $r->post, '/admin/products/' . $id);
-            }
+        $cover = $r->post('cover_media_id') === null || $r->post('cover_media_id') === '' ? null : (int) $r->post('cover_media_id');
+        if ($cover !== null && !db()->value("SELECT 1 FROM media_files WHERE id = ? AND visibility = 'public' AND media_category = 'images'", [$cover])) {
+            return $this->fail(['cover_media_id' => 'Choose an image from the public media library.'], $r->post, '/admin/products/' . $id);
         }
         $currency = (string) (db()->value('SELECT currency FROM product_pricing WHERE product_id = ? AND is_active = 1 LIMIT 1', [$p['id']]) ?? config('app.currency'));
         $fee = $p['product_type'] === 'physical' && $d['delivery_fee'] !== null ? Money::toMinor($d['delivery_fee'], $currency) : (int) $p['delivery_fee_minor'];
@@ -165,14 +160,13 @@ final class ProductController extends Controller
         }
         $back = '/admin/products/' . $id . '?tab=files';
         $access = (string) $r->post('access_type');
-        $file = $r->file('file');
-        if (!in_array($access, ['read', 'download', 'both'], true) || !$file) {
-            return $this->fail(['file' => 'Choose a file and who it is for.'], [], $back);
+        $mediaId = filter_var($r->post('media_id'), FILTER_VALIDATE_INT);
+        $m = $mediaId ? db()->one("SELECT * FROM media_files WHERE id = ? AND visibility = 'private' AND media_category IN ('documents','images')", [$mediaId]) : null;
+        if (!in_array($access, ['read', 'download', 'both'], true) || !$m) {
+            return $this->fail(['media_id' => 'Choose a private document or image from the media library and set its access.'], [], $back);
         }
-        try {
-            $m = (new MediaService())->fromUpload($file, 'private', (int) auth()->id(), $p['name'], ['documents', 'images']);
-        } catch (RuntimeException $e) {
-            return $this->fail(['file' => $e->getMessage()], [], $back);
+        if (db()->value('SELECT 1 FROM product_files WHERE product_id = ? AND media_file_id = ?', [$p['id'], $m['id']])) {
+            return $this->fail(['media_id' => 'This file is already attached to the product.'], [], $back);
         }
         db()->insert('product_files', ['product_id' => $p['id'], 'media_file_id' => $m['id'], 'access_type' => $access, 'created_at' => Clock::nowUtc()]);
         AuditService::admin('product.file_add', 'product', (int) $p['id'], null, ['media' => $m['public_id'], 'access' => $access]);
@@ -185,12 +179,8 @@ final class ProductController extends Controller
         try {
             $mediaId = (new ProductService())->removeFile((int) $id, (int) $fileId);
             if ($mediaId !== null) {
-                $media = new MediaService();
-                if (!$media->inUse($mediaId)) {
-                    $media->delete($mediaId);
-                }
-                AuditService::admin('product.file_remove', 'product', (int) $id);
-                flash('success', 'File removed.');
+                AuditService::admin('product.file_remove', 'product', (int) $id, null, ['media_id' => $mediaId]);
+                flash('success', 'File detached from the product. The asset remains in the Media Manager.');
             }
         } catch (\RuntimeException $e) {
             flash('error', $e->getMessage());
