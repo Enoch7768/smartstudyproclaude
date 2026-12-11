@@ -37,6 +37,7 @@
       <div class="field" style="margin:0"><label class="sr-only" for="chat-course">Course</label><select id="chat-course"><option value="">All my courses</option><?php foreach ($courses as $c): ?><option value="<?= (int) $c['course_id'] ?>"<?= (int) $courseId === (int) $c['course_id'] ? ' selected' : '' ?>><?= e($c['title']) ?></option><?php endforeach; ?></select></div>
     </div>
     <div class="card"><h3>Conversations</h3><p><a class="btn btn-sm" href="/dashboard/ai">New conversation</a></p>
+      <?php if ($conversations): ?><form method="post" action="/dashboard/ai/conversations/clear" data-confirm-submit="Permanently delete all your AI conversations and messages?"><?= csrf_field() ?><button class="btn btn-sm" type="submit">Clear conversation history</button></form><?php endif; ?>
       <?php if ($conversations): ?><ul style="list-style:none;padding:0;margin:0" class="stack"><?php foreach ($conversations as $c): ?><li class="stack" style="gap:.4rem"><a href="/dashboard/ai/<?= e($c['public_id']) ?>"<?= ($current['id'] ?? 0) == $c['id'] ? ' aria-current="page"' : '' ?>><?= e($c['title'] ?: 'Conversation') ?></a><form method="post" action="/dashboard/ai/<?= e($c['public_id']) ?>/delete" data-confirm-submit="Permanently delete this conversation and its messages?"><?= csrf_field() ?><button class="btn btn-sm" type="submit">Delete conversation</button></form></li><?php endforeach; ?></ul><?php else: ?><p class="small muted">Nothing here yet.</p><?php endif; ?>
     </div>
     <div class="card ssp-ai-panel">
