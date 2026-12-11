@@ -34,6 +34,11 @@ final class AiService
         return db()->one('SELECT * FROM ai_conversations WHERE public_id = ? AND user_id = ?', [$publicId, $userId]);
     }
 
+    public function deleteConversation(string $publicId, int $userId): bool
+    {
+        return db()->execute('DELETE FROM ai_conversations WHERE public_id = ? AND user_id = ?', [$publicId, $userId]) === 1;
+    }
+
     public function messages(int $conversationId): array
     {
         return db()->all("SELECT role, content, created_at FROM ai_messages WHERE conversation_id = ? AND role != 'system' ORDER BY id", [$conversationId]);
