@@ -31,12 +31,12 @@ final class RateLimiter
         $normalized = [];
         foreach ($limits as $key => $limit) {
             if (!is_string($key) || $key === '' || !is_int($limit) || $limit < 1) {
-                throw new \\InvalidArgumentException('Rate-limit keys and limits must be valid.');
+                throw new \InvalidArgumentException('Rate-limit keys and limits must be valid.');
             }
             $normalized[hash('sha256', $key)] = $limit;
         }
         if (!$normalized || $windowSeconds < 1) {
-            throw new \\InvalidArgumentException('At least one valid rate limit is required.');
+            throw new \InvalidArgumentException('At least one valid rate limit is required.');
         }
         return $this->db->transaction(function (Database $db) use ($normalized, $windowSeconds, $now): bool {
             foreach ($normalized as $key => $limit) {
