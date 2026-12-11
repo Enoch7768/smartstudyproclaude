@@ -138,7 +138,7 @@ final class AiService
         $payload = array_merge([['role' => 'system', 'content' => $system]], $history, [['role' => 'user', 'content' => $message]]);
         $reservationTime = Clock::nowUtc();
         $reservationId = db()->transaction(function ($db) use ($userId, $reservationTime): int {
-            $db->run("UPDATE ai_usage SET status = 'error', input_tokens = 0, output_tokens = 0 WHERE user_id = ? AND status = 'reserved' AND created_at < datetime('now', '-15 minutes')", [$userId]);
+            $db->run("UPDATE ai_usage SET status = 'error', input_tokens = 0, output_tokens = 0 WHERE user_id = ? AND status = 'reserved' AND created_at < ?", [$userId, Clock::plusMinutes(-15)]);
             return $db->insert('ai_usage', ['user_id' => $userId, 'provider' => 'groq', 'model' => (string) config('integrations.groq.model'), 'status' => 'reserved', 'input_tokens' => 0, 'output_tokens' => 0, 'usage_date' => Clock::today(), 'created_at' => $reservationTime]);
         });
         try {
