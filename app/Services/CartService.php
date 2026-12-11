@@ -77,7 +77,28 @@ final class CartService
                 return;
             }
 
-            foreach ($db->all('SELECT * FROM cart_items WHERE cart_id = ? ORDER BY id', [(int) $guest['id']]) as $item) {
+            $guestItems = $db->all('SELECT * FROM cart_items WHERE cart_id = ? ORDER BY id', [(int) $guest['id']]);
+            $userItems = $db->all('SELECT * FROM cart_items WHERE cart_id = ? ORDER BY id', [(int) $userCart['id']]);
+            $guestCurrencies = [];
+            $userCurrencies = [];
+            foreach ($guestItems as $guestItem) {
+                $resolved = $this->resolve($guestItem);
+                if (empty($resolved['error'])) {
+                    $guestCurrencies[(string) $resolved['currency']] = true;
+                }
+            }
+            foreach ($userItems as $userItem) {
+                $resolved = $this->resolve($userItem);
+                if (empty($resolved['error'])) {
+                    $userCurrencies[(string) $resolved['currency']] = true;
+                }
+            }
+            if ((count($guestCurrencies) > 1) || (count($userCurrencies) > 1)
+                || ($guestCurrencies && $userCurrencies && !array_intersect_key($guestCurrencies, $userCurrencies))) {
+                return;
+            }
+
+            foreach ($guestItems as $item) {
                 $existing = $db->one(
                     'SELECT * FROM cart_items WHERE cart_id = ? AND item_type = ? AND item_id = ? AND COALESCE(access_type, "") = COALESCE(?, "") ORDER BY id LIMIT 1',
                     [(int) $userCart['id'], $item['item_type'], $item['item_id'], $item['access_type']]
