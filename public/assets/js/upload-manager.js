@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 if(window.SSPUploadFile)return;
-var active=0,panel=null,list=null,rows=new Map(),dbPromise=null,registration=null,backgroundCapable=false,recovering=false,activeRequests=new Map(),cancelledUploads=new Set();
+var active=0,panel=null,list=null,rows=new Map(),dbPromise=null,registration=null,backgroundCapable=false,recovering=false,handingOff=false,activeRequests=new Map(),cancelledUploads=new Set();
 var DB='ssp-upload-queue',STORE='uploads',TAG='ssp-upload-queue';
 function mount(){
  if(panel)return;
@@ -31,6 +31,27 @@ function registerWorker(){
  return navigator.serviceWorker.register('/upload-worker.js?v=7',{scope:'/admin/'}).then(function(reg){registration=reg;backgroundCapable=!!(reg.sync&&reg.sync.register);return reg}).catch(function(){return null});
 }
 function schedule(){if(!registration||!registration.sync||!registration.sync.register)return Promise.resolve(false);return registration.sync.register(TAG).then(()=>true).catch(()=>false)}
+async function handoffUploads(){
+ if(!backgroundCapable||handingOff)return;
+ handingOff=true;
+ var requests=Array.from(activeRequests.values());
+ requests.forEach(function(xhr){try{xhr.abort()}catch(e){}});
+ try{
+  var items=await all();
+  for(var i=0;i<items.length;i++){
+   var record=items[i];
+   if(record.state==='complete'||record.state==='cancelled'||record.state==='failed'||record.state==='auth')continue;
+   record.state='queued';record.leaseUntil=0;record.retryAt=0;
+   await update(record);
+   setState(record.id,'queued','Continuing upload in the background…');
+  }
+ }catch(e){}
+ if(registration){
+  var worker=registration.active||registration.waiting||registration.installing;
+  if(worker)try{worker.postMessage({type:'ssp-upload-handoff'})}catch(e){}
+ }
+ await schedule();
+}
 function countPending(){all().then(function(items){if(!panel)return;panel.querySelector('[data-upload-count]').textContent=String(items.filter(x=>x.state!=='complete').length)}).catch(function(){});}
 function row(file,recordId){
  mount();var p=panel.querySelector('.ssp-upload-panel');p.hidden=false;panel.querySelector('.ssp-upload-toggle').setAttribute('aria-expanded','true');
@@ -91,11 +112,14 @@ async function runResumable(record,ui,allowQueue){
   record.completedChunks=Array.from(received);record.chunkSize=state.chunk_size;record.totalChunks=state.total_chunks;await update(record);
   for(var index=0;index<record.totalChunks;index++){
    if(isCancelled(record))throw new Error('Upload cancelled by user.');
+   if(handingOff)throw Object.assign(new Error('Upload handed to background worker.'),{handoff:true});
    if(received.has(index))continue;
    var begin=index*record.chunkSize,chunk=record.blob.slice(begin,Math.min(record.size,begin+record.chunkSize)),chunkStart=Date.now(),hash=await hashBlob(chunk);
    if(isCancelled(record))throw new Error('Upload cancelled by user.');
+   if(handingOff)throw Object.assign(new Error('Upload handed to background worker.'),{handoff:true});
    await uploadChunkWithRetry(record,index,chunk,hash,ui);
    if(isCancelled(record))throw new Error('Upload cancelled by user.');
+   if(handingOff)throw Object.assign(new Error('Upload handed to background worker.'),{handoff:true});
    addLog(record,'success','Chunk '+(index+1)+'/'+record.totalChunks+' uploaded and checksum verified ('+format(chunk.size)+').');
    received.add(index);record.completedChunks=Array.from(received);record.state='foreground';record.retryAt=0;record.lastError='';record.attempts=0;await update(record);
    var bytes=Math.min(record.size,received.size*record.chunkSize),percent=Math.min(99,Math.round(bytes/record.size*100));ui.bar.style.width=percent+'%';ui.pct.textContent=percent+'%';ui.meta.textContent=received.size+' of '+record.totalChunks+' chunks uploaded · '+format(bytes)+' of '+format(record.size)+' · '+speed(chunk.size/Math.max(0.001,(Date.now()-chunkStart)/1000));
@@ -104,7 +128,8 @@ async function runResumable(record,ui,allowQueue){
   var result=await jsonRequest(apiUrl('/'+encodeURIComponent(record.uploadId)+'/complete'),{method:'POST',body:(function(){var d=new FormData();d.append('_csrf',record.csrf);return d})()});
   addLog(record,'success','Upload finalized and saved to the media library.');await remove(record.id);ui.bar.style.width='100%';ui.pct.textContent='100%';ui.meta.textContent='Uploaded successfully';ui.el.classList.add('is-complete');var uploadedItem=result.item||result;window.dispatchEvent(new CustomEvent('ssp-upload-complete',{detail:uploadedItem}));removeCompletedRow(record.id);return uploadedItem;
  }catch(error){
-  if(isCancelled(record)){record.state='cancelled';setState(record.id,'cancelled','Upload cancelled');}
+  if(error.handoff||handingOff){record.state='queued';record.leaseUntil=0;record.retryAt=0;record.lastError='';await update(record).catch(function(){});setState(record.id,'queued','Continuing upload in the background…');schedule();error.queued=true;}
+  else if(isCancelled(record)){record.state='cancelled';setState(record.id,'cancelled','Upload cancelled');}
   else if(error.status===401||error.status===403||error.status===419){record.state='auth';record.lastError=error.message;record.leaseUntil=0;addLog(record,'error','Authentication error (HTTP '+error.status+'): '+error.message);await update(record).catch(function(){});setState(record.id,'auth','Authentication error · '+error.message+' · Sign in to resume.');error.auth=true;
   }else if(allowQueue&&(error.status===undefined||error.status===408||error.status===429||error.status>=500)){
    record.state='queued';record.leaseUntil=0;record.attempts=(record.attempts||0)+1;var retryDelay=error.status===429?Math.max(error.retryAfterMs||30000,1000):3000;record.retryAt=Date.now()+retryDelay;record.lastError=error.message;record.lastErrorAt=Date.now();var retryMs=Math.max(0,record.retryAt-Date.now());addLog(record,'error','Upload error (HTTP '+(error.status||'network')+'): '+error.message+'. Retry scheduled in '+Math.ceil(retryMs/1000)+' seconds.');await update(record).catch(function(){});schedule();setState(record.id,'queued','Error: '+error.message+' · retry in '+Math.ceil(retryMs/1000)+'s');error.queued=true;
@@ -160,7 +185,8 @@ document.addEventListener('submit',function(e){
 });
 document.addEventListener('change',function(e){var input=e.target.closest('[data-media-upload-input]');if(!input)return;var status=input.closest('form').querySelector('[data-media-upload-selection]');if(status)status.textContent=input.files.length+' file(s) selected · '+format(Array.from(input.files).reduce(function(n,f){return n+f.size},0))});
 window.addEventListener('online',function(){if(backgroundCapable)schedule();else resumeForeground()});
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){if(backgroundCapable)schedule();else resumeForeground()}});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){handoffUploads();return}handingOff=false;if(backgroundCapable)schedule();else resumeForeground()});
+window.addEventListener('pagehide',function(){handoffUploads()});
 window.addEventListener('beforeunload',function(e){if(active>0&&!backgroundCapable){e.preventDefault();e.returnValue='Uploads are still in progress.'}});
 restore();
 })();
