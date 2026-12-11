@@ -32,7 +32,7 @@ final class MfaService
         ];
     }
 
-    public function beginTotp(int $userId, string $email): array
+    public function beginTotp(int $userId, string $email, string $displayName = ''): array
     {
         if ($this->db->value('SELECT totp_confirmed_at FROM user_mfa WHERE user_id = ?', [$userId])) {
             throw new RuntimeException('An authenticator app is already enabled. Disable it before replacing it.');
@@ -45,8 +45,15 @@ final class MfaService
              ON CONFLICT(user_id) DO UPDATE SET totp_secret_enc = excluded.totp_secret_enc, totp_confirmed_at = NULL, updated_at = excluded.updated_at',
             [$userId, $encrypted, $now, $now]
         );
-        $issuer = rawurlencode((string) config('app.name', 'SmartStudyPro'));
-        $label = rawurlencode($email);
+        $issuerName = (string) config('app.name', 'SmartStudyPro');
+        $issuer = rawurlencode($issuerName);
+        $accountName = trim((string) preg_replace('/[^A-Za-z0-9._ -]/', '', $displayName));
+        if ($accountName === '') {
+            $accountName = strstr($email, '@', true) ?: $email;
+            $accountName = (string) preg_replace('/[^A-Za-z0-9._ -]/', '', $accountName);
+        }
+        $accountName = substr($accountName !== '' ? $accountName : 'Account', 0, 20);
+        $label = rawurlencode($accountName);
         $uri = 'otpauth://totp/' . $issuer . ':' . $label . '?secret=' . $secret . '&issuer=' . $issuer . '&algorithm=SHA1&digits=6&period=30';
         return ['secret' => $secret, 'uri' => $uri];
     }
