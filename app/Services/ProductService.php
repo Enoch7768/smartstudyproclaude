@@ -240,6 +240,15 @@ final class ProductService
     {
         $now = Clock::nowUtc();
         db()->transaction(function ($db) use ($productId, $access, $minor, $currency, $now) {
+            if (!$db->value('SELECT 1 FROM products WHERE id = ?', [$productId])) {
+                throw new RuntimeException('Product not found.');
+            }
+            if ($minor !== null) {
+                $otherCurrency = $db->value('SELECT currency FROM product_pricing WHERE product_id = ? AND access_type != ? AND is_active = 1 LIMIT 1', [$productId, $access]);
+                if ($otherCurrency !== null && (string) $otherCurrency !== $currency) {
+                    throw new RuntimeException('All active prices for a product must use the same currency.');
+                }
+            }
             $db->run('UPDATE product_pricing SET is_active = 0, updated_at = ? WHERE product_id = ? AND access_type = ? AND is_active = 1', [$now, $productId, $access]);
             if ($minor !== null) {
                 $db->insert('product_pricing', ['product_id' => $productId, 'access_type' => $access, 'price_minor' => $minor, 'currency' => $currency, 'is_active' => 1, 'created_at' => $now, 'updated_at' => $now]);
