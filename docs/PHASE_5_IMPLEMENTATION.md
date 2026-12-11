@@ -34,6 +34,8 @@ Preserve the SmartStudyPro identity, PHP 8.2+/SQLite architecture, one-administr
 
 ### 5.1 Builder and publishing integrity
 
+**Fixes verified on main:** publishing now reads the current page metadata and visual document within the same immediate transaction that creates the published revision. It rejects mismatched page identity and revalidates the document before artifact generation. Regression coverage verifies the published snapshot is bound to the correct page and contains the current saved document revision.
+
 1. Audit document schema, nested node validation, CSS and URL allowlists, renderer escaping, media references, revision restore, and publication artifact lifecycle.
 2. Fix concrete defects with focused regression coverage; preserve the existing editor document format.
 3. Verify save conflicts, unsaved-change protection, autosave recovery, undo/redo, revision restoration and publish sequencing.
@@ -58,6 +60,8 @@ Preserve the SmartStudyPro identity, PHP 8.2+/SQLite architecture, one-administr
 ### 5.4 Cart, order and inventory reliability
 
 **First fix applied:** checkout now re-reads the cart inside the SQLite `BEGIN IMMEDIATE` transaction, verifies the cart still belongs to the authenticated buyer and is active, and recalculates current lines/prices before creating order snapshots. The final cart conversion is conditional on the same owner and active state. This closes the stale-cart/double-submit window where two requests could both carry a pre-transaction cart snapshot. A replay regression assertion was added to `tests/cases/03_commerce.php`; full CI verification is pending.
+
+**Fixes verified on main:** guest-to-account cart merging now runs atomically. Duplicate physical-product lines combine quantities (bounded by the cart quantity cap), course/digital lines remain single-quantity, and the guest cart is closed only after its lines have been transferred. Regression coverage verifies duplicate quantities are preserved and only one signed-in active cart remains.
 
 1. Audit guest-to-account cart merge, duplicate line handling, stale carts, price changes, stock changes and course-seat reservations.
 2. Ensure checkout is idempotent under refresh/double-submit and cannot create duplicate orders or double-reserve stock/seats.
