@@ -28,7 +28,7 @@ function all(){return store('readonly',s=>s.getAll())}
 function update(record){return put(record)}
 function registerWorker(){
  if(!('serviceWorker'in navigator))return Promise.resolve(null);
- return navigator.serviceWorker.register('/upload-worker.js?v=7',{scope:'/admin/'}).then(function(reg){registration=reg;backgroundCapable=!!(reg.sync&&reg.sync.register);return reg}).catch(function(){return null});
+ return navigator.serviceWorker.register('/upload-worker.js?v=8',{scope:'/admin/'}).then(function(reg){registration=reg;backgroundCapable=!!(reg.sync&&reg.sync.register);return reg}).catch(function(){return null});
 }
 function schedule(){if(!registration||!registration.sync||!registration.sync.register)return Promise.resolve(false);return registration.sync.register(TAG).then(()=>true).catch(()=>false)}
 async function handoffUploads(){
