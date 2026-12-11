@@ -21,7 +21,7 @@ async function processOne(record){
  const destination=new URL(record.url||'/admin/media',self.location.origin);
  if(destination.origin!==self.location.origin||!/^\/admin\/(media|builder\/media)$/.test(destination.pathname)){record.state='failed';record.lastError='Upload destination is not allowed.';await put(record);await notify({id:record.id,state:'failed',message:record.lastError});return}
  if(!record.uploadId){
-  const data=new FormData();data.append('_csrf',record.csrf||'');data.append('filename',record.name);data.append('size',String(record.size));data.append('visibility',record.visibility||'public');data.append('target',record.target|| (destination.pathname==='/admin/builder/media'?'builder':'media'));if(record.category)data.append('category',record.category);
+  const data=new FormData();data.append('_csrf',record.csrf||'');data.append('filename',record.name);data.append('size',String(record.size));data.append('visibility',record.visibility||'public');data.append('target','media');if(record.category)data.append('category',record.category);
   const init=await requestJson(API+'/init',{method:'POST',body:data});record=await get(record.id);if(!record||record.state==='cancelled'){const cancel=new FormData();cancel.append('_csrf',record.csrf||'');await requestJson(API+'/'+encodeURIComponent(init.upload_id)+'/cancel',{method:'POST',body:cancel}).catch(()=>{});return}record.uploadId=init.upload_id;record.chunkSize=init.chunk_size;record.totalChunks=init.total_chunks;record.completedChunks=[];await put(record);
  }
  const state=await requestJson(API+'/'+encodeURIComponent(record.uploadId));
