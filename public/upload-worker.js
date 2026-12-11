@@ -14,7 +14,8 @@ async function processOne(record){
  while(record.leaseUntil>Date.now()&&Date.now()<deadline){await sleep(Math.min(1500,record.leaseUntil-Date.now()));record=await get(record.id);if(!record)return}
  if(record.leaseUntil>Date.now()){await self.registration.sync.register(TAG);return}
  if(record.state==='auth')return;
- if(!/^\/admin\/(media|builder\/media)$/.test(new URL(record.url,self.location.origin).pathname)) {record.state='failed';await put(record);await notify({id:record.id,state:'failed',message:'Upload destination is not allowed.'});return}
+ const destination=new URL(record.url,self.location.origin);
+ if(destination.origin!==self.location.origin||!/^\/admin\/(media|builder\/media)$/.test(destination.pathname)) {record.state='failed';await put(record);await notify({id:record.id,state:'failed',message:'Upload destination is not allowed.'});return}
  record.state='background';record.leaseUntil=0;await put(record);await notify({id:record.id,state:'queued',message:'Uploading in background…'});
  const form=new FormData();form.append('_csrf',record.csrf||'');form.append('file',record.blob,record.name);form.append('visibility',record.visibility||'public');if(record.category)form.append('category',record.category);
  try{
