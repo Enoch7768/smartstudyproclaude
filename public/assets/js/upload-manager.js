@@ -68,7 +68,7 @@ function uploadChunk(record,index,chunk,hash,ui){
  });
 }
 async function runResumable(record,ui,allowQueue){
- record.leaseUntil=Date.now()+15000;update(record).catch(function(){});var leaseTimer=setInterval(function(){record.leaseUntil=Date.now()+15000;update(record).catch(function(){})},4000);
+ active++;record.leaseUntil=Date.now()+15000;update(record).catch(function(){});var leaseTimer=setInterval(function(){record.leaseUntil=Date.now()+15000;update(record).catch(function(){})},4000);
  try{
   if(!record.uploadId){
    var initData=new FormData();initData.append('_csrf',record.csrf);initData.append('filename',record.name);initData.append('size',String(record.size));initData.append('visibility',record.visibility||'public');initData.append('target',record.target||'media');if(record.category)initData.append('category',record.category);
@@ -92,7 +92,7 @@ async function runResumable(record,ui,allowQueue){
    record.state='queued';record.leaseUntil=0;record.attempts=(record.attempts||0)+1;record.retryAt=Date.now()+Math.min(3600000,Math.pow(2,record.attempts)*15000);record.lastError=error.message;await update(record).catch(function(){});schedule();setState(record.id,'queued','Chunk '+(record.completedChunks?record.completedChunks.length:0)+' saved · will resume automatically');error.queued=true;
   }else{record.state='failed';record.lastError=error.message;await update(record).catch(function(){});setState(record.id,'failed',error.message)}
   throw error;
- }finally{clearInterval(leaseTimer);record.leaseUntil=0;await update(record).catch(function(){})}
+ }finally{clearInterval(leaseTimer);active=Math.max(0,active-1);record.leaseUntil=0;await update(record).catch(function(){})}
 }
 async function upload(file,opts){
  opts=opts||{};var recordId=id(),ui=opts.ui||row(file,recordId),record={id:recordId,name:file.name,size:file.size,blob:file,url:opts.url||'/admin/media',csrf:opts.csrf||csrf(opts.form),visibility:opts.visibility||'public',category:opts.category||'',target:(opts.url||'').indexOf('/builder/media')!==-1?'builder':'media',state:'queued',createdAt:Date.now(),leaseUntil:0,attempts:0,completedChunks:[]};
@@ -107,13 +107,13 @@ function restore(){
   items.forEach(function(record){
    row({name:record.name,size:record.size},record.id);
    if(record.state==='failed'){setState(record.id,'failed',record.lastError||'Upload needs attention.');return}
-   if(token){record.csrf=token;record.state='queued';record.leaseUntil=0;record.retryAt=0}
-   pending.push(update(record).then(function(){setState(record.id,'queued','Saved upload · waiting to resume')}));
+   var leased=record.leaseUntil>Date.now();if(token)record.csrf=token;if(!leased){record.state='queued';record.leaseUntil=0;record.retryAt=0}
+   pending.push(update(record).then(function(){setState(record.id,'queued',leased?'Upload is continuing in the background':'Saved upload · waiting to resume')}));
   });
   await Promise.all(pending);
   if(backgroundCapable){schedule();return}
   var queued=items.filter(function(record){return record.state!=='failed'});
-  for(var i=0;i<queued.length;i++){var record=queued[i];record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id),true)}catch(e){}}
+  for(var i=0;i<queued.length;i++){var record=queued[i];if(record.leaseUntil>Date.now())continue;record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id),true)}catch(e){}}
  }).catch(function(){});
 }
 function resumeForeground(){if(backgroundCapable||recovering||document.visibilityState==='hidden')return;recovering=true;all().then(async function(items){var token=csrf();for(var i=0;i<items.length;i++){var record=items[i];if(record.state==='failed')continue;if(record.leaseUntil>Date.now())continue;record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id)||row({name:record.name,size:record.size},record.id),true)}catch(e){if(e.queued)break}}}).catch(function(){}).finally(function(){recovering=false})}
