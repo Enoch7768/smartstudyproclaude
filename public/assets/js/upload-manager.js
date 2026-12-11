@@ -89,7 +89,9 @@ async function runResumable(record,ui,allowQueue){
    if(isCancelled(record))throw new Error('Upload cancelled by user.');
    if(received.has(index))continue;
    var begin=index*record.chunkSize,chunk=record.blob.slice(begin,Math.min(record.size,begin+record.chunkSize)),chunkStart=Date.now(),hash=await hashBlob(chunk);
+   if(isCancelled(record))throw new Error('Upload cancelled by user.');
    await uploadChunk(record,index,chunk,hash,ui);
+   if(isCancelled(record))throw new Error('Upload cancelled by user.');
    addLog(record,'success','Chunk '+(index+1)+'/'+record.totalChunks+' uploaded and checksum verified ('+format(chunk.size)+').');
    received.add(index);record.completedChunks=Array.from(received);record.state='foreground';await update(record);
    var bytes=Math.min(record.size,received.size*record.chunkSize),percent=Math.min(99,Math.round(bytes/record.size*100));ui.bar.style.width=percent+'%';ui.pct.textContent=percent+'%';ui.meta.textContent=received.size+' of '+record.totalChunks+' chunks uploaded · '+format(bytes)+' of '+format(record.size)+' · '+speed(chunk.size/Math.max(0.001,(Date.now()-chunkStart)/1000));
