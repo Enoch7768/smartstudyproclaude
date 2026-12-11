@@ -112,6 +112,7 @@ function restore(){
   });
   await Promise.all(pending);
   if(backgroundCapable){schedule();return}
+  if(items.some(function(record){return record.leaseUntil>Date.now()}))window.setTimeout(resumeForeground,16000);
   var queued=items.filter(function(record){return record.state!=='failed'});
   for(var i=0;i<queued.length;i++){var record=queued[i];if(record.leaseUntil>Date.now())continue;record.csrf=token||record.csrf;record.leaseUntil=0;try{await runResumable(record,rows.get(record.id),true)}catch(e){}}
  }).catch(function(){});
