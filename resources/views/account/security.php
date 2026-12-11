@@ -26,10 +26,23 @@ $passkeyCount = count($factors['passkeys']);
     </form>
     <p class="small muted"><?= (int) $factors['recovery_remaining'] ?> recovery codes remaining.</p>
   <?php elseif ($setupSecret): ?>
-    <p>Add this account to your authenticator app using the setup key below.</p>
-    <p><code class="selectable"><?= e($setupSecret) ?></code></p>
-    <p class="small muted">Account: <?= e(current_user()['email']) ?> · Time-based · 6 digits · 30 seconds</p>
-    <p><a href="<?= e($setupUri) ?>">Open in an authenticator app</a></p>
+    <p>Scan this code with Google Authenticator, Microsoft Authenticator, 1Password or another TOTP app. Your account details and code timing are configured automatically.</p>
+    <?php if ($setupQr): ?>
+      <div class="mfa-qr-panel">
+        <img class="mfa-qr-image" src="<?= e($setupQr) ?>" alt="Private QR code for setting up your SmartStudyPro authenticator" width="260" height="260">
+        <div class="mfa-qr-details">
+          <strong><?= e(current_user()['name'] ?? current_user()['email']) ?></strong>
+          <span>SmartStudyPro</span>
+          <span>6-digit code · refreshes every 30 seconds</span>
+        </div>
+      </div>
+    <?php endif; ?>
+    <details class="mfa-manual-setup">
+      <summary>Can't scan the QR code? Enter the setup key manually</summary>
+      <p><code class="selectable"><?= e($setupSecret) ?></code></p>
+      <p class="small muted">Account: <?= e(current_user()['email']) ?> · Issuer: SmartStudyPro · SHA-1 · 6 digits · 30 seconds</p>
+      <p><a href="<?= e($setupUri) ?>">Open in an authenticator app</a></p>
+    </details>
     <form method="post" action="/account/security/totp/confirm" class="stack">
       <?= csrf_field() ?>
       <?= form_field('code', 'Six-digit authenticator code', ['required' => true, 'inputmode' => 'numeric', 'autocomplete' => 'one-time-code', 'maxlength' => 6]) ?>
