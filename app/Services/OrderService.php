@@ -22,23 +22,32 @@ final class OrderService
         if (!$cart) {
             throw new RuntimeException('Your cart is empty.');
         }
-        $lines = $this->cart->lines($cart);
-        if (!$lines) {
-            throw new RuntimeException('Your cart is empty.');
-        }
-        foreach ($lines as $line) {
-            if (!empty($line['error'])) {
-                throw new RuntimeException($line['name'] . ': ' . $line['error']);
+        return db()->transaction(function (Database $db) use ($cart, $userId, $shipping, $billing) {
+            $activeCart = $db->one(
+                "SELECT * FROM carts WHERE id = ? AND user_id = ? AND status = 'active'",
+                [(int) $cart['id'], $userId]
+            );
+            if (!$activeCart) {
+                throw new RuntimeException('Your cart has already been checked out or is no longer active. Refresh your cart.');
             }
-        }
-        $totals = $this->cart->totals($lines);
-        if (count(array_unique(array_column($lines, 'currency'))) > 1) {
-            throw new RuntimeException('All items in an order must use the same currency.');
-        }
-        if ($totals['has_physical'] && !$shipping) {
-            throw new RuntimeException('Delivery details are required for physical items.');
-        }
-        return db()->transaction(function (Database $db) use ($cart, $lines, $totals, $userId, $shipping, $billing) {
+
+            $lines = $this->cart->lines($activeCart);
+            if (!$lines) {
+                throw new RuntimeException('Your cart is empty.');
+            }
+            foreach ($lines as $line) {
+                if (!empty($line['error'])) {
+                    throw new RuntimeException($line['name'] . ': ' . $line['error']);
+                }
+            }
+            $totals = $this->cart->totals($lines);
+            if (count(array_unique(array_column($lines, 'currency'))) > 1) {
+                throw new RuntimeException('All items in an order must use the same currency.');
+            }
+            if ($totals['has_physical'] && !$shipping) {
+                throw new RuntimeException('Delivery details are required for physical items.');
+            }
+
             $now = Clock::nowUtc();
             $orderId = $db->insert('orders', [
                 'public_id' => Str::publicId(),
@@ -86,13 +95,19 @@ final class OrderService
                             'course_id' => $line['item_id'], 'user_id' => $userId, 'order_item_id' => $orderItemId,
                             'status' => 'held', 'expires_at' => Clock::plusMinutes(60), 'created_at' => $now,
                         ]);
-                    } catch (\PDOException $e) {
+                    } catch (\\PDOException $e) {
                         throw new RuntimeException('This course has reached its enrollment limit or a seat is already reserved for your account.', 0, $e);
                     }
                 }
             }
-            $db->update('carts', ['status' => 'converted', 'updated_at' => $now], 'id = ?', [$cart['id']]);
-            return $db->one('SELECT * FROM orders WHERE id = ?', [$orderId]);
+            $converted = $db->execute(
+                "UPDATE carts SET status = 'converted', updated_at = ? WHERE id = ? AND user_id = ? AND status = 'active'",
+                [$now, (int) $activeCart['id'], $userId]
+            );
+            if ($converted !== 1) {
+                throw new RuntimeException('Your cart changed during checkout. Refresh and try again.');
+            }
+            return $db->one('SELECT * FROM orders WHERE id = ?', [$orderId]) ?? throw new RuntimeException('The order could not be created.');
         });
     }
 
