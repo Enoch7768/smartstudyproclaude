@@ -18,6 +18,10 @@ final class CourseService
     {
         return "SELECT c.*, cp.price_minor, cp.sale_price_minor, COALESCE(cp.currency, :cur) AS currency, " . self::PRICE_SQL . " AS effective_minor,
             (SELECT COUNT(*) FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = c.id AND l.status = 'published') AS lesson_count,
+            CASE WHEN c.enrollment_limit IS NULL THEN NULL ELSE MAX(0, c.enrollment_limit -
+                (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id AND e.status IN ('active','completed')) -
+                (SELECT COUNT(*) FROM course_enrollment_reservations r WHERE r.course_id = c.id AND r.status = 'held' AND r.expires_at > datetime('now'))
+            ) END AS seats_remaining,
             (SELECT public_id FROM media_files m WHERE m.id = c.cover_media_id AND m.visibility = 'public') AS cover_public_id
             FROM courses c LEFT JOIN course_pricing cp ON cp.course_id = c.id AND cp.is_active = 1";
     }
