@@ -28,12 +28,12 @@ final class ResumableUploadService
             chunk_size INTEGER NOT NULL,
             total_chunks INTEGER NOT NULL,
             received_chunks INTEGER NOT NULL DEFAULT 0,
-            chunk_hashes TEXT NOT NULL DEFAULT "{}",
+            chunk_hashes TEXT NOT NULL,
             visibility TEXT NOT NULL,
-            category TEXT NOT NULL DEFAULT "",
+            category TEXT NOT NULL,
             created_at INTEGER NOT NULL,
             expires_at INTEGER NOT NULL,
-            status TEXT NOT NULL DEFAULT "uploading",
+            status TEXT NOT NULL,
             media_id INTEGER NULL
         )');
         $this->cleanupExpired();
