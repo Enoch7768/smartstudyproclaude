@@ -24,6 +24,10 @@ T::ok(!str_contains($lessonForm, "'type' => 'file'") && str_contains($lessonForm
 T::ok(!str_contains($productForm, "'type' => 'file'") && str_contains($productForm, 'media_id'), 'product media is selected from the media library');
 T::ok(!str_contains($builderScript, "fetch('/admin/builder/media'"), 'visual builder only selects existing media and never uploads files');
 T::ok(is_string($adminRoutes) && str_contains($adminRoutes, "post('/media', [MediaController::class, 'upload']"), 'Media Manager remains the single admin media upload endpoint');
+$workerScript = file_get_contents(dirname(__DIR__, 2) . '/public/upload-worker.js');
+$uploadManagerScript = file_get_contents(dirname(__DIR__, 2) . '/public/assets/js/upload-manager.js');
+T::ok(is_string($workerScript) && str_contains($workerScript, "destination.pathname!=='/admin/media'"), 'background uploads are restricted to the Media Manager endpoint');
+T::ok(is_string($uploadManagerScript) && str_contains($uploadManagerScript, "target:'media'") && str_contains($uploadManagerScript, '/upload-worker.js?v=7'), 'foreground uploads always create Media Manager assets and refresh the worker');
 $adminRoutes = file_get_contents(dirname(__DIR__, 2) . '/routes/admin.php');
 T::ok(is_string($adminRoutes) && str_contains($adminRoutes, "throttle:resumable-chunk,300,600"), 'resumable chunks use a dedicated 300-request window');
 T::ok(is_string($adminRoutes) && str_contains($adminRoutes, "throttle:resumable-session,30,600"), 'resumable session creation and completion use a separate throttle');
