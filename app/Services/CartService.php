@@ -28,22 +28,30 @@ final class CartService
     public function cart(bool $create = true): ?array
     {
         $userId = auth()->id();
-        if ($userId) {
-            $cart = db()->one("SELECT * FROM carts WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1", [$userId]);
-        } else {
-            $hash = hash('sha256', $this->sessionKey());
-            $cart = db()->one("SELECT * FROM carts WHERE user_id IS NULL AND session_key_hash = ? AND status = 'active' ORDER BY id DESC LIMIT 1", [$hash]);
-        }
+        $sessionHash = $userId ? null : hash('sha256', $this->sessionKey());
+        $sql = $userId
+            ? "SELECT * FROM carts WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1"
+            : "SELECT * FROM carts WHERE user_id IS NULL AND session_key_hash = ? AND status = 'active' ORDER BY id DESC LIMIT 1";
+        $params = [$userId ?? $sessionHash];
+        $cart = db()->one($sql, $params);
         if ($cart || !$create) {
             return $cart;
         }
-        $now = Clock::nowUtc();
-        $id = db()->insert('carts', [
-            'user_id' => $userId,
-            'session_key_hash' => $userId ? null : hash('sha256', $this->sessionKey()),
-            'status' => 'active', 'created_at' => $now, 'updated_at' => $now,
-        ]);
-        return db()->one('SELECT * FROM carts WHERE id = ?', [$id]);
+        return db()->transaction(function (Database $db) use ($sql, $params, $userId, $sessionHash): array {
+            $cart = $db->one($sql, $params);
+            if ($cart) {
+                return $cart;
+            }
+            $now = Clock::nowUtc();
+            $id = $db->insert('carts', [
+                'user_id' => $userId,
+                'session_key_hash' => $userId ? null : $sessionHash,
+                'status' => 'active',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            return $db->one('SELECT * FROM carts WHERE id = ?', [$id]) ?? throw new RuntimeException('Your cart could not be created.');
+        });
     }
 
     public function mergeGuestCart(?string $guestKey, int $userId): void
@@ -99,38 +107,59 @@ final class CartService
     public function add(string $type, int $id, ?string $access, int $quantity): void
     {
         $quantity = max(1, min(20, $quantity));
-        $line = $this->resolve(['item_type' => $type, 'item_id' => $id, 'access_type' => $access, 'quantity' => $quantity, 'id' => 0]);
-        if (!empty($line['error'])) {
-            throw new RuntimeException($line['error']);
-        }
         $cart = $this->cart();
-        $existingCurrencies = array_unique(array_map(fn ($l) => $l['currency'], array_filter($this->lines(), fn ($l) => empty($l['error']))));
-        if ($existingCurrencies && !in_array($line['currency'], $existingCurrencies, true)) {
-            throw new RuntimeException('Your cart can only contain items priced in one currency. Check out first or remove the other items.');
+        if (!$cart) {
+            throw new RuntimeException('Your cart could not be opened.');
         }
-        if ($type === 'course' || $line['kind'] === 'product:digital') {
-            $quantity = 1;
-        }
-        if ($line['kind'] === 'product:physical' && $line['stock'] !== null && $quantity > $line['stock']) {
-            throw new RuntimeException('Only ' . $line['stock'] . ' left in stock.');
-        }
-        $now = Clock::nowUtc();
-        $existing = db()->one(
-            'SELECT * FROM cart_items WHERE cart_id = ? AND item_type = ? AND item_id = ? AND COALESCE(access_type, "") = COALESCE(?, "")',
-            [$cart['id'], $type, $id, $access]
-        );
-        if ($existing) {
-            if ($line['kind'] === 'product:physical') {
-                $newQty = min(20, $existing['quantity'] + $quantity);
-                if ($line['stock'] !== null && $newQty > $line['stock']) {
-                    throw new RuntimeException('Only ' . $line['stock'] . ' left in stock.');
-                }
-                db()->update('cart_items', ['quantity' => $newQty, 'updated_at' => $now], 'id = ?', [$existing['id']]);
+        db()->transaction(function (Database $db) use ($cart, $type, $id, $access, $quantity): void {
+            $activeCart = $db->one("SELECT * FROM carts WHERE id = ? AND status = 'active'", [(int) $cart['id']]);
+            if (!$activeCart) {
+                throw new RuntimeException('Your cart is no longer active. Refresh and try again.');
             }
-        } else {
-            db()->insert('cart_items', ['cart_id' => $cart['id'], 'item_type' => $type, 'item_id' => $id, 'access_type' => $access, 'quantity' => $quantity, 'created_at' => $now, 'updated_at' => $now]);
-        }
-        db()->update('carts', ['updated_at' => $now], 'id = ?', [$cart['id']]);
+            $line = $this->resolve(['item_type' => $type, 'item_id' => $id, 'access_type' => $access, 'quantity' => $quantity, 'id' => 0]);
+            if (!empty($line['error'])) {
+                throw new RuntimeException($line['error']);
+            }
+            $existingCurrencies = array_unique(array_map(
+                static fn (array $item): string => (string) $item['currency'],
+                array_filter($this->lines($activeCart), static fn (array $item): bool => empty($item['error']))
+            ));
+            if ($existingCurrencies && !in_array($line['currency'], $existingCurrencies, true)) {
+                throw new RuntimeException('Your cart can only contain items priced in one currency. Check out first or remove the other items.');
+            }
+            if ($type === 'course' || $line['kind'] === 'product:digital') {
+                $quantity = 1;
+            }
+            if ($line['kind'] === 'product:physical' && $line['stock'] !== null && $quantity > $line['stock']) {
+                throw new RuntimeException('Only ' . $line['stock'] . ' left in stock.');
+            }
+
+            $existing = $db->one(
+                'SELECT * FROM cart_items WHERE cart_id = ? AND item_type = ? AND item_id = ? AND COALESCE(access_type, "") = COALESCE(?, "") ORDER BY id LIMIT 1',
+                [(int) $activeCart['id'], $type, $id, $access]
+            );
+            $now = Clock::nowUtc();
+            if ($existing) {
+                if ($line['kind'] === 'product:physical') {
+                    $newQty = min(20, (int) $existing['quantity'] + $quantity);
+                    if ($line['stock'] !== null && $newQty > $line['stock']) {
+                        throw new RuntimeException('Only ' . $line['stock'] . ' left in stock.');
+                    }
+                    $db->update('cart_items', ['quantity' => $newQty, 'updated_at' => $now], 'id = ?', [(int) $existing['id']]);
+                }
+            } else {
+                $db->insert('cart_items', [
+                    'cart_id' => (int) $activeCart['id'],
+                    'item_type' => $type,
+                    'item_id' => $id,
+                    'access_type' => $access,
+                    'quantity' => $quantity,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+            $db->update('carts', ['updated_at' => $now], 'id = ?', [(int) $activeCart['id']]);
+        });
     }
 
     public function update(int $itemId, int $quantity): void
