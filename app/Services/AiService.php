@@ -118,14 +118,17 @@ final class AiService
         if ($limiter->hit('ai:' . $userId, 60) > $perMinute) {
             throw new RuntimeException('You are asking quickly. Wait a few seconds and try again.');
         }
-        if ($courseId && !(new CourseService())->activeEnrollment($userId, $courseId)) {
+        $explicitCourseDenied = $courseId !== null && !(new CourseService())->activeEnrollment($userId, $courseId);
+        if ($explicitCourseDenied) {
             $courseId = null;
         }
         $conversation = $conversationPublicId ? $this->conversation($conversationPublicId, $userId) : null;
         if ($conversationPublicId && !$conversation) {
             throw new RuntimeException('Conversation not found.');
         }
-        $requestedCourseId = $courseId ?? (isset($conversation['course_id']) ? (int) $conversation['course_id'] : null);
+        $requestedCourseId = $explicitCourseDenied
+            ? 0
+            : ($courseId ?? (isset($conversation['course_id']) ? (int) $conversation['course_id'] : null));
         $retrievalCourseId = $requestedCourseId;
         if ($requestedCourseId && !(new CourseService())->activeEnrollment($userId, $requestedCourseId)) {
             $courseId = null;
