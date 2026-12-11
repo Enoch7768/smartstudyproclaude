@@ -190,6 +190,14 @@ $readFileId = db()->insert('product_files', ['product_id' => $pid, 'media_file_i
 $downloadMedia = $media->storeFromPath($tmp, 'guide-download.pdf', 'private', 1);
 $downloadFileId = db()->insert('product_files', ['product_id' => $pid, 'media_file_id' => $downloadMedia['id'], 'access_type' => 'download', 'created_at' => App\Support\Clock::nowUtc()]);
 T::eq((int) (new ProductService())->removeFile($pid, $fileId), (int) $m['id'], 'a redundant combined file can be removed when separate replacements exist');
+$deletePurchasedRejected = false;
+try {
+    (new ProductService())->delete($pid);
+} catch (RuntimeException $e) {
+    $deletePurchasedRejected = str_contains($e->getMessage(), 'has been ordered');
+}
+T::ok($deletePurchasedRejected, 'a product with existing orders and entitlements cannot be deleted');
+T::ok((bool) db()->value('SELECT 1 FROM products WHERE id = ?', [$pid]), 'blocked product deletion preserves the purchased product');
 T::eq($c->get("/dashboard/library/{$slug}/file/{$readFileId}")->status, 200, 'existing read entitlement remains usable through the replacement file');
 T::eq($c->get("/dashboard/library/{$slug}/download/{$downloadFileId}")->status, 200, 'existing download entitlement remains usable through the replacement file');
 db()->update('products', ['status' => 'archived'], 'id = ?', [$pid]);
