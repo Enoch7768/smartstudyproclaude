@@ -96,6 +96,7 @@ async function runResumable(record,ui,allowQueue){
 }
 async function upload(file,opts){
  opts=opts||{};var recordId=id(),ui=opts.ui||row(file,recordId),record={id:recordId,name:file.name,size:file.size,blob:file,url:opts.url||'/admin/media',csrf:opts.csrf||csrf(opts.form),visibility:opts.visibility||'public',category:opts.category||'',target:(opts.url||'').indexOf('/builder/media')!==-1?'builder':'media',state:'queued',createdAt:Date.now(),leaseUntil:0,attempts:0,completedChunks:[]};
+ record.leaseUntil=Date.now()+15000;
  try{await put(record);await registerWorker();if(backgroundCapable)schedule()}catch(e){ui.meta.textContent='Browser storage unavailable. Keep this page open while uploading.';record.state='foreground'}
  return runResumable(record,ui,true);
 }
