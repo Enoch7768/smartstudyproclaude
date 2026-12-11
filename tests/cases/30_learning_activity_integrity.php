@@ -55,4 +55,22 @@ T::eq($learning->history($suspendedOnlyUser), [], 'suspended-only student has no
 T::eq($learning->weeklyGoal($suspendedOnlyUser)['done'], 0, 'suspended-only student receives no weekly goal credit');
 T::eq($learning->streak($suspendedOnlyUser), 0, 'suspended-only student receives no active-day streak credit');
 T::eq($learning->achievements($suspendedOnlyUser)[0]['earned'], false, 'suspended-only student does not earn lesson achievements from inaccessible activity');
+
+$expiredUser = make_user('expired-only@example.com', 'Expired Only Student');
+$expiredCourse = make_course('Expired only activity', 'app', 0, 'UGX', 'published', 1);
+$expiredEnrollment = enrol_user($expiredUser, $expiredCourse);
+$expiredLesson = (int) db()->value('SELECT id FROM lessons WHERE section_id = (SELECT id FROM course_sections WHERE course_id = ?)', [$expiredCourse]);
+db()->insert('lesson_progress', [
+    'enrollment_id' => $expiredEnrollment,
+    'lesson_id' => $expiredLesson,
+    'status' => 'completed',
+    'started_at' => Clock::plusMinutes(-15),
+    'completed_at' => Clock::plusMinutes(-10),
+    'updated_at' => Clock::plusMinutes(-10),
+]);
+db()->update('enrollments', ['expires_at' => Clock::plusMinutes(-1)], 'id = ?', [$expiredEnrollment]);
+T::eq($learning->history($expiredUser), [], 'expired enrollment activity is excluded from learning history');
+T::eq($learning->weeklyGoal($expiredUser)['done'], 0, 'expired enrollment activity does not count toward weekly goals');
+T::eq($learning->streak($expiredUser), 0, 'expired enrollment activity does not count toward streaks');
+T::eq($learning->achievements($expiredUser)[0]['earned'], false, 'expired enrollment activity does not grant lesson achievements');
 Clock::$fixed = null;
