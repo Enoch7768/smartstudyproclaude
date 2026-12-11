@@ -11,6 +11,13 @@ T::eq((int) config('storage.max_upload_bytes'), 1024 * 1024 * 1024, 'configured 
 $adminRoutes = file_get_contents(dirname(__DIR__, 2) . '/routes/admin.php');
 T::ok(is_string($adminRoutes) && str_contains($adminRoutes, "throttle:resumable-chunk,300,600"), 'resumable chunks use a dedicated 300-request window');
 T::ok(is_string($adminRoutes) && str_contains($adminRoutes, "throttle:resumable-session,30,600"), 'resumable session creation and completion use a separate throttle');
+$uploadManager = file_get_contents(dirname(__DIR__, 2) . '/public/assets/js/upload-manager.js');
+$uploadWorker = file_get_contents(dirname(__DIR__, 2) . '/public/upload-worker.js');
+T::ok(is_string($uploadManager) && str_contains($uploadManager, 'function handoffUploads()'), 'upload manager explicitly hands active uploads to the background worker');
+T::ok(is_string($uploadManager) && str_contains($uploadManager, "window.addEventListener('pagehide'"), 'leaving the media page triggers upload handoff');
+T::ok(is_string($uploadManager) && str_contains($uploadManager, "document.visibilityState==='hidden'"), 'background handoff also starts when the page is hidden');
+T::ok(is_string($uploadManager) && str_contains($uploadManager, '/upload-worker.js?v=7'), 'upload manager requests the refreshed background worker');
+T::ok(is_string($uploadWorker) && str_contains($uploadWorker, "ssp-upload-handoff") && str_contains($uploadWorker, "event.waitUntil(runQueue())"), 'service worker immediately resumes the queue when foreground work is handed off');
 $session = $uploads->initialize($owner, 'project-notes.pdf', 2 * ResumableUploadService::CHUNK_BYTES + 17, 'private', 'media', '');
 T::ok($session['chunk_size'] >= 1024 * 1024 && $session['chunk_size'] <= ResumableUploadService::CHUNK_BYTES, 'server selects a chunk size within the 20 MiB cap and PHP request limits');
 T::eq($session['total_chunks'], (int) ceil((2 * ResumableUploadService::CHUNK_BYTES + 17) / $session['chunk_size']), 'server derives the exact chunk count from the negotiated chunk size');
