@@ -26,6 +26,7 @@ final class ResumableUploadController extends Controller
                 (string) $request->post('category', '')
             ), 201);
         } catch (RuntimeException $e) {
+            $this->logUploadError('initialize', $e);
             return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->httpStatus($e));
         }
     }
@@ -44,7 +45,8 @@ final class ResumableUploadController extends Controller
             );
             return Response::json(['ok' => true] + $result);
         } catch (RuntimeException $e) {
-            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+            $this->logUploadError('chunk', $e, (string) $request->post('upload_id', ''));
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->httpStatus($e));
         }
     }
 
@@ -53,7 +55,8 @@ final class ResumableUploadController extends Controller
         try {
             return Response::json(['ok' => true] + (new ResumableUploadService())->status($id, (int) auth()->id()));
         } catch (RuntimeException $e) {
-            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+            $this->logUploadError('status', $e, $id);
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->httpStatus($e));
         }
     }
 
@@ -75,7 +78,8 @@ final class ResumableUploadController extends Controller
             ];
             return Response::json(['ok' => true, 'item' => $item], 201);
         } catch (RuntimeException $e) {
-            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+            $this->logUploadError('complete', $e, $id);
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->httpStatus($e));
         }
     }
 
@@ -85,8 +89,22 @@ final class ResumableUploadController extends Controller
             (new ResumableUploadService())->cancel($id, (int) auth()->id());
             return Response::json(['ok' => true]);
         } catch (RuntimeException $e) {
-            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+            $this->logUploadError('cancel', $e, $id);
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->httpStatus($e));
         }
+    }
+
+    private function logUploadError(string $stage, RuntimeException $error, string $uploadId = ''): void
+    {
+        error_log('[SmartStudyPro upload] ' . json_encode([
+            'stage' => $stage,
+            'upload_id' => preg_match('/^[a-f0-9]{64}$/D', $uploadId) ? $uploadId : null,
+            'user_id' => (int) auth()->id(),
+            'http_status' => $this->httpStatus($error),
+            'error_code' => $error->getCode(),
+            'message' => $error->getMessage(),
+            'at' => gmdate('c'),
+        ], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
     private function httpStatus(RuntimeException $error): int
