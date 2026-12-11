@@ -11,6 +11,7 @@ use App\Core\Validator;
 use App\Services\AuditService;
 use App\Services\LearningService;
 use App\Services\LiveSessionService;
+use App\Services\MfaService;
 use App\Services\NotificationService;
 use App\Services\OrderService;
 use App\Services\PaymentService;
@@ -169,10 +170,12 @@ final class DashboardController extends Controller
     {
         $u = $this->user();
         page_title('Account');
+        \App\Core\View::set('scripts', ['js/mfa.js']);
         return $this->view('student/account', [
             'profile' => db()->one('SELECT * FROM user_profiles WHERE user_id = ?', [$u['id']]) ?? [],
             'prefs' => db()->one('SELECT * FROM notification_preferences WHERE user_id = ?', [$u['id']]) ?? ['email_enabled' => 1, 'in_app_enabled' => 1, 'marketing_enabled' => 0],
             'goal' => (new LearningService())->weeklyGoal((int) $u['id']),
+            'factors' => (new MfaService(db(), session()))->factors((int) $u['id']),
         ], 'student');
     }
 
@@ -199,9 +202,26 @@ final class DashboardController extends Controller
         if (!isset($errors['current_password']) && !password_verify((string) $r->post('current_password'), $hash)) {
             $errors['current_password'] = 'Your current password is not correct.';
         }
+        if (!$errors) {
+            $mfa = new MfaService(db(), session());
+            $factors = $mfa->factors((int) $u['id']);
+            $code = (string) $r->post('mfa_code', '');
+            if ($factors['totp'] && !$mfa->verify((int) $u['id'], $code)) {
+                $errors['mfa_code'] = 'A valid authenticator or unused recovery code is required to change your password.';
+            } elseif (!$factors['totp'] && count($factors['passkeys']) > 0) {
+                $passkeyVerified = (int) session()->get('passkey_reauth_at', 0) >= time() - 300;
+                if ($code !== '') {
+                    $passkeyVerified = $mfa->verify((int) $u['id'], $code);
+                }
+                if (!$passkeyVerified) {
+                    $errors['mfa_code'] = 'Verify a passkey or enter an unused recovery code to change your password.';
+                }
+            }
+        }
         if ($errors) {
             return $this->fail($errors, [], '/dashboard/account');
         }
+        session()->forget('passkey_reauth_at');
         db()->update('users', ['password_hash' => password_hash((string) $r->post('password'), PASSWORD_BCRYPT, ['cost' => 12]), 'updated_at' => Clock::nowUtc()], 'id = ?', [$u['id']]);
         auth()->revokeAllSessions((int) $u['id']);
         auth()->login(db()->one('SELECT * FROM users WHERE id = ?', [$u['id']]));
