@@ -163,3 +163,28 @@ $jsonRequest = new App\Core\Request(
 $jsonResponse = App\Core\Kernel::handle($jsonRequest);
 T::eq($jsonResponse->status, 422, 'JSON AI requests reach the message validator with their decoded payload');
 T::contains($jsonResponse->body, 'under 2000 characters', 'JSON validation returns the correct message instead of treating the request as empty');
+
+
+T::group('AI conversation history is bounded');
+T::fresh();
+$historyUser = make_user('ai-history-bound@example.com');
+$historyNow = App\Support\Clock::nowUtc();
+$historyConversation = db()->insert('ai_conversations', [
+    'public_id' => App\Support\Str::publicId(), 'user_id' => $historyUser, 'title' => 'Long conversation',
+    'status' => 'active', 'created_at' => $historyNow, 'updated_at' => $historyNow,
+]);
+for ($i = 1; $i <= 120; $i++) {
+    db()->insert('ai_messages', [
+        'conversation_id' => $historyConversation, 'role' => $i % 2 === 0 ? 'assistant' : 'user',
+        'content' => 'message-' . $i, 'created_at' => $historyNow,
+    ]);
+}
+$historyService = new AiService();
+$visibleHistory = $historyService->messages($historyConversation);
+T::eq(count($visibleHistory), 100, 'Conversation screen reads at most the latest 100 messages');
+T::eq($visibleHistory[0]['content'], 'message-21', 'Bounded screen history preserves chronological order');
+T::eq($visibleHistory[99]['content'], 'message-120', 'Bounded screen history includes the newest message');
+$promptHistory = $historyService->messages($historyConversation, 8);
+T::eq(count($promptHistory), 8, 'AI prompt history can be limited to eight messages');
+T::eq($promptHistory[0]['content'], 'message-113', 'Prompt history starts with the eight most recent messages');
+T::eq($promptHistory[7]['content'], 'message-120', 'Prompt history ends with the latest message');
