@@ -8,6 +8,22 @@ $owner = make_user('resumable-owner@example.com', 'Upload Owner', 'admin');
 $other = make_user('resumable-other@example.com', 'Other User');
 $uploads = new ResumableUploadService();
 T::eq((int) config('storage.max_upload_bytes'), 1024 * 1024 * 1024, 'configured maximum upload size is exactly 1 GiB');
+$courseController = file_get_contents(dirname(__DIR__, 2) . '/app/Controllers/Admin/CourseController.php');
+$productController = file_get_contents(dirname(__DIR__, 2) . '/app/Controllers/Admin/ProductController.php');
+$builderController = file_get_contents(dirname(__DIR__, 2) . '/app/Controllers/Admin/BuilderController.php');
+$builderRoutes = file_get_contents(dirname(__DIR__, 2) . '/routes/admin.php');
+$courseForm = file_get_contents(dirname(__DIR__, 2) . '/resources/views/admin/course-edit.php');
+$lessonForm = file_get_contents(dirname(__DIR__, 2) . '/resources/views/admin/lesson-form.php');
+$productForm = file_get_contents(dirname(__DIR__, 2) . '/resources/views/admin/product-edit.php');
+$builderScript = file_get_contents(dirname(__DIR__, 2) . '/public/assets/js/builder-editor.js');
+T::ok(!str_contains($courseController, "fromUpload("), 'course covers cannot bypass the media library');
+T::ok(!str_contains($productController, "fromUpload("), 'product covers and digital files cannot bypass the media library');
+T::ok(!str_contains($builderController, 'function uploadMedia(') && !str_contains($builderRoutes, "post('/builder/media'"), 'visual builder has no direct media upload endpoint');
+T::ok(!str_contains($courseForm, "'type' => 'file'") && str_contains($courseForm, 'cover_media_id'), 'course cover is selected from the media library');
+T::ok(!str_contains($lessonForm, "'type' => 'file'") && str_contains($lessonForm, 'media_id'), 'lesson media is selected from the media library');
+T::ok(!str_contains($productForm, "'type' => 'file'") && str_contains($productForm, 'media_id'), 'product media is selected from the media library');
+T::ok(!str_contains($builderScript, "fetch('/admin/builder/media'"), 'visual builder only selects existing media and never uploads files');
+T::ok(is_string($adminRoutes) && str_contains($adminRoutes, "post('/media', [MediaController::class, 'upload']"), 'Media Manager remains the single admin media upload endpoint');
 $adminRoutes = file_get_contents(dirname(__DIR__, 2) . '/routes/admin.php');
 T::ok(is_string($adminRoutes) && str_contains($adminRoutes, "throttle:resumable-chunk,300,600"), 'resumable chunks use a dedicated 300-request window');
 T::ok(is_string($adminRoutes) && str_contains($adminRoutes, "throttle:resumable-session,30,600"), 'resumable session creation and completion use a separate throttle');
@@ -31,20 +47,13 @@ try {
     $wrongOwnerBlocked = $e->getCode() === 404;
 }
 T::ok($wrongOwnerBlocked, 'upload sessions cannot be read by another account');
-$badBuilderCategory = false;
+$builderUploadBlocked = false;
 try {
-    $uploads->initialize($owner, 'notes.pdf', 100, 'public', 'builder', 'documents');
+    $uploads->initialize($owner, 'banner.png', 100, 'public', 'builder', 'images');
 } catch (RuntimeException $e) {
-    $badBuilderCategory = $e->getCode() === 422;
+    $builderUploadBlocked = $e->getCode() === 422 && str_contains($e->getMessage(), 'Media Manager');
 }
-T::ok($badBuilderCategory, 'visual builder upload sessions reject unsupported categories');
-$privateBuilderBlocked = false;
-try {
-    $uploads->initialize($owner, 'banner.png', 100, 'private', 'builder', 'images');
-} catch (RuntimeException $e) {
-    $privateBuilderBlocked = $e->getCode() === 422;
-}
-T::ok($privateBuilderBlocked, 'visual builder upload sessions cannot create private assets');
+T::ok($builderUploadBlocked, 'resumable media can only enter through the Media Manager');
 $oversizedBlocked = false;
 try {
     $uploads->initialize($owner, 'large.zip', (int) config('storage.max_upload_bytes') + 1, 'private', 'media', '');
