@@ -139,7 +139,7 @@ The repository describes one integrated SmartStudyPro product. The following inv
 - Certificate issuance and public credential verification.
 - Digital learning resources and entitlements.
 
-**Assessment:** The LMS has a broad functional surface and good data-integrity foundations. Publication-state authorization for lesson completion needs a targeted fix and regression test.
+**Assessment:** The LMS has a broad functional surface, database-enforced course capacity with checkout seat reservations, and service-level lesson publication checks. Student activity metrics now exclude suspended and expired enrollments and use the application clock for rolling time windows. Remaining verification is primarily real-browser/media delivery and live-session operations.
 
 ### 3.4 Commerce and fulfilment
 
@@ -402,21 +402,15 @@ Regression coverage exercises pending-to-processing, processing-to-dispatched, d
 
 **Remaining verification:** confirm the workflow in a real administrator browser session and validate delivery operations with the actual carrier. No shipment state may be reopened implicitly; any future recovery must be a separately named, audited administrator action.
 
-#### P1.3 Unpublished lessons can be marked complete
+#### P1.3 Unpublished lesson access and completion — RESOLVED IN SERVICE AND ROUTE TESTS
 
-**Files:** `app/Controllers/Student/LearnController.php`, `app/Services/LearningService.php`.
+**Files:** `app/Controllers/Student/LearnController.php`, `app/Services/LearningService.php`, `tests/cases/05_learning.php`.
 
-The reviewed lesson-completion path finds a lesson by ID and verifies enrollment/course membership, but does not consistently enforce that the lesson is published.
+Lesson retrieval only exposes published lessons to students. The service validates active/completed, unexpired enrollment, published course and published lesson before starting or completing progress. Bookmarking, protected lesson media and progress recalculation also filter unpublished content.
 
-**Impact:** an enrolled student who discovers an unpublished lesson identifier may be able to record completion before the lesson is published. Progress may then reflect that completion later.
+Regression coverage checks direct lesson URLs, completion endpoints, direct service calls, progress writes, bookmarks and preview access for guests/non-enrolled users.
 
-**Required action:**
-- Require the lesson to be published and available to the current enrollment at the point of completion.
-- Enforce the rule in the service layer so alternate routes cannot bypass it.
-- Confirm unpublished lessons are excluded from lesson retrieval, progress, bookmarks where applicable, AI retrieval and assessment access.
-- Add a regression test using a valid enrolled student and an unpublished lesson ID.
-
-**Acceptance:** a student cannot view or complete an unpublished lesson through direct requests.
+**Remaining verification:** validate real protected media delivery and the lesson player in supported browsers/devices. AI and assessment retrieval must continue to enforce their own course/publication/ownership checks.
 
 #### P1.4 Ambiguous DPO initialization failures — IMPLEMENTED AND AUTOMATED-TESTED
 
