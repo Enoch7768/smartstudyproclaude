@@ -177,6 +177,30 @@ T::eq($s->get("/dashboard/library/{$slug}/file/{$fileId}")->status, 403, 'other 
 T::eq((new Client())->get('/media/' . $m['public_id'])->status, 404, 'private media is not served from the public route');
 $rng = $c->request('GET', "/dashboard/library/{$slug}/file/{$fileId}", [], ['Range' => 'bytes=0-9']);
 T::eq($rng->status, 206, 'range requests are honoured');
+$readMedia = $media->storeFromPath($tmp, 'guide-read.pdf', 'private', 1);
+$readFileId = db()->insert('product_files', ['product_id' => $pid, 'media_file_id' => $readMedia['id'], 'access_type' => 'read', 'created_at' => App\\Support\\Clock::nowUtc()]);
+$downloadMedia = $media->storeFromPath($tmp, 'guide-download.pdf', 'private', 1);
+$downloadFileId = db()->insert('product_files', ['product_id' => $pid, 'media_file_id' => $downloadMedia['id'], 'access_type' => 'download', 'created_at' => App\\Support\\Clock::nowUtc()]);
+$removeRejected = false;
+try {
+    (new ProductService())->removeFile($pid, $fileId);
+} catch (RuntimeException $e) {
+    $removeRejected = str_contains($e->getMessage(), 'last file');
+}
+T::ok($removeRejected, 'cannot remove the last file backing active read and download access');
+T::eq((int) (new ProductService())->removeFile($pid, $fileId), (int) $m['id'], 'a redundant combined file can be removed when separate replacements exist');
+T::eq($c->get("/dashboard/library/{$slug}/file/{$readFileId}")->status, 200, 'existing read entitlement remains usable through the replacement file');
+T::eq($c->get("/dashboard/library/{$slug}/download/{$downloadFileId}")->status, 200, 'existing download entitlement remains usable through the replacement file');
+db()->update('products', ['status' => 'archived'], 'id = ?', [$pid]);
+$lastReadRejected = false;
+try {
+    (new ProductService())->removeFile($pid, $readFileId);
+} catch (RuntimeException $e) {
+    $lastReadRejected = str_contains($e->getMessage(), 'last file');
+}
+T::ok($lastReadRejected, 'archiving a product does not permit removal of the last file for active entitlements');
+
+
 
 T::group('Storefront product detail layout');
 T::fresh();
