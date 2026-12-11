@@ -80,11 +80,19 @@ async function upload(file,opts){
 }
 window.SSPUploadFile=function(file,opts){return upload(file,opts)};
 function restore(){
- registerWorker().then(function(){return all()}).then(function(items){
+ registerWorker().then(function(){return all()}).then(async function(items){
   if(!items.length)return;
-  var token=csrf();items.forEach(function(record){var ui=row({name:record.name,size:record.size},record.id);if(record.state==='auth'&&token){record.state='queued';record.csrf=token;record.leaseUntil=0;record.retryAt=0;update(record).catch(function(){})}setState(record.id,'queued','Saved upload · waiting to resume')});
+  var token=csrf(),pending=[];
+  items.forEach(function(record){
+   row({name:record.name,size:record.size},record.id);
+   if(record.state==='failed'){setState(record.id,'failed',record.lastError||'Upload needs attention.');return}
+   if(token){record.csrf=token;record.state='queued';record.leaseUntil=0;record.retryAt=0}
+   pending.push(update(record).then(function(){setState(record.id,'queued','Saved upload · waiting to resume')}));
+  });
+  await Promise.all(pending);
   if(backgroundCapable){schedule();return}
-  var token=csrf();items.reduce(function(chain,record){return chain.then(function(){if(record.state==='auth')return;record.csrf=token;record.leaseUntil=0;return send(record,rows.get(record.id),true).catch(function(){})})},Promise.resolve());
+  var queued=items.filter(function(record){return record.state!=='failed'});
+  for(var i=0;i<queued.length;i++){var record=queued[i];record.csrf=token||record.csrf;record.leaseUntil=0;try{await send(record,rows.get(record.id),true)}catch(e){}}
  }).catch(function(){});
 }
 function handleWorkerMessage(event){
