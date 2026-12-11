@@ -6,7 +6,8 @@
 - Made the Media Manager the only administrator-facing upload destination for reusable application media. Course covers, lesson assets and product files now select validated existing library records instead of uploading separate copies.
 - Removed the visual builder's direct upload endpoint and file-drop/paste upload paths; its picker now only selects public library images and videos.
 - Restricted new resumable upload sessions and the background worker to the Media Manager endpoint while retaining the shared secure media validation/storage service for private support attachments.
-- Added regression coverage for media-library-only selection and upload routing.
+- Kept detached product files in the Media Manager instead of silently deleting unreferenced library assets.
+- Added regression coverage for media-library-only selection, upload routing and asset retention.
 
 
 ### Phase 5 storefront course availability — 11 December 2026
