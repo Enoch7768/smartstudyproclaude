@@ -104,12 +104,14 @@ final class Auth
         }
         $this->limiter->clear($accountKey);
         if (password_needs_rehash($row['password_hash'], PASSWORD_BCRYPT, ['cost' => 12])) {
-            $this->db->update('users', ['password_hash' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12])], 'id = ?', [$row['id']]);
+            $row['password_hash'] = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+            $this->db->update('users', ['password_hash' => $row['password_hash']], 'id = ?', [$row['id']]);
         }
         if ((new MfaService($this->db, $this->session))->enabled((int) $row['id'])) {
             $this->session->put('mfa_pending_user', (int) $row['id']);
             $this->session->put('mfa_pending_at', time());
             $this->session->put('mfa_pending_provider', 'password');
+            $this->session->put('mfa_pending_password_hash', (string) $row['password_hash']);
             return ['ok' => false, 'reason' => 'mfa_required'];
         }
         $this->login($row);
@@ -124,8 +126,14 @@ final class Auth
             $this->cancelPendingMfa();
             return false;
         }
-        return (bool) $this->db->value("SELECT 1 FROM users WHERE id = ? AND status = 'active'", [$userId])
-            && (new MfaService($this->db, $this->session))->enabled($userId);
+        $user = $this->db->one("SELECT password_hash FROM users WHERE id = ? AND status = 'active'", [$userId]);
+        $pendingHash = $this->session->get('mfa_pending_password_hash');
+        if (!$user || !is_string($pendingHash) || !hash_equals((string) $user['password_hash'], $pendingHash)
+            || !(new MfaService($this->db, $this->session))->enabled($userId)) {
+            $this->cancelPendingMfa();
+            return false;
+        }
+        return true;
     }
 
     public function completeMfa(string $code): bool
@@ -152,6 +160,7 @@ final class Auth
         $this->session->forget('mfa_pending_user');
         $this->session->forget('mfa_pending_at');
         $this->session->forget('mfa_pending_provider');
+        $this->session->forget('mfa_pending_password_hash');
     }
 
     public function login(array $user): void
@@ -441,6 +450,7 @@ final class Auth
             $this->session->put('mfa_pending_user', (int) $result['user']['id']);
             $this->session->put('mfa_pending_at', time());
             $this->session->put('mfa_pending_provider', 'google');
+            $this->session->put('mfa_pending_password_hash', (string) $result['user']['password_hash']);
             $result['mfa_required'] = true;
             return $result;
         }
