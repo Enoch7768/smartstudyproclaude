@@ -10,6 +10,7 @@ use App\Core\Response;
 use App\Core\Validator;
 use App\Services\AuditService;
 use App\Services\InventoryService;
+use App\Services\MediaService;
 use App\Services\ProductService;
 use App\Support\Clock;
 use App\Support\Money;
