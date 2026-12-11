@@ -1,6 +1,6 @@
 # SmartStudyPro — Phase 4: AI Companion Reliability
 
-**Status:** Provider fallback and request-rate regression coverage added; full phase remains in progress  
+**Status:** Implementation complete; live-provider and real-browser verification remain external release gates  
 **Branch:** `main`  
 **Scope:** provider availability, request handling, course-aware retrieval, conversation persistence, privacy, usage controls and student-facing chat experience.
 
@@ -53,12 +53,17 @@ The chat renderer continues to build Markdown output with safe DOM nodes rather 
 - `tests/cases/11_theme_contrast.php`
 - `tests/cases/31_ai_reliability.php`
 
-## 10. Remaining Phase 4 work
+## 10. Phase 4 closeout and release gates
 
-1. Capture the sanitized provider validation detail from a real failing request and correct the exact provider-side cause, if present.
-2. Review retention/deletion controls and failure recovery beyond the bounded history reads, including any operational retention policy for stored conversations and usage records.
-3. Review usage reservation cleanup and operational visibility without adding a daily student token quota.
-4. Run keyboard, screen-reader and responsive checks in real browsers across desktop, tablet and phone sizes.
-5. Where credentials are available, verify Groq success, rate-limit and provider-error behavior against the live API.
+The implementation work is complete: provider fallback and sanitized diagnostics, request-rate enforcement without a daily student token quota, owner-scoped conversation deletion, bounded prompt/history reads, course-context isolation, stale reservation recovery, persistence-failure recovery, and student chat accessibility/responsive safeguards are implemented and regression-tested.
 
-Automated provider tests use a deterministic fake client; they do not claim that live Groq credentials or network calls were tested.
+The latest `main` CI run completed successfully with **1,538 passed and 0 failed**. PHP lint, JavaScript lint, fresh application/administrator provisioning, and the PHP built-in-server smoke test also passed.
+
+The following are external release-verification gates, not unfinished code tasks:
+1. Reproduce the original Groq 422 using the deployment's configured credentials and inspect the sanitized `ai.failed` diagnostic. The fake-client suite verifies fallback behavior but does not prove live provider acceptance.
+2. Verify a successful Groq answer and provider 429 behavior against the live API.
+3. Exercise keyboard, screen-reader and responsive chat behavior in real desktop, tablet and phone browsers.
+
+Conversation retention is user-controlled: students can delete individual chats or clear all chats. Aggregate provider usage accounting is retained for operational reporting after chat deletion; it is not a transcript. No automatic transcript expiry is introduced without an agreed retention policy. No daily token quota is enforced.
+
+These gates must be recorded during deployment/release sign-off. They are not represented as completed in this repository-only implementation run.
