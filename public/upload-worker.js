@@ -8,6 +8,8 @@ async function logEvent(record,level,message){record.errorLog=record.errorLog||[
 async function notify(data){const payload={type:'ssp-upload-update',...data};try{const channel=new BroadcastChannel('ssp-upload-events');channel.postMessage(payload);channel.close()}catch(e){}const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});clients.forEach(client=>client.postMessage(payload))}
 async function requestJson(url,options){const response=await fetch(url,Object.assign({credentials:'include',headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}},options||{}));let body={};try{body=await response.json()}catch(e){}if(!response.ok||body.ok===false){const error=new Error(body.message||'Upload request failed (HTTP '+response.status+').');error.status=response.status;throw error}return body}
 async function digest(blob){const data=await blob.arrayBuffer();const hash=await crypto.subtle.digest('SHA-256',data);return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('')}
+function retryable(error){return !error.status||[408,409,425,429].includes(error.status)||error.status>=500}
+async function sendChunk(record,index,blob,sha){let lastError;for(let attempt=1;attempt<=8;attempt++){record=await get(record.id);if(!record||record.state==='cancelled')throw new Error('Upload cancelled by user.');const data=new FormData();data.append('_csrf',record.csrf||'');data.append('upload_id',record.uploadId);data.append('index',String(index));data.append('sha256',sha);data.append('chunk',blob,record.name+'.part');try{return await requestJson(API+'/chunk',{method:'POST',body:data})}catch(error){lastError=error;if(!retryable(error))throw error;try{const status=await requestJson(API+'/'+encodeURIComponent(record.uploadId));if((status.received||[]).includes(index))return {ok:true,recovered:true}}catch(statusError){if(statusError.status===401||statusError.status===403||statusError.status===419)throw statusError}if(attempt===8)break;const wait=Math.min(3000,500*Math.pow(2,attempt-1));await logEvent(record,'warning','Chunk '+(index+1)+' retry '+attempt+'/8 after '+error.message+'; retrying in '+wait+' ms.');await sleep(wait)}}throw lastError||new Error('Chunk could not be uploaded after retries.')}
 async function processOne(record){
  if(!record||!record.id)return;
  record=await get(record.id);if(!record||record.state==='cancelled')return;
@@ -30,9 +32,8 @@ async function processOne(record){
   if(received.has(index))continue;
   record.leaseUntil=Date.now()+20000;await put(record);
   const start=index*record.chunkSize,blob=record.blob.slice(start,Math.min(record.size,start+record.chunkSize)),sha=await digest(blob);
-  const data=new FormData();data.append('_csrf',record.csrf||'');data.append('upload_id',record.uploadId);data.append('index',String(index));data.append('sha256',sha);data.append('chunk',blob,record.name+'.part');
   const chunkStarted=Date.now();
-  await requestJson(API+'/chunk',{method:'POST',body:data});
+  await sendChunk(record,index,blob,sha);
   record=await get(record.id);if(!record||record.state==='cancelled')return;
   const elapsed=Math.max(0.001,(Date.now()-chunkStarted)/1000),rate=blob.size/elapsed;
   received.add(index);record.completedChunks=Array.from(received);record.leaseUntil=Date.now()+20000;await put(record);
@@ -56,7 +57,7 @@ async function runQueue(){
    const record=await get(item.id);if(!record)continue;
    if(error.status===401||error.status===403||error.status===419){record.state='auth';record.lastError=error.message;record.leaseUntil=0;await logEvent(record,'error','Authentication error (HTTP '+error.status+'): '+error.message);await notify({id:record.id,state:'auth',message:'Authentication error: '+error.message+' · Sign in to resume.'});continue}
    if(error.status>=400&&error.status<500&&error.status!==408&&error.status!==429){record.state='failed';record.lastError=error.message;record.leaseUntil=0;await logEvent(record,'error','Upload failed (HTTP '+error.status+'): '+error.message);await notify({id:record.id,state:'failed',message:'Upload error: '+error.message});continue}
-   record.state='queued';record.leaseUntil=0;record.attempts=(record.attempts||0)+1;record.retryAt=Date.now()+Math.min(3600000,Math.pow(2,record.attempts)*15000);record.lastError=error.message;await logEvent(record,'error','Background upload error (HTTP '+(error.status||'network')+'): '+error.message+'. Retry '+record.attempts+' scheduled in '+Math.ceil((record.retryAt-Date.now())/1000)+' seconds.');await notify({id:record.id,state:'queued',message:'Error: '+error.message+' · retry '+record.attempts+' scheduled in '+Math.ceil((record.retryAt-Date.now())/1000)+'s'});await self.registration.sync.register(TAG);
+   record.state='queued';record.leaseUntil=0;record.attempts=(record.attempts||0)+1;record.retryAt=Date.now()+3000;record.lastError=error.message;await logEvent(record,'error','Background upload error (HTTP '+(error.status||'network')+'): '+error.message+'. Retry '+record.attempts+' scheduled in '+Math.ceil((record.retryAt-Date.now())/1000)+' seconds.');await notify({id:record.id,state:'queued',message:'Error: '+error.message+' · retry '+record.attempts+' scheduled in '+Math.ceil((record.retryAt-Date.now())/1000)+'s'});await self.registration.sync.register(TAG);
   }
  }
 }
