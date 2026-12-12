@@ -94,3 +94,12 @@ The next pass should continue with component-level form and data-table checks, t
 - Public scroll reveals now include About sections. The About introduction uses a short opacity/transform entrance, with no layout-property animation or additional runtime dependency. All movement is gated by `prefers-reduced-motion`; content remains visible when JavaScript or IntersectionObserver is unavailable.
 - Removed the extra legal-links strip emitted below the shared footer. Privacy, Terms and Cookie links now render only through the footer's configured legal navigation (or the site-wide builder footer), avoiding the second repeated row.
 - The latest prior CI run exposed two stale assertions looking for public header/navigation styles in `brand.css` after those styles had moved to `ssp-front.css`. The test assertions were corrected to inspect the owning stylesheet; the new run is pending.
+
+
+## Route-specific motion and catalogue/authentication polish
+
+- Added a shared, dependency-free motion controller to the global head so public, authentication, student, admin and learning layouts all receive page-aware motion. Named route identities cover the homepage, About, course/product catalogues and detail pages, authentication/recovery, student workspace destinations, admin destinations and lessons. Each identity selects a distinct restrained entrance treatment; content sections reveal as they enter the viewport.
+- Motion is disabled when `prefers-reduced-motion: reduce` is active. Without IntersectionObserver, page content remains visible and usable. Public scroll-to-top behavior remains separate from page transitions.
+- Courses and Products catalogue mastheads now share one responsive grid for breadcrumb, title and intro, equalizing vertical rhythm and center alignment. Breadcrumb foregrounds remain white/pale-orange on the navy banner.
+- Replaced the login text `G` with an inline four-colour Google SVG mark and added a keyboard-visible “Back to home” link.
+- Automated checks cover route identities, reduced-motion overrides, shared catalogue geometry, banner contrast, Google SVG and the login home link. Live browser motion timing and screen-reader/keyboard walkthroughs remain required before declaring the visual phase complete.
