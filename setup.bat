@@ -1,51 +1,124 @@
 @echo off
-setlocal EnableExtensions
+setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0"
 if errorlevel 1 goto :failed
 
 title SmartStudyPro Setup
+color 0B
 
-where py >nul 2>nul
-if errorlevel 1 goto :try_python
-call :launch py -3
-set "SETUP_RESULT=%ERRORLEVEL%"
-if "%SETUP_RESULT%"=="255" goto :try_python
-exit /b %SETUP_RESULT%
+echo.
+echo  ============================================================
+echo                    SmartStudyPro Setup
+echo  ============================================================
+echo.
+echo  Native Windows batch installer - no Python or pip required.
+echo.
 
-:try_python
-where python >nul 2>nul
+where php >nul 2>nul
+if errorlevel 1 goto :php_missing
+where powershell.exe >nul 2>nul
+if errorlevel 1 goto :powershell_missing
+
+if not exist ".env" (
+    if not exist ".env.example" (
+        echo [ERROR] .env.example is missing.
+        goto :failed
+    )
+    echo [1/7] Creating private environment configuration...
+    copy /y ".env.example" ".env" >nul
+    if errorlevel 1 goto :failed
+) else (
+    echo [1/7] Existing .env found - preserving it.
+)
+
+if exist "storage\database\smartstudypro.sqlite" (
+    echo.
+    echo [ERROR] An existing SmartStudyPro database was found.
+    echo This installer only performs a fresh installation. It will not
+    echo overwrite your database or replace an existing administrator.
+    echo For an existing installation, run: php tools/provision.php
+    goto :failed
+)
+
+netstat -ano | findstr /R /C:":3000 .*LISTENING" >nul
+if not errorlevel 1 (
+    echo.
+    echo [ERROR] Port 3000 is already in use.
+    echo Close the application using localhost:3000 and run setup again.
+    goto :failed
+)
+
+echo.
+echo [2/7] Checking PHP 8.2+ and required extensions...
+php -v
 if errorlevel 1 goto :failed
-call :launch python
-set "SETUP_RESULT=%ERRORLEVEL%"
-if "%SETUP_RESULT%"=="255" goto :failed
-exit /b %SETUP_RESULT%
+php tools/check-host.php
+if errorlevel 1 goto :failed
+
+echo.
+echo [3/7] Generating or verifying Ed25519 certificate signing keys...
+php tools/configure-certificate-keys.php
+if errorlevel 1 goto :failed
+
+echo.
+echo [4/7] Creating database, applying migrations and base content...
+php tools/provision.php
+if errorlevel 1 goto :failed
+
+echo.
+echo [5/7] Register the initial administrator.
+echo The password prompt is hidden. The account remains pending until
+echo the one-time email verification link is confirmed.
+echo.
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $name=Read-Host 'Administrator full name'; $email=Read-Host 'Administrator email'; if([string]::IsNullOrWhiteSpace($name) -or $name -match '[\r\n"]'){ throw 'Enter a valid administrator name without quotation marks.' }; if($email -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$'){ throw 'Enter a valid email address.' }; $secure=Read-Host 'Administrator password (10 characters minimum)' -AsSecureString; $confirm=Read-Host 'Confirm administrator password' -AsSecureString; $ptr=[IntPtr]::Zero; $confirmPtr=[IntPtr]::Zero; try { $ptr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure); $confirmPtr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($confirm); $plain=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr); $again=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($confirmPtr); if($plain.Length -lt 10){ throw 'The password must contain at least 10 characters.' }; if($plain -cne $again){ throw 'The passwords do not match.' }; $php=(Get-Command php -ErrorAction Stop).Source; $psi=New-Object System.Diagnostics.ProcessStartInfo; $psi.FileName=$php; $psi.WorkingDirectory=(Get-Location).Path; $q=[string][char]34; $psi.Arguments='tools/create-admin.php --password-stdin --email='+$q+$email+$q+' --name='+$q+$name+$q; $psi.UseShellExecute=$false; $psi.RedirectStandardInput=$true; $proc=[Diagnostics.Process]::Start($psi); $proc.StandardInput.WriteLine($plain); $proc.StandardInput.Close(); $proc.WaitForExit(); exit $proc.ExitCode } finally { if($ptr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)}; if($confirmPtr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($confirmPtr)}; if($secure){$secure.Dispose()}; if($confirm){$confirm.Dispose()}; $plain=$null; $again=$null }"
+if errorlevel 1 goto :failed
+
+echo.
+echo [6/7] Optional sample content
+choice /C YN /N /M "Load sample courses and products? [Y/N] "
+if errorlevel 2 goto :skip_demo
+php tools/seed-demo.php
+if errorlevel 1 goto :failed
+goto :demo_done
+
+:skip_demo
+echo Sample content skipped.
+
+:demo_done
+echo.
+echo [7/7] Starting SmartStudyPro at http://localhost:3000 ...
+start "SmartStudyPro Local Server" cmd /k "php -S localhost:3000 -t public public/router.php"
+timeout /t 2 /nobreak >nul
+start "" "http://localhost:3000"
+
+echo.
+echo  ============================================================
+echo  Setup completed.
+echo  The local PHP server is running in a separate window.
+echo  Close that server window to stop SmartStudyPro.
+echo.
+echo  IMPORTANT: Check your email and verify the administrator
+echo  registration before signing in.
+echo  Keep .env private. It contains the certificate signing secret.
+echo  ============================================================
+echo.
+pause
+exit /b 0
+
+:php_missing
+echo [ERROR] PHP 8.2+ was not found in PATH.
+echo Install PHP 8.2+ with pdo_sqlite, sodium, fileinfo, openssl and mbstring.
+echo Then open a new Command Prompt and run setup.bat again.
+goto :failed
+
+:powershell_missing
+echo [ERROR] Windows PowerShell is required for secure hidden password entry.
+goto :failed
 
 :failed
-color 0C
 echo.
-echo  SmartStudyPro Setup could not start.
-echo  -----------------------------------
-echo.
-echo  Python 3.10 or newer with Tkinter is required.
-echo.
-echo  Install Python from https://www.python.org/downloads/
-echo  Enable "Add Python to PATH" and include "tcl/tk and IDLE".
-echo  Then open a new Command Prompt and run setup.bat again.
+echo SmartStudyPro setup stopped. Read the error above, correct it, then rerun.
+echo No existing database or .env file was intentionally overwritten.
 echo.
 pause
 exit /b 1
-
-:launch
-%* -c "import sys, tkinter; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>nul
-if errorlevel 1 exit /b 255
-%* "%~dp0setup_gui.py"
-set "SETUP_RESULT=%ERRORLEVEL%"
-if not "%SETUP_RESULT%"=="0" (
-    color 0C
-    echo.
-    echo  The SmartStudyPro setup wizard stopped with an error.
-    echo  Review the Python error above, then run setup.bat again.
-    echo.
-    pause
-)
-exit /b %SETUP_RESULT%
