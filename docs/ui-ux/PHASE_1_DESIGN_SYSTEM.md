@@ -24,13 +24,14 @@ The backup is a source-level rollback snapshot, not a replacement stylesheet.
 - `app.css` is the authoritative owner of global light and dark theme tokens.
 - Added shared semantic aliases for heading, navigation font, navy/orange brand references, accent hover, and accent text.
 - Corrected the light accent foreground token so text on the orange accent has accessible contrast.
-- Removed global root token overrides from `mentor.css`; its component styling remains, and its public-site token block stays scoped to `.ssp-public-site`.
+- Removed global root token overrides from `mentor.css`; its component styling remains, while public-site tokens are now owned by `ssp-front.css` rather than duplicated with conflicting values in the Mentor layer.
 - Updated Media Manager status/progress colors to use semantic success, danger, primary, muted, and surface tokens rather than unrelated hard-coded fallback colors.
 - Updated the theme contrast test to read global tokens from `app.css` and assert that `mentor.css` does not redefine root-level global themes.
 
 ## Second pass — admin and learning component parity
 
 - Admin dashboard primary actions now use the semantic primary foreground token, including dark mode.
+- Removed the duplicate public-site light/dark token blocks from `mentor.css`; all 33 token names previously declared there are already covered by `app.css` and `ssp-front.css`, leaving one clear owner for each theme scope.
 - Lesson navigation surfaces, separators, section labels, and links now use shared surface, line, and muted tokens instead of fixed light-only colors.
 - Completed lesson markers and lesson navigation actions use the correct foreground token for their accent/primary backgrounds.
 - Admin live status and warning callouts now use semantic success and warning tokens.
