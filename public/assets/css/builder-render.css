@@ -5,12 +5,12 @@
 .ssp-builder-node figure{margin:0}
 .ssp-builder-node figcaption{margin-top:.55rem;color:var(--ssp-builder-color-muted,currentColor);font-size:.875rem}
 .ssp-builder-node nav{display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem}
-.ssp-builder-node nav a{color:inherit;text-decoration:none}
+.ssp-builder-node nav a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
 .ssp-builder-node form{display:grid;gap:1rem;max-width:42rem}
 .ssp-builder-node form label{display:grid;gap:.4rem}
-.ssp-builder-node form input,.ssp-builder-node form textarea{width:100%;max-width:100%;padding:.75rem;border:1px solid var(--ssp-builder-color-border,#d8dee9);border-radius:var(--ssp-builder-radius-small,6px);font:inherit}
+.ssp-builder-node form input,.ssp-builder-node form textarea{width:100%;max-width:100%;padding:.75rem;border:1px solid var(--ssp-builder-color-border,#d8dee9);border-radius:var(--ssp-builder-radius-small,6px);background:var(--ssp-builder-color-surface,#fff);color:var(--ssp-builder-color-text,#20212a);font:inherit}
 .ssp-builder-node form textarea{min-height:9rem;resize:vertical}
-.ssp-builder-node form button{justify-self:start;padding:.8rem 1.2rem;border:0;border-radius:var(--ssp-builder-radius-small,6px);background:var(--ssp-builder-color-brand,#0c086b);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.ssp-builder-node form button{justify-self:start;min-height:44px;padding:.8rem 1.2rem;border:0;border-radius:var(--ssp-builder-radius-small,6px);background:var(--ssp-builder-color-brand,#0c086b);color:var(--on-primary,#fff);font:inherit;font-weight:600;cursor:pointer}
 .ssp-builder-node .ssp-form-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 @media(max-width:640px){.ssp-builder-node nav{gap:.75rem}.ssp-builder-node form button{width:100%}}
 
@@ -20,3 +20,6 @@
 .ssp-builder-node nav[data-orientation="vertical"] ul{flex-direction:column;align-items:flex-start;gap:.65rem}
 .ssp-builder-site-actions{display:flex;align-items:center;gap:.65rem}
 .ssp-builder-nav-list li{list-style:none}
+
+.ssp-builder-node a:focus-visible,.ssp-builder-node button:focus-visible,.ssp-builder-node input:focus-visible,.ssp-builder-node textarea:focus-visible{outline:2px solid var(--ssp-builder-color-brand,#0c086b);outline-offset:3px}
+.ssp-builder-node form input::placeholder,.ssp-builder-node form textarea::placeholder{color:var(--ssp-builder-color-muted,#646875);opacity:1}
