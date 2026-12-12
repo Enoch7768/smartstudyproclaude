@@ -79,9 +79,9 @@
   var targets = Array.prototype.slice.call(main.children).filter(function (node) {
     return !node.matches('script, style, template, [hidden], [aria-hidden="true"]');
   });
-  if (!targets.length) {
-    targets = Array.prototype.slice.call(main.querySelectorAll(':scope > section, :scope > .card, :scope > .grid, :scope > .welcome'));
-  }
+  Array.prototype.forEach.call(main.querySelectorAll('.grid > .card, .stat-grid > .stat, .ssp-dashboard-grid > *, .ssp-card-grid > *'), function (node) {
+    if (targets.indexOf(node) < 0) targets.push(node);
+  });
   if (!targets.length) return;
 
   if (!('IntersectionObserver' in window)) return;
