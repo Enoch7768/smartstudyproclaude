@@ -136,3 +136,7 @@ T::ok(str_contains($front, 'grid-template-columns: minmax(250px, .82fr) minmax(0
 T::ok(str_contains($front, 'grid-template-columns: minmax(0, 820px)') && str_contains($front, ':not(:has(.ssp-contact-info))'), 'contact form remains centred and full-width when no contact information cards are configured');
 T::ok(str_contains($front, '.ssp-contact-row { grid-template-columns: repeat(2, minmax(0, 1fr))') && str_contains($front, 'max-width: 100%'), 'contact form fields share consistent widths without horizontal overflow');
 T::ok(str_contains($front, '@media (max-width: 560px)') && str_contains($front, '.ssp-contact-row { grid-template-columns: minmax(0, 1fr) }'), 'contact form fields stack cleanly on narrow mobile screens');
+
+T::ok(str_contains($front, '.ssp-about-page > .hero-m') && str_contains($front, '.ssp-about-page > .hero-m .hero-m-bg { display: none; }'), 'About page first hero uses a separate editorial masthead rather than the homepage photographic hero');
+T::ok(str_contains($front, 'UNDERSTAND  ·  CREATE  ·  GROW') && str_contains($front, 'radial-gradient(ellipse at 86% 24%'), 'About masthead has its own branded visual composition and identity');
+T::ok(str_contains($front, '.ssp-about-page > .hero-m h1') && str_contains($front, '@media (max-width: 640px)'), 'About masthead typography and decorative elements adapt to mobile screens');
