@@ -15,15 +15,7 @@ echo  Native Windows batch installer.
 echo.
 
 where php >nul 2>nul
-if errorlevel 1 goto :existing_database
-echo.
-echo [ERROR] An existing SmartStudyPro database was found at the configured DB_PATH.
-echo This installer only performs a fresh installation. It will not
-echo overwrite your database or replace an existing administrator.
-echo For an existing installation, run: php tools/provision.php
-goto :failed
-
-:php_missing
+if errorlevel 1 goto :php_missing
 where powershell.exe >nul 2>nul
 if errorlevel 1 goto :powershell_missing
 
@@ -36,7 +28,7 @@ if not exist ".env" (
     copy /y ".env.example" ".env" >nul
     if errorlevel 1 goto :failed
 ) else (
-    echo [1/7] Existing .env found - preserving it.
+    echo [1/6] Existing .env found - preserving it.
 )
 
 php -r "require 'app/Core/Env.php'; App\Core\Env::load('.env'); $p=(string)App\Core\Env::get('DB_PATH','storage/database/smartstudypro.sqlite'); $p=str_replace('/', DIRECTORY_SEPARATOR, $p); $absolute=str_starts_with($p,DIRECTORY_SEPARATOR)||(strlen($p)>2&&ctype_alpha($p[0])&&$p[1]===':'&&$p[2]===DIRECTORY_SEPARATOR); if(!$absolute){$p=__DIR__.DIRECTORY_SEPARATOR.$p;} exit(is_file($p)?1:0);"
@@ -64,10 +56,9 @@ if errorlevel 1 goto :failed
 
 echo.
 echo [4/6] Prepare database and register the initial administrator.
-echo The installer validates the administrator details before provisioning,
-echo so a password typo cannot leave a newly created database behind.
-echo The password prompt is hidden. The account remains pending until
-echo the one-time email verification link is confirmed.
+echo Enter the administrator details when prompted.
+echo Password input is hidden and must be at least 10 characters.
+echo The account remains pending until its email verification link is confirmed.
 echo.
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $name=Read-Host 'Administrator full name'; $email=Read-Host 'Administrator email'; if([string]::IsNullOrWhiteSpace($name) -or $name -match '[\r\n]' -or $name.Contains([string][char]34)){ throw 'Enter a valid administrator name without quotation marks.' }; if($email -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$'){ throw 'Enter a valid email address.' }; $secure=Read-Host 'Administrator password (10 characters minimum)' -AsSecureString; $confirm=Read-Host 'Confirm administrator password' -AsSecureString; $ptr=[IntPtr]::Zero; $confirmPtr=[IntPtr]::Zero; try { $ptr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure); $confirmPtr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($confirm); $plain=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr); $again=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($confirmPtr); if($plain.Length -lt 10){ throw 'The password must contain at least 10 characters.' }; if($plain -cne $again){ throw 'The passwords do not match.' }; $php=(Get-Command php -ErrorAction Stop).Source; & $php 'tools/provision.php'; if($LASTEXITCODE -ne 0){ exit $LASTEXITCODE }; $psi=New-Object System.Diagnostics.ProcessStartInfo; $psi.FileName=$php; $psi.WorkingDirectory=(Get-Location).Path; $q=[string][char]34; $psi.Arguments='tools/create-admin.php --password-stdin --email='+$q+$email+$q+' --name='+$q+$name+$q; $psi.UseShellExecute=$false; $psi.RedirectStandardInput=$true; $proc=[Diagnostics.Process]::Start($psi); $proc.StandardInput.WriteLine($plain); $proc.StandardInput.Close(); $proc.WaitForExit(); exit $proc.ExitCode } finally { if($ptr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)}; if($confirmPtr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($confirmPtr)}; if($secure){$secure.Dispose()}; if($confirm){$confirm.Dispose()}; $plain=$null; $again=$null }"
 if errorlevel 1 goto :failed
@@ -103,6 +94,15 @@ echo  ============================================================
 echo.
 pause
 exit /b 0
+
+:existing_database
+echo.
+echo [ERROR] A database already exists at the configured DB_PATH,
+echo or the configured database path could not be checked.
+echo This installer only performs a fresh installation. It will not
+echo overwrite your database or replace an existing administrator.
+echo For an existing installation, run: php tools/provision.php
+goto :failed
 
 :php_missing
 echo [ERROR] PHP 8.2+ was not found in PATH.
