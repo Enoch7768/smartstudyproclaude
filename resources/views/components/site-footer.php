@@ -44,5 +44,4 @@ $brandTail = str_ends_with($brand, 'Pro') ? 'Pro' : '';
   </div>
 </footer>
 <?php endif; ?>
-<nav class="ssp-legal-access" aria-label="Legal information"><a href="/privacy">Privacy policy</a><a href="/terms">Terms and conditions</a><a href="/cookies">Cookie notice</a></nav>
 <button type="button" class="ssp-scroll-top" data-scroll-top aria-label="Back to top" hidden><?= icon('arrow-up') ?></button>
