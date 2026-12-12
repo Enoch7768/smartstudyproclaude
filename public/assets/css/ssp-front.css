@@ -363,37 +363,61 @@ body.ssp-public-site .ssp-contact-form .btn-block { width: 100%; min-height: 48p
 }
 
 
-/* About masthead: deliberately editorial, not the homepage's photographic hero. */
-body.ssp-public-site .ssp-about-page > .hero-m {
-  min-height: 0;
-  padding-block: clamp(5rem, 10vw, 8.5rem);
-  background: radial-gradient(ellipse at 86% 24%, rgba(230,106,0,.2), transparent 25rem), radial-gradient(ellipse at 12% 100%, rgba(77,139,255,.16), transparent 30rem), linear-gradient(125deg, #07044a 0%, #0c086b 62%, #17116f 100%);
+/* About page uses a simple editorial heading, not a hero or masthead. */
+body.ssp-public-site .ssp-about-heading {
+  padding-block: clamp(2.25rem, 5vw, 3.75rem);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
-body.ssp-public-site .ssp-about-page > .hero-m .hero-m-bg { display: none; }
-body.ssp-public-site .ssp-about-page > .hero-m::before {
-  inset: auto 7% 12% auto; width: clamp(180px, 27vw, 360px); aspect-ratio: 1;
-  border: 1px solid rgba(255,255,255,.18); border-radius: 50%; background: transparent;
-  box-shadow: 0 0 0 26px rgba(230,106,0,.07), 0 0 0 58px rgba(255,255,255,.035), 0 0 0 92px rgba(255,255,255,.025);
+body.ssp-public-site .ssp-about-heading .container {
+  width: min(100% - 2.5rem, 1120px);
+  margin-inline: auto;
 }
-body.ssp-public-site .ssp-about-page > .hero-m::after {
-  content: "UNDERSTAND  ·  CREATE  ·  GROW"; right: auto;
-  left: max(1.25rem, calc((100vw - 1120px) / 2)); bottom: 1.5rem;
-  width: auto; height: auto; background: none; color: rgba(255,255,255,.72);
-  font-size: .72rem; font-weight: 700; letter-spacing: .18em;
+body.ssp-public-site .ssp-about-heading .breadcrumbs {
+  margin: 0 0 .8rem;
+  color: var(--muted);
+  font-size: .84rem;
 }
-body.ssp-public-site .ssp-about-page > .hero-m .hero-m-inner { width: 100%; max-width: 1120px; position: relative; z-index: 1; }
-body.ssp-public-site .ssp-about-page > .hero-m .hero-m-copy { max-width: 760px; }
-body.ssp-public-site .ssp-about-page > .hero-m h1 { max-width: 760px; font-size: clamp(2.8rem, 7vw, 5.4rem); line-height: .99; letter-spacing: -.055em; }
-body.ssp-public-site .ssp-about-page > .hero-m .hero-m-lead { max-width: 62ch; color: #e5e7ff; font-size: clamp(1.08rem, 1.8vw, 1.3rem); line-height: 1.75; }
-body.ssp-public-site .ssp-about-page > .hero-m .hero-m-badge { background: rgba(230,106,0,.18); border-color: rgba(255,176,102,.5); color: #ffd0a8; }
-body.ssp-public-site .ssp-about-page > .hero-m .hero-m-badge::before { background: #ff9a3d; }
-body.ssp-public-site .ssp-about-page > .hero-m .hero-m-actions { margin-top: 1.8rem; }
-body.ssp-public-site .ssp-about-page > .hero-m .ssp-pixels { display: none; }
-@media (max-width: 640px) {
-  body.ssp-public-site .ssp-about-page > .hero-m { padding-block: 4rem 5rem; }
-  body.ssp-public-site .ssp-about-page > .hero-m::before { width: 150px; right: -2rem; bottom: 1rem; }
-  body.ssp-public-site .ssp-about-page > .hero-m::after { left: 1.25rem; bottom: 1.25rem; font-size: .62rem; letter-spacing: .12em; }
-  body.ssp-public-site .ssp-about-page > .hero-m h1 { font-size: clamp(2.55rem, 12vw, 3.7rem); }
+body.ssp-public-site .ssp-about-heading .breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+body.ssp-public-site .ssp-about-heading .breadcrumbs li + li::before {
+  content: "/";
+  margin-right: .4rem;
+  color: var(--muted);
+}
+body.ssp-public-site .ssp-about-heading .breadcrumbs a {
+  color: var(--primary);
+  text-decoration: none;
+}
+body.ssp-public-site .ssp-about-heading h1 {
+  max-width: 22ch;
+  margin: 0;
+  color: var(--heading);
+  font-size: clamp(2rem, 4.5vw, 3.35rem);
+  line-height: 1.08;
+  letter-spacing: -.04em;
+}
+body.ssp-public-site .ssp-about-heading p {
+  max-width: 68ch;
+  margin: .85rem 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.ssp-public-site .ssp-about-heading .container {
+    animation: ssp-about-heading-enter 620ms cubic-bezier(.2,.8,.2,1) both;
+  }
+}
+@keyframes ssp-about-heading-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
 }
 
 /* Contact page heading alignment and clear hierarchy. */
@@ -475,11 +499,11 @@ body.ssp-public-site .ssp-about-page {
   color: var(--ink);
   background: var(--surface);
 }
-body.ssp-public-site .ssp-about-page > section:not(.hero-m) {
+body.ssp-public-site .ssp-about-page > section {
   color: var(--ink);
   background-color: var(--surface);
 }
-body.ssp-public-site .ssp-about-page > section:nth-child(even):not(.hero-m) {
+body.ssp-public-site .ssp-about-page > section:nth-child(even) {
   background-color: var(--surface-2);
 }
 body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(p, li, dd, blockquote, figcaption, .prose, .card-copy, .feature-card p) {
@@ -503,25 +527,6 @@ body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(.card, .featu
   color: var(--ink);
   background: var(--surface);
   border-color: var(--line-strong);
-}
-body.ssp-public-site .ssp-about-page > .hero-m {
-  color: #fff;
-  background-color: #07044a;
-}
-body.ssp-public-site .ssp-about-page > .hero-m :where(h1, h2, h3, h4, p, li, .hero-m-lead, .hero-m-copy) {
-  color: #fff !important;
-}
-body.ssp-public-site .ssp-about-page > .hero-m .hero-m-lead {
-  color: #f2f3ff !important;
-}
-body.ssp-public-site .ssp-about-page > .hero-m .hero-m-badge {
-  color: #ffe0c2 !important;
-  background: rgba(230,106,0,.24);
-  border-color: #ffb46f;
-}
-body.ssp-public-site .ssp-about-page > .hero-m .hero-m-actions a:not(.btn-primary) {
-  color: #fff;
-  border-color: rgba(255,255,255,.72);
 }
 :root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) {
   color: #f8fafc;
