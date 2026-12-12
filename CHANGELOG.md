@@ -86,13 +86,11 @@
 - Began a focused audit of the existing visual builder, publishing pipeline, storefront controls, cart/order creation and inventory reservations. The existing CMS and payment architecture will be extended, not replaced.
 
 
-### Setup wizard accessibility and account creation
-- Corrected light/dark input styling and improved text, control and action-button contrast.
-- Added administrator password and confirmation fields with a 10-character minimum; the password is passed through standard input instead of command arguments or setup logs.
-
-### Branded desktop setup wizard
-- Matched the Python setup GUI to the website's original SmartStudyPro logo, navy/orange palette and Outfit / Plus Jakarta Sans typography.
-- Added coordinated light and dark appearance modes using the site's theme colours.
+### Native Windows batch installer
+- Replaced the Python/Tkinter desktop wizard with a single native `setup.bat` first-run installer; removed the Python installer entirely.
+- Added PHP runtime/extension checks, safe `.env` creation/preservation, existing-database and port-conflict protection, automatic Ed25519 certificate-key generation/verification, database migrations and base provisioning.
+- Added masked, confirmed administrator password entry via built-in Windows PowerShell and PHP standard input; the registration remains pending until email verification.
+- Added optional demo seeding and automatic local PHP server launch/browser opening.
 
 ### Repository hardening and builder integration — 7 December 2026
 - Unified visual page editing, publication and revision restoration while preserving an import path for unconverted legacy pages.
