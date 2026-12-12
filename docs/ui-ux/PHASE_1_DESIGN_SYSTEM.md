@@ -61,13 +61,20 @@ These are token-pair calculations, not a substitute for rendered-component testi
 - CMS-rendered links, buttons, and form controls now show a clear keyboard focus indicator; placeholder text uses the configured muted colour.
 - Extended the theme test to guard the rendered builder controls, focus treatment, and touch target.
 
+## Fourth pass — public navigation and feedback states
+
+- Public-site primary buttons now take their foreground from the shared `--on-accent` token; the existing light/dark brand fills and hover treatments are preserved.
+- Public header, navigation links, and header icon controls now use semantic surface, primary, and accent-text tokens rather than duplicated light/dark colour declarations.
+- Mobile navigation uses the active theme surface, keeping its panel aligned with the page theme.
+- Toast dismissal controls now have 44px minimum touch targets and explicit keyboard focus treatment.
+- Form error-summary links use the contrast-safe accent text token and a visible focus indicator.
+- Extended the theme test to cover these shared public and feedback states.
+
 ## Not yet claimed as complete
 
 - Browser screenshot comparison and live desktop/tablet/mobile rendering checks.
 - Keyboard-only and screen-reader walkthroughs.
-- Browser screenshot comparison and live desktop/tablet/mobile rendering checks.
-- Keyboard-only and screen-reader walkthroughs.
-- Latest second-pass CI run is pending; the previous first-pass CI run completed successfully.
+- Zoom/reflow checks and reduced-motion review across representative user journeys.
 - Component-by-component audit of every admin, student, CMS, and public view.
 
-The next pass should continue with shared public-site and form/dialog component parity, then validate the rendered experience at real viewport sizes without changing workflows.
+The next pass should continue with shared form, dialog, table, and empty-state parity, then validate the rendered experience at real viewport sizes without changing workflows.
