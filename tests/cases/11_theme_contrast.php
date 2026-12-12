@@ -79,6 +79,8 @@ T::ok(str_contains($brand, 'color:var(--on-accent)') && str_contains($brand, 'co
 T::ok(str_contains($brand, 'background:var(--success)') && str_contains($brand, 'border-left:3px solid var(--warning)'), 'admin status and warning surfaces use semantic status tokens');
 T::ok($contrast($token($light, 'on-danger'), $token($light, 'danger')) >= 4.5, 'light danger button text meets WCAG AA contrast');
 T::ok($contrast($token($dark, 'on-danger'), $token($dark, 'danger')) >= 4.5, 'dark danger button text meets WCAG AA contrast');
+T::ok($contrast($token($light, 'warning'), $token($light, 'warning-soft')) >= 4.5, 'light warning text meets WCAG AA contrast');
+T::ok($contrast($token($dark, 'warning'), $token($dark, 'warning-soft')) >= 4.5, 'dark warning text meets WCAG AA contrast');
 T::ok(str_contains($brand, ':focus-visible{ outline:3px solid var(--focus)'), 'global keyboard focus uses the accessible focus token');
 T::ok(str_contains($brand, '.ssp-admin-content :focus-visible{outline:2px solid var(--focus)'), 'admin keyboard focus uses the accessible focus token');
 T::ok(str_contains($states, 'outline:2px solid var(--focus)'), 'role-specific focus states use the accessible focus token');
