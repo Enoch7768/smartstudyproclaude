@@ -84,7 +84,10 @@
     '.ssp-home-page > section, .ssp-about-page > section, .ssp-cms-page > section,' +
     '.ssp-contact-grid > *, .ssp-contact-form > h2, .ssp-contact-form > p,' +
     '.hero-m-inner, .ssp-page-title .container, .section-head, .ssp-section-head,' +
-    '.ssp-about-grid, .ssp-feature-grid, .ssp-course-grid, .ssp-product-grid'
+    '.ssp-about-grid, .ssp-feature-grid, .ssp-course-grid, .ssp-product-grid,' +
+    '.ssp-admin-content > *, .ssp-student-content > *, .ssp-admin-content .card, .ssp-student-content .card,' +
+    '.page-head, .ssp-admin-page-head, .stat-grid > *, .table-wrap,' +
+    '.ssp-auth-card > *, .ssp-auth-form .field, .ssp-auth-form > button, .ssp-info-card'
   ), function (node) {
     if (targets.indexOf(node) < 0) targets.push(node);
   });
