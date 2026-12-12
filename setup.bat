@@ -1,37 +1,50 @@
 @echo off
 setlocal EnableExtensions
 cd /d "%~dp0"
+if errorlevel 1 goto :failed
 
 title SmartStudyPro Setup
 
 where py >nul 2>nul
 if not errorlevel 1 (
-    py -3 -c "import sys, tkinter; raise SystemExit(sys.version_info < (3, 10))" >nul 2>nul
-    if not errorlevel 1 (
-        py -3 "%~dp0setup_gui.py"
-        exit /b %ERRORLEVEL%
-    )
+    call :launch py -3
+    set "SETUP_RESULT=%ERRORLEVEL%"
+    if not "%SETUP_RESULT%"=="255" exit /b %SETUP_RESULT%
 )
 
 where python >nul 2>nul
 if not errorlevel 1 (
-    python -c "import sys, tkinter; raise SystemExit(sys.version_info < (3, 10))" >nul 2>nul
-    if not errorlevel 1 (
-        python "%~dp0setup_gui.py"
-        exit /b %ERRORLEVEL%
-    )
+    call :launch python
+    set "SETUP_RESULT=%ERRORLEVEL%"
+    if not "%SETUP_RESULT%"=="255" exit /b %SETUP_RESULT%
 )
 
+:failed
 color 0C
 echo.
-echo  SmartStudyPro Setup
-echo  -------------------
+echo  SmartStudyPro Setup could not start.
+echo  -----------------------------------
 echo.
-echo  Python 3 with Tkinter is required to open the graphical setup.
+echo  Python 3.10 or newer with Tkinter is required.
 echo.
-echo  Install Python 3.10 or newer from https://www.python.org/downloads/
-echo  During installation, enable "Add Python to PATH".
-echo  Then run setup.bat again.
+echo  Install Python from https://www.python.org/downloads/
+echo  Enable "Add Python to PATH" and include "tcl/tk and IDLE".
+echo  Then open a new Command Prompt and run setup.bat again.
 echo.
 pause
 exit /b 1
+
+:launch
+%* -c "import sys, tkinter; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>nul
+if errorlevel 1 exit /b 255
+%* "%~dp0setup_gui.py"
+set "SETUP_RESULT=%ERRORLEVEL%"
+if not "%SETUP_RESULT%"=="0" (
+    color 0C
+    echo.
+    echo  The SmartStudyPro setup wizard stopped with an error.
+    echo  Review the Python error above, then run setup.bat again.
+    echo.
+    pause
+)
+exit /b %SETUP_RESULT%
