@@ -472,9 +472,6 @@ body.ssp-public-site .ssp-cms-page[data-public-page="contact"] .ssp-contact-info
     opacity: 1;
     transform: none;
   }
-  body.ssp-public-site .ssp-about-page > .hero-m .hero-m-copy {
-    animation: ssp-about-copy-enter 760ms cubic-bezier(.2,.8,.2,1) both;
-  }
   body.ssp-public-site .ssp-cms-page[data-public-page="contact"] .ssp-contact-form {
     animation: ssp-contact-card-enter 720ms cubic-bezier(.2,.8,.2,1) both;
   }
@@ -488,7 +485,6 @@ body.ssp-public-site .ssp-cms-page[data-public-page="contact"] .ssp-contact-info
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body.ssp-public-site .ssp-about-page > .hero-m .hero-m-copy,
   body.ssp-public-site .ssp-cms-page[data-public-page="contact"] .ssp-contact-form {
     animation: none !important;
   }
