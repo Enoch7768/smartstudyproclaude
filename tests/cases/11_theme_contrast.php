@@ -78,6 +78,9 @@ T::ok(str_contains($brand, '.ssp-admin-content .btn-primary{background:var(--pri
 T::ok(str_contains($brand, '.ssp-learn-side{background:var(--surface);border-right:1px solid var(--line)}') && str_contains($brand, 'color:var(--muted);font-size:.82rem;line-height:1.45'), 'lesson navigation uses theme-aware surfaces and readable secondary text');
 T::ok(str_contains($brand, 'color:var(--on-accent)') && str_contains($brand, 'color:var(--on-primary)'), 'student learning controls use theme-aware button foregrounds');
 T::ok(str_contains($brand, 'background:var(--success)') && str_contains($brand, 'border-left:3px solid var(--warning)'), 'admin status and warning surfaces use semantic status tokens');
+$uploadCss = (string) file_get_contents($root . '/public/assets/css/upload-manager.css');
+T::ok(str_contains($uploadCss, 'background:var(--admin-accent,var(--primary));color:var(--on-primary)'), 'Drive picker active tabs use a theme-aware foreground');
+T::ok(str_contains($brand, '.ssp-cms-stats{padding:clamp(2rem,5vw,4rem) 0;background:var(--surface-2)}'), 'CMS statistic surfaces follow the active theme');
 T::ok($contrast($token($light, 'on-danger'), $token($light, 'danger')) >= 4.5, 'light danger button text meets WCAG AA contrast');
 T::ok($contrast($token($dark, 'on-danger'), $token($dark, 'danger')) >= 4.5, 'dark danger button text meets WCAG AA contrast');
 T::ok($contrast($token($light, 'warning'), $token($light, 'warning-soft')) >= 4.5, 'light warning text meets WCAG AA contrast');
