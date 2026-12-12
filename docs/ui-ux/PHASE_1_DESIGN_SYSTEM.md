@@ -70,11 +70,19 @@ These are token-pair calculations, not a substitute for rendered-component testi
 - Form error-summary links use the contrast-safe accent text token and a visible focus indicator.
 - Extended the theme test to cover these shared public and feedback states.
 
+## Fifth pass — shared dialogs and data states
+
+- Native dialogs now constrain their height to the available viewport and scroll internally when content is long.
+- Dialog controls receive a visible keyboard focus indicator.
+- Dialog width and padding adapt on narrow screens without changing their content or interaction model.
+- Dialog and toast animations respect the user's reduced-motion preference.
+- Added regression assertions for dialog sizing/focus, reduced motion, table overflow/hover, and theme-aware empty states.
+
 ## Not yet claimed as complete
 
 - Browser screenshot comparison and live desktop/tablet/mobile rendering checks.
 - Keyboard-only and screen-reader walkthroughs.
-- Zoom/reflow checks and reduced-motion review across representative user journeys.
+- Zoom/reflow checks across representative user journeys.
 - Component-by-component audit of every admin, student, CMS, and public view.
 
-The next pass should continue with shared form, dialog, table, and empty-state parity, then validate the rendered experience at real viewport sizes without changing workflows.
+The next pass should continue with component-level form and data-table checks, then validate the rendered experience at real viewport sizes without changing workflows.
