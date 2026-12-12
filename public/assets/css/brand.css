@@ -695,3 +695,21 @@ body.ssp-public-site .ssp-product-index-heading .breadcrumbs li[aria-current="pa
 @media (max-width: 960px) {
   .ssp-auth-brand { display: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.ssp-motion-ready main#main[data-motion-page="login"] .ssp-auth-card > *,
+  html.ssp-motion-ready main#main[data-motion-page="register"] .ssp-auth-card > *,
+  html.ssp-motion-ready main#main[data-motion-page="recovery"] .ssp-auth-card > * {
+    animation: ssp-auth-step 560ms cubic-bezier(.2,.8,.2,1) both;
+    animation-delay: calc(var(--ssp-motion-order, 0) * 65ms);
+  }
+  html.ssp-motion-ready main#main[data-motion-page="login"] .ssp-auth-form .field,
+  html.ssp-motion-ready main#main[data-motion-page="register"] .ssp-auth-form .field {
+    animation: ssp-auth-step 520ms cubic-bezier(.2,.8,.2,1) both;
+    animation-delay: calc(var(--ssp-motion-order, 0) * 70ms);
+  }
+}
+@keyframes ssp-auth-step {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
