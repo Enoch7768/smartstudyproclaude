@@ -16,14 +16,14 @@ Run `php tools/check-host.php` from the project directory to check the CLI PHP e
 
 ## Windows first-run setup
 
-1. Install PHP 8.2+ and make sure `php` works in Command Prompt (`php -v`).
-2. Install Python 3.10+ with Tkinter (the standard Windows Python installer includes it) and enable **Add Python to PATH**.
-3. Extract or clone the complete SmartStudyPro repository.
-4. Double-click `setup.bat` in the project root. It launches the native Python/Tkinter setup wizard; no pip packages or third-party GUI libraries are needed. The wizard uses the original SmartStudyPro logo, navy/orange brand colours and Outfit / Plus Jakarta Sans typography, with a Light/Dark appearance switch matching the website themes.
-5. Enter the administrator's name and email, choose and confirm a password of at least 10 characters, and choose whether to load demo courses and products. The password is piped privately to the registration command; it is not included in the command line or setup log.
-6. Click **Set up SmartStudyPro**. The wizard copies `.env.example` to `.env` only when `.env` does not already exist, checks PHP extensions, generates a matching Ed25519 certificate-signing key pair, and runs migrations and base page/settings provisioning.
-7. The wizard stores a short-lived pending administrator registration and sends a one-time email-verification link. The administrator account is not created until that link is confirmed. Demo seeding refuses to run when `APP_ENV=production`.
-8. The wizard starts the PHP development server. Use **Open website** to visit http://localhost:3000, and **Stop server** when finished.
+1. Install PHP 8.2+ and make sure `php` works in Command Prompt (`php -v`). Enable `pdo_sqlite`, `sodium`, `fileinfo`, `openssl` and `mbstring`.
+2. Extract or clone the complete SmartStudyPro repository. No Python, pip, Composer or third-party installer is required. Windows PowerShell is used only for secure hidden password entry and is included with supported Windows versions.
+3. Double-click `setup.bat` in the project root.
+4. The batch installer preserves an existing `.env` or creates one from `.env.example`, checks PHP and required extensions, refuses to overwrite an existing database, and checks that port 3000 is free.
+5. It generates and verifies a matching Ed25519 certificate-signing key pair, applies database migrations and provisions base pages/settings.
+6. Enter the administrator's name and email in the secure prompt, then enter and confirm a password of at least 10 characters. Password input is masked and passed to PHP through standard input, never as a command-line argument or setup log entry.
+7. The installer registers the administrator as pending and sends a one-time email-verification link. The account is not created until that link is confirmed. Choose whether to load optional sample courses and products; demo seeding refuses to run when `APP_ENV=production`.
+8. The installer launches the PHP development server in a separate Command Prompt window and opens http://localhost:3000. Close that server window to stop the local site.
 
 The batch file is deliberately a fresh-install workflow. If `storage/database/smartstudypro.sqlite` already exists, it stops before registering an administrator. It does not delete databases, overwrite existing `.env` files or replace existing signing keys.
 
