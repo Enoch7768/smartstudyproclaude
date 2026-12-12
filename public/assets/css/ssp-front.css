@@ -506,51 +506,51 @@ body.ssp-public-site .ssp-about-page > section {
 body.ssp-public-site .ssp-about-page > section:nth-child(even) {
   background-color: var(--surface-2);
 }
-body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(p, li, dd, blockquote, figcaption, .prose, .card-copy, .feature-card p) {
+body.ssp-public-site .ssp-about-page > section :where(p, li, dd, blockquote, figcaption, .prose, .card-copy, .feature-card p) {
   color: var(--ink);
 }
-body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(h1, h2, h3, h4, h5, h6, strong, b, .card-title, .feature-title) {
+body.ssp-public-site .ssp-about-page > section :where(h1, h2, h3, h4, h5, h6, strong, b, .card-title, .feature-title) {
   color: var(--heading);
 }
-body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(small, .muted, .text-muted, .eyebrow, .section-index, .section-kicker, .meta) {
+body.ssp-public-site .ssp-about-page > section :where(small, .muted, .text-muted, .eyebrow, .section-index, .section-kicker, .meta) {
   color: var(--muted);
 }
-body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(a:not(.btn):not(.button)) {
+body.ssp-public-site .ssp-about-page > section :where(a:not(.btn):not(.button)) {
   color: var(--primary);
   text-decoration-thickness: .08em;
   text-underline-offset: .18em;
 }
-body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(a:not(.btn):not(.button):hover) {
+body.ssp-public-site .ssp-about-page > section :where(a:not(.btn):not(.button):hover) {
   color: var(--primary-hover);
 }
-body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(.card, .feature-card, .value-card, .stat-card) {
+body.ssp-public-site .ssp-about-page > section :where(.card, .feature-card, .value-card, .stat-card) {
   color: var(--ink);
   background: var(--surface);
   border-color: var(--line-strong);
 }
-:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) {
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section {
   color: #f8fafc;
   background-color: #0f172a;
 }
-:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:nth-child(even):not(.hero-m) {
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:nth-child(even) {
   background-color: #172033;
 }
-:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(p, li, dd, blockquote, figcaption, .prose, .card-copy, .feature-card p) {
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section :where(p, li, dd, blockquote, figcaption, .prose, .card-copy, .feature-card p) {
   color: #f1f5f9;
 }
-:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(h1, h2, h3, h4, h5, h6, strong, b, .card-title, .feature-title) {
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section :where(h1, h2, h3, h4, h5, h6, strong, b, .card-title, .feature-title) {
   color: #e0e7ff;
 }
-:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(small, .muted, .text-muted, .eyebrow, .section-index, .section-kicker, .meta) {
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section :where(small, .muted, .text-muted, .eyebrow, .section-index, .section-kicker, .meta) {
   color: #cbd5e1;
 }
-:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(a:not(.btn):not(.button)) {
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section :where(a:not(.btn):not(.button)) {
   color: #c7d2fe;
 }
-:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(a:not(.btn):not(.button):hover) {
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section :where(a:not(.btn):not(.button):hover) {
   color: #fff;
 }
-:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(.card, .feature-card, .value-card, .stat-card) {
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section :where(.card, .feature-card, .value-card, .stat-card) {
   color: #f1f5f9;
   background: #111827;
   border-color: #475569;
