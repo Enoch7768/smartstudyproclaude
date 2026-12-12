@@ -4,6 +4,7 @@ import os
 import queue
 import re
 import shutil
+import socket
 import subprocess
 import threading
 import tkinter as tk
@@ -32,8 +33,12 @@ class SetupApp:
     def __init__(self, root: tk.Tk):
         self.root = root
         self.root.title("SmartStudyPro | Setup")
-        self.root.geometry("1040x820")
-        self.root.minsize(900, 740)
+        screen_width = self.root.winfo_screenwidth()
+        screen_height = self.root.winfo_screenheight()
+        width = min(1040, max(760, screen_width - 80))
+        height = min(820, max(560, screen_height - 80))
+        self.root.geometry(f"{width}x{height}")
+        self.root.minsize(min(760, width), min(560, height))
         self.root.configure(bg=BG)
         self.events: queue.Queue = queue.Queue()
         self.busy = False
@@ -120,15 +125,29 @@ class SetupApp:
         self.theme = theme
 
     def _build(self):
-        shell = tk.Frame(self.root, bg=BG)
-        shell.pack(fill="both", expand=True, padx=28, pady=24)
+        self.canvas = tk.Canvas(self.root, bg=BG, highlightthickness=0, borderwidth=0)
+        scrollbar = ttk.Scrollbar(self.root, orient="vertical", command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=scrollbar.set)
+        scrollbar.pack(side="right", fill="y")
+        self.canvas.pack(side="left", fill="both", expand=True)
+        shell = tk.Frame(self.canvas, bg=BG)
+        self.canvas_window = self.canvas.create_window((0, 0), window=shell, anchor="nw")
+        shell.bind("<Configure>", self._update_scroll_region)
+        self.canvas.bind("<Configure>", lambda event: self.canvas.itemconfigure(self.canvas_window, width=event.width))
+        self.canvas.bind_all("<MouseWheel>", self._on_mousewheel)
+        shell.configure(padx=28, pady=24)
 
         header = tk.Frame(shell, bg=BG)
         header.pack(fill="x", pady=(0, 20))
         brand = tk.Frame(header, bg=BG)
         brand.pack(side="left")
         logo_path = ROOT / "public" / "assets" / "images" / "smartstudypro-logo.png"
-        self.logo_image = tk.PhotoImage(file=str(logo_path)).subsample(9, 9) if logo_path.is_file() else None
+        self.logo_image = None
+        if logo_path.is_file():
+            try:
+                self.logo_image = tk.PhotoImage(file=str(logo_path)).subsample(9, 9)
+            except tk.TclError:
+                self.logo_image = None
         if self.logo_image:
             tk.Label(brand, image=self.logo_image, bg=BG).pack(side="left", padx=(0, 13))
         else:
@@ -318,11 +337,32 @@ class SetupApp:
                 "Existing installation detected",
                 "A SmartStudyPro database already exists.\n\nThis first-run setup will not overwrite or reset an existing administrator.\n\nFor an existing installation, run:\nphp tools/provision.php")
             return
+        if not self._port_available(3000):
+            messagebox.showerror(
+                "Local server port is busy",
+                "Port 3000 is already in use.\n\nClose the other application using localhost:3000, then start setup again. No installation changes have been made."
+            )
+            return
         self.busy = True
         self.start_btn.configure(state="disabled", text="Setting up...")
         self.progress.configure(value=0)
         threading.Thread(target=self._setup_worker, args=(name, email, password, self.demo_var.get()),
                          daemon=True).start()
+
+    def _update_scroll_region(self, _event=None):
+        self.canvas.configure(scrollregion=self.canvas.bbox("all"))
+
+    def _on_mousewheel(self, event):
+        if self.canvas.winfo_exists():
+            self.canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+
+    def _port_available(self, port: int) -> bool:
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                probe.bind(("127.0.0.1", port))
+            return True
+        except OSError:
+            return False
 
     def _database_exists(self) -> bool:
         db_path = "storage/database/smartstudypro.sqlite"
