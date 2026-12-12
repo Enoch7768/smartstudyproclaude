@@ -1,0 +1,357 @@
+/* SmartStudyPro administrator workspaces */
+.admin-shell .ssp-admin-content{
+  --admin-paper:var(--surface-2);--admin-surface:var(--surface);--admin-ink:var(--heading);
+  --admin-muted:var(--muted);--admin-line:var(--line);--admin-line-strong:var(--line-strong);
+  --admin-navy:var(--primary);--admin-orange:var(--accent-text);
+}
+.admin-shell .ssp-admin-content .ssp-admin-page-head{align-items:flex-end;gap:1.5rem;margin-bottom:1.35rem;padding-bottom:1.15rem;border-bottom:1px solid var(--admin-line-strong)}
+.admin-shell .ssp-admin-content .ssp-admin-page-head h1{margin:.35rem 0 .2rem;font:650 clamp(1.8rem,3vw,2.55rem)/1.05 var(--font-display);letter-spacing:-.055em;color:var(--admin-ink)}
+.admin-shell .ssp-admin-content .ssp-admin-page-head .small{display:inline-flex;align-items:center;gap:.4rem;color:var(--admin-muted);text-decoration:none}
+.admin-shell .ssp-admin-content .ssp-admin-page-head .small:hover{color:var(--admin-navy)}
+.admin-shell .ssp-admin-content .ssp-admin-kicker,.admin-shell .ssp-admin-content .ssp-admin-fact-label{font-size:.84rem;font-weight:750;letter-spacing:0;text-transform:none;color:var(--admin-muted)}
+.admin-shell .ssp-admin-content .ssp-admin-editor-head .actions{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;flex-wrap:wrap}
+.admin-shell .ssp-admin-content .ssp-admin-editor-head .actions form{margin:0}
+.admin-shell .ssp-admin-content .ssp-admin-tabs{display:flex;gap:0;overflow-x:auto;margin:0 0 1.5rem;border-bottom:1px solid var(--admin-line);scrollbar-width:thin}
+.admin-shell .ssp-admin-content .ssp-admin-tabs a{flex:none;padding:.8rem 1rem .75rem;border:0;border-bottom:2px solid transparent;border-radius:var(--r-2);color:var(--admin-muted);font-size:.82rem;font-weight:650;text-decoration:none;white-space:nowrap}
+.admin-shell .ssp-admin-content .ssp-admin-tabs a:hover{color:var(--admin-ink);background:transparent}
+.admin-shell .ssp-admin-content .ssp-admin-tabs a.is-active{color:var(--admin-navy);border-bottom-color:var(--admin-orange);background:transparent}
+.admin-shell .ssp-admin-content .ssp-admin-form,
+.admin-shell .ssp-admin-content .ssp-admin-builder-panel{max-width:100%;padding:clamp(1.1rem,2.2vw,1.8rem);border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-surface);box-shadow:none}
+.admin-shell .ssp-admin-content .ssp-admin-form{display:grid;gap:1rem}
+.admin-shell .ssp-admin-content .ssp-admin-form>.field,
+.admin-shell .ssp-admin-content .ssp-admin-form>.form-grid{margin:0}
+.admin-shell .ssp-admin-content .ssp-admin-form .form-grid{gap:1rem}
+.admin-shell .ssp-admin-content .ssp-admin-form h3{margin:0 0 .25rem;font:650 1.25rem/1.2 var(--font-display);letter-spacing:-.03em}
+.admin-shell .ssp-admin-content .ssp-admin-form .muted{margin:0;max-width:72ch;line-height:1.65}
+.admin-shell .ssp-admin-content .field label,.admin-shell .ssp-admin-content .label{color:var(--admin-ink);font-size:.84rem;font-weight:700}
+.admin-shell .ssp-admin-content .field input,.admin-shell .ssp-admin-content .field select,.admin-shell .ssp-admin-content .field textarea,
+.admin-shell .ssp-admin-content input.input,.admin-shell .ssp-admin-content select.input{border:1px solid var(--admin-line-strong);border-radius:var(--r-2);background:var(--admin-surface);color:var(--admin-ink);box-shadow:none}
+.admin-shell .ssp-admin-content .field input:focus,.admin-shell .ssp-admin-content .field select:focus,.admin-shell .ssp-admin-content .field textarea:focus,
+.admin-shell .ssp-admin-content input.input:focus,.admin-shell .ssp-admin-content select.input:focus{border-color:var(--admin-navy);outline:2px solid color-mix(in srgb,var(--admin-navy) 18%,transparent);outline-offset:1px}
+.admin-shell .ssp-admin-content .field .help,.admin-shell .ssp-admin-content .help{color:var(--admin-muted);font-size:.84rem;line-height:1.55}
+.admin-shell .ssp-admin-content .btn{border-radius:var(--r-2);box-shadow:none;font-weight:650}
+.admin-shell .ssp-admin-content .btn-primary{background:var(--admin-navy);border-color:var(--admin-navy);color:var(--on-primary)}
+.admin-shell .ssp-admin-content .btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+.admin-shell .ssp-admin-content .ssp-admin-builder-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin:0 0 1rem;padding:0 0 .9rem;border-bottom:1px solid var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-builder-intro h2{margin:.2rem 0;font:650 1.35rem/1.1 var(--font-display);letter-spacing:-.04em}
+.admin-shell .ssp-admin-content .ssp-admin-builder-intro p{margin:0;color:var(--admin-muted);font-size:.84rem;line-height:1.5}
+.admin-shell .ssp-admin-content .ssp-admin-page-builder-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;align-items:start;gap:clamp(1.2rem,3vw,2.4rem)}
+.admin-shell .ssp-admin-content .ssp-admin-page-builder-main{min-width:0}
+.admin-shell .ssp-admin-content .ssp-admin-builder-block{margin:0 0 .8rem;border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-surface);box-shadow:none}
+.admin-shell .ssp-admin-content .ssp-admin-builder-block[open]{border-color:var(--admin-line-strong)}
+.admin-shell .ssp-admin-content .ssp-admin-builder-block>summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:58px;padding:.85rem 1rem;cursor:pointer;list-style:none;color:var(--admin-ink);font-size:.85rem;font-weight:700}
+.admin-shell .ssp-admin-content .ssp-admin-builder-block>summary::-webkit-details-marker{display:none}
+.admin-shell .ssp-admin-content .ssp-admin-builder-block>summary:after{content:"＋";margin-left:auto;color:var(--admin-orange);font-size:1.05rem}
+.admin-shell .ssp-admin-content .ssp-admin-builder-block[open]>summary:after{content:"−"}
+.admin-shell .ssp-admin-content .ssp-admin-builder-body{padding:1rem;border-top:1px solid var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-builder-body>form{display:grid;gap:1rem}
+.admin-shell .ssp-admin-content .ssp-admin-builder-body .field{margin:0}
+.admin-shell .ssp-admin-content .ssp-admin-builder-body .item-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;padding:.9rem 0;border-top:1px solid var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-builder-body .item-row:first-of-type{margin-top:.5rem}
+.admin-shell .ssp-admin-content .ssp-admin-builder-body fieldset legend{padding:.2rem 0;color:var(--admin-ink);font-size:.84rem;font-weight:750}
+.admin-shell .ssp-admin-content .ssp-admin-builder-body>.actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-builder-body>.actions form{margin:0}
+.admin-shell .ssp-admin-content .ssp-admin-add-block{display:flex;align-items:flex-end;gap:.8rem;margin-top:1rem;padding:1rem 0;border-top:1px solid var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-page-builder-aside{position:sticky;top:1rem;display:grid;gap:1rem;min-width:0}
+.admin-shell .ssp-admin-content .ssp-admin-page-builder-aside>.card{padding:1.1rem;border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-surface);box-shadow:none}
+.admin-shell .ssp-admin-content .ssp-admin-page-builder-aside h3{margin:0 0 1rem;font:650 1.05rem/1.2 var(--font-display);letter-spacing:-.025em}
+.admin-shell .ssp-admin-content .ssp-admin-revision-list{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.admin-shell .ssp-admin-content .ssp-admin-revision-list li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 0;border-top:1px solid var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-revision-list li:first-child{border-top:0}
+.admin-shell .ssp-admin-content .ssp-admin-publishing-note{display:flex;align-items:flex-start;gap:.85rem;padding:1rem 0;border-block:1px solid var(--admin-line);background:transparent}
+.admin-shell .ssp-admin-content .ssp-admin-publishing-note .ssp-admin-note-mark{color:var(--admin-orange);font-size:1.1rem}
+.admin-shell .ssp-admin-content .ssp-admin-publishing-note p{margin:0;color:var(--admin-muted);font-size:.8rem;line-height:1.65}
+.admin-shell .ssp-admin-content .ssp-admin-publishing-note strong{color:var(--admin-ink)}
+@media(max-width:1050px){.admin-shell .ssp-admin-content .ssp-admin-page-builder-layout{grid-template-columns:minmax(0,1fr) 270px}}
+@media(max-width:820px){.admin-shell .ssp-admin-content .ssp-admin-page-builder-layout{grid-template-columns:1fr}.admin-shell .ssp-admin-content .ssp-admin-page-builder-aside{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shell .ssp-admin-content .ssp-admin-page-builder-aside>form{grid-row:span 2}}
+@media(max-width:600px){.admin-shell .ssp-admin-content .ssp-admin-page-head{align-items:flex-start;flex-direction:column}.admin-shell .ssp-admin-content .ssp-admin-editor-head .actions{justify-content:flex-start}.admin-shell .ssp-admin-content .ssp-admin-builder-intro{align-items:flex-start;flex-direction:column}.admin-shell .ssp-admin-content .ssp-admin-builder-body .item-row{grid-template-columns:1fr}.admin-shell .ssp-admin-content .ssp-admin-page-builder-aside{grid-template-columns:1fr}.admin-shell .ssp-admin-content .ssp-admin-add-block{align-items:stretch;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.admin-shell .ssp-admin-content *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.admin-shell .ssp-admin-content .ssp-admin-builder-block>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.admin-shell .ssp-admin-content .ssp-admin-builder-block button:disabled{opacity:.38;cursor:not-allowed}
+.admin-shell .ssp-admin-content .ssp-admin-add-block .field{flex:1;min-width:180px}
+.admin-shell .ssp-admin-content .ssp-admin-revision-list .btn{white-space:nowrap}
+.admin-shell .ssp-admin-content .ssp-admin-page-builder-aside form{min-width:0}
+
+.admin-shell .ssp-admin-content .ssp-admin-live-preview{margin:0 0 1.5rem;border:1px solid var(--admin-line);border-radius:var(--r-2);overflow:hidden;background:var(--admin-surface)}
+.admin-shell .ssp-admin-content .ssp-admin-preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 1rem;border-bottom:1px solid var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-preview-toolbar>div:first-child{display:grid;gap:.2rem}
+.admin-shell .ssp-admin-content .ssp-admin-preview-toolbar strong{font-size:.88rem;color:var(--admin-ink)}
+.admin-shell .ssp-admin-content .ssp-admin-preview-toolbar .actions{flex-wrap:nowrap}
+.admin-shell .ssp-admin-content .ssp-admin-preview-toolbar button.is-active{border-color:var(--admin-navy);color:var(--admin-navy);background:var(--admin-paper)}
+.admin-shell .ssp-admin-content .ssp-admin-preview-stage{display:flex;justify-content:flex-start;min-height:420px;max-height:720px;overflow:auto;padding:1rem;background:var(--admin-paper)}
+.admin-shell .ssp-admin-content .ssp-admin-preview-stage iframe{display:block;flex:none;width:1280px;max-width:none;height:620px;border:1px solid var(--admin-line-strong);border-radius:6px;background:#fff;box-shadow:0 8px 30px rgba(20,30,45,.12);transition:width .2s ease}
+.admin-shell .ssp-admin-content .ssp-admin-preview-stage[data-viewport="tablet"] iframe{width:768px;max-width:100%}
+.admin-shell .ssp-admin-content .ssp-admin-preview-stage[data-viewport="mobile"] iframe{width:390px;max-width:100%}
+.admin-shell .ssp-admin-content .ssp-admin-builder-block.is-dragging{opacity:.42;border:1px dashed var(--admin-navy)}
+.admin-shell .ssp-admin-content .ssp-admin-drag-handle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:30px;margin-right:.45rem;border:1px solid var(--admin-line);border-radius:5px;color:var(--admin-muted);cursor:grab;font-size:1.1rem;letter-spacing:-.18em;touch-action:none}
+.admin-shell .ssp-admin-content .ssp-admin-drag-handle:active{cursor:grabbing}
+.admin-shell .ssp-admin-content .ssp-admin-builder-block>summary{justify-content:flex-start}
+.admin-shell .ssp-admin-content .ssp-admin-builder-block>summary .tag{margin-left:auto}
+.admin-shell .ssp-admin-content .ssp-admin-builder-block>summary:after{margin-left:.5rem}
+@media(max-width:650px){.admin-shell .ssp-admin-content .ssp-admin-preview-toolbar{align-items:flex-start;flex-direction:column}.admin-shell .ssp-admin-content .ssp-admin-preview-toolbar .actions{width:100%;flex-wrap:wrap}.admin-shell .ssp-admin-content .ssp-admin-preview-stage{min-height:340px;padding:.5rem}.admin-shell .ssp-admin-content .ssp-admin-preview-stage iframe{height:500px}}
+
+.admin-shell .ssp-admin-content .ssp-admin-autosave-status{margin:0;padding:.15rem 0;color:var(--admin-muted);font-size:.78rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-library{margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-block-library-head{margin-bottom:.9rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-library-head h3{margin:.2rem 0;font:650 1.2rem/1.2 var(--font-display);letter-spacing:-.03em}
+.admin-shell .ssp-admin-content .ssp-admin-block-library-head p{margin:0;color:var(--admin-muted);font-size:.84rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice{display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:center;gap:.25rem .65rem;min-width:0;padding:.85rem;border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-surface)}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-icon{display:grid;place-items:center;grid-row:span 2;width:34px;height:34px;border:1px solid var(--admin-line);border-radius:8px;color:var(--admin-navy);font-size:.8rem;font-weight:800}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice strong{color:var(--admin-ink);font-size:.84rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice p{grid-column:2;margin:0;color:var(--admin-muted);font-size:.75rem;line-height:1.45}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice .btn{grid-column:2;justify-self:start;margin-top:.35rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice:hover{border-color:var(--admin-navy)}
+@media(max-width:560px){.admin-shell .ssp-admin-content .ssp-admin-block-library-grid{grid-template-columns:1fr}}
+
+.admin-shell .ssp-admin-content .ssp-admin-media-search{display:flex;align-items:flex-end;gap:.65rem;margin:1rem 0}
+.admin-shell .ssp-admin-content .ssp-admin-media-search .field{flex:1;max-width:520px;margin:0}
+.admin-shell .ssp-admin-content .ssp-admin-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-card{min-width:0;overflow:hidden;border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-surface)}
+.admin-shell .ssp-admin-content .ssp-admin-media-thumb{display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;background:var(--admin-paper);color:var(--admin-muted);text-decoration:none}
+.admin-shell .ssp-admin-content .ssp-admin-media-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.admin-shell .ssp-admin-content .ssp-admin-media-card-body{display:grid;gap:.55rem;padding:.85rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-card-body>strong{overflow-wrap:anywhere;color:var(--admin-ink);font-size:.85rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-card-body form{display:grid;gap:.4rem;margin:0}
+.admin-shell .ssp-admin-content .ssp-admin-media-card-body .field{margin:0}
+.admin-shell .ssp-admin-content .ssp-admin-media-card-body .field span{font-size:.76rem}
+@media(max-width:560px){.admin-shell .ssp-admin-content .ssp-admin-media-search{align-items:stretch;flex-direction:column}.admin-shell .ssp-admin-content .ssp-admin-media-search .field{max-width:none}}
+
+.admin-shell .ssp-admin-content .ssp-admin-media-field{display:grid;gap:.55rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-field-preview{display:flex;align-items:center;gap:.7rem;min-width:0;padding:.5rem;border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-paper)}
+.admin-shell .ssp-admin-content .ssp-admin-media-field-preview[hidden]{display:none}
+.admin-shell .ssp-admin-content .ssp-admin-media-field-preview img{width:72px;height:54px;flex:none;object-fit:cover;border-radius:4px;background:var(--admin-surface)}
+.admin-shell .ssp-admin-content .ssp-admin-media-field-preview span{overflow-wrap:anywhere}
+
+.admin-shell .ssp-admin-content .ssp-admin-builder-block.is-canvas-selected{border-color:var(--focus);box-shadow:0 0 0 2px var(--focus)}
+.admin-shell .ssp-admin-content .ssp-admin-preview-stage iframe{color-scheme:light}
+
+.admin-shell .ssp-admin-content .ssp-admin-nav-editor{display:grid;gap:.65rem;padding:1rem 0;border-top:1px solid var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-nav-editor-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.admin-shell .ssp-admin-content .ssp-admin-nav-editor-head label{color:var(--admin-ink);font-weight:750}
+.admin-shell .ssp-admin-content .ssp-admin-nav-editor-head .help{margin:.2rem 0 0}
+.admin-shell .ssp-admin-content .ssp-admin-nav-editor.is-enhanced [data-nav-source]{display:none}
+.admin-shell .ssp-admin-content .ssp-admin-nav-items{display:grid;gap:.5rem}
+.admin-shell .ssp-admin-content .ssp-admin-nav-item{display:grid;grid-template-columns:24px minmax(100px,.8fr) minmax(140px,1.2fr) auto;align-items:center;gap:.45rem;padding:.55rem;border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-surface)}
+.admin-shell .ssp-admin-content .ssp-admin-nav-item input{min-width:0;width:100%;padding:.55rem;border:1px solid var(--admin-line-strong);border-radius:6px;background:var(--admin-paper);color:var(--admin-ink)}
+.admin-shell .ssp-admin-content .ssp-admin-nav-handle{cursor:grab;color:var(--admin-muted);font-size:1.15rem;text-align:center;touch-action:none}
+.admin-shell .ssp-admin-content .ssp-admin-nav-actions{display:flex;gap:.25rem}
+.admin-shell .ssp-admin-content .ssp-admin-nav-actions .btn{min-width:30px;padding:.35rem}
+@media(max-width:650px){.admin-shell .ssp-admin-content .ssp-admin-nav-item{grid-template-columns:24px minmax(0,1fr) auto}.admin-shell .ssp-admin-content .ssp-admin-nav-item input:nth-of-type(2){grid-column:2}.admin-shell .ssp-admin-content .ssp-admin-nav-actions{grid-column:3;grid-row:1/3;flex-direction:column}}
+
+.admin-shell .ssp-admin-content .ssp-admin-template-picker{margin:1rem 0;padding:0;border:0}
+.admin-shell .ssp-admin-content .ssp-admin-template-picker legend{margin-bottom:.65rem;color:var(--admin-ink);font-size:.88rem;font-weight:750}
+.admin-shell .ssp-admin-content .ssp-admin-template-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.admin-shell .ssp-admin-content .ssp-admin-template-card{display:grid;gap:.45rem;align-content:start;min-width:0;padding:.8rem;border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-surface);cursor:pointer}
+.admin-shell .ssp-admin-content .ssp-admin-template-card:has(input:checked){border-color:var(--admin-navy);box-shadow:0 0 0 2px color-mix(in srgb,var(--admin-navy) 18%,transparent)}
+.admin-shell .ssp-admin-content .ssp-admin-template-card input{margin:0;accent-color:var(--admin-navy)}
+.admin-shell .ssp-admin-content .ssp-admin-template-card strong{color:var(--admin-ink);font-size:.85rem}
+.admin-shell .ssp-admin-content .ssp-admin-template-card small{color:var(--admin-muted);font-size:.75rem;line-height:1.45}
+.admin-shell .ssp-admin-content .ssp-admin-template-art{display:grid;gap:3px;min-height:62px;padding:8px;border:1px solid var(--admin-line);border-radius:6px;background:var(--admin-paper)}
+.admin-shell .ssp-admin-content .ssp-admin-template-art span{display:block;height:8px;border-radius:2px;background:var(--admin-line-strong)}
+.admin-shell .ssp-admin-content .ssp-admin-template-art span:first-child{width:70%;height:16px;background:var(--admin-navy)}
+.admin-shell .ssp-admin-content .ssp-admin-template-art span:last-child{width:45%;background:var(--admin-orange)}
+@media(max-width:760px){.admin-shell .ssp-admin-content .ssp-admin-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.admin-shell .ssp-admin-content .ssp-admin-template-grid{grid-template-columns:1fr}}
+
+.admin-shell .ssp-admin-content .ssp-admin-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.admin-shell .ssp-admin-content .ssp-admin-media-field-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker{width:min(900px,calc(100vw - 2rem));max-width:900px;max-height:min(84vh,850px);padding:1.25rem;border:1px solid var(--admin-line-strong);border-radius:12px;background:var(--admin-surface);color:var(--admin-ink);box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker::backdrop{background:rgba(9,18,32,.68);backdrop-filter:blur(3px)}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-head,.admin-shell .ssp-admin-content .ssp-admin-media-picker-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-head h2{margin:.25rem 0;font-size:1.35rem;color:var(--admin-ink)}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-head p{margin:.2rem 0}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-search{margin:1rem 0}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem;max-height:52vh;overflow:auto;padding:.15rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-item{display:grid;align-content:start;gap:.35rem;min-width:0;padding:.5rem;text-align:left;border:1px solid var(--admin-line);border-radius:8px;background:var(--admin-paper);color:var(--admin-ink);cursor:pointer}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-item:hover,.admin-shell .ssp-admin-content .ssp-admin-media-picker-item:focus-visible{border-color:var(--focus);box-shadow:0 0 0 2px var(--focus)}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-item[hidden]{display:none}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-thumb{display:block;aspect-ratio:4/3;overflow:hidden;border-radius:5px;background:var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-thumb img{width:100%;height:100%;object-fit:cover}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-item strong,.admin-shell .ssp-admin-content .ssp-admin-media-picker-item .small{overflow-wrap:anywhere}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-none{align-content:center;justify-items:center;min-height:180px;text-align:center}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-none-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--admin-line);font-size:2rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-empty{grid-column:1/-1;padding:2rem;text-align:center;color:var(--admin-muted)}
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-foot{padding-top:1rem;margin-top:1rem;border-top:1px solid var(--admin-line)}
+@media(max-width:560px){.admin-shell .ssp-admin-content .ssp-admin-media-picker{padding:.85rem}.admin-shell .ssp-admin-content .ssp-admin-media-picker-head{align-items:flex-start}.admin-shell .ssp-admin-content .ssp-admin-media-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:55vh}}
+
+.admin-shell .ssp-admin-content .ssp-admin-block-choice[draggable="true"]{cursor:grab;touch-action:pan-y}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice[draggable="true"]:active{cursor:grabbing}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+
+.admin-shell .ssp-admin-content .ssp-admin-richtext{display:grid;gap:.35rem}
+.admin-shell .ssp-admin-content .ssp-admin-richtext-toolbar{display:flex;align-items:center;gap:.3rem;padding:.35rem;border:1px solid var(--admin-line);border-bottom:0;border-radius:7px 7px 0 0;background:var(--admin-paper)}
+.admin-shell .ssp-admin-content .ssp-admin-richtext-toolbar button{display:grid;place-items:center;min-width:34px;height:32px;padding:0 .45rem;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--admin-ink);cursor:pointer}
+.admin-shell .ssp-admin-content .ssp-admin-richtext-toolbar button:hover,.admin-shell .ssp-admin-content .ssp-admin-richtext-toolbar button:focus-visible{border-color:var(--admin-line-strong);background:var(--admin-surface)}
+.admin-shell .ssp-admin-content .ssp-admin-richtext textarea{border-top-left-radius:0;border-top-right-radius:0}
+
+.admin-shell .ssp-admin-content .ssp-admin-storefront-editor{display:grid;gap:1rem}
+.admin-shell .ssp-admin-content .ssp-admin-storefront-panel{padding:1.2rem}
+.admin-shell .ssp-admin-content .ssp-admin-storefront-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.admin-shell .ssp-admin-content .ssp-admin-storefront-head h2{margin:.2rem 0;font:650 1.25rem/1.2 var(--font-display);letter-spacing:-.03em}
+.admin-shell .ssp-admin-content .ssp-admin-storefront-head p{margin:0;color:var(--admin-muted);font-size:.82rem}
+.admin-shell .ssp-admin-content .ssp-admin-layout-list{display:grid;gap:.55rem}
+.admin-shell .ssp-admin-content .ssp-admin-layout-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:.75rem;padding:.75rem;border:1px solid var(--admin-line);border-radius:var(--r-2);background:var(--admin-surface)}
+.admin-shell .ssp-admin-content .ssp-admin-layout-row.is-dragging{opacity:.45;border-style:dashed}
+.admin-shell .ssp-admin-content .ssp-admin-layout-handle{color:var(--admin-muted);cursor:grab;text-align:center;touch-action:none}
+.admin-shell .ssp-admin-content .ssp-admin-layout-name{display:grid;gap:.15rem;min-width:0}
+.admin-shell .ssp-admin-content .ssp-admin-layout-name strong{color:var(--admin-ink);font-size:.86rem}
+.admin-shell .ssp-admin-content .ssp-admin-layout-name small{color:var(--admin-muted);font-size:.74rem}
+.admin-shell .ssp-admin-content .ssp-admin-layout-visible{display:flex;align-items:center;gap:.35rem;color:var(--admin-muted);font-size:.78rem;white-space:nowrap}
+.admin-shell .ssp-admin-content .ssp-admin-layout-visible input{accent-color:var(--admin-navy)}
+.admin-shell .ssp-admin-content .ssp-admin-layout-actions{display:flex;gap:.25rem}
+.admin-shell .ssp-admin-content .ssp-admin-storefront-save{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+@media(max-width:600px){.admin-shell .ssp-admin-content .ssp-admin-storefront-head{flex-direction:column}.admin-shell .ssp-admin-content .ssp-admin-layout-row{grid-template-columns:24px minmax(0,1fr) auto}.admin-shell .ssp-admin-content .ssp-admin-layout-visible{grid-column:2;grid-row:2}.admin-shell .ssp-admin-content .ssp-admin-layout-actions{grid-column:3;grid-row:1/3;flex-direction:column}.admin-shell .ssp-admin-content .ssp-admin-storefront-save{align-items:flex-start;flex-direction:column}}
+
+.admin-shell .ssp-admin-content .ssp-admin-media-row-actions{display:grid;gap:.5rem;min-width:160px}
+.admin-shell .ssp-admin-content .ssp-admin-media-row-actions form{display:grid;gap:.35rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-row-actions .field{margin:0}
+.admin-shell .ssp-admin-content .ssp-admin-media-row-actions .field span{font-size:.75rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-row-actions input[type=file]{max-width:190px;font-size:.75rem}
+
+.admin-shell .ssp-admin-content .ssp-admin-storefront-preview{padding:1.2rem}
+.admin-shell .ssp-admin-content .ssp-admin-preview-stage[data-storefront-preview-stage]{min-height:520px;max-height:720px;overflow:auto;display:flex;justify-content:flex-start;padding:1rem;background:var(--admin-paper);overscroll-behavior-x:contain}
+.admin-shell .ssp-admin-content .ssp-admin-preview-stage[data-storefront-preview-stage] iframe{flex:none;width:1280px;max-width:none;height:620px;border:1px solid var(--admin-line-strong);border-radius:6px;background:#fff;box-shadow:0 8px 30px rgba(20,30,45,.12)}
+.admin-shell .ssp-admin-content .ssp-admin-preview-stage[data-storefront-preview-stage][data-viewport="tablet"] iframe{width:768px;max-width:none}
+.admin-shell .ssp-admin-content .ssp-admin-preview-stage[data-storefront-preview-stage][data-viewport="mobile"] iframe{width:390px;max-width:none}
+.admin-shell .ssp-admin-content .ssp-admin-storefront-preview .ssp-admin-preview-toolbar{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-top:1px solid var(--admin-line)}
+.admin-shell .ssp-admin-content .ssp-admin-preview-toolbar button.is-active{border-color:var(--admin-navy);color:var(--admin-navy);background:var(--admin-paper)}
+@media(max-width:650px){.admin-shell .ssp-admin-content .ssp-admin-preview-toolbar{align-items:flex-start;flex-direction:column}.admin-shell .ssp-admin-content .ssp-admin-preview-stage[data-storefront-preview-stage]{min-height:360px;padding:.5rem}.admin-shell .ssp-admin-content .ssp-admin-preview-stage[data-storefront-preview-stage] iframe{height:520px}}
+
+.admin-shell .ssp-admin-content .ssp-admin-block-library-tools{display:grid;gap:.65rem;margin:.8rem 0}
+.admin-shell .ssp-admin-content .ssp-admin-block-library-tools .field{max-width:420px;margin:0}
+.admin-shell .ssp-admin-content .ssp-admin-block-filters{display:flex;flex-wrap:wrap;gap:.35rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-filters .btn.is-active{border-color:var(--admin-navy);color:var(--admin-navy);background:var(--admin-paper)}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice[hidden]{display:none}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview{display:flex;align-items:flex-end;gap:4px;height:68px;padding:8px;border:1px solid var(--admin-line);border-radius:7px;background:var(--admin-paper)}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview span{display:block;flex:1;height:35%;border-radius:3px;background:var(--admin-line-strong)}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview span:first-child{height:65%;background:var(--admin-navy)}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview span:last-child{height:48%;background:var(--admin-orange)}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="hero"]{align-items:center;flex-direction:column;justify-content:center}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="hero"] span{height:6px;max-width:70%}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="gallery"] span{height:70%}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="stats"] span{height:50%}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="quote"]{align-items:center}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="quote"] span:first-child{height:8px;flex:2}
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="products"] span,.admin-shell .ssp-admin-content .ssp-admin-block-choice-preview[data-preview-type="courses"] span{height:75%}
+
+.admin-shell .ssp-admin-content .ssp-admin-media-dropzone{display:grid;justify-items:center;gap:.4rem;min-width:0;padding:1.5rem;border:1.5px dashed var(--admin-line-strong);border-radius:9px;background:var(--admin-paper);text-align:center;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.admin-shell .ssp-admin-content .ssp-admin-media-dropzone.is-dragover,.admin-shell .ssp-admin-content .ssp-admin-media-dropzone:focus-within{border-color:var(--focus);background:var(--admin-surface)}
+.admin-shell .ssp-admin-content .ssp-admin-media-dropzone-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--admin-line);color:var(--admin-ink);font-size:1.5rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-dropzone input[type=file]{max-width:100%;font-size:.8rem}
+.admin-shell .ssp-admin-content .ssp-admin-media-upload{align-items:center}
+
+.admin-shell .ssp-admin-content .ssp-admin-media-pagination{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1.25rem 0;padding-top:1rem;border-top:1px solid var(--admin-line)}
+@media(max-width:560px){.admin-shell .ssp-admin-content .ssp-admin-media-pagination{align-items:flex-start;flex-direction:column}}
+
+@media(min-width:821px){
+  .admin-shell .ssp-admin-content .ssp-admin-page-builder-layout{grid-template-columns:minmax(340px,.92fr) minmax(0,1.08fr);align-items:start}
+  .admin-shell .ssp-admin-content .ssp-admin-page-builder-aside{position:static;align-self:start}
+  .admin-shell .ssp-admin-content .ssp-admin-live-preview{position:sticky;top:1rem;z-index:3}
+}
+@media(max-width:820px){
+  .admin-shell .ssp-admin-content .ssp-admin-page-builder-layout{grid-template-columns:minmax(0,1fr)}
+  .admin-shell .ssp-admin-content .ssp-admin-page-builder-aside{order:-1;position:static}
+  .admin-shell .ssp-admin-content .ssp-admin-live-preview{position:static}
+}
+.admin-shell .ssp-admin-content .ssp-admin-block-library{margin:0 0 1.25rem}
+.admin-shell .ssp-admin-content .ssp-admin-block-library-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+
+
+.ssp-admin-position-picker{display:grid;grid-template-columns:repeat(3,36px);gap:5px;width:max-content;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.ssp-admin-position-option{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--muted);border-radius:5px;background:var(--surface);cursor:pointer}
+.ssp-admin-position-option span{width:8px;height:8px;border-radius:50%;background:var(--muted);transition:transform .12s ease,background .12s ease}
+.ssp-admin-position-option:hover span{transform:scale(1.25)}
+.ssp-admin-position-option.is-active{border-color:var(--focus);background:var(--accent-soft)}
+.ssp-admin-position-option.is-active span{background:var(--accent-text);transform:scale(1.35)}
+.ssp-admin-position-option:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+
+.ssp-admin-range-field{display:flex;align-items:center;gap:12px;max-width:360px}
+.ssp-admin-range-field input[type=range]{flex:1;min-width:0;accent-color:var(--accent-text)}
+.ssp-admin-range-field output{min-width:3.5rem;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);color:var(--ink);font:650 .82rem/1.2 var(--font-mono);text-align:center}
+
+
+/* Phase 1 visual foundation: consistent admin controls in both themes. */
+.admin-shell .ssp-admin-content {
+  --admin-focus-ring: var(--focus);
+}
+.admin-shell .ssp-admin-content .field input,
+.admin-shell .ssp-admin-content .field select,
+.admin-shell .ssp-admin-content .field textarea,
+.admin-shell .ssp-admin-content input.input,
+.admin-shell .ssp-admin-content select.input,
+.admin-shell .ssp-admin-content textarea.input {
+  color: var(--admin-ink);
+  background-color: var(--admin-surface);
+  accent-color: var(--admin-navy);
+}
+.admin-shell .ssp-admin-content .field input::placeholder,
+.admin-shell .ssp-admin-content .field textarea::placeholder,
+.admin-shell .ssp-admin-content input.input::placeholder,
+.admin-shell .ssp-admin-content textarea.input::placeholder {
+  color: var(--admin-muted);
+  opacity: 1;
+}
+.admin-shell .ssp-admin-content select option {
+  color: var(--admin-ink);
+  background: var(--admin-surface);
+}
+.admin-shell .ssp-admin-content .field input:focus,
+.admin-shell .ssp-admin-content .field select:focus,
+.admin-shell .ssp-admin-content .field textarea:focus,
+.admin-shell .ssp-admin-content input.input:focus,
+.admin-shell .ssp-admin-content select.input:focus,
+.admin-shell .ssp-admin-content textarea.input:focus {
+  border-color: var(--focus);
+  outline: 2px solid var(--admin-focus-ring);
+  outline-offset: 1px;
+}
+.admin-shell .ssp-admin-content :is(input,select,textarea,button):disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+.admin-shell .ssp-admin-content .table-wrap {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.admin-shell .ssp-admin-content .table-wrap:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.admin-shell .ssp-admin-content .card,
+.admin-shell .ssp-admin-content .ssp-admin-form,
+.admin-shell .ssp-admin-content .ssp-admin-builder-panel,
+.admin-shell .ssp-admin-content .ssp-admin-builder-block {
+  color: var(--admin-ink);
+}
+
+
+/* Keep interactive boundaries and state indicators distinguishable in both themes. */
+.admin-shell .ssp-admin-content .field input,
+.admin-shell .ssp-admin-content .field select,
+.admin-shell .ssp-admin-content .field textarea,
+.admin-shell .ssp-admin-content input.input,
+.admin-shell .ssp-admin-content select.input,
+.admin-shell .ssp-admin-content textarea.input,
+.admin-shell .ssp-admin-content .ssp-admin-nav-item input {
+  border-color: var(--admin-muted);
+}
+.admin-shell .ssp-admin-content .ssp-admin-builder-block,
+.admin-shell .ssp-admin-content .ssp-admin-block-choice,
+.admin-shell .ssp-admin-content .ssp-admin-template-card,
+.admin-shell .ssp-admin-content .ssp-admin-media-picker-item,
+.admin-shell .ssp-admin-content .ssp-admin-media-dropzone,
+.admin-shell .ssp-admin-content .ssp-admin-drag-handle,
+.admin-shell .ssp-admin-content .ssp-admin-block-choice-icon {
+  border-color: var(--admin-muted);
+}
+.admin-shell .ssp-admin-content .ssp-admin-richtext-toolbar button:hover,
+.admin-shell .ssp-admin-content .ssp-admin-richtext-toolbar button:focus-visible {
+  border-color: var(--admin-muted);
+}
+.admin-shell .ssp-admin-content .ssp-admin-form input[type=file] {
+  border-color: var(--admin-muted);
+}
