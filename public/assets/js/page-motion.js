@@ -79,7 +79,13 @@
   var targets = Array.prototype.slice.call(main.children).filter(function (node) {
     return !node.matches('script, style, template, [hidden], [aria-hidden="true"]');
   });
-  Array.prototype.forEach.call(main.querySelectorAll('.grid > .card, .stat-grid > .stat, .ssp-dashboard-grid > *, .ssp-card-grid > *'), function (node) {
+  Array.prototype.forEach.call(main.querySelectorAll(
+    '.grid > .card, .stat-grid > .stat, .ssp-dashboard-grid > *, .ssp-card-grid > *,' +
+    '.ssp-home-page > section, .ssp-about-page > section, .ssp-cms-page > section,' +
+    '.ssp-contact-grid > *, .ssp-contact-form > h2, .ssp-contact-form > p,' +
+    '.hero-m-inner, .ssp-page-title .container, .section-head, .ssp-section-head,' +
+    '.ssp-about-grid, .ssp-feature-grid, .ssp-course-grid, .ssp-product-grid'
+  ), function (node) {
     if (targets.indexOf(node) < 0) targets.push(node);
   });
   if (!targets.length) return;
