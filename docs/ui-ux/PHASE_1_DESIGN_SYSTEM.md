@@ -28,6 +28,15 @@ The backup is a source-level rollback snapshot, not a replacement stylesheet.
 - Updated Media Manager status/progress colors to use semantic success, danger, primary, muted, and surface tokens rather than unrelated hard-coded fallback colors.
 - Updated the theme contrast test to read global tokens from `app.css` and assert that `mentor.css` does not redefine root-level global themes.
 
+## Second pass — admin and learning component parity
+
+- Admin dashboard primary actions now use the semantic primary foreground token, including dark mode.
+- Lesson navigation surfaces, separators, section labels, and links now use shared surface, line, and muted tokens instead of fixed light-only colors.
+- Completed lesson markers and lesson navigation actions use the correct foreground token for their accent/primary backgrounds.
+- Admin live status and warning callouts now use semantic success and warning tokens.
+- Added `--on-danger` for both themes and applied it to shared destructive actions.
+- Extended the theme test to cover admin and learning component token usage, danger action contrast, and warning text contrast.
+
 ## Contrast checks calculated from the token values
 
 | Pair | Light | Dark | Requirement |
@@ -36,6 +45,9 @@ The backup is a source-level rollback snapshot, not a replacement stylesheet.
 | Muted text / surface | 7.58:1 | 11.95:1 | 4.5:1 |
 | Accent text / surface | 5.60:1 | 10.15:1 | 4.5:1 |
 | Accent button foreground / accent | 5.65:1 | 7.71:1 | 4.5:1 |
+| Accent button foreground / accent | 5.65:1 | 7.71:1 | 4.5:1 |
+| Destructive button foreground / danger | 6.57:1 | 7.85:1 | 4.5:1 |
+| Warning text / warning surface | 5.69:1 | 7.68:1 | 4.5:1 |
 | Focus indicator / surface | 3.27:1 | 8.40:1 | 3:1 |
 
 These are token-pair calculations, not a substitute for rendered-component testing.
@@ -44,7 +56,9 @@ These are token-pair calculations, not a substitute for rendered-component testi
 
 - Browser screenshot comparison and live desktop/tablet/mobile rendering checks.
 - Keyboard-only and screen-reader walkthroughs.
-- Full PHP automated test execution and CI confirmation.
+- Browser screenshot comparison and live desktop/tablet/mobile rendering checks.
+- Keyboard-only and screen-reader walkthroughs.
+- Latest second-pass CI run is pending; the previous first-pass CI run completed successfully.
 - Component-by-component audit of every admin, student, CMS, and public view.
 
-The next pass should validate all component surfaces against the shared tokens, then consolidate component variants without changing their workflows.
+The next pass should continue with public-site and builder component parity, then validate the rendered experience at real viewport sizes without changing workflows.
