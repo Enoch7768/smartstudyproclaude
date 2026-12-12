@@ -104,3 +104,8 @@ T::ok(str_contains($builderRender, 'color:var(--on-primary,#fff)'), 'CMS-rendere
 T::ok(str_contains($builderRender, 'background:var(--ssp-builder-color-surface,#fff);color:var(--ssp-builder-color-text,#20212a)'), 'CMS-rendered form controls use the configured theme surface and text colours');
 T::ok(str_contains($builderRender, 'a:focus-visible') && str_contains($builderRender, 'button:focus-visible') && str_contains($builderRender, 'outline-offset:3px'), 'CMS-rendered links and controls expose a visible keyboard focus indicator');
 T::ok(str_contains($builderRender, 'min-height:44px;color:inherit;text-decoration:none'), 'CMS-rendered navigation links retain a comfortable touch target');
+
+T::ok(str_contains($brand, 'body.ssp-public-site .btn-primary { background: var(--ssp-orange-btn); border-color: var(--ssp-orange-btn); color: var(--on-accent);') && str_contains($brand, 'body.ssp-public-site .ssp-header { background: var(--surface);'), 'public primary actions and header surfaces use shared theme foreground and surface tokens');
+T::ok(str_contains($brand, 'color: var(--primary); background: none;') && str_contains($brand, 'color: var(--accent-text); background: none;'), 'public navigation uses semantic primary and accent text tokens in both themes');
+T::ok(str_contains($states, 'min-width:44px;min-height:44px') && str_contains($states, '.ssp-form-error-summary a:focus-visible'), 'notification dismissal and form-error links have accessible touch and keyboard states');
+T::ok(str_contains($states, '.ssp-form-error-summary a{color:var(--accent-text)'), 'form-error links use the contrast-safe accent text token');
