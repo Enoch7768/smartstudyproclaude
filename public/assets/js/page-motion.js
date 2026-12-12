@@ -57,14 +57,14 @@
   if (!route && path.indexOf('/dashboard/') === 0) {
     var studentSection = path.split('/')[2] || 'workspace';
     var studentMotion = { attempts: 'ssp-enter-assessment', certificates: 'ssp-enter-certificate', ai: 'ssp-enter-ai', support: 'ssp-enter-support', library: 'ssp-enter-library', orders: 'ssp-enter-commerce', sessions: 'ssp-enter-schedule', account: 'ssp-enter-account', notifications: 'ssp-enter-support', bookmarks: 'ssp-enter-library' };
-    route = ['student-' + studentSection, studentMotion[studentSection] || 'ssp-enter-dashboard'];
+    route = ['student-' + path.split('/').slice(2).join('-'), studentMotion[studentSection] || 'ssp-enter-dashboard'];
   }
   if (!route && path.indexOf('/admin/') === 0) {
     var adminSection = path.split('/')[2] || 'workspace';
     var adminMotion = { courses: 'ssp-enter-console', products: 'ssp-enter-commerce', orders: 'ssp-enter-commerce', payments: 'ssp-enter-commerce', reimbursements: 'ssp-enter-commerce', media: 'ssp-enter-media', pages: 'ssp-enter-editor', builder: 'ssp-enter-editor', storefront: 'ssp-enter-editorial', settings: 'ssp-enter-settings', users: 'ssp-enter-people', sessions: 'ssp-enter-schedule', support: 'ssp-enter-support', reports: 'ssp-enter-analytics', diagnostics: 'ssp-enter-analytics', assessments: 'ssp-enter-assessment' };
-    route = ['admin-' + adminSection, adminMotion[adminSection] || 'ssp-enter-console'];
+    route = ['admin-' + path.split('/').slice(2).join('-'), adminMotion[adminSection] || 'ssp-enter-console'];
   }
-  if (!route) route = ['public-page', 'ssp-enter-editorial'];
+  if (!route) route = ['public-' + pathParts.join('-'), 'ssp-enter-editorial'];
 
   var main = document.querySelector('main#main');
   if (!main || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
