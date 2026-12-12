@@ -51,6 +51,9 @@
   };
 
   var route = routes[path];
+  if (!route && path.indexOf('/reset-password/') === 0) route = ['password-reset', 'ssp-enter-recovery'];
+  if (!route && path.indexOf('/verify-email/') === 0) route = ['email-verification', 'ssp-enter-certificate'];
+  if (!route && path.indexOf('/verify/') === 0) route = ['credential-verification', 'ssp-enter-certificate'];
   if (!route && path.indexOf('/courses/') === 0) route = ['course-detail', 'ssp-enter-detail'];
   if (!route && path.indexOf('/products/') === 0) route = ['product-detail', 'ssp-enter-product-detail'];
   if (!route && path.indexOf('/learn/') === 0) route = ['lesson', 'ssp-enter-lesson'];
