@@ -11,11 +11,19 @@ echo  ============================================================
 echo                    SmartStudyPro Setup
 echo  ============================================================
 echo.
-echo  Native Windows batch installer - no Python or pip required.
+echo  Native Windows batch installer.
 echo.
 
 where php >nul 2>nul
-if errorlevel 1 goto :php_missing
+if errorlevel 1 goto :existing_database
+echo.
+echo [ERROR] An existing SmartStudyPro database was found at the configured DB_PATH.
+echo This installer only performs a fresh installation. It will not
+echo overwrite your database or replace an existing administrator.
+echo For an existing installation, run: php tools/provision.php
+goto :failed
+
+:php_missing
 where powershell.exe >nul 2>nul
 if errorlevel 1 goto :powershell_missing
 
@@ -24,21 +32,15 @@ if not exist ".env" (
         echo [ERROR] .env.example is missing.
         goto :failed
     )
-    echo [1/7] Creating private environment configuration...
+    echo [1/6] Creating private environment configuration...
     copy /y ".env.example" ".env" >nul
     if errorlevel 1 goto :failed
 ) else (
     echo [1/7] Existing .env found - preserving it.
 )
 
-if exist "storage\database\smartstudypro.sqlite" (
-    echo.
-    echo [ERROR] An existing SmartStudyPro database was found.
-    echo This installer only performs a fresh installation. It will not
-    echo overwrite your database or replace an existing administrator.
-    echo For an existing installation, run: php tools/provision.php
-    goto :failed
-)
+php -r "require 'app/Core/Env.php'; App\Core\Env::load('.env'); $p=(string)App\Core\Env::get('DB_PATH','storage/database/smartstudypro.sqlite'); $p=str_replace('/', DIRECTORY_SEPARATOR, $p); $absolute=str_starts_with($p,DIRECTORY_SEPARATOR)||(strlen($p)>2&&ctype_alpha($p[0])&&$p[1]===':'&&$p[2]===DIRECTORY_SEPARATOR); if(!$absolute){$p=__DIR__.DIRECTORY_SEPARATOR.$p;} exit(is_file($p)?1:0);"
+if errorlevel 1 goto :existing_database
 
 netstat -ano | findstr /R /C:":3000 .*LISTENING" >nul
 if not errorlevel 1 (
@@ -49,19 +51,19 @@ if not errorlevel 1 (
 )
 
 echo.
-echo [2/7] Checking PHP 8.2+ and required extensions...
+echo [2/6] Checking PHP 8.2+ and required extensions...
 php -v
 if errorlevel 1 goto :failed
 php tools/check-host.php
 if errorlevel 1 goto :failed
 
 echo.
-echo [3/7] Generating or verifying Ed25519 certificate signing keys...
+echo [3/6] Generating or verifying Ed25519 certificate signing keys...
 php tools/configure-certificate-keys.php
 if errorlevel 1 goto :failed
 
 echo.
-echo [4/7] Prepare database and register the initial administrator.
+echo [4/6] Prepare database and register the initial administrator.
 echo The installer validates the administrator details before provisioning,
 echo so a password typo cannot leave a newly created database behind.
 echo The password prompt is hidden. The account remains pending until
@@ -71,7 +73,7 @@ powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$ErrorAction
 if errorlevel 1 goto :failed
 
 echo.
-echo [5/7] Optional sample content
+echo [5/6] Optional sample content
 choice /C YN /N /M "Load sample courses and products? [Y/N] "
 if errorlevel 2 goto :skip_demo
 php tools/seed-demo.php
@@ -83,7 +85,7 @@ echo Sample content skipped.
 
 :demo_done
 echo.
-echo [6/7] Starting SmartStudyPro at http://localhost:3000 ...
+echo [6/6] Starting SmartStudyPro at http://localhost:3000 ...
 start "SmartStudyPro Local Server" cmd /k "php -S localhost:3000 -t public public/router.php"
 timeout /t 2 /nobreak >nul
 start "" "http://localhost:3000"
