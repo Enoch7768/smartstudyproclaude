@@ -31,15 +31,39 @@
     '/admin/settings': ['admin-settings', 'ssp-enter-settings'],
     '/admin/orders': ['admin-orders', 'ssp-enter-commerce'],
     '/admin/users': ['admin-users', 'ssp-enter-people'],
-    '/admin/reports': ['admin-reports', 'ssp-enter-analytics']
+    '/admin/reports': ['admin-reports', 'ssp-enter-analytics'],
+    '/admin/sessions': ['admin-sessions', 'ssp-enter-schedule'],
+    '/admin/support': ['admin-support', 'ssp-enter-support'],
+    '/admin/payments': ['admin-payments', 'ssp-enter-commerce'],
+    '/admin/reimbursements': ['admin-reimbursements', 'ssp-enter-commerce'],
+    '/admin/storefront': ['admin-storefront', 'ssp-enter-editorial'],
+    '/admin/assessments': ['admin-assessments', 'ssp-enter-assessment'],
+    '/admin/diagnostics': ['admin-diagnostics', 'ssp-enter-analytics'],
+    '/cart': ['cart', 'ssp-enter-commerce'],
+    '/checkout': ['checkout', 'ssp-enter-commerce'],
+    '/verify': ['credential-verification', 'ssp-enter-certificate'],
+    '/cookies': ['cookies', 'ssp-enter-editorial'],
+    '/contact': ['contact', 'ssp-enter-support'],
+    '/mfa/challenge': ['mfa-challenge', 'ssp-enter-auth'],
+    '/account/security': ['account-security', 'ssp-enter-settings'],
+    '/dashboard/bookmarks': ['bookmarks', 'ssp-enter-library'],
+    '/dashboard/notifications': ['notifications', 'ssp-enter-support']
   };
 
   var route = routes[path];
   if (!route && path.indexOf('/courses/') === 0) route = ['course-detail', 'ssp-enter-detail'];
   if (!route && path.indexOf('/products/') === 0) route = ['product-detail', 'ssp-enter-product-detail'];
   if (!route && path.indexOf('/learn/') === 0) route = ['lesson', 'ssp-enter-lesson'];
-  if (!route && path.indexOf('/dashboard/') === 0) route = ['student-page', 'ssp-enter-dashboard'];
-  if (!route && path.indexOf('/admin/') === 0) route = ['admin-page', 'ssp-enter-console'];
+  if (!route && path.indexOf('/dashboard/') === 0) {
+    var studentSection = path.split('/')[2] || 'workspace';
+    var studentMotion = { attempts: 'ssp-enter-assessment', certificates: 'ssp-enter-certificate', ai: 'ssp-enter-ai', support: 'ssp-enter-support', library: 'ssp-enter-library', orders: 'ssp-enter-commerce', sessions: 'ssp-enter-schedule', account: 'ssp-enter-account', notifications: 'ssp-enter-support', bookmarks: 'ssp-enter-library' };
+    route = ['student-' + studentSection, studentMotion[studentSection] || 'ssp-enter-dashboard'];
+  }
+  if (!route && path.indexOf('/admin/') === 0) {
+    var adminSection = path.split('/')[2] || 'workspace';
+    var adminMotion = { courses: 'ssp-enter-console', products: 'ssp-enter-commerce', orders: 'ssp-enter-commerce', payments: 'ssp-enter-commerce', reimbursements: 'ssp-enter-commerce', media: 'ssp-enter-media', pages: 'ssp-enter-editor', builder: 'ssp-enter-editor', storefront: 'ssp-enter-editorial', settings: 'ssp-enter-settings', users: 'ssp-enter-people', sessions: 'ssp-enter-schedule', support: 'ssp-enter-support', reports: 'ssp-enter-analytics', diagnostics: 'ssp-enter-analytics', assessments: 'ssp-enter-assessment' };
+    route = ['admin-' + adminSection, adminMotion[adminSection] || 'ssp-enter-console'];
+  }
   if (!route) route = ['public-page', 'ssp-enter-editorial'];
 
   var main = document.querySelector('main#main');
