@@ -8,6 +8,7 @@ $brand = (string) file_get_contents($root . '/public/assets/css/brand.css');
 $admin = (string) file_get_contents($root . '/public/assets/css/admin-workspace.css');
 $operations = (string) file_get_contents($root . '/public/assets/css/admin-operations.css');
 $states = (string) file_get_contents($root . '/public/assets/css/interface-states.css');
+$builderRender = (string) file_get_contents($root . '/public/assets/css/builder-render.css');
 preg_match('/:root\\s*\\{([^}]*)\\}/', $app, $lightMatch);
 preg_match('/:root\\[data-theme="dark"\\]\\s*\\{([^}]*)\\}/', $app, $darkMatch);
 $light = $lightMatch[1] ?? '';
@@ -98,3 +99,8 @@ T::ok(str_contains($operations, 'opacity: 1;'), 'admin helper text does not lose
 T::ok($contrast($token($light, 'muted'), $token($light, 'surface-2')) >= 4.5, 'light admin helper text meets WCAG AA on the admin paper surface');
 T::ok($contrast($token($dark, 'muted'), $token($dark, 'surface-2')) >= 4.5, 'dark admin helper text meets WCAG AA on the admin paper surface');
 T::ok(str_contains($states, 'max-height: min(70vh, 32rem)'), 'notification rail is constrained to a compact viewport-safe area');
+
+T::ok(str_contains($builderRender, 'color:var(--on-primary,#fff)'), 'CMS-rendered form actions use the generated high-contrast theme foreground');
+T::ok(str_contains($builderRender, 'background:var(--ssp-builder-color-surface,#fff);color:var(--ssp-builder-color-text,#20212a)'), 'CMS-rendered form controls use the configured theme surface and text colours');
+T::ok(str_contains($builderRender, 'a:focus-visible') && str_contains($builderRender, 'button:focus-visible') && str_contains($builderRender, 'outline-offset:3px'), 'CMS-rendered links and controls expose a visible keyboard focus indicator');
+T::ok(str_contains($builderRender, 'min-height:44px;color:inherit;text-decoration:none'), 'CMS-rendered navigation links retain a comfortable touch target');
