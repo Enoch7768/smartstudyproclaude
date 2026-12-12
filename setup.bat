@@ -6,18 +6,19 @@ if errorlevel 1 goto :failed
 title SmartStudyPro Setup
 
 where py >nul 2>nul
-if not errorlevel 1 (
-    call :launch py -3
-    set "SETUP_RESULT=%ERRORLEVEL%"
-    if not "%SETUP_RESULT%"=="255" exit /b %SETUP_RESULT%
-)
+if errorlevel 1 goto :try_python
+call :launch py -3
+set "SETUP_RESULT=%ERRORLEVEL%"
+if "%SETUP_RESULT%"=="255" goto :try_python
+exit /b %SETUP_RESULT%
 
+:try_python
 where python >nul 2>nul
-if not errorlevel 1 (
-    call :launch python
-    set "SETUP_RESULT=%ERRORLEVEL%"
-    if not "%SETUP_RESULT%"=="255" exit /b %SETUP_RESULT%
-)
+if errorlevel 1 goto :failed
+call :launch python
+set "SETUP_RESULT=%ERRORLEVEL%"
+if "%SETUP_RESULT%"=="255" goto :failed
+exit /b %SETUP_RESULT%
 
 :failed
 color 0C
