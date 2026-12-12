@@ -1,7 +1,8 @@
 (function () {
   'use strict';
 
-  var path = window.location.pathname.replace(/\\/+$/, '') || '/';
+  var pathParts = window.location.pathname.split('/').filter(Boolean);
+  var path = pathParts.length ? '/' + pathParts.join('/') : '/';
   var routes = {
     '/': ['home', 'ssp-enter-home'],
     '/about': ['about', 'ssp-enter-editorial'],
