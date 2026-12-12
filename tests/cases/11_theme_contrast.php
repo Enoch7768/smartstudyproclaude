@@ -73,6 +73,12 @@ T::ok(str_contains($aiJs, "pending.setAttribute('role', 'status')") && str_conta
 T::ok(str_contains($mentor, 'min-height: min(520px, 58vh)') && str_contains($mentor, '.ssp-ai-chat .chat-form textarea { min-width: 0; flex: 1 1 0; }'), 'AI chat remains usable on short mobile screens without input overflow');
 
 T::ok((bool) preg_match('/\.btn-primary\{[^}]*color:\s*var\(--on-primary\)/', $admin), 'admin primary buttons use the theme-aware foreground token');
+T::ok(str_contains($brand, '.ssp-admin-content .btn-primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}'), 'admin dashboard primary buttons use the accessible theme foreground');
+T::ok(str_contains($brand, '.ssp-learn-side{background:var(--surface);border-right:1px solid var(--line)}') && str_contains($brand, 'color:var(--muted);font-size:.82rem;line-height:1.45'), 'lesson navigation uses theme-aware surfaces and readable secondary text');
+T::ok(str_contains($brand, 'color:var(--on-accent)') && str_contains($brand, 'color:var(--on-primary)'), 'student learning controls use theme-aware button foregrounds');
+T::ok(str_contains($brand, 'background:var(--success)') && str_contains($brand, 'border-left:3px solid var(--warning)'), 'admin status and warning surfaces use semantic status tokens');
+T::ok($contrast($token($light, 'on-danger'), $token($light, 'danger')) >= 4.5, 'light danger button text meets WCAG AA contrast');
+T::ok($contrast($token($dark, 'on-danger'), $token($dark, 'danger')) >= 4.5, 'dark danger button text meets WCAG AA contrast');
 T::ok(str_contains($brand, ':focus-visible{ outline:3px solid var(--focus)'), 'global keyboard focus uses the accessible focus token');
 T::ok(str_contains($brand, '.ssp-admin-content :focus-visible{outline:2px solid var(--focus)'), 'admin keyboard focus uses the accessible focus token');
 T::ok(str_contains($states, 'outline:2px solid var(--focus)'), 'role-specific focus states use the accessible focus token');
