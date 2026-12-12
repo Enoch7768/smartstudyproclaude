@@ -16,6 +16,8 @@ jobs:
       - name: Verify native Windows batch installer
         run: |
           ! grep -Eiq 'python|setup_gui' setup.bat
+          test ! -e setup_gui.py
+          grep -q -- '--password-stdin' setup.bat
           grep -q 'tools/check-host.php' setup.bat
           grep -q 'tools/configure-certificate-keys.php' setup.bat
           grep -q 'tools/provision.php' setup.bat
