@@ -86,3 +86,11 @@ These are token-pair calculations, not a substitute for rendered-component testi
 - Component-by-component audit of every admin, student, CMS, and public view.
 
 The next pass should continue with component-level form and data-table checks, then validate the rendered experience at real viewport sizes without changing workflows.
+
+
+## Public-page distinction, motion and footer cleanup
+
+- The public About page now receives a page-specific wrapper class from its published slug. Its introduction has an editorial navy treatment distinct from the homepage, with its own section rhythm, media framing and accent details; existing CMS content and builder editing remain intact.
+- Public scroll reveals now include About sections. The About introduction uses a short opacity/transform entrance, with no layout-property animation or additional runtime dependency. All movement is gated by `prefers-reduced-motion`; content remains visible when JavaScript or IntersectionObserver is unavailable.
+- Removed the extra legal-links strip emitted below the shared footer. Privacy, Terms and Cookie links now render only through the footer's configured legal navigation (or the site-wide builder footer), avoiding the second repeated row.
+- The latest prior CI run exposed two stale assertions looking for public header/navigation styles in `brand.css` after those styles had moved to `ssp-front.css`. The test assertions were corrected to inspect the owning stylesheet; the new run is pending.
