@@ -3,7 +3,6 @@
    Loaded last, so it re-skins app.css, brand.css and the page-specific sheets. */
 
 /* ---------- 1. Tokens ---------- */
-:root,
 .ssp-public-site {
   --navy: #10007a;
   --navy-900: #09004f;
@@ -39,7 +38,6 @@
   --stamp: var(--shadow-2);
   --max: 1200px;
 }
-:root[data-theme="dark"],
 :root[data-theme="dark"] .ssp-public-site {
   --bg: #0c0a2e;
   --surface: #14123d;
@@ -468,76 +466,7 @@ a:hover { color: var(--accent-text); }
 @media (min-width: 961px) { .auth-card > .brand, .ssp-auth-card > .brand { display: none !important; } }
 
 
-/* ---------- 10. Unified light and dark theme surfaces ---------- */
-/* Keep the existing layouts and brand treatment; only normalize theme tokens
-   and shared controls so every application area follows the same contrast rules. */
-:root,
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f7f7fb;
-  --surface: #ffffff;
-  --surface-2: #f0f0f7;
-  --surface-3: #e5e5f0;
-  --ink: #29283d;
-  --heading: #10007a;
-  --muted: #5d5c72;
-  --line: #deddea;
-  --line-strong: #b9b7cc;
-  --primary: #10007a;
-  --primary-hover: #09004f;
-  --on-primary: #ffffff;
-  --primary-soft: #ebe9fb;
-  --accent: #f78000;
-  --accent-hover: #df6d00;
-  --on-accent: #211300;
-  --accent-soft: #fff0df;
-  --accent-text: #a94300;
-  --secondary: #a94300;
-  --success: #176b43;
-  --success-soft: #e3f4e9;
-  --warning: #805000;
-  --warning-soft: #fff2d5;
-  --danger: #a82720;
-  --danger-soft: #fbe9e7;
-  --info: #1757a6;
-  --info-soft: #e7f0fc;
-  --focus: #a94300;
-  --shadow-1: 0 1px 2px rgba(16, 0, 122, .05), 0 4px 14px rgba(16, 0, 122, .055);
-  --shadow-2: 0 2px 6px rgba(16, 0, 122, .07), 0 18px 44px rgba(16, 0, 122, .12);
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0c0a20;
-  --surface: #15132e;
-  --surface-2: #1d1a3b;
-  --surface-3: #29264a;
-  --ink: #eeecfa;
-  --heading: #ffffff;
-  --muted: #bbb8d2;
-  --line: #373354;
-  --line-strong: #514c73;
-  --primary: #c9c4ff;
-  --primary-hover: #e4e1ff;
-  --on-primary: #100d2c;
-  --primary-soft: #29254f;
-  --accent: #ffad52;
-  --accent-hover: #ffc078;
-  --on-accent: #241506;
-  --accent-soft: #3b291b;
-  --accent-text: #ffc078;
-  --secondary: #ffc078;
-  --success: #72d6a0;
-  --success-soft: #173a2a;
-  --warning: #ffd078;
-  --warning-soft: #403116;
-  --danger: #ff928a;
-  --danger-soft: #482321;
-  --info: #91c4ff;
-  --info-soft: #1b3452;
-  --focus: #ffc078;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, .28), 0 4px 14px rgba(0, 0, 0, .2);
-  --shadow-2: 0 2px 6px rgba(0, 0, 0, .34), 0 18px 44px rgba(0, 0, 0, .42);
-}
+/* Global theme tokens are owned by app.css. This layer only styles components. */
 
 /* Shared text, controls and surfaces use the same semantic tokens everywhere. */
 body { background: var(--bg); color: var(--ink); }
