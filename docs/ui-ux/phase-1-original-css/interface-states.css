@@ -1,0 +1,160 @@
+/* Shared public content and interface states */
+.ssp-public-site .ssp-cms-page{background:var(--surface);color:var(--ink)}
+.ssp-public-site .ssp-cms-page>.section:first-child{padding-top:clamp(2.75rem,6vw,5rem)}
+.ssp-public-site .ssp-cms-page .prose{width:min(100%,72ch);margin-inline:auto;font-size:1.04rem;line-height:1.85}
+.ssp-public-site .ssp-cms-page .prose h2{margin:0 0 1.2rem;font-size:clamp(1.65rem,3vw,2.45rem);line-height:1.12}
+.ssp-public-site .ssp-cms-page .prose h3{margin-top:2rem;font-size:1.35rem}
+.ssp-public-site .ssp-cms-page .prose p+p{margin-top:1.15rem}
+.ssp-public-site .ssp-cms-page .prose a{font-weight:650;text-decoration-thickness:1px;text-underline-offset:4px}
+.ssp-public-site .ssp-cms-page .prose ul,.ssp-public-site .ssp-cms-page .prose ol{padding-left:1.35rem}
+.ssp-public-site .ssp-cms-page .prose li+li{margin-top:.45rem}
+.ssp-public-site .ssp-cms-page .faq{border-top:1px solid var(--line)}
+.ssp-public-site .ssp-cms-page .faq details{border-bottom:1px solid var(--line)}
+.ssp-public-site .ssp-cms-page .faq summary{padding:1.15rem 2.4rem 1.15rem 0;font-weight:650;cursor:pointer;position:relative;list-style:none}
+.ssp-public-site .ssp-cms-page .faq summary::-webkit-details-marker{display:none}
+.ssp-public-site .ssp-cms-page .faq summary:after{content:"+";position:absolute;right:.25rem;top:50%;transform:translateY(-50%);font:400 1.5rem/1 var(--font-display);color:var(--accent-text)}
+.ssp-public-site .ssp-cms-page .faq details[open] summary:after{content:"−"}
+.ssp-public-site .ssp-cms-page .faq details p{max-width:68ch;color:var(--muted);padding:0 2rem 1rem 0}
+.ssp-public-site .ssp-cms-page .detail-grid{gap:clamp(2rem,6vw,5rem)}
+.ssp-public-site .ssp-cms-page .detail-grid form.card,.ssp-public-site .ssp-cms-page .detail-grid aside.card{padding:clamp(1.25rem,3vw,2rem);border-radius:var(--r-2);box-shadow:none}
+.ssp-public-site .ssp-cms-page .detail-grid aside.card{background:var(--surface-2);border-color:var(--line)}
+.ssp-public-site .ssp-cms-page figure img{width:min(100%,960px);max-height:680px;object-fit:cover;border:0!important;border-radius:var(--r-2)!important}
+.ssp-public-site .ssp-page-title{border-bottom:1px solid var(--line)}
+.ssp-public-site .ssp-page-title h1{max-width:18ch;font-size:clamp(2.5rem,6vw,5rem);line-height:.98;letter-spacing:-.02em}
+.ssp-public-site .ssp-page-title .container{width:min(100% - 2rem,var(--max))}
+.ssp-error-page{padding-block:clamp(4rem,10vw,8rem)}
+.ssp-error-inner{max-width:760px;margin-inline:auto;text-align:left}
+.ssp-error-code{display:inline-flex;align-items:center;gap:.75rem;margin-bottom:1.4rem;color:var(--accent-text);font:700 .84rem/1 var(--font-nav);letter-spacing:0;text-transform:none}
+.ssp-error-code:before{content:"";width:2.5rem;height:2px;background:currentColor}
+.ssp-error-page h1{max-width:13ch;font-size:clamp(3rem,8vw,6.5rem);line-height:.92;letter-spacing:-.02em}
+.ssp-error-copy{max-width:48ch;margin-top:1.4rem;color:var(--muted);font-size:1.1rem;line-height:1.75}
+.ssp-error-reference{display:inline-flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:1rem;padding:.65rem .85rem;border:1px solid var(--line);background:var(--surface-2);font-size:.85rem}
+.ssp-error-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
+.ssp-error-debug{margin-top:2.5rem;padding:1rem;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);overflow:auto;font-size:.84rem}
+.ssp-empty-state{display:grid;justify-items:start;gap:.65rem;padding:clamp(1.5rem,4vw,2.5rem);border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--surface);text-align:left}
+.ssp-empty-state-icon{display:grid;place-items:center;width:2.5rem;height:2.5rem;color:var(--primary);background:var(--primary-soft)}
+.ssp-empty-state h3{margin:0;font-size:1.15rem}
+.ssp-empty-state p{max-width:52ch;margin:0;color:var(--muted)}
+.ssp-empty-state .btn{margin-top:.45rem}
+.ssp-interface-toasts{position:fixed;z-index:1000;top:1rem;right:1rem;width:min(26rem,calc(100vw - 2rem));display:grid;gap:.65rem;pointer-events:none}
+.ssp-interface-toast{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:.75rem;padding:.9rem 1rem;border:1px solid var(--line);border-left:3px solid var(--info);background:var(--surface);color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.12);pointer-events:auto}
+.ssp-interface-toast.alert-success{border-left-color:var(--success)}
+.ssp-interface-toast.alert-warning{border-left-color:var(--warning)}
+.ssp-interface-toast.alert-error{border-left-color:var(--danger)}
+.ssp-interface-toast .grow{min-width:0;overflow-wrap:anywhere}
+.ssp-interface-toast [data-dismiss]{padding:.15rem .25rem;color:var(--muted);font-size:.84rem}
+.ssp-form-error-summary{display:flex;align-items:flex-start;gap:.75rem;padding:.85rem 1rem;border:1px solid var(--danger);border-left-width:3px;background:var(--danger-soft);color:var(--ink)}
+.ssp-form-error-summary svg{flex:0 0 auto;margin-top:.15rem;color:var(--danger)}
+@media(max-width:700px){
+ .ssp-error-page{padding-block:3.5rem}
+ .ssp-error-actions{display:grid;grid-template-columns:1fr}
+ .ssp-error-actions .btn{width:100%}
+ .ssp-interface-toasts{top:.65rem;right:.65rem;width:calc(100vw - 1.3rem)}
+}
+@media(prefers-reduced-motion:reduce){
+ .ssp-public-site .ssp-cms-page *,.ssp-interface-toasts *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+/* Consistent touch targets and keyboard-visible controls */
+.ssp-public-site :focus-visible,.ssp-student-shell :focus-visible,.ssp-learn-shell :focus-visible,.ssp-admin-shell :focus-visible,.ssp-auth-shell :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.ssp-public-site button:focus-visible,.ssp-student-shell button:focus-visible,.ssp-learn-shell button:focus-visible,.ssp-admin-shell button:focus-visible{position:relative;z-index:2}
+.ssp-public-site .nav-toggle,.ssp-student-shell .sidebar-toggle,.ssp-learn-shell .sidebar-toggle,.ssp-admin-shell .sidebar-toggle{min-width:44px;min-height:44px}
+.ssp-public-site .nav-links a,.ssp-student-shell .side-nav a,.ssp-admin-shell .side-nav a,.ssp-learn-shell .learn-side nav li a{min-height:44px}
+.ssp-interface-toast [data-dismiss]{min-height:36px;min-width:52px}
+.ssp-public-site .nav-links a:focus-visible,.ssp-student-shell .side-nav a:focus-visible,.ssp-admin-shell .side-nav a:focus-visible,.ssp-learn-shell .learn-side nav li a:focus-visible{outline-offset:-3px}
+@media(max-width:960px){
+ .ssp-public-site .nav-toggle,.ssp-student-shell .sidebar-toggle,.ssp-learn-shell .sidebar-toggle,.ssp-admin-shell .sidebar-toggle{display:inline-flex;align-items:center;justify-content:center}
+ .ssp-student-shell .sidebar.open,.ssp-admin-shell .sidebar.open,.ssp-learn-shell .learn-side.open{box-shadow:12px 0 36px rgba(0,0,0,.18)}
+}
+@media(hover:none){
+ .ssp-public-site .nav-links a:after{display:none}
+ .ssp-public-site .nav-links a,.ssp-student-shell .side-nav a,.ssp-admin-shell .side-nav a,.ssp-learn-shell .learn-side nav li a{padding-block:.75rem}
+}
+
+.ssp-public-site .ssp-nav>nav{display:flex;flex:1;min-width:0}
+
+/* Keep session and flash notices compact; never let the notification rail cover the viewport. */
+.toasts.ssp-interface-toasts {
+  position: fixed !important;
+  inset: 1rem 1rem auto auto !important;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: stretch;
+  gap: .65rem;
+  width: min(26rem, calc(100vw - 2rem)) !important;
+  max-width: calc(100vw - 2rem);
+  max-height: min(70vh, 32rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.toasts.ssp-interface-toasts > .ssp-interface-toast {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+@media (max-width: 700px) {
+  .toasts.ssp-interface-toasts {
+    inset: .65rem .65rem auto auto !important;
+    width: min(26rem, calc(100vw - 1.3rem)) !important;
+    max-width: calc(100vw - 1.3rem);
+  }
+}
+
+/* Apply the same viewport-safe layout to every toast rail, not only flash messages. */
+.toasts {
+  position: fixed !important;
+  inset: 1rem 1rem auto auto !important;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: stretch;
+  gap: .65rem;
+  width: min(26rem, calc(100vw - 2rem)) !important;
+  max-width: calc(100vw - 2rem);
+  max-height: min(70vh, 32rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.toasts > .toast {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+@media (max-width: 700px) {
+  .toasts {
+    inset: .65rem .65rem auto auto !important;
+    width: min(26rem, calc(100vw - 1.3rem)) !important;
+    max-width: calc(100vw - 1.3rem);
+  }
+}
+
+
+/* Respect device safe areas and keep long notification stacks contained. */
+.toasts {
+  inset-block-start: max(1rem, env(safe-area-inset-top)) !important;
+  inset-inline-end: max(1rem, env(safe-area-inset-right)) !important;
+  overscroll-behavior: contain;
+}
+.toasts > .toast {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .toasts {
+    inset-block-start: max(.65rem, env(safe-area-inset-top)) !important;
+    inset-inline-end: max(.65rem, env(safe-area-inset-right)) !important;
+    max-height: min(60svh, 28rem);
+  }
+}
