@@ -469,3 +469,84 @@ body.ssp-public-site .ssp-cms-page[data-public-page="contact"] .ssp-contact-info
     animation: none !important;
   }
 }
+
+/* About page contrast pass — explicit foregrounds for every section in both themes. */
+body.ssp-public-site .ssp-about-page {
+  color: var(--ink);
+  background: var(--surface);
+}
+body.ssp-public-site .ssp-about-page > section:not(.hero-m) {
+  color: var(--ink);
+  background-color: var(--surface);
+}
+body.ssp-public-site .ssp-about-page > section:nth-child(even):not(.hero-m) {
+  background-color: var(--surface-2);
+}
+body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(p, li, dd, blockquote, figcaption, .prose, .card-copy, .feature-card p) {
+  color: var(--ink);
+}
+body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(h1, h2, h3, h4, h5, h6, strong, b, .card-title, .feature-title) {
+  color: var(--heading);
+}
+body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(small, .muted, .text-muted, .eyebrow, .section-index, .section-kicker, .meta) {
+  color: var(--muted);
+}
+body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(a:not(.btn):not(.button)) {
+  color: var(--primary);
+  text-decoration-thickness: .08em;
+  text-underline-offset: .18em;
+}
+body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(a:not(.btn):not(.button):hover) {
+  color: var(--primary-hover);
+}
+body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(.card, .feature-card, .value-card, .stat-card) {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+body.ssp-public-site .ssp-about-page > .hero-m {
+  color: #fff;
+  background-color: #07044a;
+}
+body.ssp-public-site .ssp-about-page > .hero-m :where(h1, h2, h3, h4, p, li, .hero-m-lead, .hero-m-copy) {
+  color: #fff !important;
+}
+body.ssp-public-site .ssp-about-page > .hero-m .hero-m-lead {
+  color: #f2f3ff !important;
+}
+body.ssp-public-site .ssp-about-page > .hero-m .hero-m-badge {
+  color: #ffe0c2 !important;
+  background: rgba(230,106,0,.24);
+  border-color: #ffb46f;
+}
+body.ssp-public-site .ssp-about-page > .hero-m .hero-m-actions a:not(.btn-primary) {
+  color: #fff;
+  border-color: rgba(255,255,255,.72);
+}
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) {
+  color: #f8fafc;
+  background-color: #0f172a;
+}
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:nth-child(even):not(.hero-m) {
+  background-color: #172033;
+}
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(p, li, dd, blockquote, figcaption, .prose, .card-copy, .feature-card p) {
+  color: #f1f5f9;
+}
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(h1, h2, h3, h4, h5, h6, strong, b, .card-title, .feature-title) {
+  color: #e0e7ff;
+}
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(small, .muted, .text-muted, .eyebrow, .section-index, .section-kicker, .meta) {
+  color: #cbd5e1;
+}
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(a:not(.btn):not(.button)) {
+  color: #c7d2fe;
+}
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(a:not(.btn):not(.button):hover) {
+  color: #fff;
+}
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m) :where(.card, .feature-card, .value-card, .stat-card) {
+  color: #f1f5f9;
+  background: #111827;
+  border-color: #475569;
+}
