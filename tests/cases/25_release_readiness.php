@@ -77,12 +77,12 @@ T::lacks($fonts, 'family=Open+Sans', 'unused font family is removed from the sha
 T::lacks($fonts, 'family=Poppins', 'unused font family is removed from the shared request');
 T::lacks($fonts, 'family=Raleway', 'unused font family is removed from the shared request');
 T::eq(substr_count($head, 'css/builder-render.css') + substr_count($publicLayout, 'css/builder-render.css'), 1, 'public builder stylesheet is loaded only once');
-$motion = (string) file_get_contents($root . '/public/assets/js/front.js');
-$motionCss = (string) file_get_contents($root . '/public/assets/css/ssp-front.css');
-T::contains($motion, 'IntersectionObserver', 'public scroll reveal uses IntersectionObserver');
-T::contains($motion, 'prefers-reduced-motion: reduce', 'public reveal script respects reduced-motion settings');
-T::contains($motionCss, 'prefers-reduced-motion: reduce', 'public reveal styles preserve content for reduced-motion users');
-T::contains($motionCss, '.ssp-revealed', 'revealed sections transition into their visible state');
+$motion = (string) file_get_contents($root . '/public/assets/js/page-motion.js');
+$motionCss = (string) file_get_contents($root . '/public/assets/css/app.css');
+T::contains($motion, 'IntersectionObserver', 'shared page motion uses IntersectionObserver across layouts');
+T::contains($motion, 'prefers-reduced-motion: reduce', 'shared page motion respects reduced-motion settings');
+T::contains($motionCss, 'prefers-reduced-motion: reduce', 'shared motion styles preserve content for reduced-motion users');
+T::contains($motionCss, '.ssp-motion-visible', 'revealed page sections transition into their visible state');
 $compression = (string) file_get_contents($root . '/public/.htaccess');
 T::contains($compression, 'mod_deflate.c', 'Apache compression is enabled where supported');
 $llmsResponse = (new Client())->get('/llms.txt');
