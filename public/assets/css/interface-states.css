@@ -158,3 +158,9 @@
     max-height: min(60svh, 28rem);
   }
 }
+
+/* Notification and form feedback controls stay usable with keyboard and touch. */
+.ssp-interface-toast [data-dismiss]{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:var(--r-1)}
+.ssp-interface-toast [data-dismiss]:focus-visible,.ssp-form-error-summary a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.ssp-form-error-summary a{color:var(--accent-text);font-weight:650;text-underline-offset:3px}
+.ssp-interface-toast [data-dismiss]:hover{background:var(--surface-2);color:var(--ink)}
