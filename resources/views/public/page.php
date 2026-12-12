@@ -1,6 +1,6 @@
 <?php
-use App\\Services\\BlockRenderer;
-use App\\Services\\Builder\\DocumentRenderer;
+use App\Services\BlockRenderer;
+use App\Services\Builder\DocumentRenderer;
 
 $isAbout = ($slug ?? '') === 'about';
 $displayBlocks = $blocks;
