@@ -550,7 +550,7 @@
 .ssp-product-layout .ssp-purchase-card{align-self:start}
 @media(max-width:720px){.ssp-product-layout{grid-template-columns:minmax(0,1fr)}.ssp-product-layout>*{grid-column:1!important;grid-row:auto!important}.ssp-product-layout .ssp-purchase-card{position:static;order:initial}}
 
-.ssp-cms-stats{padding:clamp(2rem,5vw,4rem) 0;background:var(--surface-soft,#f4f2ed)}
+.ssp-cms-stats{padding:clamp(2rem,5vw,4rem) 0;background:var(--surface-2)}
 .ssp-cms-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-top:1.5rem}
 .ssp-cms-stat{padding:1.2rem 1rem;border-left:2px solid var(--accent)}
 .ssp-cms-stat strong{display:block;font-size:clamp(2rem,4vw,3.4rem);line-height:1.05;letter-spacing:-.045em}
