@@ -245,6 +245,60 @@ body.ssp-public-site .cta-band .btn-primary:hover { background: #ff8a1f; border-
 }
 
 
-.ssp-legal-access{display:flex;justify-content:center;flex-wrap:wrap;gap:.75rem 1.5rem;padding:.85rem 1rem;background:var(--surface);border-top:1px solid var(--line);font-size:.82rem}
-.ssp-legal-access a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
-.ssp-legal-access a:hover{color:var(--heading)}
+
+/* About has its own editorial identity; it is not a second homepage. */
+body.ssp-public-site .ssp-about-page { --ssp-about-ink: var(--heading); }
+body.ssp-public-site .ssp-about-page + .ssp-footer { margin-top: 0; }
+body.ssp-public-site .ssp-about-page ~ .ssp-scroll-top { z-index: 70; }
+body.ssp-public-site .ssp-about-page .ssp-page-title,
+body.ssp-public-site .ssp-page-title:has(+ .ssp-about-page) {
+  text-align: left;
+  overflow: hidden;
+  background: linear-gradient(118deg, #07044a 0%, #0c086b 58%, #211b91 100%);
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+body.ssp-public-site .ssp-page-title:has(+ .ssp-about-page) .container { max-width: 1120px; }
+body.ssp-public-site .ssp-page-title:has(+ .ssp-about-page) .breadcrumbs { justify-content: flex-start; }
+body.ssp-public-site .ssp-page-title:has(+ .ssp-about-page) .breadcrumbs ol { justify-content: flex-start; }
+body.ssp-public-site .ssp-page-title:has(+ .ssp-about-page) h1 { max-width: 760px; font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: 1.02; letter-spacing: -.045em; }
+body.ssp-public-site .ssp-page-title:has(+ .ssp-about-page) p { margin: 1rem 0 0; max-width: 650px; font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.7; }
+body.ssp-public-site .ssp-page-title:has(+ .ssp-about-page)::after {
+  content: ""; position: absolute; width: clamp(180px, 28vw, 380px); aspect-ratio: 1;
+  right: max(4vw, calc((100vw - 1120px) / 2)); top: 50%; transform: translateY(-50%);
+  border: 1px solid rgba(255,255,255,.2); border-radius: 50%;
+  box-shadow: 0 0 0 28px rgba(230,106,0,.08), 0 0 0 58px rgba(255,255,255,.045);
+  pointer-events: none;
+}
+body.ssp-public-site .ssp-about-page { position: relative; }
+body.ssp-public-site .ssp-about-page > section { padding-block: clamp(3.5rem, 7vw, 6rem); }
+body.ssp-public-site .ssp-about-page > section:nth-child(even) { background: var(--surface-2); }
+body.ssp-public-site .ssp-about-page .section-head { max-width: 760px; margin-inline: auto; margin-bottom: 2rem; }
+body.ssp-public-site .ssp-about-page .section-head h2,
+body.ssp-public-site .ssp-about-page h2 { letter-spacing: -.035em; }
+body.ssp-public-site .ssp-about-page .section-head h2::after {
+  content: ""; display: block; width: 52px; height: 4px; border-radius: 4px;
+  background: var(--accent); margin: .85rem auto 0;
+}
+body.ssp-public-site .ssp-about-page .ssp-about-grid { gap: clamp(2rem, 6vw, 5rem); }
+body.ssp-public-site .ssp-about-page .ssp-about-media img { border-radius: 4px 28px 4px 28px; }
+body.ssp-public-site .ssp-about-page .card,
+body.ssp-public-site .ssp-about-page .feature-card { border-radius: 4px 18px 4px 18px; }
+body.ssp-public-site .ssp-about-page .ssp-about-points li { padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
+body.ssp-public-site .ssp-about-page .ssp-about-points li:last-child { border-bottom: 0; }
+@media (max-width: 760px) {
+  body.ssp-public-site .ssp-page-title:has(+ .ssp-about-page) { text-align: left; padding-block: 3.25rem; }
+  body.ssp-public-site .ssp-page-title:has(+ .ssp-about-page)::after { right: -90px; opacity: .45; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.ssp-public-site .ssp-page-title:has(+ .ssp-about-page) .container { animation: ssp-about-intro 650ms cubic-bezier(.23,1,.32,1) both; }
+  body.ssp-public-site .ssp-about-page .ssp-reveal:nth-of-type(2) { transition-delay: 60ms; }
+  body.ssp-public-site .ssp-about-page .ssp-reveal:nth-of-type(3) { transition-delay: 110ms; }
+  body.ssp-public-site .ssp-about-page .ssp-reveal:nth-of-type(4) { transition-delay: 160ms; }
+}
+@keyframes ssp-about-intro {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.ssp-public-site .ssp-page-title:has(+ .ssp-about-page) .container { animation: none !important; }
+}
