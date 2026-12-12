@@ -1,65 +1,7 @@
 /* SmartStudyPro component styling built on the Mentor template structure.
    Global light/dark tokens are owned by app.css; public-site tokens are scoped. */
 
-/* ---------- 1. Tokens ---------- */
-.ssp-public-site {
-  --navy: #10007a;
-  --navy-900: #09004f;
-  --orange: #f78000;
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f5f5fb;
-  --surface-3: #e9e9f5;
-  --ink: #3a3a52;
-  --heading: #10007a;
-  --muted: #62627a;
-  --line: #e4e4f0;
-  --line-strong: #c7c7dc;
-  --primary: #10007a;
-  --primary-hover: #09004f;
-  --on-primary: #ffffff;
-  --primary-soft: #ebe9fb;
-  --accent: #f78000;
-  --accent-hover: #e07000;
-  --on-accent: #10007a;
-  --accent-soft: #fff1e0;
-  --accent-text: #b04f00;
-  --secondary: #f78000;
-  --focus: #b04f00;
-  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-nav: "Plus Jakarta Sans", system-ui, sans-serif;
-  --r-1: 8px;
-  --r-2: 12px;
-  --r-3: 18px;
-  --shadow-1: 0 1px 2px rgba(16, 0, 122, .06), 0 4px 14px rgba(16, 0, 122, .05);
-  --shadow-2: 0 2px 6px rgba(16, 0, 122, .06), 0 18px 44px rgba(16, 0, 122, .13);
-  --stamp: var(--shadow-2);
-  --max: 1200px;
-}
-:root[data-theme="dark"] .ssp-public-site {
-  --bg: #0c0a2e;
-  --surface: #14123d;
-  --surface-2: #1a1850;
-  --surface-3: #25225f;
-  --ink: #dcdcf0;
-  --heading: #ffffff;
-  --muted: #a8a8c8;
-  --line: #2b2970;
-  --line-strong: #44428c;
-  --primary: #c3bfff;
-  --primary-hover: #e0deff;
-  --on-primary: #0c0a2e;
-  --primary-soft: #24206a;
-  --accent: #ff9a2e;
-  --accent-hover: #ffae55;
-  --on-accent: #1a0d00;
-  --accent-soft: #3a2410;
-  --accent-text: #ffb25c;
-  --focus: #ffb25c;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .3);
-  --shadow-2: 0 2px 6px rgba(0, 0, 0, .4), 0 18px 44px rgba(0, 0, 0, .5);
-}
+/* Public-site theme tokens are owned by ssp-front.css. */
 
 /* ---------- 2. Base ---------- */
 body { font-family: var(--font-body); color: var(--ink); background: var(--bg); line-height: 1.65; }
