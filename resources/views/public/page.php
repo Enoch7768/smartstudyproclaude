@@ -2,6 +2,8 @@
 use App\Services\BlockRenderer;
 use App\Services\Builder\DocumentRenderer;
 $first = $blocks[0]['type'] ?? '';
+$pageClass = !empty($isHome) ? 'ssp-home-page' : 'ssp-cms-page';
+if (($slug ?? '') === 'about') $pageClass .= ' ssp-about-page';
 if (!empty($isHome) || $first === 'hero'):
 else: ?>
 <section class="section tight page-banner ssp-page-title ssp-page-title-center"><div class="container">
@@ -10,4 +12,4 @@ else: ?>
   <?php if (!empty($description)): ?><p><?= e($description) ?></p><?php endif; ?>
 </div></section>
 <?php endif; ?>
-<div class="<?= !empty($isHome) ? 'ssp-home-page' : 'ssp-cms-page' ?>"><?= isset($renderedHtml) && is_string($renderedHtml) ? $renderedHtml : (!empty($document) ? DocumentRenderer::render($document) : BlockRenderer::render($blocks, !empty($isPreview))) ?></div>
+<div class="<?= e($pageClass) ?>" data-public-page="<?= !empty($isHome) ? 'home' : e((string) ($slug ?? '')) ?>"><?= isset($renderedHtml) && is_string($renderedHtml) ? $renderedHtml : (!empty($document) ? DocumentRenderer::render($document) : BlockRenderer::render($blocks, !empty($isPreview))) ?></div>
