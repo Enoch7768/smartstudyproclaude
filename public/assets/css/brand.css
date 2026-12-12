@@ -569,3 +569,86 @@
 .ssp-product-layout .ssp-product-related{grid-column:1/-1;min-width:0}
 .ssp-product-layout .ssp-product-related .section-heading{margin:0 0 1rem}
 @media(max-width:720px){.ssp-product-layout .ssp-product-related{grid-column:1!important;grid-row:auto!important}}
+
+
+/* Shared catalogue masthead geometry: Courses and Products align to one grid. */
+body.ssp-public-site .ssp-catalogue-heading,
+body.ssp-public-site .ssp-product-index-heading {
+  display: flex;
+  align-items: center;
+  min-height: clamp(230px, 27vw, 310px);
+  padding-block: clamp(2.6rem, 5vw, 3.5rem);
+}
+body.ssp-public-site .ssp-catalogue-heading > .container,
+body.ssp-public-site .ssp-product-index-heading > .container {
+  width: min(100% - 2.5rem, 900px);
+  max-width: 900px;
+  margin-inline: auto;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  grid-template-rows: minmax(1.4rem,auto) auto minmax(3.2rem,auto);
+  gap: .65rem;
+}
+body.ssp-public-site .ssp-catalogue-heading .ssp-catalogue-path,
+body.ssp-public-site .ssp-product-index-heading .ssp-catalogue-path {
+  width: 100%;
+  min-height: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+body.ssp-public-site .ssp-catalogue-heading .ssp-catalogue-path ol,
+body.ssp-public-site .ssp-product-index-heading .ssp-catalogue-path ol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.4;
+}
+body.ssp-public-site .ssp-catalogue-heading h1,
+body.ssp-public-site .ssp-product-index-heading h1 {
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+body.ssp-public-site .ssp-catalogue-heading p,
+body.ssp-public-site .ssp-product-index-heading p {
+  width: min(100%, 680px);
+  min-height: 3.2rem;
+  margin: 0 auto;
+  text-align: center;
+  line-height: 1.65;
+}
+body.ssp-public-site .ssp-catalogue-heading .breadcrumbs a,
+body.ssp-public-site .ssp-product-index-heading .breadcrumbs a { color: #fff; }
+body.ssp-public-site .ssp-catalogue-heading .breadcrumbs li[aria-current="page"],
+body.ssp-public-site .ssp-product-index-heading .breadcrumbs li[aria-current="page"] { color: #ffd0a8; }
+:root[data-theme="dark"] body.ssp-public-site .ssp-catalogue-heading .breadcrumbs li[aria-current="page"],
+:root[data-theme="dark"] body.ssp-public-site .ssp-product-index-heading .breadcrumbs li[aria-current="page"] { color: #ffd0a8; }
+@media(max-width:600px) {
+  body.ssp-public-site .ssp-catalogue-heading,
+  body.ssp-public-site .ssp-product-index-heading { min-height: 0; padding-block: 2.6rem; }
+  body.ssp-public-site .ssp-catalogue-heading > .container,
+  body.ssp-public-site .ssp-product-index-heading > .container {
+    width: min(100% - 2rem, 900px);
+    grid-template-rows: auto auto auto;
+    gap: .7rem;
+  }
+  body.ssp-public-site .ssp-catalogue-heading p,
+  body.ssp-public-site .ssp-product-index-heading p { min-height: 0; }
+}
+
+/* Authentication controls use the real four-colour Google mark and clear home navigation. */
+.ssp-google-mark { display:block; flex:0 0 22px; width:22px; height:22px; border:0; border-radius:0; background:transparent; }
+.ssp-auth-home-link { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; margin:0 0 1rem; color:var(--accent-text); font-size:.82rem; font-weight:800; text-decoration:none; }
+.ssp-auth-home-link:hover { color:var(--primary); text-decoration:underline; }
+.ssp-auth-home-link span { font-size:1.1rem; line-height:1; }
+.ssp-auth-home-link:focus-visible { outline:3px solid var(--focus); outline-offset:3px; border-radius:4px; }
