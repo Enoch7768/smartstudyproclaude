@@ -27,6 +27,7 @@
   --warning: #8a5200;
   --warning-soft: #fff1cc;
   --danger: #b42318;
+  --on-danger: #ffffff;
   --danger-soft: #fee4e2;
   --info: #1d4ed8;
   --info-soft: #dbeafe;
@@ -75,6 +76,7 @@
   --warning: #f3b65a;
   --warning-soft: #3a2a0c;
   --danger: #ff8a7d;
+  --on-danger: #2b0e0b;
   --danger-soft: #3d1815;
   --info: #84b9f0;
   --info-soft: #11283f;
