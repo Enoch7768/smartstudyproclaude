@@ -302,3 +302,24 @@ body.ssp-public-site .ssp-about-page .ssp-about-points li:last-child { border-bo
 @media (prefers-reduced-motion: reduce) {
   body.ssp-public-site .ssp-page-title:has(+ .ssp-about-page) .container { animation: none !important; }
 }
+
+
+/* The About hero is authored as the first section in the page builder. */
+body.ssp-public-site .ssp-about-page > section:first-child {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(118deg, #07044a 0%, #0c086b 58%, #211b91 100%);
+  color: #fff;
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+body.ssp-public-site .ssp-about-page > section:first-child h1,
+body.ssp-public-site .ssp-about-page > section:first-child h2,
+body.ssp-public-site .ssp-about-page > section:first-child h3 { color: #fff; }
+body.ssp-public-site .ssp-about-page > section:first-child p { color: #ececff; }
+body.ssp-public-site .ssp-about-page > section:first-child::after {
+  content: ""; position: absolute; width: clamp(180px, 28vw, 380px); aspect-ratio: 1;
+  right: max(4vw, calc((100vw - 1120px) / 2)); top: 50%; transform: translateY(-50%);
+  border: 1px solid rgba(255,255,255,.2); border-radius: 50%;
+  box-shadow: 0 0 0 28px rgba(230,106,0,.08), 0 0 0 58px rgba(255,255,255,.045);
+  pointer-events: none;
+}
