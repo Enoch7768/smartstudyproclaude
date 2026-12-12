@@ -61,20 +61,17 @@ php tools/configure-certificate-keys.php
 if errorlevel 1 goto :failed
 
 echo.
-echo [4/7] Creating database, applying migrations and base content...
-php tools/provision.php
-if errorlevel 1 goto :failed
-
-echo.
-echo [5/7] Register the initial administrator.
+echo [4/7] Prepare database and register the initial administrator.
+echo The installer validates the administrator details before provisioning,
+echo so a password typo cannot leave a newly created database behind.
 echo The password prompt is hidden. The account remains pending until
 echo the one-time email verification link is confirmed.
 echo.
-powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $name=Read-Host 'Administrator full name'; $email=Read-Host 'Administrator email'; if([string]::IsNullOrWhiteSpace($name) -or $name -match '[\r\n"]'){ throw 'Enter a valid administrator name without quotation marks.' }; if($email -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$'){ throw 'Enter a valid email address.' }; $secure=Read-Host 'Administrator password (10 characters minimum)' -AsSecureString; $confirm=Read-Host 'Confirm administrator password' -AsSecureString; $ptr=[IntPtr]::Zero; $confirmPtr=[IntPtr]::Zero; try { $ptr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure); $confirmPtr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($confirm); $plain=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr); $again=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($confirmPtr); if($plain.Length -lt 10){ throw 'The password must contain at least 10 characters.' }; if($plain -cne $again){ throw 'The passwords do not match.' }; $php=(Get-Command php -ErrorAction Stop).Source; $psi=New-Object System.Diagnostics.ProcessStartInfo; $psi.FileName=$php; $psi.WorkingDirectory=(Get-Location).Path; $q=[string][char]34; $psi.Arguments='tools/create-admin.php --password-stdin --email='+$q+$email+$q+' --name='+$q+$name+$q; $psi.UseShellExecute=$false; $psi.RedirectStandardInput=$true; $proc=[Diagnostics.Process]::Start($psi); $proc.StandardInput.WriteLine($plain); $proc.StandardInput.Close(); $proc.WaitForExit(); exit $proc.ExitCode } finally { if($ptr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)}; if($confirmPtr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($confirmPtr)}; if($secure){$secure.Dispose()}; if($confirm){$confirm.Dispose()}; $plain=$null; $again=$null }"
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $name=Read-Host 'Administrator full name'; $email=Read-Host 'Administrator email'; if([string]::IsNullOrWhiteSpace($name) -or $name -match '[\r\n]' -or $name.Contains([string][char]34)){ throw 'Enter a valid administrator name without quotation marks.' }; if($email -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$'){ throw 'Enter a valid email address.' }; $secure=Read-Host 'Administrator password (10 characters minimum)' -AsSecureString; $confirm=Read-Host 'Confirm administrator password' -AsSecureString; $ptr=[IntPtr]::Zero; $confirmPtr=[IntPtr]::Zero; try { $ptr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure); $confirmPtr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($confirm); $plain=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr); $again=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($confirmPtr); if($plain.Length -lt 10){ throw 'The password must contain at least 10 characters.' }; if($plain -cne $again){ throw 'The passwords do not match.' }; $php=(Get-Command php -ErrorAction Stop).Source; & $php 'tools/provision.php'; if($LASTEXITCODE -ne 0){ exit $LASTEXITCODE }; $psi=New-Object System.Diagnostics.ProcessStartInfo; $psi.FileName=$php; $psi.WorkingDirectory=(Get-Location).Path; $q=[string][char]34; $psi.Arguments='tools/create-admin.php --password-stdin --email='+$q+$email+$q+' --name='+$q+$name+$q; $psi.UseShellExecute=$false; $psi.RedirectStandardInput=$true; $proc=[Diagnostics.Process]::Start($psi); $proc.StandardInput.WriteLine($plain); $proc.StandardInput.Close(); $proc.WaitForExit(); exit $proc.ExitCode } finally { if($ptr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)}; if($confirmPtr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($confirmPtr)}; if($secure){$secure.Dispose()}; if($confirm){$confirm.Dispose()}; $plain=$null; $again=$null }"
 if errorlevel 1 goto :failed
 
 echo.
-echo [6/7] Optional sample content
+echo [5/7] Optional sample content
 choice /C YN /N /M "Load sample courses and products? [Y/N] "
 if errorlevel 2 goto :skip_demo
 php tools/seed-demo.php
@@ -86,7 +83,7 @@ echo Sample content skipped.
 
 :demo_done
 echo.
-echo [7/7] Starting SmartStudyPro at http://localhost:3000 ...
+echo [6/7] Starting SmartStudyPro at http://localhost:3000 ...
 start "SmartStudyPro Local Server" cmd /k "php -S localhost:3000 -t public public/router.php"
 timeout /t 2 /nobreak >nul
 start "" "http://localhost:3000"
