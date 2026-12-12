@@ -119,3 +119,15 @@ T::ok(str_contains($app, '.empty { text-align: center;') && str_contains($app, '
 T::ok(!str_contains((string) file_get_contents($root . '/resources/views/components/site-footer.php'), 'ssp-legal-access'), 'public footer renders legal links in one canonical location only');
 T::ok(str_contains((string) file_get_contents($root . '/resources/views/public/page.php'), 'ssp-about-page') && str_contains($front, 'ssp-page-title:has(+ .ssp-about-page)'), 'About page receives a distinct editorial layout instead of the homepage composition');
 T::ok(str_contains((string) file_get_contents($root . '/public/assets/js/front.js'), '.ssp-about-page section') && str_contains($front, 'prefers-reduced-motion: no-preference') && str_contains($front, 'ssp-about-intro'), 'public page motion includes About reveals and a reduced-motion-safe introduction');
+
+
+$loginView = (string) file_get_contents($root . '/resources/views/auth/login.php');
+$frontBrand = (string) file_get_contents($root . '/public/assets/css/brand.css');
+$motionScript = (string) file_get_contents($root . '/public/assets/js/page-motion.js');
+T::ok(str_contains($loginView, '<svg class="ssp-google-mark"') && str_contains($loginView, 'fill="#EA4335"') && str_contains($loginView, 'fill="#4285F4"') && !str_contains($loginView, 'ssp-google-mark" aria-hidden="true">G'), 'Google sign-in uses the four-colour inline Google SVG mark, not a text substitute');
+T::ok(str_contains($loginView, 'class="ssp-auth-home-link" href="/"') && str_contains($frontBrand, '.ssp-auth-home-link:focus-visible'), 'login includes a visible, keyboard-accessible link back to the homepage');
+T::ok(str_contains($frontBrand, '.ssp-catalogue-heading > .container') && str_contains($frontBrand, '.ssp-product-index-heading > .container') && str_contains($frontBrand, 'grid-template-rows: minmax(1.4rem,auto) auto minmax(3.2rem,auto)'), 'course and product catalogue headings share identical breadcrumb, title and intro alignment geometry');
+T::ok(str_contains($frontBrand, '.ssp-catalogue-heading .breadcrumbs a') && str_contains($frontBrand, '.ssp-product-index-heading .breadcrumbs a') && str_contains($frontBrand, 'color: #ffd0a8'), 'course and product banner breadcrumbs retain high contrast against the navy masthead');
+T::ok(str_contains($motionScript, "'/dashboard/ai': ['ai-companion'") && str_contains($motionScript, "'/admin/media': ['admin-media'") && str_contains($motionScript, "'/courses': ['courses'") && str_contains($motionScript, "'/products': ['products'"), 'public, student and admin routes receive distinct page motion identities');
+T::ok(str_contains($app, '@keyframes ssp-enter-home') && str_contains($app, '@keyframes ssp-enter-ai') && str_contains($app, '@keyframes ssp-enter-media') && str_contains($app, 'prefers-reduced-motion: reduce'), 'route-specific page entrance animations include reduced-motion overrides');
+T::ok(str_contains((string) file_get_contents($root . '/resources/views/components/head.php'), "asset('js/page-motion.js')"), 'shared page motion is loaded from the global head on every layout');
