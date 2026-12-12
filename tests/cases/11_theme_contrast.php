@@ -2,13 +2,14 @@
 
 T::group('Theme contrast: light, dark and admin controls');
 $root = dirname(__DIR__, 2);
+$app = (string) file_get_contents($root . '/public/assets/css/app.css');
 $mentor = (string) file_get_contents($root . '/public/assets/css/mentor.css');
 $brand = (string) file_get_contents($root . '/public/assets/css/brand.css');
 $admin = (string) file_get_contents($root . '/public/assets/css/admin-workspace.css');
 $operations = (string) file_get_contents($root . '/public/assets/css/admin-operations.css');
 $states = (string) file_get_contents($root . '/public/assets/css/interface-states.css');
-preg_match('/:root,\s*\.ssp-public-site\s*\{([^}]*)\}/', $mentor, $lightMatch);
-preg_match('/:root\[data-theme="dark"\],\s*:root\[data-theme="dark"\]\s*\.ssp-public-site\s*\{([^}]*)\}/', $mentor, $darkMatch);
+preg_match('/:root\\s*\\{([^}]*)\\}/', $app, $lightMatch);
+preg_match('/:root\\[data-theme="dark"\\]\\s*\\{([^}]*)\\}/', $app, $darkMatch);
 $light = $lightMatch[1] ?? '';
 $dark = $darkMatch[1] ?? '';
 $token = static function (string $block, string $name): string {
@@ -32,8 +33,9 @@ $contrast = static function (string $a, string $b) use ($luminance): float {
     rsort($values);
     return ($values[0] + .05) / ($values[1] + .05);
 };
-T::ok($light !== '', 'light theme token block is present');
-T::ok($dark !== '', 'dark theme token block is present');
+T::ok($light !== '', 'authoritative light theme token block is present in app.css');
+T::ok($dark !== '', 'authoritative dark theme token block is present in app.css');
+T::ok(!preg_match('/:root(?:\\[data-theme="(?:light|dark)"\\])?\\s*\\{/', $mentor), 'mentor component stylesheet does not override global theme tokens');
 T::ok($contrast($token($light, 'ink'), $token($light, 'surface')) >= 4.5, 'light body text meets WCAG AA contrast');
 T::ok($contrast($token($light, 'muted'), $token($light, 'surface')) >= 4.5, 'light secondary text meets WCAG AA contrast');
 T::ok($contrast($token($light, 'accent-text'), $token($light, 'surface')) >= 4.5, 'light accent text meets WCAG AA contrast');
