@@ -131,3 +131,8 @@ T::ok(str_contains($frontBrand, '.ssp-catalogue-heading .breadcrumbs a') && str_
 T::ok(str_contains($motionScript, "'/dashboard/ai': ['ai-companion'") && str_contains($motionScript, "'/admin/media': ['admin-media'") && str_contains($motionScript, "'/courses': ['courses'") && str_contains($motionScript, "'/products': ['products'"), 'public, student and admin routes receive distinct page motion identities');
 T::ok(str_contains($app, '@keyframes ssp-enter-home') && str_contains($app, '@keyframes ssp-enter-ai') && str_contains($app, '@keyframes ssp-enter-media') && str_contains($app, 'prefers-reduced-motion: reduce'), 'route-specific page entrance animations include reduced-motion overrides');
 T::ok(str_contains((string) file_get_contents($root . '/resources/views/components/head.php'), "asset('js/page-motion.js')"), 'shared page motion is loaded from the global head on every layout');
+
+T::ok(str_contains($front, 'grid-template-columns: minmax(250px, .82fr) minmax(0, 1.45fr)') && str_contains($front, 'align-items: stretch'), 'contact information and message panels use balanced, aligned responsive columns');
+T::ok(str_contains($front, 'grid-template-columns: minmax(0, 820px)') && str_contains($front, ':not(:has(.ssp-contact-info))'), 'contact form remains centred and full-width when no contact information cards are configured');
+T::ok(str_contains($front, '.ssp-contact-row { grid-template-columns: repeat(2, minmax(0, 1fr))') && str_contains($front, 'max-width: 100%'), 'contact form fields share consistent widths without horizontal overflow');
+T::ok(str_contains($front, '@media (max-width: 560px)') && str_contains($front, '.ssp-contact-row { grid-template-columns: minmax(0, 1fr) }'), 'contact form fields stack cleanly on narrow mobile screens');
