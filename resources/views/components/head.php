@@ -16,6 +16,7 @@
 <link rel="icon" href="<?= e(asset('images/smartstudypro-logo.png')) ?>" type="image/png"><link rel="apple-touch-icon" href="<?= e(asset('images/smartstudypro-logo.png')) ?>">
 <meta name="color-scheme" content="light dark">
 <script src="<?= e(asset('js/theme.js')) ?>"></script>
+<script src="<?= e(asset('js/page-motion.js')) ?>" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
