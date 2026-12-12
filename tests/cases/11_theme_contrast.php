@@ -36,6 +36,7 @@ $contrast = static function (string $a, string $b) use ($luminance): float {
 T::ok($light !== '', 'authoritative light theme token block is present in app.css');
 T::ok($dark !== '', 'authoritative dark theme token block is present in app.css');
 T::ok(!preg_match('/:root(?:\\[data-theme="(?:light|dark)"\\])?\\s*\\{/', $mentor), 'mentor component stylesheet does not override global theme tokens');
+T::ok(!preg_match('/(?:^|\\n)\\.ssp-public-site\\s*\\{[^}]*--[\\w-]+\\s*:/s', $mentor) && !preg_match('/(?:^|\\n):root\\[data-theme="dark"\\]\\s+\\.ssp-public-site\\s*\\{[^}]*--[\\w-]+\\s*:/s', $mentor), 'mentor component stylesheet leaves public-site theme tokens to ssp-front.css');
 T::ok($contrast($token($light, 'ink'), $token($light, 'surface')) >= 4.5, 'light body text meets WCAG AA contrast');
 T::ok($contrast($token($light, 'muted'), $token($light, 'surface')) >= 4.5, 'light secondary text meets WCAG AA contrast');
 T::ok($contrast($token($light, 'accent-text'), $token($light, 'surface')) >= 4.5, 'light accent text meets WCAG AA contrast');
