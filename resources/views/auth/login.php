@@ -1,8 +1,9 @@
+<a class="ssp-auth-home-link" href="/"><span aria-hidden="true">←</span> Back to home</a>
 <span class="eyebrow">Welcome back</span>
 <h1 style="font-size:2rem">Sign in</h1>
 <?php if (!empty($expired)): ?><div class="alert alert-info"><?= icon('info') ?><div>Your session expired. Please sign in again.</div></div><?php endif; ?>
 <?php if ((new \App\Integrations\GoogleOAuth())->configured()): ?>
-<a class="ssp-google-button" href="/auth/google"><span class="ssp-google-mark" aria-hidden="true">G</span><span>Continue with Google</span></a>
+<a class="ssp-google-button" href="/auth/google"><svg class="ssp-google-mark" aria-hidden="true" viewBox="0 0 48 48" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.95 46.98 31.78 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></a>
 <div class="ssp-auth-divider"><span>or use your email</span></div>
 <?php endif; ?>
 <form class="ssp-auth-form" method="post" action="/login" novalidate>
