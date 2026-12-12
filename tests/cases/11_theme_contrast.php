@@ -118,7 +118,7 @@ T::ok(str_contains($app, '.empty { text-align: center;') && str_contains($app, '
 
 T::ok(!str_contains((string) file_get_contents($root . '/resources/views/components/site-footer.php'), 'ssp-legal-access'), 'public footer renders legal links in one canonical location only');
 T::ok(str_contains((string) file_get_contents($root . '/resources/views/public/page.php'), 'ssp-about-page') && str_contains($front, 'ssp-page-title:has(+ .ssp-about-page)'), 'About page receives a distinct editorial layout instead of the homepage composition');
-T::ok(str_contains((string) file_get_contents($root . '/public/assets/js/front.js'), '.ssp-about-page section') && str_contains($front, 'prefers-reduced-motion: no-preference') && str_contains($front, 'ssp-about-intro'), 'public page motion includes About reveals and a reduced-motion-safe introduction');
+T::ok(str_contains((string) file_get_contents($root . '/public/assets/js/page-motion.js'), "'/about': ['about'") && str_contains($front, 'prefers-reduced-motion: no-preference') && str_contains($front, 'ssp-about-intro'), 'public page motion includes About reveals and a reduced-motion-safe introduction');
 
 
 $loginView = (string) file_get_contents($root . '/resources/views/auth/login.php');
