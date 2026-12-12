@@ -323,3 +323,41 @@ body.ssp-public-site .ssp-about-page > section:first-child::after {
   box-shadow: 0 0 0 28px rgba(230,106,0,.08), 0 0 0 58px rgba(255,255,255,.045);
   pointer-events: none;
 }
+
+
+/* Contact page alignment: balanced columns, consistent form field geometry and a centred form-only fallback. */
+body.ssp-public-site .ssp-contact-grid {
+  grid-template-columns: minmax(250px, .82fr) minmax(0, 1.45fr);
+  align-items: stretch;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+body.ssp-public-site .ssp-contact-grid > *,
+body.ssp-public-site .ssp-contact-form,
+body.ssp-public-site .ssp-contact-form form,
+body.ssp-public-site .ssp-contact-row > * { min-width: 0; }
+body.ssp-public-site .ssp-contact-info { align-content: start; }
+body.ssp-public-site .ssp-info-card { align-items: flex-start; min-width: 0; }
+body.ssp-public-site .ssp-info-card > div { min-width: 0; }
+body.ssp-public-site .ssp-contact-form { width: 100%; height: 100%; }
+body.ssp-public-site .ssp-contact-form form { display: grid; gap: 1rem; }
+body.ssp-public-site .ssp-contact-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+body.ssp-public-site .ssp-contact-form .field { min-width: 0; margin: 0; }
+body.ssp-public-site .ssp-contact-form input,
+body.ssp-public-site .ssp-contact-form select,
+body.ssp-public-site .ssp-contact-form textarea { box-sizing: border-box; width: 100%; max-width: 100%; }
+body.ssp-public-site .ssp-contact-form textarea { display: block; min-height: 150px; resize: vertical; }
+body.ssp-public-site .ssp-contact-form .btn-block { width: 100%; min-height: 48px; }
+@supports selector(.ssp-contact-grid:has(.ssp-contact-info)) {
+  body.ssp-public-site .ssp-contact-grid:not(:has(.ssp-contact-info)) {
+    grid-template-columns: minmax(0, 820px);
+    justify-content: center;
+  }
+}
+@media (max-width: 860px) {
+  body.ssp-public-site .ssp-contact-grid { grid-template-columns: minmax(0, 1fr); }
+  body.ssp-public-site .ssp-contact-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  body.ssp-public-site .ssp-contact-row { grid-template-columns: minmax(0, 1fr); }
+  body.ssp-public-site .ssp-info-card { padding: 1rem; }
+}
