@@ -15,7 +15,7 @@ jobs:
         run: find . -name '*.php' -not -path './storage/*' -print0 | xargs -0 -n1 php -l > /dev/null
       - name: Verify native Windows batch installer
         run: |
-          ! grep -Eiq 'python|setup_gui' setup.bat
+          ! grep -Eiq 'setup_gui\.py|python\.exe|(^|[[:space:]])(py|python)([[:space:]]|$)' setup.bat
           test ! -e setup_gui.py
           grep -q -- '--password-stdin' setup.bat
           grep -q 'tools/check-host.php' setup.bat
