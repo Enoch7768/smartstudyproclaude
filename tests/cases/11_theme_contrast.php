@@ -9,6 +9,7 @@ $admin = (string) file_get_contents($root . '/public/assets/css/admin-workspace.
 $operations = (string) file_get_contents($root . '/public/assets/css/admin-operations.css');
 $states = (string) file_get_contents($root . '/public/assets/css/interface-states.css');
 $builderRender = (string) file_get_contents($root . '/public/assets/css/builder-render.css');
+$front = (string) file_get_contents($root . '/public/assets/css/ssp-front.css');
 preg_match('/:root\\s*\\{([^}]*)\\}/', $app, $lightMatch);
 preg_match('/:root\\[data-theme="dark"\\]\\s*\\{([^}]*)\\}/', $app, $darkMatch);
 $light = $lightMatch[1] ?? '';
@@ -105,8 +106,8 @@ T::ok(str_contains($builderRender, 'background:var(--ssp-builder-color-surface,#
 T::ok(str_contains($builderRender, 'a:focus-visible') && str_contains($builderRender, 'button:focus-visible') && str_contains($builderRender, 'outline-offset:3px'), 'CMS-rendered links and controls expose a visible keyboard focus indicator');
 T::ok(str_contains($builderRender, 'min-height:44px;color:inherit;text-decoration:none'), 'CMS-rendered navigation links retain a comfortable touch target');
 
-T::ok(str_contains($brand, 'body.ssp-public-site .btn-primary { background: var(--ssp-orange-btn); border-color: var(--ssp-orange-btn); color: var(--on-accent);') && str_contains($brand, 'body.ssp-public-site .ssp-header { background: var(--surface);'), 'public primary actions and header surfaces use shared theme foreground and surface tokens');
-T::ok(str_contains($brand, 'color: var(--primary); background: none;') && str_contains($brand, 'color: var(--accent-text); background: none;'), 'public navigation uses semantic primary and accent text tokens in both themes');
+T::ok(str_contains($front, 'body.ssp-public-site .btn-primary { background: var(--ssp-orange-btn); border-color: var(--ssp-orange-btn); color: var(--on-accent);') && str_contains($front, 'body.ssp-public-site .ssp-header { background: var(--surface);'), 'public primary actions and header surfaces use shared theme foreground and surface tokens');
+T::ok(str_contains($front, 'color: var(--primary); background: none;') && str_contains($front, 'color: var(--accent-text); background: none;'), 'public navigation uses semantic primary and accent text tokens in both themes');
 T::ok(str_contains($states, 'min-width:44px;min-height:44px') && str_contains($states, '.ssp-form-error-summary a:focus-visible'), 'notification dismissal and form-error links have accessible touch and keyboard states');
 T::ok(str_contains($states, '.ssp-form-error-summary a{color:var(--accent-text)'), 'form-error links use the contrast-safe accent text token');
 
@@ -114,3 +115,7 @@ T::ok(str_contains($app, 'dialog[open] { max-height: min(85dvh, 720px); overflow
 T::ok(str_contains($app, '@media (max-width: 600px) { dialog { width: calc(100% - 2rem);') && str_contains($app, '@media (prefers-reduced-motion: reduce) { dialog *, .toast'), 'native dialogs adapt to narrow screens and respect reduced-motion preferences');
 T::ok(str_contains($app, '.table-wrap { overflow-x: auto;') && str_contains($app, '.table tbody tr:hover'), 'shared data tables retain horizontal overflow and theme-aware row hover');
 T::ok(str_contains($app, '.empty { text-align: center;') && str_contains($app, 'background: var(--surface);'), 'shared empty states retain a theme-aware surface');
+
+T::ok(!str_contains((string) file_get_contents($root . '/resources/views/components/site-footer.php'), 'ssp-legal-access'), 'public footer renders legal links in one canonical location only');
+T::ok(str_contains((string) file_get_contents($root . '/resources/views/public/page.php'), 'ssp-about-page') && str_contains($front, 'ssp-page-title:has(+ .ssp-about-page)'), 'About page receives a distinct editorial layout instead of the homepage composition');
+T::ok(str_contains((string) file_get_contents($root . '/public/assets/js/front.js'), '.ssp-about-page section') && str_contains($front, 'prefers-reduced-motion: no-preference') && str_contains($front, 'ssp-about-intro'), 'public page motion includes About reveals and a reduced-motion-safe introduction');
