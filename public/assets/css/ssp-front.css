@@ -395,3 +395,77 @@ body.ssp-public-site .ssp-about-page > .hero-m .ssp-pixels { display: none; }
   body.ssp-public-site .ssp-about-page > .hero-m::after { left: 1.25rem; bottom: 1.25rem; font-size: .62rem; letter-spacing: .12em; }
   body.ssp-public-site .ssp-about-page > .hero-m h1 { font-size: clamp(2.55rem, 12vw, 3.7rem); }
 }
+
+/* Contact page heading alignment and clear hierarchy. */
+body.ssp-public-site .ssp-cms-page[data-public-page="contact"] .ssp-contact-form > h2 {
+  display: block;
+  width: 100%;
+  max-width: 34ch;
+  margin: 0 0 .65rem;
+  padding: 0;
+  color: var(--heading);
+  text-align: left;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+body.ssp-public-site .ssp-cms-page[data-public-page="contact"] .ssp-contact-form > p {
+  max-width: 62ch;
+  margin: 0 0 1.15rem;
+  color: var(--ink);
+  text-align: left;
+  line-height: 1.65;
+}
+body.ssp-public-site .ssp-cms-page[data-public-page="contact"] .ssp-contact-form {
+  align-self: stretch;
+}
+body.ssp-public-site .ssp-cms-page[data-public-page="contact"] .ssp-contact-info {
+  padding-top: .15rem;
+}
+:root[data-theme="dark"] body.ssp-public-site .ssp-cms-page[data-public-page="contact"] .ssp-contact-form > p {
+  color: var(--ink);
+}
+
+/* Distinct, restrained section motion across public pages. */
+@media (prefers-reduced-motion: no-preference) {
+  html.ssp-motion-ready body.ssp-public-site main#main[data-motion-page="contact"] .ssp-motion-item {
+    transform: translate3d(0, 22px, 0);
+  }
+  html.ssp-motion-ready body.ssp-public-site main#main[data-motion-page="about"] .ssp-motion-item {
+    transform: translate3d(-18px, 16px, 0);
+  }
+  html.ssp-motion-ready body.ssp-public-site main#main[data-motion-page="courses"] .ssp-motion-item,
+  html.ssp-motion-ready body.ssp-public-site main#main[data-motion-page="products"] .ssp-motion-item {
+    transform: translate3d(0, 18px, 0) scale(.985);
+  }
+  html.ssp-motion-ready body.ssp-public-site main#main[data-motion-page="home"] .ssp-motion-item {
+    transform: translate3d(0, 24px, 0) scale(.98);
+  }
+  html.ssp-motion-ready body.ssp-public-site main#main[data-motion-page="contact"] .ssp-motion-item.ssp-motion-visible,
+  html.ssp-motion-ready body.ssp-public-site main#main[data-motion-page="about"] .ssp-motion-item.ssp-motion-visible,
+  html.ssp-motion-ready body.ssp-public-site main#main[data-motion-page="courses"] .ssp-motion-item.ssp-motion-visible,
+  html.ssp-motion-ready body.ssp-public-site main#main[data-motion-page="products"] .ssp-motion-item.ssp-motion-visible,
+  html.ssp-motion-ready body.ssp-public-site main#main[data-motion-page="home"] .ssp-motion-item.ssp-motion-visible {
+    opacity: 1;
+    transform: none;
+  }
+  body.ssp-public-site .ssp-about-page > .hero-m .hero-m-copy {
+    animation: ssp-about-copy-enter 760ms cubic-bezier(.2,.8,.2,1) both;
+  }
+  body.ssp-public-site .ssp-cms-page[data-public-page="contact"] .ssp-contact-form {
+    animation: ssp-contact-card-enter 720ms cubic-bezier(.2,.8,.2,1) both;
+  }
+}
+@keyframes ssp-about-copy-enter {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ssp-contact-card-enter {
+  from { opacity: 0; transform: translate3d(24px, 12px, 0) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.ssp-public-site .ssp-about-page > .hero-m .hero-m-copy,
+  body.ssp-public-site .ssp-cms-page[data-public-page="contact"] .ssp-contact-form {
+    animation: none !important;
+  }
+}
