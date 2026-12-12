@@ -117,7 +117,7 @@ T::ok(str_contains($app, '.table-wrap { overflow-x: auto;') && str_contains($app
 T::ok(str_contains($app, '.empty { text-align: center;') && str_contains($app, 'background: var(--surface);'), 'shared empty states retain a theme-aware surface');
 
 T::ok(!str_contains((string) file_get_contents($root . '/resources/views/components/site-footer.php'), 'ssp-legal-access'), 'public footer renders legal links in one canonical location only');
-T::ok(str_contains((string) file_get_contents($root . '/resources/views/public/page.php'), 'ssp-about-page') && str_contains($front, 'ssp-page-title:has(+ .ssp-about-page)'), 'About page receives a distinct editorial layout instead of the homepage composition');
+T::ok(str_contains((string) file_get_contents($root . '/resources/views/public/page.php'), 'ssp-about-page') && str_contains((string) file_get_contents($root . '/resources/views/public/page.php'), "\$displayBlocks = array_values(array_filter(\$blocks") && str_contains($front, '.ssp-about-heading'), 'About page renders a normal heading and excludes its CMS hero without changing the homepage');
 T::ok(str_contains((string) file_get_contents($root . '/public/assets/js/page-motion.js'), "'/about': ['about'") && str_contains($front, 'prefers-reduced-motion: no-preference') && str_contains($front, 'ssp-about-intro'), 'public page motion includes About reveals and a reduced-motion-safe introduction');
 
 
@@ -137,9 +137,7 @@ T::ok(str_contains($front, 'grid-template-columns: minmax(0, 820px)') && str_con
 T::ok(str_contains($front, '.ssp-contact-row { grid-template-columns: repeat(2, minmax(0, 1fr))') && str_contains($front, 'max-width: 100%'), 'contact form fields share consistent widths without horizontal overflow');
 T::ok(str_contains($front, '@media (max-width: 560px)') && str_contains($front, 'ssp-contact-row { grid-template-columns: minmax(0, 1fr); }'), 'contact form fields stack cleanly on narrow mobile screens');
 
-T::ok(str_contains($front, '.ssp-about-page > .hero-m') && str_contains($front, '.ssp-about-page > .hero-m .hero-m-bg { display: none; }'), 'About page first hero uses a separate editorial masthead rather than the homepage photographic hero');
-T::ok(str_contains($front, 'UNDERSTAND  ·  CREATE  ·  GROW') && str_contains($front, 'radial-gradient(ellipse at 86% 24%'), 'About masthead has its own branded visual composition and identity');
-T::ok(str_contains($front, '.ssp-about-page > .hero-m h1') && str_contains($front, '@media (max-width: 640px)'), 'About masthead typography and decorative elements adapt to mobile screens');
+T::ok(!str_contains($front, '.ssp-about-page > .hero-m') && str_contains($front, '.ssp-about-heading h1') && str_contains($front, 'background: var(--surface);'), 'About page has no hero styling and uses a simple theme-aware page heading');
 
 T::ok(str_contains($frontBrand, '.ssp-auth-brand {') && str_contains($frontBrand, 'background: #07044a !important;') && str_contains($frontBrand, '.ssp-auth-brand .ssp-auth-quote'), 'authentication brand panel retains white-on-navy contrast in dark mode');
 T::ok(str_contains($frontBrand, '.ssp-auth-card h1 { color: var(--heading) !important; }') && str_contains($frontBrand, '.ssp-auth-card .field input::placeholder'), 'authentication card headings, fields and placeholders use explicit theme-aware contrast');
@@ -149,6 +147,6 @@ T::ok(str_contains($motionScript, '.ssp-admin-content .card, .ssp-student-conten
 T::ok(str_contains($frontBrand, 'ssp-auth-step') && str_contains($frontBrand, 'animation-delay: calc(var(--ssp-motion-order, 0) * 65ms)'), 'authentication screens use a staggered route-specific entrance');
 T::ok(str_contains($front, 'ssp-contact-card-enter') && str_contains($front, 'ssp-about-copy-enter') && str_contains($front, 'prefers-reduced-motion: reduce'), 'Contact and About receive distinct motion while respecting reduced-motion preferences');
 
-T::ok(str_contains($front, '.ssp-about-page > section:not(.hero-m)') && str_contains($front, 'color: var(--ink);') && str_contains($front, 'background-color: var(--surface);'), 'About content sections set explicit readable foreground and surface colours');
-T::ok(str_contains($front, ':root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(.hero-m)') && str_contains($front, 'color: #f1f5f9;') && str_contains($front, 'background-color: #172033;'), 'About body copy and alternating panels retain high contrast in dark mode');
-T::ok(str_contains($front, '.ssp-about-page > .hero-m :where(h1, h2, h3, h4, p, li') && str_contains($front, 'color: #f2f3ff !important;'), 'About masthead text remains explicitly light against its deep navy background');
+T::ok(str_contains($front, '.ssp-about-page > section') && str_contains($front, 'color: var(--ink);') && str_contains($front, 'background-color: var(--surface);'), 'About content sections set explicit readable foreground and surface colours');
+T::ok(str_contains($front, ':root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section') && str_contains($front, 'color: #f1f5f9;') && str_contains($front, 'background-color: #172033;'), 'About body copy and alternating panels retain high contrast in dark mode');
+
