@@ -723,3 +723,60 @@ a:hover { color: var(--accent); }
 .mfa-manual-setup summary{color:var(--primary);font-weight:700;cursor:pointer}
 .mfa-manual-setup code{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:560px){.mfa-qr-panel{flex-direction:column;align-items:flex-start}.mfa-qr-image{flex-basis:auto;width:min(100%,260px);height:auto;aspect-ratio:1}.mfa-qr-details{width:100%}}
+
+
+/* Route-aware page motion: every workspace and public route gets a restrained entrance. */
+@media (prefers-reduced-motion: no-preference) {
+  html.ssp-motion-ready main#main[data-motion-page] {
+    animation-name: var(--ssp-page-enter, ssp-enter-editorial);
+    animation-duration: 620ms;
+    animation-timing-function: cubic-bezier(.2,.75,.25,1);
+    animation-fill-mode: both;
+  }
+  html.ssp-motion-ready .ssp-motion-item {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition: opacity 520ms cubic-bezier(.2,.7,.2,1), transform 520ms cubic-bezier(.2,.7,.2,1);
+    transition-delay: calc(var(--ssp-motion-order, 0) * 55ms);
+  }
+  html.ssp-motion-ready .ssp-motion-item.ssp-motion-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ssp-enter-home { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-editorial { from { opacity: 0; transform: translate3d(-14px, 12px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-catalogue { from { opacity: 0; transform: translate3d(0, 20px, 0); clip-path: inset(0 0 12% 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+@keyframes ssp-enter-products { from { opacity: 0; transform: translate3d(16px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-auth { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-register { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-recovery { from { opacity: 0; transform: translate3d(12px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-dashboard { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-library { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(.995); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-schedule { from { opacity: 0; transform: translate3d(0, -12px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-assessment { from { opacity: 0; transform: translate3d(0, 14px, 0) rotateX(1deg); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-certificate { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-ai { from { opacity: 0; transform: translate3d(18px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-commerce { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-support { from { opacity: 0; transform: translate3d(-12px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-account { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-console { from { opacity: 0; transform: translate3d(10px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-media { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-editor { from { opacity: 0; transform: translate3d(0, 14px, 0); clip-path: inset(0 0 8% 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+@keyframes ssp-enter-settings { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-people { from { opacity: 0; transform: translate3d(-10px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-analytics { from { opacity: 0; transform: translate3d(0, 20px, 0) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-detail { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-product-detail { from { opacity: 0; transform: translate3d(14px, 8px, 0) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes ssp-enter-lesson { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html.ssp-motion-ready main#main[data-motion-page],
+  html.ssp-motion-ready .ssp-motion-item,
+  html.ssp-motion-ready .ssp-motion-item.ssp-motion-visible {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+}
