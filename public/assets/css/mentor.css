@@ -1,6 +1,5 @@
-/* SmartStudyPro design system, built on the Mentor template structure.
-   Brand colours are taken from the logo: navy #10007a and orange #f78000.
-   Loaded last, so it re-skins app.css, brand.css and the page-specific sheets. */
+/* SmartStudyPro component styling built on the Mentor template structure.
+   Global light/dark tokens are owned by app.css; public-site tokens are scoped. */
 
 /* ---------- 1. Tokens ---------- */
 .ssp-public-site {
