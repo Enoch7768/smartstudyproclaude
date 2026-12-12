@@ -3,7 +3,7 @@
 A learning and commerce platform in plain PHP 8.2 with SQLite. No Composer packages and no framework.
 Students take courses (in the app, live online, in person or hybrid), sit assessments, earn verifiable certificates, and buy digital or physical study resources. One administrator runs everything from an admin area with a page builder.
 
-New student and initial administrator registrations remain outside the `users` table until their email verification link is confirmed. Verification tokens are hashed, single-use and expire; the initial setup wizard does not silently pre-verify the administrator.\n\n## What is in the box
+New student and initial administrator registrations remain outside the `users` table until their email verification link is confirmed. Verification tokens are hashed, single-use and expire; the initial batch installer does not silently pre-verify the administrator.\n\n## What is in the box
 
 | Area | What it does |
 | --- | --- |
