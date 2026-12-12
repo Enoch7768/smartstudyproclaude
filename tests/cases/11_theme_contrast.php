@@ -109,3 +109,8 @@ T::ok(str_contains($brand, 'body.ssp-public-site .btn-primary { background: var(
 T::ok(str_contains($brand, 'color: var(--primary); background: none;') && str_contains($brand, 'color: var(--accent-text); background: none;'), 'public navigation uses semantic primary and accent text tokens in both themes');
 T::ok(str_contains($states, 'min-width:44px;min-height:44px') && str_contains($states, '.ssp-form-error-summary a:focus-visible'), 'notification dismissal and form-error links have accessible touch and keyboard states');
 T::ok(str_contains($states, '.ssp-form-error-summary a{color:var(--accent-text)'), 'form-error links use the contrast-safe accent text token');
+
+T::ok(str_contains($app, 'dialog[open] { max-height: min(85dvh, 720px); overflow: auto;') && str_contains($app, 'dialog :focus-visible { outline: 2px solid var(--focus)'), 'native dialogs remain scrollable on short screens and show keyboard focus');
+T::ok(str_contains($app, '@media (max-width: 600px) { dialog { width: calc(100% - 2rem);') && str_contains($app, '@media (prefers-reduced-motion: reduce) { dialog *, .toast'), 'native dialogs adapt to narrow screens and respect reduced-motion preferences');
+T::ok(str_contains($app, '.table-wrap { overflow-x: auto;') && str_contains($app, '.table tbody tr:hover'), 'shared data tables retain horizontal overflow and theme-aware row hover');
+T::ok(str_contains($app, '.empty { text-align: center;') && str_contains($app, 'background: var(--surface);'), 'shared empty states retain a theme-aware surface');
