@@ -198,3 +198,47 @@ db()->insert('media_files', [
 T::eq($public->get('/media/' . $privateId)->status, 404, 'private videos remain inaccessible through the public media route');
 @unlink($absolute);
 @rmdir(dirname($absolute));
+
+T::group('Security: forwarded headers require an explicitly trusted proxy');
+$originalTrustedProxy = getenv('TRUSTED_PROXY');
+$originalTrustedProxyIps = getenv('TRUSTED_PROXY_IPS');
+\App\Core\Env::set('TRUSTED_PROXY', 'true');
+\App\Core\Env::set('TRUSTED_PROXY_IPS', '10.0.0.0/8,2001:db8::/32');
+\App\Core\Config::flush();
+$spoofed = new \App\Core\Request('GET', '/', [], [], [], [
+    'REMOTE_ADDR' => '198.51.100.20',
+    'HTTP_X_FORWARDED_FOR' => '203.0.113.9',
+    'HTTP_X_FORWARDED_PROTO' => 'https',
+]);
+T::eq($spoofed->ip(), '198.51.100.20', 'untrusted clients cannot spoof their rate-limit IP with X-Forwarded-For');
+T::eq($spoofed->isSecure(), false, 'untrusted clients cannot spoof HTTPS with X-Forwarded-Proto');
+$trusted = new \App\Core\Request('GET', '/', [], [], [], [
+    'REMOTE_ADDR' => '10.1.2.3',
+    'HTTP_X_FORWARDED_FOR' => '203.0.113.9',
+    'HTTP_X_FORWARDED_PROTO' => 'http, https',
+]);
+T::eq($trusted->ip(), '203.0.113.9', 'a configured proxy supplies the client address');
+T::eq($trusted->isSecure(), true, 'a configured proxy supplies the effective HTTPS scheme');
+$chain = new \App\Core\Request('GET', '/', [], [], [], [
+    'REMOTE_ADDR' => '10.1.2.3',
+    'HTTP_X_FORWARDED_FOR' => '198.51.100.10, 10.9.8.7',
+]);
+T::eq($chain->ip(), '198.51.100.10', 'proxy chains are resolved from the nearest trusted hop');
+$ipv6 = new \App\Core\Request('GET', '/', [], [], [], [
+    'REMOTE_ADDR' => '2001:db8::5',
+    'HTTP_X_FORWARDED_FOR' => '203.0.113.12',
+]);
+T::eq($ipv6->ip(), '203.0.113.12', 'IPv6 trusted proxy CIDRs are supported');
+\App\Core\Env::set('TRUSTED_PROXY_IPS', '');
+\App\Core\Config::flush();
+$noAllowlist = new \App\Core\Request('GET', '/', [], [], [], [
+    'REMOTE_ADDR' => '10.1.2.3',
+    'HTTP_X_FORWARDED_FOR' => '203.0.113.9',
+    'HTTP_X_FORWARDED_PROTO' => 'https',
+]);
+T::eq($noAllowlist->ip(), '10.1.2.3', 'TRUSTED_PROXY without a CIDR allowlist does not trust forwarded headers');
+T::eq($noAllowlist->isSecure(), false, 'forwarded scheme is ignored without a trusted proxy allowlist');
+\App\Core\Env::set('TRUSTED_PROXY', $originalTrustedProxy === false ? null : $originalTrustedProxy);
+\App\Core\Env::set('TRUSTED_PROXY_IPS', $originalTrustedProxyIps === false ? null : $originalTrustedProxyIps);
+\App\Core\Config::flush();
+
