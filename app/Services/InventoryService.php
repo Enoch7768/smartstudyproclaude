@@ -12,6 +12,7 @@ final class InventoryService
 {
     public function reserve(Database $db, int $productId, int $qty, int $orderId): void
     {
+        $this->assertMovementArguments($productId, $qty, $orderId);
         $changed = $db->execute(
             'UPDATE product_inventory SET quantity_reserved = quantity_reserved + ?, updated_at = ? WHERE product_id = ? AND quantity_available - quantity_reserved >= ?',
             [$qty, Clock::nowUtc(), $productId, $qty]
@@ -24,12 +25,20 @@ final class InventoryService
 
     public function release(Database $db, int $productId, int $qty, int $orderId, string $reason): void
     {
-        $db->execute('UPDATE product_inventory SET quantity_reserved = MAX(0, quantity_reserved - ?), updated_at = ? WHERE product_id = ?', [$qty, Clock::nowUtc(), $productId]);
+        $this->assertMovementArguments($productId, $qty, $orderId);
+        $changed = $db->execute(
+            'UPDATE product_inventory SET quantity_reserved = quantity_reserved - ?, updated_at = ? WHERE product_id = ? AND quantity_reserved >= ?',
+            [$qty, Clock::nowUtc(), $productId, $qty]
+        );
+        if ($changed !== 1) {
+            throw new RuntimeException('The inventory reservation is missing or smaller than the quantity being released.');
+        }
         $this->movement($db, $productId, $orderId, 'release', $qty, $reason);
     }
 
     public function sell(Database $db, int $productId, int $qty, int $orderId): void
     {
+        $this->assertMovementArguments($productId, $qty, $orderId);
         $changed = $db->execute(
             'UPDATE product_inventory SET quantity_available = quantity_available - ?, quantity_reserved = quantity_reserved - ?, updated_at = ? WHERE product_id = ? AND quantity_reserved >= ? AND quantity_available >= ?',
             [$qty, $qty, Clock::nowUtc(), $productId, $qty, $qty]
@@ -42,9 +51,7 @@ final class InventoryService
 
     public function returnToStock(Database $db, int $productId, int $qty, int $orderId, string $reason): void
     {
-        if ($qty < 1) {
-            throw new RuntimeException('Returned inventory quantity must be positive.');
-        }
+        $this->assertMovementArguments($productId, $qty, $orderId);
         $changed = $db->execute(
             'UPDATE product_inventory SET quantity_available = quantity_available + ?, updated_at = ? WHERE product_id = ?',
             [$qty, Clock::nowUtc(), $productId]
@@ -57,6 +64,9 @@ final class InventoryService
 
     public function adjust(int $productId, int $newAvailable, int $threshold, string $reason): void
     {
+        if ($productId < 1 || $newAvailable < 0 || $threshold < 0) {
+            throw new RuntimeException('Inventory product, available quantity and low-stock threshold must be non-negative valid values.');
+        }
         db()->transaction(function (Database $db) use ($productId, $newAvailable, $threshold, $reason) {
             $row = $db->one('SELECT * FROM product_inventory WHERE product_id = ?', [$productId]);
             $now = Clock::nowUtc();
@@ -74,6 +84,13 @@ final class InventoryService
                 $this->movement($db, $productId, null, $diff > 0 ? 'restock' : 'adjustment', $diff, $reason);
             }
         });
+    }
+
+    private function assertMovementArguments(int $productId, int $qty, int $orderId): void
+    {
+        if ($productId < 1 || $qty < 1 || $orderId < 1) {
+            throw new RuntimeException('Inventory product, order and quantity must be positive values.');
+        }
     }
 
     private function movement(Database $db, int $productId, ?int $orderId, string $type, int $change, string $reason): void
