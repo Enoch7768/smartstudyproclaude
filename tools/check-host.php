@@ -23,7 +23,7 @@ $optional = [
     'iconv (improved slug transliteration)' => extension_loaded('iconv'),
     'GD (image transformations)' => extension_loaded('gd'),
     'Intl (locale-aware formatting)' => extension_loaded('intl'),
-    'Zip (archive inspection)' => extension_loaded('zip'),
+    'ZipArchive (not required; uploads are not deep-scanned)' => extension_loaded('zip'),
     'allow_url_fopen (outbound provider APIs)' => filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN),
 ];
 
@@ -53,4 +53,4 @@ if ($failed) {
 }
 
 echo "\nThis host meets SmartStudyPro's minimum core runtime requirements.\n";
-echo "Certificate signing keys can be generated with: php tools/generate-certificate-keys.php\n";
+echo "Certificate signing keys can be generated or verified with: php tools/configure-certificate-keys.php\n";
