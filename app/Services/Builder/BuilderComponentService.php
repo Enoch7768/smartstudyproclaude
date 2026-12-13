@@ -17,8 +17,8 @@ final class BuilderComponentService
             $node = hash_equals((string) $row['checksum'], hash('sha256', (string) $row['component_json'])) ? json_decode($row['component_json'], true) : null;
             $revision = (int) (db()->value('SELECT MAX(revision_number) FROM page_builder_component_revisions WHERE component_id = ?', [(int) $row['id']]) ?: 0);
             if ($revision < 1) {
-                db()->insert('page_builder_component_revisions', ['component_id' => (int) $row['id'], 'revision_number' => 1, 'name' => (string) $row['name'], 'component_json' => (string) $row['component_json'], 'checksum' => (string) $row['checksum'], 'created_by' => null, 'created_at' => (string) $row['created_at']]);
-                $revision = 1;
+                db()->execute('INSERT OR IGNORE INTO page_builder_component_revisions (component_id, revision_number, name, component_json, checksum, created_by, created_at) VALUES (?, 1, ?, ?, ?, NULL, ?)', [(int) $row['id'], (string) $row['name'], (string) $row['component_json'], (string) $row['checksum'], (string) $row['created_at']]);
+                $revision = (int) (db()->value('SELECT MAX(revision_number) FROM page_builder_component_revisions WHERE component_id = ?', [(int) $row['id']]) ?: 1);
             }
             return [
                 'id' => (int) $row['id'],
@@ -42,16 +42,8 @@ final class BuilderComponentService
     {
         $revision = (int) (db()->value('SELECT MAX(revision_number) FROM page_builder_component_revisions WHERE component_id = ?', [(int) $row['id']]) ?: 0);
         if ($revision > 0) return $revision;
-        db()->insert('page_builder_component_revisions', [
-            'component_id' => (int) $row['id'],
-            'revision_number' => 1,
-            'name' => (string) $row['name'],
-            'component_json' => (string) $row['component_json'],
-            'checksum' => (string) $row['checksum'],
-            'created_by' => $row['created_by'] ?? null,
-            'created_at' => (string) $row['created_at'],
-        ]);
-        return 1;
+        db()->execute('INSERT OR IGNORE INTO page_builder_component_revisions (component_id, revision_number, name, component_json, checksum, created_by, created_at) VALUES (?, 1, ?, ?, ?, ?, ?)', [(int) $row['id'], (string) $row['name'], (string) $row['component_json'], (string) $row['checksum'], $row['created_by'] ?? null, (string) $row['created_at']]);
+        return (int) (db()->value('SELECT MAX(revision_number) FROM page_builder_component_revisions WHERE component_id = ?', [(int) $row['id']]) ?: 1);
     }
 
     public function find(int $id): ?array
@@ -123,22 +115,25 @@ final class BuilderComponentService
         }
         $now = Clock::nowUtc();
         $checksum = hash('sha256', $json);
-        $id = db()->insert('page_builder_components', [
-            'name' => $name,
-            'component_json' => $json,
-            'checksum' => $checksum,
-            'created_by' => $userId,
-            'created_at' => $now,
-        ]);
-        db()->insert('page_builder_component_revisions', [
-            'component_id' => $id,
-            'revision_number' => 1,
-            'name' => $name,
-            'component_json' => $json,
-            'checksum' => $checksum,
-            'created_by' => $userId,
-            'created_at' => $now,
-        ]);
+        $id = db()->transaction(function () use ($name, $json, $checksum, $userId, $now): int {
+            $componentId = db()->insert('page_builder_components', [
+                'name' => $name,
+                'component_json' => $json,
+                'checksum' => $checksum,
+                'created_by' => $userId,
+                'created_at' => $now,
+            ]);
+            db()->insert('page_builder_component_revisions', [
+                'component_id' => $componentId,
+                'revision_number' => 1,
+                'name' => $name,
+                'component_json' => $json,
+                'checksum' => $checksum,
+                'created_by' => $userId,
+                'created_at' => $now,
+            ]);
+            return $componentId;
+        });
         self::$cache[$id] = ['id' => $id, 'name' => $name, 'node' => $node, 'checksum' => $checksum, 'revision' => 1];
         return ['id' => $id, 'name' => $name, 'node' => $node, 'checksum' => $checksum, 'revision' => 1];
     }
