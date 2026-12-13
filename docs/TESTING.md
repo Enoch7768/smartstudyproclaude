@@ -21,12 +21,12 @@ The GitHub Actions workflow runs:
 
 1. PHP syntax lint across PHP files outside runtime storage.
 2. JavaScript syntax checks for `public/assets/js/*.js` and the root `public/upload-worker.js`.
-3. A Windows runner parses the PowerShell command embedded in `setup.bat`.
+3. A Windows runner parses the PowerShell command embedded in `setup.bat`, checks every `goto` target resolves to exactly one batch label, validates administrator input, and checks PHP PATH discovery.
 4. Fresh SQLite migration/provisioning, certificate-key validation and pending-administrator creation.
 5. An HTTP smoke test against PHP's built-in server for `/health`, database-backed `/about` and `/courses` pages, a static CSS asset and clean-route 404s.
 6. The complete `php tests/run.php` suite.
 
-**Verified security-hardening baseline run:** [CI run 49117922653](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49117922653), commit `708bb09285050128c21c0b9f521d769ffae3208a` (13 December 2026): **1,680 passed, 0 failed**. The Ubuntu test job and Windows installer job passed, including embedded PowerShell parsing, administrator-input validation and PHP PATH discovery. This does not constitute full execution of the interactive installer on the user's Windows/XAMPP machine.
+**Verified current baseline run:** [CI run 49120085338](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49120085338), commit `51a7359d270a4d73820483661fa0ce5cfe034262` (13 December 2026): **1,693 passed, 0 failed**. Both Ubuntu and Windows jobs passed, including PHP/JavaScript lint, fresh SQLite provisioning, HTTP smoke tests, installer PowerShell parsing, batch-label/branch validation, administrator-input validation and PHP PATH discovery. This still does not constitute a full interactive installer run on the user's Windows/XAMPP machine.
 
 ## Test scope
 
