@@ -288,7 +288,7 @@ $idleToken = (string) session()->get('auth_token');
 session()->put('last_activity', time() - (((int) config('app.session.idle_minutes', 120)) * 60) - 1);
 T::eq(auth()->user(), null, 'an authenticated session expires after the configured idle timeout');
 T::eq((int) db()->value('SELECT COUNT(*) FROM user_sessions WHERE session_token_hash = ?', [hash('sha256', $idleToken)]), 0, 'idle expiry revokes the server-side session token');
-T::eq(session()->flashed('expired'), true, 'idle expiry records an expired-session notice');
+T::eq((session()->get('_flash_next')['expired'] ?? false), true, 'idle expiry queues an expired-session notice for the next request');
 
 T::fresh();
 $absoluteUserId = make_user('absolute-session@example.com', 'Absolute Session Student');
