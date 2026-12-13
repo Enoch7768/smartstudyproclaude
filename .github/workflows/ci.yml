@@ -46,13 +46,13 @@ jobs:
           fi
           grep -q 'initial setup command will not replace trusted keys' /tmp/ssp-key-guard.log
           mv .env.ci-backup .env
-          old_certificate_key_id=$(php -r 'require "app/Core/Env.php"; App\\Core\\Env::load(".env"); echo App\\Core\\Env::get("CERTIFICATE_SIGNING_KEY_ID");')
+          old_certificate_key_id=$(php -r 'require "app/Core/Env.php"; App\Core\Env::load(".env"); echo App\Core\Env::get("CERTIFICATE_SIGNING_KEY_ID");')
           if php tools/rotate-certificate-keys.php > /tmp/ssp-rotation-guard.log 2>&1; then
             echo "Certificate key rotation must require explicit confirmation."
             exit 1
           fi
           php tools/rotate-certificate-keys.php --confirm
-          php -r 'require "app/Core/Env.php"; App\\Core\\Env::load(".env"); $id=(string)App\\Core\\Env::get("CERTIFICATE_SIGNING_KEY_ID"); $secret=base64_decode((string)App\\Core\\Env::get("CERTIFICATE_SIGNING_SECRET_KEY"),true); $ring=json_decode((string)App\\Core\\Env::get("CERTIFICATE_SIGNING_PUBLIC_KEYS"),true); $public=base64_decode($ring[$id]??"",true); if($id===$argv[1]||!isset($ring[$argv[1]])||count($ring)<2||!$secret||!$public||!hash_equals(sodium_crypto_sign_publickey_from_secretkey($secret),$public))exit(1);' "$old_certificate_key_id"
+          php -r 'require "app/Core/Env.php"; App\Core\Env::load(".env"); $id=(string)App\Core\Env::get("CERTIFICATE_SIGNING_KEY_ID"); $secret=base64_decode((string)App\Core\Env::get("CERTIFICATE_SIGNING_SECRET_KEY"),true); $ring=json_decode((string)App\Core\Env::get("CERTIFICATE_SIGNING_PUBLIC_KEYS"),true); $public=base64_decode($ring[$id]??"",true); if($id===$argv[1]||!isset($ring[$argv[1]])||count($ring)<2||!$secret||!$public||!hash_equals(sodium_crypto_sign_publickey_from_secretkey($secret),$public))exit(1);' "$old_certificate_key_id"
           if php tools/create-admin.php --email=unsafe-admin@example.com --name="Unsafe CLI" --password=Visible-Process-Password-123; then
             echo "The unsafe --password option must not be accepted."
             exit 1
