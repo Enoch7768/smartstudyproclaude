@@ -20,6 +20,7 @@ jobs:
           grep -q -- '--password-stdin' setup.bat
           grep -q 'tools/check-host.php' setup.bat
           grep -q 'tools/configure-certificate-keys.php' setup.bat
+          grep -q 'tools/configure-certificate-keys.php --initial-install' setup.bat
           grep -q 'tools/provision.php' setup.bat
           grep -q 'tools/create-admin.php' setup.bat
           grep -q 'tools/seed-demo.php' setup.bat
@@ -28,7 +29,11 @@ jobs:
         run: |
           php tools/check-host.php
           cp .env.example .env
-          php tools/configure-certificate-keys.php
+          if php tools/configure-certificate-keys.php; then
+            echo "Initial certificate key generation must require explicit fresh-install intent."
+            exit 1
+          fi
+          php tools/configure-certificate-keys.php --initial-install
           php -r 'require "app/Core/Env.php"; App\Core\Env::load(".env"); $id=(string)App\Core\Env::get("CERTIFICATE_SIGNING_KEY_ID"); $secret=base64_decode((string)App\Core\Env::get("CERTIFICATE_SIGNING_SECRET_KEY"),true); $ring=json_decode((string)App\Core\Env::get("CERTIFICATE_SIGNING_PUBLIC_KEYS"),true); $public=base64_decode($ring[$id]??"",true); if(!$secret||!$public||!hash_equals(sodium_crypto_sign_publickey_from_secretkey($secret),$public)) exit(1);'
       - name: Provision fresh application and administrator
         run: |
