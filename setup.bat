@@ -14,8 +14,18 @@ echo.
 echo  Native Windows batch installer.
 echo.
 
+if defined PHP_BIN if not exist "%PHP_BIN%" set "PHP_BIN="
+if not defined PHP_BIN (
+    for %%P in (php.exe) do if not defined PHP_BIN set "PHP_BIN=%%~$PATH:P"
+)
+if not defined PHP_BIN if exist "C:\xampp\php\php.exe" set "PHP_BIN=C:\xampp\php\php.exe"
+if not defined PHP_BIN if exist "%ProgramFiles%\XAMPP\php\php.exe" set "PHP_BIN=%ProgramFiles%\XAMPP\php\php.exe"
+if not defined PHP_BIN if exist "D:\xampp\php\php.exe" set "PHP_BIN=D:\xampp\php\php.exe"
+if not defined PHP_BIN goto :php_missing
+for %%P in ("%PHP_BIN%") do set "PATH=%%~dpP;%PATH%"
 where php >nul 2>nul
 if errorlevel 1 goto :php_missing
+echo Using PHP: %PHP_BIN%
 where powershell.exe >nul 2>nul
 if errorlevel 1 goto :powershell_missing
 
