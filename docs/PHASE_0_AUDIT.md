@@ -75,7 +75,7 @@ The old CMS browser smoke workflow was retired at the user's direction. Do not r
 2. **Phase 2 — Authentication/security:** assessment expiry/grace, attendance expiry, trusted-proxy allowlisting, JSON size limits and safe certificate-key generation/rotation tooling are implemented; real-device MFA/passkey verification remains a release check.
 3. **Phase 3 — Commerce/inventory:** RESOLVED in code and regression-tested; provider refunds remain manual/provider operations, not an automatic refund feature.
 4. **Phase 4 — Payments:** DPO PTL units and local reservation/order expiry are aligned in code and regression-tested; run provider sandbox tests, then continue the remaining payment reconciliation and recovery checks.
-5. **Phase 5 — Courses/live sessions:** live-only completion and attendance-based certificates are implemented; remote meeting lifecycle synchronization remains open.
+5. **Phase 5 — Courses/live sessions:** live-only completion, attendance-based certificates, provider-managed edit safeguards and remote cancellation are implemented; real Zoom/Google provider verification remains a release check.
 6. **Phase 6 — CMS/visual builder:** preserve the existing builder and finish remaining template/data-binding work without restoring retired tests.
 7. **Phase 7 — UI/UX/accessibility:** browser/device, contrast, alignment, keyboard and screen-reader validation.
 8. **Phase 8 — AI/privacy/media:** preserve opt-in memory, strengthen archive scanning and implement approved data-rights workflows.
