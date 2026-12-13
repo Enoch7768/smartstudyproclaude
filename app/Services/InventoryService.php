@@ -64,6 +64,17 @@ final class InventoryService
     public function returnToStock(Database $db, int $productId, int $qty, int $orderId, string $reason): void
     {
         $this->assertMovementArguments($productId, $qty, $orderId);
+        $orderSold = (int) $db->value(
+            "SELECT COALESCE(SUM(CASE movement_type
+                WHEN 'sale' THEN -quantity_change
+                WHEN 'return' THEN -quantity_change
+                ELSE 0 END), 0)
+             FROM inventory_movements WHERE product_id = ? AND order_id = ?",
+            [$productId, $orderId]
+        );
+        if ($orderSold < $qty) {
+            throw new RuntimeException('This order does not have enough sold stock available to return.');
+        }
         $changed = $db->execute(
             'UPDATE product_inventory SET quantity_available = quantity_available + ?, updated_at = ? WHERE product_id = ?',
             [$qty, Clock::nowUtc(), $productId]
