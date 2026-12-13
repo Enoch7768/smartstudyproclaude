@@ -27,6 +27,43 @@ $document = [
 ];
 
 T::eq(DocumentSchema::validate($document), [], 'drag and resize dimensions are accepted across breakpoints');
+
+$responsiveCascade = [
+    'schema_version' => 1,
+    'theme' => ['tokens' => []],
+    'nodes' => [
+        [
+            'id' => 'cascade_heading',
+            'type' => 'heading',
+            'props' => ['text' => 'Responsive heading', 'level' => 2],
+            'style' => [
+                'desktop' => ['fontSize' => 48],
+                'tablet' => ['fontSize' => 34],
+                'mobile' => ['fontSize' => 24],
+            ],
+            'children' => [],
+        ],
+        [
+            'id' => 'cascade_grid',
+            'type' => 'grid',
+            'props' => ['columns' => 4, 'gap' => 24],
+            'style' => [
+                'desktop' => ['gridTemplateColumns' => 'repeat(4,minmax(0,1fr))'],
+                'tablet' => ['gridTemplateColumns' => 'repeat(2,minmax(0,1fr))'],
+                'mobile' => ['gridTemplateColumns' => '1fr'],
+            ],
+            'children' => [],
+        ],
+    ],
+];
+T::eq(DocumentSchema::validate($responsiveCascade), [], 'responsive cascade fixture is valid');
+$cascadeArtifacts = \\App\\Services\\Builder\\DocumentRenderer::renderArtifacts($responsiveCascade);
+T::contains($cascadeArtifacts['css'], '.ssp-builder-node.ssp-builder-cascade_heading{font-size:48px}', 'desktop typography is emitted as a stylesheet rule');
+T::contains($cascadeArtifacts['css'], '@media (max-width:1024px){.ssp-builder-node.ssp-builder-cascade_heading{font-size:34px!important}}', 'tablet typography overrides desktop cascade');
+T::contains($cascadeArtifacts['css'], '@media (max-width:640px){.ssp-builder-node.ssp-builder-cascade_heading{font-size:24px!important}}', 'mobile typography overrides desktop cascade');
+T::contains($cascadeArtifacts['css'], '@media (max-width:640px){.ssp-builder-node.ssp-builder-cascade_grid{grid-template-columns:1fr!important}}', 'mobile grid layout overrides its desktop grid declaration');
+T::lacks($cascadeArtifacts['html'], 'style="font-size:48px', 'builder elements do not pin desktop styles inline');
+T::lacks($cascadeArtifacts['html'], 'style="display:grid', 'grid layout is responsive CSS rather than a fixed inline style');
 $visualDesign = $document;
 $visualDesign['nodes'][0]['style']['desktop'] = ['width' => 'fit-content', 'fontSize' => 22, 'fontWeight' => 700, 'textAlign' => 'center', 'padding' => 28, 'borderRadius' => 8, 'backgroundColor' => '#0C086B'];
 T::eq(DocumentSchema::validate($visualDesign), [], 'visual design choices are accepted by the page engine');
