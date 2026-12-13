@@ -12,14 +12,19 @@ final class BuilderComponentService
     private static array $cache = [];
     public function list(): array
     {
-        $rows = db()->all('SELECT id, name, component_json, checksum, revision, created_at FROM page_builder_components ORDER BY name COLLATE NOCASE ASC, id DESC LIMIT 50');
+        $rows = db()->all('SELECT id, name, component_json, checksum, created_at FROM page_builder_components ORDER BY name COLLATE NOCASE ASC, id DESC LIMIT 50');
         return array_map(static function (array $row): array {
             $node = hash_equals((string) $row['checksum'], hash('sha256', (string) $row['component_json'])) ? json_decode($row['component_json'], true) : null;
+            $revision = (int) (db()->value('SELECT MAX(revision_number) FROM page_builder_component_revisions WHERE component_id = ?', [(int) $row['id']]) ?: 0);
+            if ($revision < 1) {
+                db()->insert('page_builder_component_revisions', ['component_id' => (int) $row['id'], 'revision_number' => 1, 'name' => (string) $row['name'], 'component_json' => (string) $row['component_json'], 'checksum' => (string) $row['checksum'], 'created_by' => null, 'created_at' => (string) $row['created_at']]);
+                $revision = 1;
+            }
             return [
                 'id' => (int) $row['id'],
                 'name' => $row['name'],
                 'checksum' => (string) $row['checksum'],
-                'revision' => (int) $row['revision'],
+                'revision' => $revision,
                 'node' => is_array($node) ? $node : null,
                 'created_at' => $row['created_at'],
             ];
@@ -33,14 +38,31 @@ final class BuilderComponentService
         return false;
     }
 
+    private function ensureInitialRevision(array $row): int
+    {
+        $revision = (int) (db()->value('SELECT MAX(revision_number) FROM page_builder_component_revisions WHERE component_id = ?', [(int) $row['id']]) ?: 0);
+        if ($revision > 0) return $revision;
+        db()->insert('page_builder_component_revisions', [
+            'component_id' => (int) $row['id'],
+            'revision_number' => 1,
+            'name' => (string) $row['name'],
+            'component_json' => (string) $row['component_json'],
+            'checksum' => (string) $row['checksum'],
+            'created_by' => $row['created_by'] ?? null,
+            'created_at' => (string) $row['created_at'],
+        ]);
+        return 1;
+    }
+
     public function find(int $id): ?array
     {
         if (array_key_exists($id, self::$cache)) return self::$cache[$id];
-        $row = db()->one('SELECT id, name, component_json, checksum, revision, created_at FROM page_builder_components WHERE id = ?', [$id]);
+        $row = db()->one('SELECT id, name, component_json, checksum, created_at FROM page_builder_components WHERE id = ?', [$id]);
         if (!$row || !hash_equals((string) $row['checksum'], hash('sha256', (string) $row['component_json']))) return self::$cache[$id] = null;
         $node = json_decode((string) $row['component_json'], true);
         if (!is_array($node)) return self::$cache[$id] = null;
-        return self::$cache[$id] = ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'node' => $node, 'checksum' => (string) $row['checksum'], 'revision' => (int) $row['revision'], 'created_at' => $row['created_at']];
+        $revision = $this->ensureInitialRevision($row);
+        return self::$cache[$id] = ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'node' => $node, 'checksum' => (string) $row['checksum'], 'revision' => $revision, 'created_at' => $row['created_at']];
     }
 
     public function update(int $id, string $name, array $node, string $expectedChecksum): array
@@ -55,11 +77,11 @@ final class BuilderComponentService
         if ($json === false || strlen($json) > 524288) throw new RuntimeException('The shared section could not be saved or exceeds 512 KB.', 422);
         $checksum = hash('sha256', $json);
         return db()->transaction(function () use ($id, $name, $node, $json, $checksum, $expectedChecksum): array {
-            $current = db()->one('SELECT revision, checksum FROM page_builder_components WHERE id = ?', [$id]);
+            $current = db()->one('SELECT id, name, component_json, checksum, created_by, created_at FROM page_builder_components WHERE id = ?', [$id]);
             if (!$current) throw new RuntimeException('The shared component could not be found.', 404);
             if (!hash_equals((string) $current['checksum'], $expectedChecksum)) throw new RuntimeException('This shared component changed elsewhere. Reload it before saving.', 409);
-            $nextRevision = (int) $current['revision'] + 1;
-            $changed = db()->execute('UPDATE page_builder_components SET name = ?, component_json = ?, checksum = ?, revision = ? WHERE id = ? AND revision = ? AND checksum = ?', [$name, $json, $checksum, $nextRevision, $id, (int) $current['revision'], $expectedChecksum]);
+            $nextRevision = $this->ensureInitialRevision($current) + 1;
+            $changed = db()->execute('UPDATE page_builder_components SET name = ?, component_json = ?, checksum = ? WHERE id = ? AND checksum = ?', [$name, $json, $checksum, $id, $expectedChecksum]);
             if ($changed !== 1) throw new RuntimeException('This shared component changed elsewhere. Reload it before saving.', 409);
             db()->insert('page_builder_component_revisions', [
                 'component_id' => $id,
@@ -153,7 +175,10 @@ final class BuilderComponentService
                 throw new RuntimeException('This shared section is used by one or more pages. Remove its linked instances before deleting it.', 409);
             }
         }
-        $deleted = db()->execute('DELETE FROM page_builder_components WHERE id = ?', [$id]);
+        $deleted = db()->transaction(function () use ($id): int {
+            db()->execute('DELETE FROM page_builder_component_revisions WHERE component_id = ?', [$id]);
+            return db()->execute('DELETE FROM page_builder_components WHERE id = ?', [$id]);
+        });
         if ($deleted !== 1) {
             throw new RuntimeException('The saved section could not be found.', 404);
         }
