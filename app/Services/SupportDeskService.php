@@ -25,9 +25,20 @@ final class SupportDeskService
         'closed' => ['submitted'],
     ];
 
+    public const ADMIN_TRANSITIONS = [
+        'submitted' => ['needs_information', 'in_progress', 'closed'],
+        'needs_information' => ['submitted', 'closed'],
+        'quoted' => ['submitted', 'closed'],
+        'awaiting_payment' => [],
+        'in_progress' => ['needs_information', 'ready_for_review', 'completed', 'closed'],
+        'ready_for_review' => ['needs_information', 'in_progress', 'completed', 'closed'],
+        'completed' => ['closed'],
+        'closed' => ['submitted'],
+    ];
+
     public static function allowedTransitions(string $status): array
     {
-        return self::TRANSITIONS[$status] ?? [];
+        return self::ADMIN_TRANSITIONS[$status] ?? [];
     }
 
     public static function assertTransition(string $from, string $to): void
@@ -255,6 +266,9 @@ final class SupportDeskService
             if ($request['status'] === $status) {
                 return;
             }
+            if (!in_array($status, self::allowedTransitions((string) $request['status']), true)) {
+                throw new RuntimeException('This status change must follow the request workflow. Complete the quote or payment action before changing this status.');
+            }
             $this->changeStatusWithin($db, $request, $status, $actorId, $note);
             (new NotificationService())->notify((int) $request['user_id'], 'support', 'Your support request was updated', $note !== '' ? $note : str_replace('_', ' ', ucfirst($status)), '/dashboard/support/' . $publicId, true, 'support-status:' . $request['id'] . ':' . $status . ':' . Clock::nowUtc());
             AuditService::admin('support.status', 'support_request', (int) $request['id'], ['status' => $request['status']], ['status' => $status, 'note' => $note]);
@@ -361,7 +375,7 @@ final class SupportDeskService
     {
         self::assertTransition((string) $request['status'], $status);
         $now = Clock::nowUtc();
-        if ($status === 'closed') {
+        if ($status === 'closed' || ($request['status'] === 'quoted' && $status === 'submitted')) {
             $db->run("UPDATE support_quotes SET status = 'cancelled', updated_at = ? WHERE request_id = ? AND status = 'sent'", [$now, $request['id']]);
         }
         $db->update('support_requests', [
