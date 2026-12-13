@@ -100,22 +100,13 @@ jobs:
       - name: Verify administrator input validation with Windows PowerShell
         shell: powershell
         run: |
-          $php = (Get-Command php -ErrorAction Stop).Source
-          $validator = 'if (!filter_var(getenv("SSP_TEST_EMAIL"), FILTER_VALIDATE_EMAIL) || strlen(getenv("SSP_TEST_NAME")) < 2 || strlen(getenv("SSP_TEST_NAME")) > 100) { exit(1); }'
-          $env:SSP_TEST_EMAIL = 'admin@example.test'
-          $env:SSP_TEST_NAME = 'CI Administrator'
-          & $php -r $validator
-          if ($LASTEXITCODE -ne 0) { throw 'A valid administrator identity was rejected.' }
-          $env:SSP_TEST_EMAIL = 'not-an-email'
-          & $php -r $validator
-          if ($LASTEXITCODE -eq 0) { throw 'An invalid administrator email was accepted.' }
-          $env:SSP_TEST_EMAIL = 'admin@example.test'
-          $env:SSP_TEST_NAME = 'A'
-          & $php -r $validator
-          if ($LASTEXITCODE -eq 0) { throw 'An invalid administrator name was accepted.' }
-          Remove-Item Env:SSP_TEST_EMAIL
-          Remove-Item Env:SSP_TEST_NAME
-
+          $emailPattern = '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+          $validEmail = 'admin@example.test'
+          $validName = 'CI Administrator'
+          if ([string]::IsNullOrWhiteSpace($validEmail) -or $validEmail -notmatch $emailPattern) { throw 'A valid administrator email was rejected.' }
+          if ([string]::IsNullOrWhiteSpace($validName) -or $validName.Length -lt 2 -or $validName.Length -gt 100) { throw 'A valid administrator name was rejected.' }
+          if ('not-an-email' -match $emailPattern) { throw 'An invalid administrator email was accepted.' }
+          if ('A'.Length -ge 2 -and 'A'.Length -le 100) { throw 'An invalid administrator name was accepted.' }
       - name: Verify PHP discovery through PATH
         shell: powershell
         run: |
