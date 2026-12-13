@@ -52,9 +52,18 @@ final class DocumentRenderer
         return ['html' => $html, 'css' => implode('', array_unique($responsive))];
     }
 
-    private static function node(array $node, array &$responsive, bool $editor = false, array $bindings = []): string
+    private static function node(array $node, array &$responsive, bool $editor = false, array $bindings = [], array $componentStack = []): string
     {
         $type = (string) ($node['type'] ?? '');
+        if ($type === 'shared-component') {
+            $componentId = (int) ($node['props']['componentId'] ?? 0);
+            if ($componentId < 1 || isset($componentStack[$componentId]) || count($componentStack) >= 8) return '<div class="ssp-builder-component-unavailable">Shared section unavailable</div>';
+            $component = (new BuilderComponentService())->find($componentId);
+            if (!$component || !is_array($component['node'] ?? null)) return '<div class="ssp-builder-component-unavailable">Shared section unavailable</div>';
+            $componentStack[$componentId] = true;
+            $resolved = self::componentInstance($component['node'], (string) ($node['id'] ?? 'shared'), true);
+            return self::node($resolved, $responsive, $editor, $bindings, $componentStack);
+        }
         $props = self::bindValues((array) ($node['props'] ?? []), $bindings);
         $class = 'ssp-builder-node ssp-builder-' . self::classToken((string) ($node['id'] ?? 'node'));
         $desktop = self::style((array) ($node['style']['desktop'] ?? []));
@@ -66,7 +75,7 @@ final class DocumentRenderer
         $attrs = ' class="' . self::escape($class) . '"' . ($editor ? ' data-node-id="' . self::escape((string) ($node['id'] ?? '')) . '" data-node-type="' . self::escape($type) . '"' : '');
         $styledAttrs = $attrs;
         $inner = '';
-        if ($type !== 'repeater') foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive, $editor, $bindings);
+        if ($type !== 'repeater') foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive, $editor, $bindings, $componentStack);
 
         switch ($type) {
             case 'section':
@@ -273,6 +282,15 @@ final class DocumentRenderer
         return $html . '</div>';
     }
 
+    private static function componentInstance(array $node, string $instanceId, bool $root = false): array
+    {
+        $node['id'] = $root ? $instanceId : 'sc_' . substr(hash('sha256', $instanceId . ':' . (string) ($node['id'] ?? 'node')), 0, 24);
+        foreach ((array) ($node['children'] ?? []) as $index => $child) {
+            if (is_array($child)) $node['children'][$index] = self::componentInstance($child, $instanceId . ':' . (string) ($child['id'] ?? $index));
+        }
+        return $node;
+    }
+
     private static function bindValues(array $values, array $bindings): array
     {
         if (!$bindings) return $values;
@@ -309,7 +327,7 @@ final class DocumentRenderer
                 'url' => $slug !== '' ? ($source === 'courses' ? '/courses/' : '/products/') . rawurlencode($slug) : '',
                 'image' => $publicId !== '' ? '/media/' . rawurlencode($publicId) : '',
             ];
-            foreach ($template as $child) $html .= self::node((array) $child, $responsive, $editor, $bindings);
+            foreach ($template as $child) $html .= self::node((array) $child, $responsive, $editor, $bindings, $componentStack);
         }
         return '<div class="' . self::escape($class) . '">' . $html . '</div>';
     }
