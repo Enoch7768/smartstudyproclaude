@@ -55,6 +55,15 @@ try {
     $crossOrderReleaseRejected = true;
 }
 T::ok($crossOrderReleaseRejected, 'an order cannot release stock reserved by another order');
+$crossOrderSaleRejected = false;
+try {
+    $inventoryService->sell(db(), $inventoryProduct, 2, $inventoryOrder);
+} catch (RuntimeException) {
+    $crossOrderSaleRejected = true;
+}
+T::ok($crossOrderSaleRejected, 'an order cannot sell stock reserved by another order');
+T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$inventoryProduct]), 2, 'cross-order sale rejection preserves both reservations');
+T::eq((int) db()->value('SELECT quantity_available FROM product_inventory WHERE product_id = ?', [$inventoryProduct]), 10, 'cross-order sale rejection preserves available stock');
 T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$inventoryProduct]), 2, 'cross-order release rejection preserves both orders reservations');
 $inventoryService->release(db(), $inventoryProduct, 1, $inventoryOrder, 'first order cancellation');
 $inventoryService->release(db(), $inventoryProduct, 1, $secondInventoryOrder, 'second order cancellation');
