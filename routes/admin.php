@@ -103,6 +103,7 @@ return function (Router $r): void {
         $r->get('/builder/media', [BuilderController::class, 'media']);
         $r->get('/builder/components', [BuilderController::class, 'components']);
         $r->post('/builder/components', [BuilderController::class, 'saveComponent']);
+        $r->post('/builder/components/{componentId}', [BuilderController::class, 'updateComponent']);
         $r->post('/builder/components/{componentId}/delete', [BuilderController::class, 'deleteComponent']);
         $r->post('/builder/pages/{id}/document', [BuilderController::class, 'saveDocument']);
         $r->get('/builder/pages/{id}/import-legacy-preview', [BuilderController::class, 'previewLegacyImport']);
