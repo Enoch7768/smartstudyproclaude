@@ -72,17 +72,25 @@ T::fresh();
 $buyerId = make_user('seat-late@example.com', 'Late Seat Buyer');
 $courseId = make_course('Late Seat Course', 'app', 22000);
 db()->update('courses', ['enrollment_limit' => 1], 'id = ?', [$courseId]);
+$physicalId = make_product('Late Seat Physical Workbook', 'physical', ['standard' => 8000], 'UGX', 3, 0);
 $buyer = new Client();
 $buyer->login('seat-late@example.com');
 $buyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $courseId]);
+$buyer->post('/cart/add', ['item_type' => 'product', 'item_id' => $physicalId]);
 $buyer->post('/checkout', ['billing_name' => 'Late Seat Buyer', 'billing_email' => 'seat-late@example.com', 'provider' => 'demo']);
 $payment = db()->one('SELECT * FROM payments ORDER BY id DESC LIMIT 1');
+db()->update('payments', ['provider' => 'dpo'], 'id = ?', [$payment['id']]);
 db()->update('course_enrollment_reservations', ['expires_at' => '2026-01-01 00:00:00'], 'order_item_id IN (SELECT id FROM order_items WHERE order_id = ?)', [$payment['order_id']]);
+T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$physicalId]), 1, 'late DPO order holds physical stock before the provider response');
 $result = (new PaymentService())->apply((int) $payment['id'], [
-    'status' => 'successful', 'amount_minor' => 22000, 'currency' => 'UGX', 'transaction_reference' => 'CAPACITY-LATE',
+    'status' => 'successful', 'amount_minor' => 30000, 'currency' => 'UGX', 'transaction_reference' => 'CAPACITY-LATE-DPO',
 ]);
 T::eq($result['status'], 'successful', 'provider-confirmed money is recorded accurately');
 T::ok(!empty($result['review_required']), 'late payment without a valid seat is flagged for administrator review');
 T::eq(db()->value('SELECT failure_reason FROM payments WHERE id = ?', [$payment['id']]), 'course_seat_reservation_expired_manual_review', 'late-payment review reason is persisted');
 T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$payment['order_id']]), 'cancelled', 'expired order is not reopened or fulfilled without a seat');
+T::eq(db()->value('SELECT status FROM course_enrollment_reservations WHERE order_item_id IN (SELECT id FROM order_items WHERE order_id = ?)', [$payment['order_id']]), 'released', 'late DPO payment releases the expired course seat reservation');
+T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$physicalId]), 0, 'late DPO payment releases reserved physical inventory for manual review');
+T::eq((int) db()->value('SELECT quantity_available FROM product_inventory WHERE product_id = ?', [$physicalId]), 3, 'late DPO payment does not sell stock when the order cannot be fulfilled');
+T::eq(db()->value('SELECT status FROM payments WHERE id = ?', [$payment['id']]), 'successful', 'verified late DPO payment remains accurately recorded as successful');
 T::eq((int) db()->value('SELECT COUNT(*) FROM enrollments WHERE user_id = ? AND course_id = ?', [$buyerId, $courseId]), 0, 'late payment cannot silently over-enrol the course');
