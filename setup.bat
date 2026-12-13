@@ -29,6 +29,8 @@ echo Using PHP: %PHP_BIN%
 where powershell.exe >nul 2>nul
 if errorlevel 1 goto :powershell_missing
 
+if not exist ".env" if exist "storage\database\smartstudypro.sqlite" goto :existing_database
+
 if not exist ".env" (
     if not exist ".env.example" (
         echo [ERROR] .env.example is missing.
