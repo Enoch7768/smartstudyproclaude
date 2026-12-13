@@ -53,4 +53,4 @@ if ($failed) {
 }
 
 echo "\nThis host meets SmartStudyPro's minimum core runtime requirements.\n";
-echo "Certificate signing keys can be generated or verified with: php tools/configure-certificate-keys.php\n";
+echo "Certificate signing keys can be generated or verified with: php tools/configure-certificate-keys.php --initial-install\n";
