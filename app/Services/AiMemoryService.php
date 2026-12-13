@@ -82,8 +82,9 @@ final class AiMemoryService
         $lines = [];
         if ((int) $settings['personalization_enabled'] === 1) {
             $courses = db()->all(
-                "SELECT c.title, c.category, COALESCE(cp.progress_percent, 0) AS progress_percent,
-                        COALESCE(cp.completed_lessons, 0) AS completed_lessons, COALESCE(cp.total_lessons, 0) AS total_lessons
+                "SELECT c.title, c.category, c.delivery_type, COALESCE(cp.progress_percent, 0) AS progress_percent,
+                        COALESCE(cp.completed_lessons, 0) AS completed_lessons, COALESCE(cp.total_lessons, 0) AS total_lessons,
+                        COALESCE(cp.completed_sessions, 0) AS completed_sessions, COALESCE(cp.total_sessions, 0) AS total_sessions
                  FROM enrollments e JOIN courses c ON c.id = e.course_id
                  LEFT JOIN course_progress cp ON cp.enrollment_id = e.id
                  WHERE e.user_id = ? AND e.status IN ('active', 'completed') AND (e.expires_at IS NULL OR e.expires_at > ?)
@@ -91,8 +92,10 @@ final class AiMemoryService
                 [$userId, Clock::nowUtc()]
             );
             foreach ($courses as $course) {
+                $sessionOnly = in_array($course['delivery_type'], ['live_online', 'physical'], true) && (int) $course['total_lessons'] === 0;
+                $progress = $sessionOnly ? (int) $course['completed_sessions'] . '/' . (int) $course['total_sessions'] . ' sessions attended' : (int) $course['completed_lessons'] . '/' . (int) $course['total_lessons'] . ' lessons';
                 $lines[] = 'Enrolled course: ' . $course['title'] . '; category: ' . ($course['category'] ?: 'General')
-                    . '; progress: ' . (int) $course['progress_percent'] . '% (' . (int) $course['completed_lessons'] . '/' . (int) $course['total_lessons'] . ' lessons).';
+                    . '; progress: ' . (int) $course['progress_percent'] . '% (' . $progress . ').';
             }
         }
         if ((int) $settings['memory_enabled'] === 1) {
