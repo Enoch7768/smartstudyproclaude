@@ -71,7 +71,10 @@ final class ShipmentService
                     $row['delivered_at'] = $now;
                 }
             }
-            $db->update('shipments', $row, 'id = ? AND status = ?', [$shipmentId, $current]);
+            $changed = $db->update('shipments', $row, 'id = ? AND status = ?', [$shipmentId, $current]);
+            if (!$sameState && $changed !== 1) {
+                throw new RuntimeException('Shipment status changed concurrently. Refresh the order and try again.');
+            }
             if (!$sameState) {
                 $db->run(
                     'UPDATE order_items SET fulfillment_status = ? WHERE id IN (SELECT order_item_id FROM shipment_items WHERE shipment_id = ?)',
