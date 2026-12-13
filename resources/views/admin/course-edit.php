@@ -38,6 +38,9 @@
   <div class="form-grid">
     <?= form_field('price', 'Regular price', ['type' => 'number', 'step' => 'any', 'min' => 0, 'required' => true, 'value' => \App\Support\Money::toInput($course['price_minor'] === null ? 0 : (int) $course['price_minor'], $cur)]) ?>
     <?= form_field('sale_price', 'Sale price (optional)', ['type' => 'number', 'step' => 'any', 'min' => 0, 'value' => \App\Support\Money::toInput($course['sale_price_minor'] === null ? null : (int) $course['sale_price_minor'], $cur)]) ?>
+    <?php if (in_array($course['delivery_type'], ['physical', 'hybrid'], true)): ?>
+      <?= form_field('delivery_fee', 'In-person delivery fee', ['type' => 'number', 'step' => 'any', 'min' => 0, 'value' => \App\Support\Money::toInput((int) ($course['delivery_fee_minor'] ?? 0), $cur), 'help' => 'Added once per course enrollment, in the same currency as the course price.']) ?>
+    <?php endif; ?>
     <?= form_field('valid_from', 'Sale starts (optional)', ['type' => 'date']) ?>
     <?= form_field('valid_until', 'Sale ends (optional)', ['type' => 'date']) ?>
   </div>
