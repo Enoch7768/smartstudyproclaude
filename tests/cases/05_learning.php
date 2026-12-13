@@ -350,3 +350,45 @@ Clock::$fixed = '2026-12-13 12:11:01';
 T::eq($svc->overGrace($boundaryAssessment, $boundaryAttempt), true, 'submission one second beyond the grace boundary is expired');
 Clock::$fixed = null;
 
+
+
+T::group('Learning: live-only courses complete from verified session attendance');
+T::fresh();
+$liveOnlyUser = make_user('live-only-certificate@example.com', 'Live Only Student');
+$liveOnlyCourse = make_course('Live Only Attendance Course', 'live_online', 0, 'UGX', 'published', 0);
+$liveOnlyEnrollment = enrol_user($liveOnlyUser, $liveOnlyCourse);
+$pastStart = Clock::plusMinutes(-120);
+$pastEnd = Clock::plusMinutes(-60);
+$liveSessionOne = db()->insert('live_sessions', [
+    'course_id' => $liveOnlyCourse, 'title' => 'Live session one', 'platform' => 'zoom',
+    'meeting_url' => 'https://us02web.zoom.us/j/123456', 'starts_at' => $pastStart, 'ends_at' => $pastEnd,
+    'timezone' => 'UTC', 'status' => 'scheduled', 'created_at' => Clock::nowUtc(), 'updated_at' => Clock::nowUtc(),
+]);
+$liveSessionTwo = db()->insert('live_sessions', [
+    'course_id' => $liveOnlyCourse, 'title' => 'Live session two', 'platform' => 'zoom',
+    'meeting_url' => 'https://us02web.zoom.us/j/234567', 'starts_at' => $pastStart, 'ends_at' => $pastEnd,
+    'timezone' => 'UTC', 'status' => 'scheduled', 'created_at' => Clock::nowUtc(), 'updated_at' => Clock::nowUtc(),
+]);
+$liveAttendance = new \\App\\Services\\LiveSessionService();
+$liveAttendance->markAttendance($liveSessionOne, $liveOnlyUser, 'attended');
+T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$liveOnlyEnrollment]), 'active', 'attending only part of a live-only course does not complete it');
+T::eq((int) db()->value('SELECT completed_sessions FROM course_progress WHERE enrollment_id = ?', [$liveOnlyEnrollment]), 1, 'live-only progress counts attended sessions');
+T::eq((int) db()->value('SELECT total_sessions FROM course_progress WHERE enrollment_id = ?', [$liveOnlyEnrollment]), 2, 'live-only progress counts all non-cancelled sessions');
+T::eq((int) db()->value('SELECT progress_percent FROM course_progress WHERE enrollment_id = ?', [$liveOnlyEnrollment]), 50, 'live-only progress percentage reflects attendance');
+db()->update('enrollments', ['status' => 'completed', 'completed_at' => Clock::nowUtc()], 'id = ?', [$liveOnlyEnrollment]);
+T::eq((new CertificateService())->issue(db(), $liveOnlyEnrollment), null, 'certificate issuance independently rejects a live-only course without full attendance');
+db()->update('enrollments', ['status' => 'active', 'completed_at' => null], 'id = ?', [$liveOnlyEnrollment]);
+$liveAttendance->markAttendance($liveSessionTwo, $liveOnlyUser, 'attended');
+T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$liveOnlyEnrollment]), 'completed', 'attending every completed live-only session completes the enrollment');
+T::eq((int) db()->value('SELECT progress_percent FROM course_progress WHERE enrollment_id = ?', [$liveOnlyEnrollment]), 100, 'live-only progress reaches one hundred percent after all sessions are attended');
+T::eq((int) db()->value('SELECT COUNT(*) FROM certificates WHERE enrollment_id = ?', [$liveOnlyEnrollment]), 1, 'live-only attendance completion issues one certificate');
+$liveOnlyStudent = new Client();
+$liveOnlyStudent->login('live-only-certificate@example.com');
+T::contains($liveOnlyStudent->get('/dashboard/courses')->body(), '2/2 sessions attended', 'student progress labels session attendance instead of lessons');
+$attendanceCorrectionBlocked = false;
+try {
+    $liveAttendance->markAttendance($liveSessionTwo, $liveOnlyUser, 'absent');
+} catch (RuntimeException) {
+    $attendanceCorrectionBlocked = true;
+}
+T::ok($attendanceCorrectionBlocked, 'attendance cannot be changed after an unrevoked certificate is issued');
