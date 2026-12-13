@@ -134,7 +134,7 @@ foreach (['039_pending_email_registrations', '040_move_legacy_unverified_users']
 }
 
 $applied = (new Migrator($legacy, BASE_PATH . '/database/migrations'))->run();
-T::eq($applied, ['037_retire_legacy_paypal_payments', '038_require_reimbursement_payout_evidence', '041_add_course_delivery_fee', '042_add_live_session_course_progress'], 'forward migrations apply to an already-installed schema');
+T::eq($applied, ['037_retire_legacy_paypal_payments', '038_require_reimbursement_payout_evidence', '041_add_course_delivery_fee', '042_add_live_session_course_progress', '043_add_shared_component_revisions'], 'forward migrations apply to an already-installed schema');
 T::eq((int) $legacy->value('SELECT delivery_fee_minor FROM course_pricing LIMIT 1'), 0, 'existing course pricing receives a zero delivery fee without changing historical prices');
 T::eq((int) $legacy->value('SELECT total_sessions FROM course_progress LIMIT 1'), 0, 'existing course progress receives zero session counters without changing lesson progress');
 T::eq((int) $legacy->value("SELECT COUNT(*) FROM payments WHERE provider = 'paypal'"), 0, 'retired PayPal provider value is removed from payment rows');
