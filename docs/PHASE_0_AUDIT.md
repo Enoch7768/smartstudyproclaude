@@ -39,13 +39,14 @@ Preserve the current modular-monolith architecture, SmartStudyPro identity and o
 
 ### Medium — harden before broad release
 
-6. **Attendance accepts expired enrollments.** `LiveSessionService::markAttendance()` checks enrollment status but not `expires_at`; apply the active-and-unexpired predicate used by registration.
+6. **Attendance expiry — RESOLVED in Phase 2.** `LiveSessionService::markAttendance()` now requires an active/completed enrollment whose expiry is still in the future; regression coverage verifies expired attendance updates are rejected.
 7. **Support statuses lack a transition graph.** `SupportDeskService::setStatus()` accepts any listed status from any current state. Define allowed transitions, including explicit reopening from closed.
-8. **Ordinary JSON parsing has no byte limit.** `Request::json()` reads the full body. Add a request-size ceiling before decoding, especially for the AI endpoint.
-9. **Archive uploads receive only shallow checks.** ZIP/Office uploads are checked by extension, MIME and ZIP signature, not archive structure or malware. Add host-provided scanning and decompression limits, or disable archive uploads where scanning is unavailable.
-10. **Certificate key configuration can replace the trusted key registry.** `tools/configure-certificate-keys.php` generates a new pair and one-key public registry when existing configuration is incomplete/mismatched. Re-running it on an existing site could make old certificates unverifiable. Refuse destructive replacement when a database exists and use a separate key-rotation procedure that retains historical public keys.
-11. **Account export/deletion and retention automation are absent.** Self-service export/deletion and an approved record-level retention schedule with automated deletion jobs are not implemented.
-12. **Migration 040 lacks a dedicated data-migration regression test.** The PayPal migration test exercises 037–038 but marks 039–040 as already applied. Add fixtures for legacy pending users, valid/expired tokens, case-insensitive email collisions and administrator-role preservation.
+8. **JSON body size — RESOLVED in Phase 2.** `Request::json()` reads at most 2 MiB by default and returns HTTP 413 for oversized payloads; callers can specify a smaller ceiling.
+9. **Forwarded-header spoofing — RESOLVED in Phase 2.** `X-Forwarded-For` and `X-Forwarded-Proto` are honored only when `REMOTE_ADDR` matches an explicit `TRUSTED_PROXY_IPS` IP/CIDR allowlist; forwarded chains are resolved from the nearest trusted hop and unrestricted `/0` CIDRs are rejected.
+10. **Archive uploads receive only shallow checks.** ZIP/Office uploads are checked by extension, MIME and ZIP signature, not archive structure or malware. Add host-provided scanning and decompression limits, or disable archive uploads where scanning is unavailable.
+11. **Certificate key configuration can replace the trusted key registry.** `tools/configure-certificate-keys.php` generates a new pair and one-key public registry when existing configuration is incomplete/mismatched. Re-running it on an existing site could make old certificates unverifiable. Refuse destructive replacement when a database exists and use a separate key-rotation procedure that retains historical public keys.
+12. **Account export/deletion and retention automation are absent.** Self-service export/deletion and an approved record-level retention schedule with automated deletion jobs are not implemented.
+13. **Migration 040 lacks a dedicated data-migration regression test.** The PayPal migration test exercises 037–038 but marks 039–040 as already applied. Add fixtures for legacy pending users, valid/expired tokens, case-insensitive email collisions and administrator-role preservation.
 
 ### Low — consistency and documentation
 
@@ -60,8 +61,8 @@ An earlier snapshot raised concerns about resuming/grading assessments after enr
 ## 5. Verification evidence and limits
 
 **Audited commit:** `f4c88fb0249820e9a0bed437cabb3f406b5daed1`  
-**CI run:** [49115959303](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49115959303)  
-**Result:** **1,667 passed, 0 failed**; Linux test and Windows installer jobs succeeded.
+**CI run:** [49117922653](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49117922653)  
+**Result:** **1,680 passed, 0 failed**; Linux test and Windows installer jobs succeeded, including embedded PowerShell parsing, administrator input validation and PHP PATH discovery.
 
 CI does not prove full Windows/XAMPP execution on the user's machine, real-browser builder interactions, WCAG 2.2 AA conformance, screen-reader behavior, real-device passkeys, live DPO/Groq/Zoom/Google Meet/SMTP operation, production cPanel permissions, off-site backups or a completed restore rehearsal. Legal operator identity, jurisdictional applicability, provider regions/contracts, children's privacy, retention and final legal text require operator/counsel approval.
 
