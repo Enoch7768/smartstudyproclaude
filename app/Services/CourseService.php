@@ -16,7 +16,7 @@ final class CourseService
 
     private function base(): string
     {
-        return "SELECT c.*, cp.price_minor, cp.sale_price_minor, COALESCE(cp.currency, :cur) AS currency, " . self::PRICE_SQL . " AS effective_minor,
+        return "SELECT c.*, cp.price_minor, cp.sale_price_minor, COALESCE(cp.currency, :cur) AS currency, COALESCE(cp.delivery_fee_minor, 0) AS delivery_fee_minor, " . self::PRICE_SQL . " AS effective_minor,
             (SELECT COUNT(*) FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = c.id AND l.status = 'published') AS lesson_count,
             CASE WHEN c.enrollment_limit IS NULL THEN NULL ELSE MAX(0, c.enrollment_limit -
                 (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id AND e.status IN ('active','completed')) -
@@ -144,14 +144,17 @@ final class CourseService
         return $problems;
     }
 
-    public function savePricing(int $courseId, int $priceMinor, string $currency, ?int $saleMinor, ?string $from, ?string $until): void
+    public function savePricing(int $courseId, int $priceMinor, string $currency, ?int $saleMinor, ?string $from, ?string $until, int $deliveryFeeMinor = 0): void
     {
+        if ($priceMinor < 0 || $deliveryFeeMinor < 0 || ($saleMinor !== null && ($saleMinor < 0 || $saleMinor > $priceMinor))) {
+            throw new \InvalidArgumentException('Course pricing amounts must be valid non-negative minor-unit values.');
+        }
         $now = Clock::nowUtc();
-        db()->transaction(function ($db) use ($courseId, $priceMinor, $currency, $saleMinor, $from, $until, $now) {
+        db()->transaction(function ($db) use ($courseId, $priceMinor, $currency, $saleMinor, $from, $until, $deliveryFeeMinor, $now) {
             $db->run('UPDATE course_pricing SET is_active = 0, updated_at = ? WHERE course_id = ? AND is_active = 1', [$now, $courseId]);
             $db->insert('course_pricing', [
                 'course_id' => $courseId, 'price_minor' => $priceMinor, 'currency' => $currency, 'sale_price_minor' => $saleMinor,
-                'valid_from' => $from, 'valid_until' => $until, 'is_active' => 1, 'created_at' => $now, 'updated_at' => $now,
+                'delivery_fee_minor' => $deliveryFeeMinor, 'valid_from' => $from, 'valid_until' => $until, 'is_active' => 1, 'created_at' => $now, 'updated_at' => $now,
             ]);
         });
     }
