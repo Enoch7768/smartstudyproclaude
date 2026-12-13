@@ -101,19 +101,12 @@ jobs:
         shell: powershell
         run: |
           $php = (Get-Command php -ErrorAction Stop).Source
-          $env:SSP_ADMIN_EMAIL = 'admin@example.com'
-          $env:SSP_ADMIN_NAME = 'CI Administrator'
-          & $php 'tools/validate-admin-input.php'
+          & $php 'tools/validate-admin-input.php' 'admin@example.com' 'CI Administrator'
           if ($LASTEXITCODE -ne 0) { throw 'A valid administrator identity was rejected.' }
-          $env:SSP_ADMIN_EMAIL = 'not-an-email'
-          & $php 'tools/validate-admin-input.php'
+          & $php 'tools/validate-admin-input.php' 'not-an-email' 'CI Administrator'
           if ($LASTEXITCODE -eq 0) { throw 'An invalid administrator email was accepted.' }
-          $env:SSP_ADMIN_EMAIL = 'admin@example.com'
-          $env:SSP_ADMIN_NAME = 'A'
-          & $php 'tools/validate-admin-input.php'
+          & $php 'tools/validate-admin-input.php' 'admin@example.com' 'A'
           if ($LASTEXITCODE -eq 0) { throw 'An invalid administrator name was accepted.' }
-          Remove-Item Env:SSP_ADMIN_EMAIL
-          Remove-Item Env:SSP_ADMIN_NAME
 
       - name: Verify PHP discovery through PATH
         shell: powershell
