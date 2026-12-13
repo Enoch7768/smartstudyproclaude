@@ -9,6 +9,7 @@
    - `APP_URL=https://your-domain` (https is required for secure cookies and HSTS)
    - `MAIL_DRIVER=smtp`, `MAIL_FROM`, and `MAIL_FROM_NAME`
    - `MAIL_HOST`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION=tls`, and `MAIL_TIMEOUT=20` (use port 465 with `MAIL_ENCRYPTION=ssl` when required by your provider)
+   - Keep PHP `allow_url_fopen=On`; the native HTTPS client uses PHP streams for DPO, Groq, Google and Zoom provider requests. `php tools/check-host.php` treats this as a core integration requirement.
    - Use SMTP credentials for a mailbox on your domain; keep the password only in the server-side `.env`, never in Git. Production defaults to SMTP when `MAIL_DRIVER` is omitted; local/test environments default to the log driver.
    - `DEVELOPER_EMAILS=you@example.com`
    - DPO Pay: set `DPO_MODE=sandbox` for testing or `DPO_MODE=live` for production, plus `DPO_COMPANY_TOKEN` and `DPO_SERVICE_TYPE`; configure the pushPayments callback URL shown below.
@@ -16,7 +17,7 @@
    - payment provider credentials
    - Configure DPO Pay pushPayments callback URL as `https://your-domain/payments/webhook/dpo` in the merchant account
    - leave `DEMO_PAYMENTS_ALLOWED` unset or `false`
-4. Make `storage/` writable by the web user (`chmod -R 750 storage`, owner = web user). This includes `database/`, `logs/`, `sessions/`, `uploads/`, `backups/`, `mail/` and `published-pages/`. `STORAGE_PATH` and `DB_PATH` must remain private; the application rejects public-web-root paths and unprotected project-root paths. The protected `storage/` directory has its own Apache deny rule.
+4. Keep `.env` private (`chmod 600 .env` where supported). Make `storage/` writable by the web user (directories `750`, files `640`; for example: `find storage -type d -exec chmod 750 {} \\;` and `find storage -type f -exec chmod 640 {} \\;`, with owner = web user). This includes `database/`, `logs/`, `sessions/`, `uploads/`, `backups/`, `mail/` and `published-pages/`. `STORAGE_PATH` and `DB_PATH` must remain private; the application rejects public-web-root paths and unprotected project-root paths. The protected `storage/` directory has its own Apache deny rule.
 5. Static asset URLs include each file's modification time as a cache version. Apache serves versioned CSS, JavaScript, images, fonts and icons with a one-year immutable browser cache when `mod_headers` is available; deploy changed assets with the updated file so the version changes automatically.
 6. For a fresh installation only, first run `php tools/configure-certificate-keys.php` to create the initial Ed25519 signing keys in the private `.env`. Preserve the existing keypair on every upgrade; do not run the initial-key command to rotate production keys. Then run `php tools/provision.php`. Create the first administrator using a hidden password prompt (Bash/cPanel Terminal):
    ```bash
