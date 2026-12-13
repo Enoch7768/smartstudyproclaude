@@ -22,7 +22,7 @@ The GitHub Actions workflow runs:
 1. PHP syntax lint across PHP files outside runtime storage.
 2. JavaScript syntax checks for `public/assets/js/*.js` and the root `public/upload-worker.js`.
 3. A Windows runner parses the PowerShell command embedded in `setup.bat`, checks every `goto` target resolves to exactly one batch label, validates administrator input, and checks PHP PATH discovery.
-4. Fresh SQLite migration/provisioning, certificate-key validation and pending-administrator creation.
+4. Fresh SQLite migration/provisioning, explicit initial certificate-key generation, certificate-key rotation with historical-key retention, and pending-administrator creation.
 5. An HTTP smoke test against PHP's built-in server for `/health`, database-backed `/about` and `/courses` pages, a static CSS asset and clean-route 404s.
 6. The complete `php tests/run.php` suite.
 
