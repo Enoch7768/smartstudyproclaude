@@ -102,11 +102,11 @@ jobs:
         run: |
           $php = (Get-Command php -ErrorAction Stop).Source
           $validator = 'if (!filter_var($argv[1], FILTER_VALIDATE_EMAIL) || mb_strlen($argv[2]) < 2 || mb_strlen($argv[2]) > 100) { exit(1); }'
-          & $php -r $validator 'admin@example.test' 'CI Administrator'
+          & $php -r $validator -- 'admin@example.test' 'CI Administrator'
           if ($LASTEXITCODE -ne 0) { throw 'A valid administrator identity was rejected.' }
-          & $php -r $validator 'not-an-email' 'CI Administrator'
+          & $php -r $validator -- 'not-an-email' 'CI Administrator'
           if ($LASTEXITCODE -eq 0) { throw 'An invalid administrator email was accepted.' }
-          & $php -r $validator 'admin@example.test' 'A'
+          & $php -r $validator -- 'admin@example.test' 'A'
           if ($LASTEXITCODE -eq 0) { throw 'An invalid administrator name was accepted.' }
 
       - name: Verify PHP discovery through PATH
