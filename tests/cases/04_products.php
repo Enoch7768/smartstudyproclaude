@@ -111,7 +111,8 @@ $cancelAdmin->post('/admin/orders/' . $cancelOrder['public_id'] . '/shipment', [
 T::eq(db()->value('SELECT status FROM shipments WHERE order_id = ?', [$cancelOrder['id']]), 'cancelled', 'cancelled shipment cannot be reopened');
 $cancelAdmin->post('/admin/orders/' . $cancelOrder['public_id'] . '/shipment', ['status' => 'delivered']);
 T::eq(db()->value('SELECT status FROM shipments WHERE order_id = ?', [$cancelOrder['id']]), 'cancelled', 'cancelled shipment cannot be marked delivered');
-T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$cancelOrder['id']]), 'processing', 'cancelling delivery does not falsely mark a paid order fulfilled');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$cancelOrder['id']]), 'cancelled', 'cancelling every physical item closes the paid order without marking it fulfilled');
+T::eq(db()->value('SELECT status FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$cancelOrder['id']]), 'successful', 'shipment cancellation does not misrepresent the payment as refunded');
 
 $processingCancelProduct = make_product('Processing Cancellation Book', 'physical', ['standard' => 14000], 'UGX', 2, 0);
 $cancelBuyer->post('/cart/add', ['item_type' => 'product', 'item_id' => $processingCancelProduct]);
@@ -125,7 +126,8 @@ T::eq(db()->value('SELECT fulfillment_status FROM order_items WHERE order_id = ?
 T::eq((int) db()->value('SELECT quantity_available FROM product_inventory WHERE product_id = ?', [$processingCancelProduct]), 2, 'cancelling a prepared but undispatched shipment restores stock');
 T::eq((int) db()->value("SELECT quantity_change FROM inventory_movements WHERE order_id = ? AND movement_type = 'return'", [$processingCancelOrder['id']]), 1, 'prepared shipment cancellation records its return movement');
 $cancelAdmin->post('/admin/orders/' . $processingCancelOrder['public_id'] . '/shipment', ['status' => 'delivered']);
-T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$processingCancelOrder['id']]), 'processing', 'cancelled prepared shipment cannot complete the paid order');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$processingCancelOrder['id']]), 'cancelled', 'cancelling the only prepared shipment closes the paid order as cancelled');
+T::eq(db()->value('SELECT status FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$processingCancelOrder['id']]), 'successful', 'prepared shipment cancellation does not imply a payment refund');
 
 T::group('Physical products: reservation, contention, cancellation');
 T::fresh();
