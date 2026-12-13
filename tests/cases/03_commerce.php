@@ -59,6 +59,18 @@ T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE p
 $inventoryService->release(db(), $inventoryProduct, 1, $inventoryOrder, 'first order cancellation');
 $inventoryService->release(db(), $inventoryProduct, 1, $secondInventoryOrder, 'second order cancellation');
 T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$inventoryProduct]), 0, 'each order can release only its own reservation');
+$inventoryService->reserve(db(), $inventoryProduct, 2, $secondInventoryOrder);
+$inventoryService->sell(db(), $inventoryProduct, 2, $secondInventoryOrder);
+$inventoryService->returnToStock(db(), $inventoryProduct, 2, $secondInventoryOrder, 'test return');
+$duplicateReturnRejected = false;
+try {
+    $inventoryService->returnToStock(db(), $inventoryProduct, 2, $secondInventoryOrder, 'duplicate test return');
+} catch (RuntimeException) {
+    $duplicateReturnRejected = true;
+}
+T::ok($duplicateReturnRejected, 'an order cannot return more stock than it previously sold');
+T::eq((int) db()->value('SELECT quantity_available FROM product_inventory WHERE product_id = ?', [$inventoryProduct]), 10, 'duplicate return rejection preserves the correct available stock');
+T::eq((int) db()->value("SELECT COUNT(*) FROM inventory_movements WHERE order_id = ? AND movement_type = 'return'", [$secondInventoryOrder]), 1, 'only one return movement is recorded for the sold quantity');
 
 
 use App\Integrations\Payments\DpoGateway;
