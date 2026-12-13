@@ -76,10 +76,11 @@ final class ErrorHandler
     {
         $titles = [
             400 => 'Bad request', 401 => 'Please sign in', 403 => 'Access denied', 404 => 'Page not found',
-            405 => 'Method not allowed', 419 => 'Session expired', 422 => 'Check your input', 429 => 'Too many requests', 500 => 'Something went wrong',
+            405 => 'Method not allowed', 413 => 'Payload too large', 419 => 'Session expired', 422 => 'Check your input', 429 => 'Too many requests', 500 => 'Something went wrong',
         ];
         $descriptions = [
             403 => 'You do not have permission to view this page.',
+            413 => 'This request is larger than the server accepts. Reduce the size and try again.',
             404 => 'The page you are looking for does not exist or is no longer available.',
             419 => 'Your form session expired. Go back, refresh the page and try again.',
             429 => 'You have made too many requests. Please wait a moment and try again.',
