@@ -29,15 +29,7 @@ echo Using PHP: %PHP_BIN%
 where powershell.exe >nul 2>nul
 if errorlevel 1 goto :powershell_missing
 
-if not exist ".env" if exist "storage\database\smartstudypro.sqlite" goto :server_failed
-echo.
-echo [ERROR] The local server did not pass its health and database checks.
-echo The installation has already been provisioned; do not rerun the fresh installer.
-echo Inspect the server window, correct the issue, then restart with:
-echo php -S 127.0.0.1:3000 -t public public/router.php
-echo.
-pause
-exit /b 1
+if not exist ".env" if exist "storage\database\smartstudypro.sqlite" goto :existing_database
 
 :existing_database
 
@@ -138,6 +130,16 @@ goto :failed
 :powershell_missing
 echo [ERROR] Windows PowerShell is required for secure hidden password entry.
 goto :failed
+
+:server_failed
+echo.
+echo [ERROR] The local server did not pass its health and database checks.
+echo The installation has already been provisioned; do not rerun the fresh installer.
+echo Inspect the server window, correct the issue, then restart with:
+echo php -S 127.0.0.1:3000 -t public public/router.php
+echo.
+pause
+exit /b 1
 
 :failed
 echo.
