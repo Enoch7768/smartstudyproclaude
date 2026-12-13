@@ -183,3 +183,20 @@ T::contains($boundHtml, '/products/' . $boundProduct['slug'], 'repeater resolves
 T::lacks($boundHtml, '{{item.', 'repeater does not leak unresolved item binding placeholders');
 $boundEditorArtifacts = DocumentRenderer::renderArtifacts($boundDocument, true);
 T::contains($boundEditorArtifacts['html'], 'data-node-id="dynamic_item_title"', 'repeater template children remain selectable in the visual editor');
+
+$boundCourseId = make_course('Applied Science Projects', 'app', 0, 'UGX', 'published', 1);
+$boundCourse = db()->one('SELECT slug FROM courses WHERE id = ?', [$boundCourseId]);
+$courseDocument = $boundDocument;
+$courseDocument['nodes'][0]['id'] = 'dynamic_course_repeater';
+$courseDocument['nodes'][0]['props']['source'] = 'courses';
+$courseDocument['nodes'][0]['children'][0]['id'] = 'dynamic_course_title';
+$courseDocument['nodes'][0]['children'][1]['id'] = 'dynamic_course_description';
+$courseDocument['nodes'][0]['children'][2]['id'] = 'dynamic_course_link';
+$courseDocument['nodes'][0]['children'][2]['props']['url'] = '{{item.url}}';
+$courseDocument['nodes'][0]['children'][3]['id'] = 'dynamic_course_image';
+T::eq(DocumentSchema::validate($courseDocument), [], 'course repeater item template passes schema validation');
+$courseHtml = DocumentRenderer::render($courseDocument);
+T::contains($courseHtml, 'Applied Science Projects', 'repeater resolves published course titles');
+T::contains($courseHtml, 'Short Applied Science Projects', 'repeater resolves published course descriptions');
+T::contains($courseHtml, '/courses/' . $boundCourse['slug'], 'repeater resolves published course URLs');
+
