@@ -65,6 +65,7 @@ On XAMPP, point a virtual host (or the document root) at the `public/` folder, o
 | `APP_URL` | Public URL, used in emails, canonical links and payment return URLs. Use https in production |
 | `APP_CURRENCY` | Default currency, e.g. `UGX` |
 | `DB_PATH`, `STORAGE_PATH` | SQLite file and the private storage folder (uploads, logs, sessions, mail outbox) |
+| `TRUSTED_PROXY`, `TRUSTED_PROXY_IPS` | Honor forwarded client IP/scheme only when the connecting proxy matches an explicit IP/CIDR allowlist; leave disabled for direct access |
 | `ADMIN_EMAIL`, `DEVELOPER_EMAILS` | `DEVELOPER_EMAILS` is a comma list of accounts allowed to open `/admin/diagnostics` |
 | `MAIL_DRIVER` | `smtp` uses the native SMTP transport; `log` writes to `storage/mail` (local development/tests); `mail` uses PHP `mail()` |
 | `DPO_*` | Provider credentials. A provider appears at checkout only if configured and it supports the order currency |
