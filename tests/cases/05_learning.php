@@ -4,6 +4,7 @@ use App\Services\AssessmentService;
 use App\Services\CertificateService;
 use App\Services\FulfilmentService;
 use App\Services\LearningService;
+use App\Services\LiveSessionService;
 use App\Support\Clock;
 
 function enrol_user(int $uid, int $courseId): int
