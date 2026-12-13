@@ -210,14 +210,26 @@ final class LiveSessionService
         if (!in_array($status, ['attended', 'absent'], true)) {
             throw new RuntimeException('Invalid attendance status.');
         }
-        $s = db()->one('SELECT course_id FROM live_sessions WHERE id = ?', [$sessionId]);
-        if (!$s || !db()->value("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)", [$userId, $s['course_id'], Clock::nowUtc()])) {
-            throw new RuntimeException('That student is not enrolled in this course.');
-        }
-        db()->run(
-            'INSERT INTO live_session_attendees (live_session_id, user_id, status, registered_at, attended_at) VALUES (?,?,?,?,?)
-             ON CONFLICT(live_session_id, user_id) DO UPDATE SET status = excluded.status, attended_at = excluded.attended_at',
-            [$sessionId, $userId, $status, Clock::nowUtc(), $status === 'attended' ? Clock::nowUtc() : null]
-        );
+        db()->transaction(function (Database $db) use ($sessionId, $userId, $status): void {
+            $session = $db->one("SELECT * FROM live_sessions WHERE id = ? AND status != 'cancelled'", [$sessionId]);
+            $now = Clock::nowUtc();
+            $enrollment = $session ? $db->one(
+                "SELECT * FROM enrollments WHERE user_id = ? AND course_id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)",
+                [$userId, $session['course_id'], $now]
+            ) : null;
+            if (!$session || !$enrollment) {
+                throw new RuntimeException('That student is not enrolled in this course.');
+            }
+            $existing = $db->one('SELECT * FROM live_session_attendees WHERE live_session_id = ? AND user_id = ?', [$sessionId, $userId]);
+            if ($existing && $existing['status'] !== $status && $db->value("SELECT 1 FROM certificates WHERE enrollment_id = ? AND revoked_at IS NULL", [$enrollment['id']])) {
+                throw new RuntimeException('Attendance is locked after certificate issue. Revoke the certificate before correcting this record.');
+            }
+            $db->run(
+                'INSERT INTO live_session_attendees (live_session_id, user_id, status, registered_at, attended_at) VALUES (?,?,?,?,?)
+                 ON CONFLICT(live_session_id, user_id) DO UPDATE SET status = excluded.status, attended_at = excluded.attended_at',
+                [$sessionId, $userId, $status, $now, $status === 'attended' ? $now : null]
+            );
+            (new LearningService())->recalc($db, (int) $enrollment['id']);
+        });
     }
 }
