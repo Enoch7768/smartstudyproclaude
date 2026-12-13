@@ -16,7 +16,7 @@ Run `php tools/check-host.php` from the project directory to check the CLI PHP e
 
 ## Windows first-run setup
 
-1. Install PHP 8.2+ and make sure `php` works in Command Prompt (`php -v`). Enable `pdo_sqlite`, `sodium`, `fileinfo`, `openssl` and `mbstring`.
+1. Install PHP 8.2+ with `pdo_sqlite`, `sodium`, `fileinfo`, `openssl` and `mbstring`. The installer detects PHP from `PATH`, `PHP_BIN` or common XAMPP locations. For a custom installation, set `PHP_BIN` to the full path of `php.exe` before running setup.
 2. Extract or clone the complete SmartStudyPro repository. No Python, pip, Composer or third-party installer is required. Windows PowerShell is used only for secure hidden password entry and is included with supported Windows versions.
 3. Double-click `setup.bat` in the project root.
 4. The batch installer preserves an existing `.env` or creates one from `.env.example`, checks PHP and required extensions, refuses to overwrite an existing database, and checks that port 3000 is free.
@@ -25,7 +25,7 @@ Run `php tools/check-host.php` from the project directory to check the CLI PHP e
 7. The installer registers the administrator as pending and sends a one-time email-verification link. The account is not created until that link is confirmed. With the example configuration's `MAIL_DRIVER=log`, the message is written under `storage/mail`; configure SMTP in `.env` for inbox delivery. Choose whether to load optional sample courses and products; demo seeding refuses to run when `APP_ENV=production`.
 8. The installer launches the PHP development server in a separate Command Prompt window and opens http://localhost:3000. Close that server window to stop the local site.
 
-The batch file is deliberately a fresh-install workflow. If `storage/database/smartstudypro.sqlite` already exists, it stops before registering an administrator. It does not delete databases, overwrite existing `.env` files or replace existing signing keys.
+The batch file is deliberately a fresh-install workflow. If the database at the configured `DB_PATH` already exists, it stops before registering an administrator. It does not delete databases, overwrite existing `.env` files or replace existing signing keys.
 
 ## Manual setup (macOS, Linux, or hosting)
 
@@ -36,12 +36,17 @@ cp .env.example .env
 php tools/check-host.php
 php tools/configure-certificate-keys.php
 php tools/provision.php
-php tools/create-admin.php --email=you@example.com --name="Your Name" --password-stdin
+read -r -s -p "Administrator password: " SSP_ADMIN_PASSWORD
+printf '\n'
+printf '%s\n' "$SSP_ADMIN_PASSWORD" | php tools/create-admin.php --email=you@example.com --name="Your Name" --password-stdin
+RESULT=$?
+unset SSP_ADMIN_PASSWORD
+test "$RESULT" -eq 0
 php tools/seed-demo.php
 php -S localhost:3000 -t public public/router.php
 ```
 
-The administrator registration command requires a password on standard input and sends an email-verification link. The account is created only after that link is confirmed. The demo seeding command is optional; omit it for a clean site. It refuses to run in production. If no `--password` is supplied to `create-admin.php`, a temporary password is generated and printed once.
+The administrator registration command reads a password from standard input and sends an email-verification link. The account is created only after that link is confirmed. The demo seeding command is optional; omit it for a clean site. It refuses to run in production.
 
 For a public deployment, edit the private `.env` before exposing the site. Set `APP_ENV=production`, `APP_DEBUG=false`, the real HTTPS `APP_URL`, production mail settings and the provider credentials you intend to use. Keep `.env` outside version control and restrict its filesystem permissions. Do not use the PHP development server for public production traffic; configure Apache or the hosting web server with the document root pointed at `public/`.
 
