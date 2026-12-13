@@ -204,7 +204,7 @@ final class PaymentService
                 [$order['id'], $now]
             );
             if ($missingCourseSeat) {
-                $this->orders->cancelUnpaid((int) $order['id'], 'Course seat reservation expired before payment confirmation');
+                $this->orders->cancelUnpaid((int) $order['id'], 'Course seat reservation expired before payment confirmation', true);
                 $db->update('payments', [
                     'status' => 'successful', 'verified_at' => $now,
                     'transaction_reference' => $result['transaction_reference'] ?? null,
