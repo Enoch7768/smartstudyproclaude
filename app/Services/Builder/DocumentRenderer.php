@@ -304,7 +304,7 @@ final class DocumentRenderer
         return $values;
     }
 
-    private static function repeater(string $source, int $limit, int $columns, string $nodeId, array $template, array &$responsive, string $emptyText, bool $editor = false): string
+    private static function repeater(string $source, int $limit, int $columns, string $nodeId, array $template, array &$responsive, string $emptyText, bool $editor = false, array $componentStack = []): string
     {
         $items = $source === 'courses'
             ? ((new \App\Services\CourseService())->catalogue([], 1, $limit, true)['items'] ?? [])
