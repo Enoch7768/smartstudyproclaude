@@ -12,13 +12,14 @@ final class BuilderComponentService
     private static array $cache = [];
     public function list(): array
     {
-        $rows = db()->all('SELECT id, name, component_json, checksum, created_at FROM page_builder_components ORDER BY name COLLATE NOCASE ASC, id DESC LIMIT 50');
+        $rows = db()->all('SELECT id, name, component_json, checksum, revision, created_at FROM page_builder_components ORDER BY name COLLATE NOCASE ASC, id DESC LIMIT 50');
         return array_map(static function (array $row): array {
             $node = hash_equals((string) $row['checksum'], hash('sha256', (string) $row['component_json'])) ? json_decode($row['component_json'], true) : null;
             return [
                 'id' => (int) $row['id'],
                 'name' => $row['name'],
                 'checksum' => (string) $row['checksum'],
+                'revision' => (int) $row['revision'],
                 'node' => is_array($node) ? $node : null,
                 'created_at' => $row['created_at'],
             ];
@@ -35,11 +36,11 @@ final class BuilderComponentService
     public function find(int $id): ?array
     {
         if (array_key_exists($id, self::$cache)) return self::$cache[$id];
-        $row = db()->one('SELECT id, name, component_json, checksum, created_at FROM page_builder_components WHERE id = ?', [$id]);
+        $row = db()->one('SELECT id, name, component_json, checksum, revision, created_at FROM page_builder_components WHERE id = ?', [$id]);
         if (!$row || !hash_equals((string) $row['checksum'], hash('sha256', (string) $row['component_json']))) return self::$cache[$id] = null;
         $node = json_decode((string) $row['component_json'], true);
         if (!is_array($node)) return self::$cache[$id] = null;
-        return self::$cache[$id] = ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'node' => $node, 'checksum' => (string) $row['checksum'], 'created_at' => $row['created_at']];
+        return self::$cache[$id] = ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'node' => $node, 'checksum' => (string) $row['checksum'], 'revision' => (int) $row['revision'], 'created_at' => $row['created_at']];
     }
 
     public function update(int $id, string $name, array $node, string $expectedChecksum): array
@@ -53,13 +54,25 @@ final class BuilderComponentService
         $json = json_encode($node, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         if ($json === false || strlen($json) > 524288) throw new RuntimeException('The shared section could not be saved or exceeds 512 KB.', 422);
         $checksum = hash('sha256', $json);
-        $changed = db()->execute('UPDATE page_builder_components SET name = ?, component_json = ?, checksum = ? WHERE id = ? AND checksum = ?', [$name, $json, $checksum, $id, $expectedChecksum]);
-        if ($changed !== 1) {
-            if (!db()->value('SELECT 1 FROM page_builder_components WHERE id = ?', [$id])) throw new RuntimeException('The shared component could not be found.', 404);
-            throw new RuntimeException('This shared component changed elsewhere. Reload it before saving.', 409);
-        }
-        self::$cache[$id] = ['id' => $id, 'name' => $name, 'node' => $node, 'checksum' => $checksum];
-        return self::$cache[$id];
+        return db()->transaction(function () use ($id, $name, $node, $json, $checksum, $expectedChecksum): array {
+            $current = db()->one('SELECT revision, checksum FROM page_builder_components WHERE id = ?', [$id]);
+            if (!$current) throw new RuntimeException('The shared component could not be found.', 404);
+            if (!hash_equals((string) $current['checksum'], $expectedChecksum)) throw new RuntimeException('This shared component changed elsewhere. Reload it before saving.', 409);
+            $nextRevision = (int) $current['revision'] + 1;
+            $changed = db()->execute('UPDATE page_builder_components SET name = ?, component_json = ?, checksum = ?, revision = ? WHERE id = ? AND revision = ? AND checksum = ?', [$name, $json, $checksum, $nextRevision, $id, (int) $current['revision'], $expectedChecksum]);
+            if ($changed !== 1) throw new RuntimeException('This shared component changed elsewhere. Reload it before saving.', 409);
+            db()->insert('page_builder_component_revisions', [
+                'component_id' => $id,
+                'revision_number' => $nextRevision,
+                'name' => $name,
+                'component_json' => $json,
+                'checksum' => $checksum,
+                'created_by' => auth()->id(),
+                'created_at' => Clock::nowUtc(),
+            ]);
+            self::$cache[$id] = ['id' => $id, 'name' => $name, 'node' => $node, 'checksum' => $checksum, 'revision' => $nextRevision];
+            return self::$cache[$id];
+        });
     }
 
     public function create(string $name, array $node, ?int $userId): array
@@ -84,15 +97,41 @@ final class BuilderComponentService
         if (strlen($json) > 524288) {
             throw new RuntimeException('A saved section cannot exceed 512 KB.', 422);
         }
+        $now = Clock::nowUtc();
+        $checksum = hash('sha256', $json);
         $id = db()->insert('page_builder_components', [
             'name' => $name,
             'component_json' => $json,
-            'checksum' => hash('sha256', $json),
+            'checksum' => $checksum,
             'created_by' => $userId,
-            'created_at' => Clock::nowUtc(),
+            'created_at' => $now,
         ]);
-        self::$cache[$id] = ['id' => $id, 'name' => $name, 'node' => $node, 'checksum' => hash('sha256', $json)];
-        return ['id' => $id, 'name' => $name, 'node' => $node];
+        db()->insert('page_builder_component_revisions', [
+            'component_id' => $id,
+            'revision_number' => 1,
+            'name' => $name,
+            'component_json' => $json,
+            'checksum' => $checksum,
+            'created_by' => $userId,
+            'created_at' => $now,
+        ]);
+        self::$cache[$id] = ['id' => $id, 'name' => $name, 'node' => $node, 'checksum' => $checksum, 'revision' => 1];
+        return ['id' => $id, 'name' => $name, 'node' => $node, 'checksum' => $checksum, 'revision' => 1];
+    }
+
+    public function history(int $id): array
+    {
+        if (!$this->find($id)) throw new RuntimeException('The shared component could not be found.', 404);
+        return db()->all('SELECT revision_number AS revision, name, checksum, created_at FROM page_builder_component_revisions WHERE component_id = ? ORDER BY revision_number DESC LIMIT 50', [$id]);
+    }
+
+    public function restore(int $id, int $revision, string $expectedChecksum): array
+    {
+        $row = db()->one('SELECT name, component_json FROM page_builder_component_revisions WHERE component_id = ? AND revision_number = ?', [$id, $revision]);
+        if (!$row) throw new RuntimeException('The selected shared section revision is no longer available.', 404);
+        $node = json_decode((string) $row['component_json'], true);
+        if (!is_array($node)) throw new RuntimeException('The selected shared section revision could not be read.', 500);
+        return $this->update($id, (string) $row['name'], $node, $expectedChecksum);
     }
 
     private function containsReference(array $nodes, int $id): bool
