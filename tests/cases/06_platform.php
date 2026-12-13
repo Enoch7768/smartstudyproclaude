@@ -103,6 +103,7 @@ T::eq(count((new LiveSessionService())->forStudent($s1)), 1, 'student can see co
 Clock::$fixed = '2026-12-13 12:02:00';
 T::eq(count((new LiveSessionService())->forStudent($s1)), 0, 'student session list hides sessions immediately after enrollment expiry using the application clock');
 Clock::$fixed = null;
+db()->update('enrollments', ['expires_at' => null], 'user_id = ? AND course_id = ?', [$s1, $live]);
 $capacityBlocked = false;
 try {
     (new LiveSessionService())->save($sid, ['course_id' => $live, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '0'], false);
