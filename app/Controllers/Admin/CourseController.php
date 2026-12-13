@@ -134,7 +134,7 @@ final class CourseController extends Controller
         }
         $v = Validator::make($r->post, [
             'currency' => 'required|in:' . implode(',', Money::supported()), 'price' => 'required|numeric|min:0', 'sale_price' => 'nullable|numeric|min:0',
-            'valid_from' => 'nullable|date', 'valid_until' => 'nullable|date',
+            'valid_from' => 'nullable|date', 'valid_until' => 'nullable|date', 'delivery_fee' => 'nullable|numeric|min:0',
         ]);
         if ($v->fails()) {
             return $this->fail($v->errors(), $r->post, '/admin/courses/' . $id . '?tab=pricing');
@@ -147,11 +147,15 @@ final class CourseController extends Controller
         }
         $from = $d['valid_from'] ? Clock::localToUtc($d['valid_from']) : null;
         $until = $d['valid_until'] ? Clock::localToUtc($d['valid_until'] . ' 23:59:59') : null;
+        $deliveryFee = $d['delivery_fee'] !== null ? Money::toMinor($d['delivery_fee'], $d['currency']) : 0;
         if ($from && $until && $until < $from) {
             return $this->fail(['valid_until' => 'The end date must be after the start date.'], $r->post, '/admin/courses/' . $id . '?tab=pricing');
         }
-        (new CourseService())->savePricing((int) $course['id'], $price, $d['currency'], $sale, $from, $until);
-        AuditService::admin('course.pricing', 'course', (int) $course['id'], null, ['price_minor' => $price, 'currency' => $d['currency'], 'sale_minor' => $sale]);
+        if (!in_array($course['delivery_type'], ['physical', 'hybrid'], true) && $deliveryFee > 0) {
+            return $this->fail(['delivery_fee' => 'Delivery fees apply only to in-person or hybrid courses.'], $r->post, '/admin/courses/' . $id . '?tab=pricing');
+        }
+        (new CourseService())->savePricing((int) $course['id'], $price, $d['currency'], $sale, $from, $until, $deliveryFee);
+        AuditService::admin('course.pricing', 'course', (int) $course['id'], null, ['price_minor' => $price, 'currency' => $d['currency'], 'sale_minor' => $sale, 'delivery_fee_minor' => $deliveryFee]);
         flash('success', 'Pricing saved.');
         return $this->redirect('/admin/courses/' . $id . '?tab=pricing');
     }
