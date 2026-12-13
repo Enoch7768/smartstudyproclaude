@@ -52,10 +52,10 @@ final class DocumentRenderer
         return ['html' => $html, 'css' => implode('', $responsive)];
     }
 
-    private static function node(array $node, array &$responsive, bool $editor = false): string
+    private static function node(array $node, array &$responsive, bool $editor = false, array $bindings = []): string
     {
         $type = (string) ($node['type'] ?? '');
-        $props = (array) ($node['props'] ?? []);
+        $props = self::bindValues((array) ($node['props'] ?? []), $bindings);
         $class = 'ssp-builder-node ssp-builder-' . self::classToken((string) ($node['id'] ?? 'node'));
         $desktop = self::style((array) ($node['style']['desktop'] ?? []));
         if ($desktop !== '') $responsive[] = '.' . str_replace(' ', '.', $class) . '{' . $desktop . '}';
@@ -66,7 +66,7 @@ final class DocumentRenderer
         $attrs = ' class="' . self::escape($class) . '"' . ($editor ? ' data-node-id="' . self::escape((string) ($node['id'] ?? '')) . '" data-node-type="' . self::escape($type) . '"' : '');
         $styledAttrs = $attrs;
         $inner = '';
-        foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive, $editor);
+        foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive, $editor, $bindings);
 
         switch ($type) {
             case 'section':
@@ -175,7 +175,7 @@ final class DocumentRenderer
                 $count = max(1, min(12, (int) ($props['limit'] ?? 6)));
                 $columns = max(1, min(4, (int) ($props['columns'] ?? 3)));
                 $empty = trim((string) ($props['emptyText'] ?? ''));
-                return '<div' . $styledAttrs . '>' . self::collection($source, $count, $columns, (string) ($node['id'] ?? 'repeater'), $responsive, $empty !== '' ? $empty : 'Nothing to show yet.') . '</div>';
+                return self::repeater($source, $count, $columns, (string) ($node['id'] ?? 'repeater'), (array) ($node['children'] ?? []), $responsive, $empty !== '' ? $empty : 'Nothing to show yet.');
             case 'spacer':
                 $height = self::dimension($props['height'] ?? 40) ?: '40px';
                 $responsive[] = '.' . str_replace(' ', '.', $class) . '{height:' . $height . ';' . $desktop . '}';
@@ -271,6 +271,47 @@ final class DocumentRenderer
             }
         }
         return $html . '</div>';
+    }
+
+    private static function bindValues(array $values, array $bindings): array
+    {
+        if (!$bindings) return $values;
+        foreach ($values as $key => $value) {
+            if (is_array($value)) {
+                $values[$key] = self::bindValues($value, $bindings);
+            } elseif (is_string($value)) {
+                $values[$key] = preg_replace_callback('/\\{\\{\\s*item\\.(title|description|category|slug|url|image)\\s*\\}\\}/', static fn (array $match): string => (string) ($bindings[$match[1]] ?? ''), $value) ?? $value;
+            }
+        }
+        return $values;
+    }
+
+    private static function repeater(string $source, int $limit, int $columns, string $nodeId, array $template, array &$responsive, string $emptyText): string
+    {
+        $items = $source === 'courses'
+            ? ((new \\App\\Services\\CourseService())->catalogue([], 1, $limit, true)['items'] ?? [])
+            : ((new \\App\\Services\\ProductService())->catalogue([], 1, $limit, true)['items'] ?? []);
+        if (!$items) return '<p class="muted">' . self::escape($emptyText) . '</p>';
+        if (!$template) return self::collection($source, $limit, $columns, $nodeId, $responsive, $emptyText);
+        $class = 'ssp-builder-repeater-' . self::classToken($nodeId);
+        $responsive[] = '.' . $class . '{display:grid;grid-template-columns:repeat(' . max(1, min(4, $columns)) . ',minmax(0,1fr));gap:1.25rem}';
+        $responsive[] = '@media(max-width:900px){.' . $class . '{grid-template-columns:repeat(2,minmax(0,1fr))!important}}';
+        $responsive[] = '@media(max-width:600px){.' . $class . '{grid-template-columns:1fr!important}}';
+        $html = '';
+        foreach ($items as $item) {
+            $slug = (string) ($item['slug'] ?? '');
+            $publicId = (string) ($item['cover_public_id'] ?? '');
+            $bindings = [
+                'title' => (string) ($source === 'courses' ? ($item['title'] ?? '') : ($item['name'] ?? '')),
+                'description' => (string) ($item['short_description'] ?? ''),
+                'category' => (string) ($item['category'] ?? ''),
+                'slug' => $slug,
+                'url' => $slug !== '' ? ($source === 'courses' ? '/courses/' : '/products/') . rawurlencode($slug) : '',
+                'image' => $publicId !== '' ? '/media/' . rawurlencode($publicId) : '',
+            ];
+            foreach ($template as $child) $html .= self::node((array) $child, $responsive, false, $bindings);
+        }
+        return '<div class="' . self::escape($class) . '">' . $html . '</div>';
     }
 
     private static function collection(string $source, int $limit, int $columns, string $nodeId, array &$responsive, string $emptyText, string $category = ''): string
