@@ -26,6 +26,10 @@ final class PrivatePath
             throw new RuntimeException($setting . ' must not be a filesystem root.');
         }
 
+        if (in_array('..', explode(DIRECTORY_SEPARATOR, $path), true)) {
+            throw new RuntimeException($setting . ' must not contain parent-directory traversal.');
+        }
+
         $normalize = static function (string $value): string {
             $value = rtrim(str_replace('\\', '/', $value), '/');
             return DIRECTORY_SEPARATOR === '\\' ? strtolower($value) : $value;
@@ -50,7 +54,7 @@ final class PrivatePath
         $publicRoot = realpath(BASE_PATH . '/public');
         $baseRoot = realpath(BASE_PATH);
         $probe = $path;
-        while (!file_exists($probe)) {
+        while (!file_exists($probe) && !is_link($probe)) {
             $parent = dirname($probe);
             if ($parent === $probe) {
                 break;
