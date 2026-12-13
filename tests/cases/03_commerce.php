@@ -1,6 +1,46 @@
 <?php
 
 use App\Integrations\Payments\DemoGateway;
+
+T::group('Inventory: quantity and reservation integrity');
+T::fresh();
+$inventoryProduct = make_product('Inventory Guard Product', 'physical', ['standard' => 12000], 'UGX', 10);
+$inventoryRow = db()->one('SELECT * FROM product_inventory WHERE product_id = ?', [$inventoryProduct]);
+$inventoryOrder = db()->insert('orders', [
+    'public_id' => bin2hex(random_bytes(12)), 'order_number' => 'INV-GUARD-1', 'user_id' => make_user('inventory-guard@example.com'),
+    'status' => 'awaiting_payment', 'currency' => 'UGX', 'subtotal_minor' => 12000, 'delivery_minor' => 0,
+    'discount_minor' => 0, 'tax_minor' => 0, 'total_minor' => 12000, 'created_at' => \App\Support\Clock::nowUtc(),
+    'updated_at' => \App\Support\Clock::nowUtc(),
+]);
+$inventoryService = new App\Services\InventoryService();
+$invalidInventoryCalls = [
+    fn() => $inventoryService->reserve(db(), $inventoryProduct, -1, $inventoryOrder),
+    fn() => $inventoryService->reserve(db(), $inventoryProduct, 0, $inventoryOrder),
+    fn() => $inventoryService->release(db(), $inventoryProduct, -1, $inventoryOrder, 'invalid'),
+    fn() => $inventoryService->sell(db(), $inventoryProduct, -1, $inventoryOrder),
+    fn() => $inventoryService->returnToStock(db(), $inventoryProduct, -1, $inventoryOrder, 'invalid'),
+];
+foreach ($invalidInventoryCalls as $invalidCall) {
+    $rejected = false;
+    try {
+        $invalidCall();
+    } catch (RuntimeException) {
+        $rejected = true;
+    }
+    T::ok($rejected, 'inventory mutations reject zero or negative quantities');
+}
+T::eq((int) db()->value('SELECT quantity_available FROM product_inventory WHERE product_id = ?', [$inventoryProduct]), (int) $inventoryRow['quantity_available'], 'invalid inventory mutations do not change available stock');
+T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$inventoryProduct]), (int) $inventoryRow['quantity_reserved'], 'invalid inventory mutations do not change reserved stock');
+$missingReleaseRejected = false;
+try {
+    $inventoryService->release(db(), $inventoryProduct, 1, $inventoryOrder, 'missing reservation');
+} catch (RuntimeException) {
+    $missingReleaseRejected = true;
+}
+T::ok($missingReleaseRejected, 'releasing more stock than reserved is rejected');
+T::eq((int) db()->value('SELECT COUNT(*) FROM inventory_movements WHERE order_id = ?', [$inventoryOrder]), 0, 'rejected inventory mutations do not create audit movements');
+
+
 use App\Integrations\Payments\DpoGateway;
 use App\Core\Config;
 use App\Core\Env;
