@@ -96,6 +96,16 @@ final class ShipmentService
                 }
             }
 
+            if ($status === 'cancelled' && !$sameState) {
+                $remainingItems = (int) $db->value(
+                    "SELECT COUNT(*) FROM order_items WHERE order_id = ? AND fulfillment_status <> 'cancelled'",
+                    [$shipment['order_id']]
+                );
+                if ($remainingItems === 0) {
+                    $db->update('orders', ['status' => 'cancelled', 'updated_at' => $now], 'id = ?', [$shipment['order_id']]);
+                }
+            }
+
             if ($status === 'delivered' && !$sameState) {
                 $open = (int) $db->value(
                     "SELECT COUNT(*) FROM order_items WHERE order_id = ? AND item_kind_snapshot = 'product:physical' AND fulfillment_status <> 'delivered'",
