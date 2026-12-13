@@ -26,7 +26,7 @@ The GitHub Actions workflow runs:
 5. An HTTP smoke test against PHP's built-in server for `/health`, database-backed `/about` and `/courses` pages, a static CSS asset and clean-route 404s.
 6. The complete `php tests/run.php` suite.
 
-**Verified baseline run:** [CI run 49113058424](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49113058424), commit `d6131a156b3c8b25630d476fb7b05a15f9a87bbc` (13 December 2026): **1,656 passed, 0 failed**. Both the Ubuntu test job and Windows installer-syntax job passed. The batch installer itself is not yet executed end-to-end on Windows; this job verifies that its embedded PowerShell command parses.
+**Verified deployment baseline run:** [CI run 49114019925](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49114019925), commit `e6803068ee3168aa4a18b32d37dc9a99b544f966` (13 December 2026): **1,656 passed, 0 failed**. Both the Ubuntu test job and Windows installer-syntax job passed. The batch installer itself is not yet executed end-to-end on Windows; this job verifies that its embedded PowerShell command parses.
 
 ## Test scope
 
