@@ -92,6 +92,9 @@ try {
     if ($databaseExists) {
         throw new RuntimeException('An existing database was found, but the certificate key configuration is incomplete or mismatched. The initial setup command will not replace trusted keys on an existing installation. Restore the original keypair or follow the documented key-rotation procedure.');
     }
+    if (!in_array('--initial-install', $argv, true)) {
+        throw new RuntimeException('Initial certificate key generation requires the explicit --initial-install flag. Do not use this command to repair or rotate production keys.');
+    }
 
     $keys = App\Services\CertificateKeyGenerator::generate();
     $replacements = [
