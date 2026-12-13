@@ -159,9 +159,9 @@ final class LiveSessionService
                     (SELECT status FROM live_session_attendees a WHERE a.live_session_id = ls.id AND a.user_id = :u) AS my_status,
                     (SELECT COUNT(*) FROM live_session_attendees a WHERE a.live_session_id = ls.id AND a.status IN ('registered','attended')) AS taken
              FROM live_sessions ls JOIN courses c ON c.id = ls.course_id
-             WHERE ls.course_id IN (SELECT course_id FROM enrollments WHERE user_id = :u AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > datetime('now'))) AND ls.status != 'cancelled' AND ls.ends_at > datetime('now', '-1 day')
+             WHERE ls.course_id IN (SELECT course_id FROM enrollments WHERE user_id = :u AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > :enrollment_now)) AND ls.status != 'cancelled' AND ls.ends_at > :session_cutoff
              ORDER BY ls.starts_at",
-            [':u' => $userId]
+            [':u' => $userId, ':enrollment_now' => Clock::nowUtc(), ':session_cutoff' => Clock::plusMinutes(-24 * 60)]
         );
         foreach ($rows as &$r) {
             $r['can_see_link'] = in_array($r['my_status'], ['registered', 'attended'], true) && $r['platform'] !== 'physical' && !empty($r['meeting_url']);
