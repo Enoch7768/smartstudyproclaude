@@ -24,6 +24,13 @@ final class BuilderComponentService
         }, $rows);
     }
 
+    private function containsSharedReference(array $node): bool
+    {
+        if (($node['type'] ?? '') === 'shared-component') return true;
+        foreach ((array) ($node['children'] ?? []) as $child) if (is_array($child) && $this->containsSharedReference($child)) return true;
+        return false;
+    }
+
     public function find(int $id): ?array
     {
         $row = db()->one('SELECT id, name, component_json, checksum, created_at FROM page_builder_components WHERE id = ?', [$id]);
@@ -38,6 +45,7 @@ final class BuilderComponentService
         $name = trim($name);
         if (mb_strlen($name) < 2 || mb_strlen($name) > 100) throw new RuntimeException('A shared section name must be between 2 and 100 characters.', 422);
         if (($node['type'] ?? null) !== 'section') throw new RuntimeException('Only a complete section can be saved as a shared component.', 422);
+        if ($this->containsSharedReference($node)) throw new RuntimeException('A shared section cannot contain another shared section. Insert linked sections on the page instead.', 422);
         $errors = DocumentSchema::validate(['schema_version' => DocumentSchema::VERSION, 'theme' => ['tokens' => []], 'nodes' => [$node]]);
         if ($errors) throw new RuntimeException(implode(' ', $errors), 422);
         $json = json_encode($node, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
@@ -60,6 +68,7 @@ final class BuilderComponentService
         if (($node['type'] ?? null) !== 'section') {
             throw new RuntimeException('Only a complete section can be saved to the reusable section library.', 422);
         }
+        if ($this->containsSharedReference($node)) throw new RuntimeException('A shared section cannot contain another shared section. Insert linked sections on the page instead.', 422);
         $document = ['schema_version' => DocumentSchema::VERSION, 'theme' => ['tokens' => []], 'nodes' => [$node]];
         $errors = DocumentSchema::validate($document);
         if ($errors) {
