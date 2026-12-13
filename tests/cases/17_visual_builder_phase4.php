@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\Builder\DocumentSchema;
+use App\Services\Builder\DocumentRenderer;
 
 T::group('Visual builder Phase 4: responsive geometry validation');
 
@@ -148,3 +149,31 @@ $unsafeThemeHtml = \App\Services\Builder\DocumentRenderer::render($unsafeThemeTo
 T::lacks($unsafeThemeHtml, '--ssp-builder-color-text;--injected', 'renderer ignores unknown theme token keys in stored documents');
 T::lacks($unsafeThemeHtml, 'u/**/rl', 'renderer rejects CSS comment obfuscation in stored theme tokens');
 T::lacks($unsafeThemeHtml, 'u\\72l', 'renderer rejects CSS escape obfuscation in stored theme tokens');
+
+
+T::group('Visual builder repeater item templates');
+T::fresh();
+$boundProductId = make_product('Dynamic study guide', 'digital', ['read' => 1500], 'UGX');
+db()->update('products', ['status' => 'published', 'short_description' => 'A practical guide for students.', 'category' => 'Study Guides'], 'id = ?', [$boundProductId]);
+$boundProduct = db()->one('SELECT slug FROM products WHERE id = ?', [$boundProductId]);
+$boundDocument = [
+    'schema_version' => 1,
+    'theme' => ['tokens' => []],
+    'nodes' => [[
+        'id' => 'dynamic_product_repeater',
+        'type' => 'repeater',
+        'props' => ['source' => 'products', 'limit' => 4, 'columns' => 2, 'emptyText' => 'No resources'],
+        'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []],
+        'children' => [
+            ['id' => 'dynamic_item_title', 'type' => 'heading', 'props' => ['text' => '{{item.title}}', 'level' => 3], 'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []], 'children' => []],
+            ['id' => 'dynamic_item_description', 'type' => 'text', 'props' => ['text' => '{{item.description}}'], 'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []], 'children' => []],
+            ['id' => 'dynamic_item_link', 'type' => 'button', 'props' => ['text' => 'View resource', 'url' => '{{item.url}}'], 'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []], 'children' => []],
+        ],
+    ]],
+];
+T::eq(DocumentSchema::validate($boundDocument), [], 'repeater item template is accepted by the document schema');
+$boundHtml = DocumentRenderer::render($boundDocument);
+T::contains($boundHtml, 'Dynamic study guide', 'repeater renders the published product title from its item binding');
+T::contains($boundHtml, 'A practical guide for students.', 'repeater renders the published product description from its item binding');
+T::contains($boundHtml, '/products/' . $boundProduct['slug'], 'repeater resolves the product URL binding');
+T::lacks($boundHtml, '{{item.', 'repeater does not leak unresolved item binding placeholders');
