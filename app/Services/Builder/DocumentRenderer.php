@@ -175,7 +175,7 @@ final class DocumentRenderer
                 $count = max(1, min(12, (int) ($props['limit'] ?? 6)));
                 $columns = max(1, min(4, (int) ($props['columns'] ?? 3)));
                 $empty = trim((string) ($props['emptyText'] ?? ''));
-                return self::repeater($source, $count, $columns, (string) ($node['id'] ?? 'repeater'), (array) ($node['children'] ?? []), $responsive, $empty !== '' ? $empty : 'Nothing to show yet.');
+                return '<div' . $styledAttrs . '>' . self::repeater($source, $count, $columns, (string) ($node['id'] ?? 'repeater'), (array) ($node['children'] ?? []), $responsive, $empty !== '' ? $empty : 'Nothing to show yet.') . '</div>';
             case 'spacer':
                 $height = self::dimension($props['height'] ?? 40) ?: '40px';
                 $responsive[] = '.' . str_replace(' ', '.', $class) . '{height:' . $height . ';' . $desktop . '}';
