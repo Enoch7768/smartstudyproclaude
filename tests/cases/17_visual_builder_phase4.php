@@ -181,3 +181,5 @@ T::contains($boundHtml, 'Dynamic study guide', 'repeater renders the published p
 T::contains($boundHtml, 'A practical guide for students.', 'repeater renders the published product description from its item binding');
 T::contains($boundHtml, '/products/' . $boundProduct['slug'], 'repeater resolves the product URL binding');
 T::lacks($boundHtml, '{{item.', 'repeater does not leak unresolved item binding placeholders');
+$boundEditorArtifacts = DocumentRenderer::renderArtifacts($boundDocument, true);
+T::contains($boundEditorArtifacts['html'], 'data-node-id="dynamic_item_title"', 'repeater template children remain selectable in the visual editor');
