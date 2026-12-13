@@ -60,7 +60,7 @@ An earlier snapshot raised concerns about resuming/grading assessments after enr
 
 ## 5. Verification evidence and limits
 
-**Audited commit:** `f4c88fb0249820e9a0bed437cabb3f406b5daed1`  
+**Audited code commit:** `708bb09285050128c21c0b9f521d769ffae3208a`  
 **CI run:** [49117922653](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49117922653)  
 **Result:** **1,680 passed, 0 failed**; Linux test and Windows installer jobs succeeded, including embedded PowerShell parsing, administrator input validation and PHP PATH discovery.
 
@@ -70,14 +70,14 @@ The old CMS browser smoke workflow was retired at the user's direction. Do not r
 
 ## 6. Recommended implementation order
 
-1. **Phase 1 — Installer/deployment:** preserve the native BAT-only installer; verify fresh install, upgrade safety, private storage and cPanel instructions.
-2. **Phase 2 — Authentication/security:** bound JSON parsing, protect certificate-key rotation and verify MFA/passkeys on real devices.
+1. **Phase 1 — Installer/deployment:** code and CI checks are complete; still require a full interactive Windows/XAMPP install and cPanel restore rehearsal.
+2. **Phase 2 — Authentication/security:** assessment expiry/grace, attendance expiry, trusted-proxy allowlisting and JSON size limits are implemented; remaining work is safe certificate-key recovery/rotation and real-device MFA/passkey verification.
 3. **Phase 3 — Commerce/inventory:** repair paid shipment cancellation/return/replacement integrity and add in-person course delivery pricing.
 4. **Phase 4 — Payments:** correct DPO PTL units, align token/reservation lifetime and run provider sandbox tests.
-5. **Phase 5 — Courses/live sessions:** define live-only completion, enforce attendance expiry and synchronize remote meeting lifecycle.
+5. **Phase 5 — Courses/live sessions:** define live-only completion and synchronize remote meeting lifecycle.
 6. **Phase 6 — CMS/visual builder:** preserve the existing builder and finish remaining template/data-binding work without restoring retired tests.
 7. **Phase 7 — UI/UX/accessibility:** browser/device, contrast, alignment, keyboard and screen-reader validation.
-8. **Phase 8 — AI/privacy/media:** preserve opt-in memory, bound JSON input, strengthen archive scanning and implement approved data-rights workflows.
+8. **Phase 8 — AI/privacy/media:** preserve opt-in memory, strengthen archive scanning and implement approved data-rights workflows.
 9. **Phase 9 — Release readiness:** provider verification, legal review, backup/restore rehearsal, monitoring and release sign-off.
 
-**Phase 0 exit:** repository inventory, migration review, critical-path findings, CI baseline and implementation order are recorded. No application source code was changed during this audit consolidation.
+**Phase 0 exit:** repository inventory, migration review, critical-path findings, CI baseline and implementation order are recorded. The Phase 0 inspection was read-only; Phase 1 and Phase 2 remediation commits followed it and are recorded above.
