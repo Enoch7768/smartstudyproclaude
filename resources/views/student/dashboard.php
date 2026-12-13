@@ -17,7 +17,7 @@
       <span class="ssp-focus-label"><?= $continue ? 'PICK UP WHERE YOU LEFT OFF' : 'YOUR NEXT CHAPTER' ?></span>
       <?php if ($continue): ?>
         <h2><?= e($continue['title']) ?></h2>
-        <p><?= e(delivery_label($continue['delivery_type'])) ?> <span aria-hidden="true">·</span> <?= (int) $continue['completed_lessons'] ?> of <?= (int) $continue['total_lessons'] ?> lessons completed</p>
+        <p><?= e(delivery_label($continue['delivery_type'])) ?> <span aria-hidden="true">·</span> <?php if (in_array($continue['delivery_type'], ['live_online', 'physical'], true) && (int) $continue['total_lessons'] === 0): ?><?= (int) $continue['completed_sessions'] ?> of <?= (int) $continue['total_sessions'] ?> sessions attended<?php else: ?><?= (int) $continue['completed_lessons'] ?> of <?= (int) $continue['total_lessons'] ?> lessons completed<?php endif; ?></p>
         <a class="ssp-focus-link" href="<?= in_array($continue['delivery_type'], ['app', 'hybrid'], true) ? '/learn/' . e($continue['slug']) : '/dashboard/sessions' ?>">Continue learning <span aria-hidden="true">↗</span></a>
       <?php else: ?>
         <h2>Choose your first course.</h2>
