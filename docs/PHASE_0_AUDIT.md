@@ -50,9 +50,9 @@ Preserve the current modular-monolith architecture, SmartStudyPro identity and o
 
 ### Low — consistency and documentation
 
-13. `LiveSessionService::save()` converts the end time to UTC twice; remove the redundant conversion when modifying that service.
-14. Some date-sensitive queries use SQLite `datetime('now')` while other paths use the application Clock. Production timestamps are UTC, but consistent Clock usage would make fixed-clock tests deterministic.
-15. The old Phase 0 and testing documentation baselines were stale; this report and the testing baseline are updated to the audited commit.
+14. `LiveSessionService::save()` converts the end time to UTC twice; remove the redundant conversion when modifying that service.
+15. Some date-sensitive queries use SQLite `datetime('now')` while other paths use the application Clock. Production timestamps are UTC, but consistent Clock usage would make fixed-clock tests deterministic.
+16. The old Phase 0 and testing documentation baselines were stale; this report and the testing baseline are updated to the audited commit.
 
 ## 4. Assessment finding disposition
 
@@ -60,9 +60,10 @@ An earlier snapshot raised concerns about resuming/grading assessments after enr
 
 ## 5. Verification evidence and limits
 
-**Audited code commit:** `708bb09285050128c21c0b9f521d769ffae3208a`  
-**CI run:** [49117922653](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49117922653)  
-**Result:** **1,680 passed, 0 failed**; Linux test and Windows installer jobs succeeded, including embedded PowerShell parsing, administrator input validation and PHP PATH discovery.
+**Audited source baseline:** `4fd056d91e814ef2c8407fe2aeaa9e2760026c82`  
+**Latest verified implementation/test commit:** `51a7359d270a4d73820483661fa0ce5cfe034262`  
+**CI run:** [49120085338](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49120085338)  
+**Result:** **1,693 passed, 0 failed**; Linux and Windows jobs succeeded. Coverage includes PHP and JavaScript lint (including `public/upload-worker.js`), fresh SQLite provisioning, HTTP smoke tests, PowerShell parsing, duplicate/missing batch-label branch detection, administrator input validation and PHP PATH discovery. The interactive installer is still not executed end-to-end on the user's Windows/XAMPP machine.
 
 CI does not prove full Windows/XAMPP execution on the user's machine, real-browser builder interactions, WCAG 2.2 AA conformance, screen-reader behavior, real-device passkeys, live DPO/Groq/Zoom/Google Meet/SMTP operation, production cPanel permissions, off-site backups or a completed restore rehearsal. Legal operator identity, jurisdictional applicability, provider regions/contracts, children's privacy, retention and final legal text require operator/counsel approval.
 
