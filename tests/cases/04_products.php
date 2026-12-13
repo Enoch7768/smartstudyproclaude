@@ -104,6 +104,9 @@ $cancelAdmin->login('boss@example.com');
 $cancelAdmin->post('/admin/orders/' . $cancelOrder['public_id'] . '/shipment', ['status' => 'cancelled']);
 T::eq(db()->value('SELECT status FROM shipments WHERE order_id = ?', [$cancelOrder['id']]), 'cancelled', 'pending shipment can be cancelled');
 T::eq(db()->value('SELECT fulfillment_status FROM order_items WHERE order_id = ?', [$cancelOrder['id']]), 'cancelled', 'shipment cancellation closes its order items');
+T::eq((int) db()->value('SELECT quantity_available FROM product_inventory WHERE product_id = ?', [$cancelProduct]), 3, 'cancelling an undispatched shipment restores its sold stock');
+T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$cancelProduct]), 0, 'shipment cancellation does not recreate a checkout reservation');
+T::eq((int) db()->value("SELECT quantity_change FROM inventory_movements WHERE order_id = ? AND movement_type = 'return'", [$cancelOrder['id']]), 1, 'shipment cancellation records one positive return movement');
 $cancelAdmin->post('/admin/orders/' . $cancelOrder['public_id'] . '/shipment', ['status' => 'pending']);
 T::eq(db()->value('SELECT status FROM shipments WHERE order_id = ?', [$cancelOrder['id']]), 'cancelled', 'cancelled shipment cannot be reopened');
 $cancelAdmin->post('/admin/orders/' . $cancelOrder['public_id'] . '/shipment', ['status' => 'delivered']);
@@ -119,6 +122,8 @@ T::eq(db()->value('SELECT status FROM shipments WHERE order_id = ?', [$processin
 $cancelAdmin->post('/admin/orders/' . $processingCancelOrder['public_id'] . '/shipment', ['status' => 'cancelled']);
 T::eq(db()->value('SELECT status FROM shipments WHERE order_id = ?', [$processingCancelOrder['id']]), 'cancelled', 'prepared shipment may be cancelled before dispatch');
 T::eq(db()->value('SELECT fulfillment_status FROM order_items WHERE order_id = ?', [$processingCancelOrder['id']]), 'cancelled', 'prepared shipment cancellation closes the linked order item');
+T::eq((int) db()->value('SELECT quantity_available FROM product_inventory WHERE product_id = ?', [$processingCancelProduct]), 2, 'cancelling a prepared but undispatched shipment restores stock');
+T::eq((int) db()->value("SELECT quantity_change FROM inventory_movements WHERE order_id = ? AND movement_type = 'return'", [$processingCancelOrder['id']]), 1, 'prepared shipment cancellation records its return movement');
 $cancelAdmin->post('/admin/orders/' . $processingCancelOrder['public_id'] . '/shipment', ['status' => 'delivered']);
 T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$processingCancelOrder['id']]), 'processing', 'cancelled prepared shipment cannot complete the paid order');
 
