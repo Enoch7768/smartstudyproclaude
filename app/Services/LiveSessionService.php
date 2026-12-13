@@ -211,7 +211,7 @@ final class LiveSessionService
             throw new RuntimeException('Invalid attendance status.');
         }
         $s = db()->one('SELECT course_id FROM live_sessions WHERE id = ?', [$sessionId]);
-        if (!$s || !db()->value("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ? AND status IN ('active','completed')", [$userId, $s['course_id']])) {
+        if (!$s || !db()->value("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)", [$userId, $s['course_id'], Clock::nowUtc()])) {
             throw new RuntimeException('That student is not enrolled in this course.');
         }
         db()->run(
