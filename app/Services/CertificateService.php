@@ -17,7 +17,7 @@ final class CertificateService
         if ($existing) {
             return $existing;
         }
-        $enrollment = $db->one("SELECT e.*, c.title AS course_title, u.name AS user_name FROM enrollments e JOIN courses c ON c.id = e.course_id JOIN users u ON u.id = e.user_id WHERE e.id = ? AND e.status = 'completed'", [$enrollmentId]);
+        $enrollment = $db->one("SELECT e.*, c.title AS course_title, u.name AS user_name FROM enrollments e JOIN courses c ON c.id = e.course_id JOIN users u ON u.id = e.user_id WHERE e.id = ? AND e.status = 'completed' AND e.completed_at IS NOT NULL AND (e.expires_at IS NULL OR e.completed_at <= e.expires_at)", [$enrollmentId]);
         if (!$enrollment) {
             return null;
         }
