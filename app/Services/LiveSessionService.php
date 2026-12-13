@@ -41,7 +41,6 @@ final class LiveSessionService
         }
         $start = Clock::localToUtc((string) ($data['starts_local'] ?? ''));
         $end = Clock::localToUtc((string) ($data['ends_local'] ?? ''));
-        $end = Clock::localToUtc((string) $data['ends_local']);
         if (!$start || !$end || $end <= $start) {
             throw new RuntimeException('The end time must be after the start time.');
         }
@@ -50,21 +49,37 @@ final class LiveSessionService
         if ($capacity !== null && ($capacity < 1 || $capacity > 100000)) {
             throw new RuntimeException('Session capacity must be between one and 100,000, or left blank for unlimited places.');
         }
+        $currentSession = null;
         if ($id) {
-            $current = db()->one('SELECT course_id FROM live_sessions WHERE id = ?', [$id]);
-            if (!$current) {
+            $currentSession = db()->one('SELECT * FROM live_sessions WHERE id = ?', [$id]);
+            if (!$currentSession) {
                 throw new RuntimeException('This session no longer exists. Refresh the page and try again.');
             }
             $attending = (int) db()->value("SELECT COUNT(*) FROM live_session_attendees WHERE live_session_id = ? AND status IN ('registered','attended')", [$id]);
             if ($capacity !== null && $capacity < $attending) {
                 throw new RuntimeException('Capacity cannot be lower than the ' . $attending . ' students already registered or marked present.');
             }
-            if ((int) $current['course_id'] !== (int) $data['course_id'] && $attending > 0) {
+            if ((int) $currentSession['course_id'] !== (int) $data['course_id'] && $attending > 0) {
                 throw new RuntimeException('A session with registered students cannot be moved to another course.');
             }
         }
         $url = trim((string) ($data['meeting_url'] ?? ''));
         $externalId = null;
+        if ($currentSession && !empty($currentSession['external_meeting_id']) && in_array($currentSession['platform'], ['zoom', 'google_meet'], true)) {
+            $meetingChanged = $platform !== $currentSession['platform']
+                || (int) $courseId !== (int) $currentSession['course_id']
+                || trim((string) ($data['title'] ?? '')) !== (string) $currentSession['title']
+                || $start !== (string) $currentSession['starts_at']
+                || $end !== (string) $currentSession['ends_at'];
+            if ($meetingChanged) {
+                throw new RuntimeException('This session is linked to a provider-managed meeting. Cancel it and create a new session to change its course, title or time.');
+            }
+            if ($url !== '' && $url !== (string) $currentSession['meeting_url']) {
+                throw new RuntimeException('A provider-managed meeting link cannot be replaced in place. Cancel and create a new session instead.');
+            }
+            $url = (string) $currentSession['meeting_url'];
+            $externalId = (string) $currentSession['external_meeting_id'];
+        }
         if ($platform === 'physical') {
             if (trim((string) $data['venue_name']) === '') {
                 throw new RuntimeException('Enter the venue name for an in-person session.');
@@ -138,8 +153,18 @@ final class LiveSessionService
     public function cancel(int $id): void
     {
         $s = db()->one('SELECT * FROM live_sessions WHERE id = ?', [$id]);
-        if ($s && $s['status'] !== 'cancelled') {
-            db()->update('live_sessions', ['status' => 'cancelled', 'updated_at' => Clock::nowUtc()], 'id = ?', [$id]);
+        if (!$s || $s['status'] === 'cancelled') {
+            return;
+        }
+        if (!empty($s['external_meeting_id'])) {
+            if ($s['platform'] === 'zoom') {
+                (new ZoomClient())->cancelMeeting((string) $s['external_meeting_id']);
+            } elseif ($s['platform'] === 'google_meet') {
+                (new GoogleMeetClient())->cancelMeeting((string) $s['external_meeting_id']);
+            }
+        }
+        $changed = db()->update('live_sessions', ['status' => 'cancelled', 'updated_at' => Clock::nowUtc()], 'id = ? AND status != ?', [$id, 'cancelled']);
+        if ($changed === 1) {
             $this->notifyEnrolled((int) $s['course_id'], 'Session cancelled', $s['title'] . ' on ' . local_time($s['starts_at']) . ' has been cancelled.');
         }
     }
