@@ -1,6 +1,6 @@
 # Deviations from the specification and current implementation gaps
 
-**Updated:** 8 December 2026  
+**Updated:** 13 December 2026  
 **Repository:** `Enoch7768/smartstudyproclaude`
 
 This document records intentional architecture choices, scope changes and capabilities that are still incomplete. A feature listed as implemented is not automatically production-verified; provider sandboxes, browser/device review and deployment checks remain separate evidence.
@@ -28,15 +28,15 @@ This document records intentional architecture choices, scope changes and capabi
 - A native SMTP transport is implemented without third-party packages, alongside local log and PHP mail drivers. Delivery still requires target-host SMTP configuration and real mailbox verification; a saved-address-book management screen is not present.
 - Automatic execution of approved reimbursements through DPO Pay is not implemented. Reimbursements remain an auditable online-only workflow; administrators must execute the repayment through the provider or transfer channel and record the payout method and reference and explicitly confirm that the repayment was sent and the reference verified before the request can be marked paid. Historical completed records without evidence are returned to approved for manual verification.
 - Scheduled reconciliation is implemented for stale pending DPO Pay transactions through the CLI worker. Production cron scheduling, operational alerting and DPO Pay sandbox verification remain deployment tasks.
-- Transactional email delivery is synchronous in selected fulfillment paths; a database-backed outbox with retry/backoff and deduplication is not yet implemented.
+- Notification emails use a database-backed outbox with deduplication, worker leases, bounded retry/backoff and manual retry. Account verification and password-reset emails are still sent synchronously; verify delivery and latency on the target SMTP host.
 - Course reviews/ratings, coupons/discounts and tax rules.
 - AI streaming. Responses arrive when the provider completes.
 - Full Wix/Shopify site-builder parity. Global header/footer now have visual editing surfaces, including configurable actions, menus and footer content. Dedicated course/product page-template composition, advanced data binding, and manual browser/device/accessibility review remain outstanding.
 - Account export and self-service account deletion.
-- Administrator multi-factor authentication.
-- Complete database-plus-upload backup sets and a rehearsed restore workflow; the current SQLite backup tool requires uploads to be copied separately.
+- MFA is implemented for administrator and student accounts, including TOTP, recovery codes and passkeys. Real authenticator and passkey/browser/device compatibility still requires production verification.
+- Database, private uploads/media, published-page artifacts, public assets and manifest checksums are included in application backup sets. Restore is staged outside the live app and still requires a target-host rehearsal. `.env`, certificate keys, provider secrets and the storage MFA key are deliberately excluded and require a separate encrypted secrets backup.
 - ZIP/Office archive-entry inspection and malware scanning; current checks validate extension, MIME and ZIP signature only.
-- Academic Support Desk/case tracking; the public contact form sends email but does not create a student-visible support case.
+- The Academic Support Desk is implemented with student-visible requests, internal notes, attachments, quotes and payment-aware status updates. Its status transition graph still needs hardening, especially explicit reopening rules.
 - Production browser/device, keyboard-only, screen-reader and WCAG 2.2 AA verification.
 
 ## Confirmed brand and integration defaults
