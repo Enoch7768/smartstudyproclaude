@@ -33,7 +33,7 @@ jobs:
       - name: Provision fresh application and administrator
         run: |
           php tools/provision.php
-          cp .env .env.ci-backup
+          cp -p .env .env.ci-backup
           sed -i 's/^CERTIFICATE_SIGNING_PUBLIC_KEYS=.*/CERTIFICATE_SIGNING_PUBLIC_KEYS=/' .env
           if php tools/configure-certificate-keys.php > /tmp/ssp-key-guard.log 2>&1; then
             echo "Certificate setup must refuse to replace keys when a database exists."
