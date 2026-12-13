@@ -96,6 +96,14 @@ $client->post('/dashboard/support/' . $request['public_id'] . '/quote/' . $quote
 T::contains($client->loc(), '/dashboard/orders/', 'student quote acceptance redirects to the existing payment order');
 $studentQuote = db()->one('SELECT o.* FROM orders o JOIN support_quotes q ON q.order_id = o.id WHERE q.id = ?', [$quoteId]);
 T::eq($studentQuote['status'], 'awaiting_payment', 'accepted quote creates an ordinary payable order');
+$paymentBypassBlocked = false;
+try {
+    $svc->setStatus($request['public_id'], $adminId, 'submitted', 'Admin cannot bypass the unpaid order.');
+} catch (RuntimeException) {
+    $paymentBypassBlocked = true;
+}
+T::ok($paymentBypassBlocked, 'administrator cannot move an awaiting-payment request around the payment workflow');
+T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$request['id']]), 'awaiting_payment', 'blocked admin payment bypass preserves the awaiting-payment state');
 T::eq(db()->value('SELECT status FROM support_quotes WHERE id = ?', [$quoteId]), 'accepted', 'quote records student acceptance');
 $item = db()->one('SELECT * FROM order_items WHERE order_id = ?', [$studentQuote['id']]);
 T::eq($item['item_kind_snapshot'], 'support:service', 'order uses the support service fulfillment type');
@@ -203,6 +211,14 @@ try {
 T::ok($invalidCompletionBlocked, 'submitted requests cannot jump directly to completed');
 T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$transitionRequest['id']]), 'submitted', 'rejected status transitions do not mutate the request');
 $transitionQuoteId = $svc->createQuote($transitionRequest['public_id'], $adminId, 12000, 'UGX', 'A scoped support consultation.');
+$manualAwaitingPaymentBlocked = false;
+try {
+    $svc->setStatus($transitionRequest['public_id'], $adminId, 'awaiting_payment', 'Quote acceptance must create an order.');
+} catch (RuntimeException) {
+    $manualAwaitingPaymentBlocked = true;
+}
+T::ok($manualAwaitingPaymentBlocked, 'administrator cannot mark a quote as awaiting payment without student acceptance and an order');
+T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$transitionRequest['id']]), 'quoted', 'blocked manual payment transition leaves the quote workflow intact');
 $svc->setStatus($transitionRequest['public_id'], $adminId, 'closed', 'Closing this request before payment.');
 T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$transitionRequest['id']]), 'closed', 'valid admin transition closes a request');
 T::eq(db()->value('SELECT status FROM support_quotes WHERE id = ?', [$transitionQuoteId]), 'cancelled', 'closing a request cancels any outstanding quote');
