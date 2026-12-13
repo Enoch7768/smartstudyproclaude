@@ -106,7 +106,11 @@ final class ShipmentService
                         "SELECT COUNT(*) FROM order_items WHERE order_id = ? AND fulfillment_status <> 'cancelled'",
                         [$shipment['order_id']]
                     );
-                    $orderStatus = $remainingItems === 0 ? 'cancelled' : 'fulfilled';
+                    $pendingSupport = (bool) $db->value(
+                        "SELECT 1 FROM order_items WHERE order_id = ? AND item_kind_snapshot = 'support:service' AND fulfillment_status <> 'cancelled' LIMIT 1",
+                        [$shipment['order_id']]
+                    );
+                    $orderStatus = $remainingItems === 0 ? 'cancelled' : ($pendingSupport ? 'paid' : 'fulfilled');
                     $db->update('orders', ['status' => $orderStatus, 'updated_at' => $now], 'id = ?', [$shipment['order_id']]);
                 }
             }
