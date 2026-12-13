@@ -52,7 +52,7 @@ T::eq((int) $migrationDb->query("SELECT COUNT(*) FROM pending_registration_token
 $admin = $migrationDb->query("SELECT * FROM pending_registrations WHERE email = 'legacy-admin@example.test'")->fetch(PDO::FETCH_ASSOC);
 T::ok(is_array($admin), 'legacy pending administrator is moved into the pending-registration flow');
 T::eq($admin['role'], 'admin', 'legacy administrator role is preserved');
-T::ok(strtotime($admin['expires_at']) >= time() + 23 * 3600, 'administrator without a valid token receives a fresh one-day registration window');
+T::ok((new DateTimeImmutable($admin['expires_at'], new DateTimeZone('UTC')))->getTimestamp() >= time() + 23 * 3600, 'administrator without a valid token receives a fresh one-day registration window');
 T::eq((int) $migrationDb->query("SELECT COUNT(*) FROM pending_registration_tokens WHERE token_hash = '" . hash('sha256', 'expired-admin-token') . "'")->fetchColumn(), 0, 'expired verification tokens are not transferred');
 
 $withoutToken = $migrationDb->query("SELECT * FROM pending_registrations WHERE email = 'legacy-no-token@example.test'")->fetch(PDO::FETCH_ASSOC);
