@@ -75,12 +75,15 @@ jobs:
       - name: Parse the embedded PowerShell installer command
         shell: powershell
         run: |
-          $line = Get-Content setup.bat | Where-Object { $_ -like 'powershell.exe *' } | Select-Object -First 1
-          $marker = '-Command "'
-          $index = $line.IndexOf($marker)
-          if ($index -lt 0 -or -not $line.EndsWith('"')) { throw 'The embedded PowerShell command was not found in setup.bat.' }
-          $command = $line.Substring($index + $marker.Length, $line.Length - $index - $marker.Length - 1)
-          [scriptblock]::Create($command) | Out-Null
+          $lines = Get-Content setup.bat | Where-Object { $_ -like 'powershell.exe *' }
+          if (-not $lines) { throw 'No embedded PowerShell commands were found in setup.bat.' }
+          foreach ($line in $lines) {
+            $marker = '-Command "'
+            $index = $line.IndexOf($marker)
+            if ($index -lt 0 -or -not $line.EndsWith('"')) { throw 'An embedded PowerShell command is malformed in setup.bat.' }
+            $command = $line.Substring($index + $marker.Length, $line.Length - $index - $marker.Length - 1)
+            [scriptblock]::Create($command) | Out-Null
+          }
 
       - name: Verify PHP discovery through PATH
         shell: powershell
