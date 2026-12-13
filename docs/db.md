@@ -350,13 +350,14 @@ Stores course pricing and availability.
 | price_minor | INTEGER | Not null |
 | currency | TEXT | Not null |
 | sale_price_minor | INTEGER | Nullable |
+| delivery_fee_minor | INTEGER | Not null, default 0; non-negative |
 | valid_from | TEXT | Nullable |
 | valid_until | TEXT | Nullable |
 | is_active | INTEGER | Default 1 |
 | created_at | TEXT | Not null |
 | updated_at | TEXT | Not null |
 
-The application must validate that prices are non-negative and that a sale price is not greater than the standard price.
+The application must validate that prices are non-negative and that a sale price is not greater than the standard price. In-person and hybrid course delivery fees use the same currency as the active course price, are included in checkout totals, and are snapshotted on the order item.
 
 Historical order items must retain the actual purchased price independently of future pricing changes.
 
