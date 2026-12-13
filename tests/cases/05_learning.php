@@ -264,6 +264,11 @@ $incompleteEnrollment = enrol_user($uid, $incompleteCourse);
 db()->update('enrollments', ['status' => 'completed', 'completed_at' => Clock::nowUtc()], 'id = ?', [$incompleteEnrollment]);
 T::eq((new CertificateService())->issue(db(), $incompleteEnrollment), null, 'certificate issuance rejects a completed enrollment without completed published lessons');
 
+$incompleteCourse = make_course('Incomplete Certificate Guard', 'app', 0, 'UGX', 'published', 1);
+$incompleteEnrollment = enrol_user($uid, $incompleteCourse);
+db()->update('enrollments', ['status' => 'completed', 'completed_at' => Clock::nowUtc()], 'id = ?', [$incompleteEnrollment]);
+T::eq((new CertificateService())->issue(db(), $incompleteEnrollment), null, 'certificate issuance rejects a completed enrollment without completed published lessons');
+
 $graceCourse = make_course('Assessment Grace Course', 'app', 0, 'UGX', 'published', 1);
 $graceEnrollment = enrol_user($uid, $graceCourse);
 $graceAssessmentId = make_quiz($graceCourse, 50, null, 10);
