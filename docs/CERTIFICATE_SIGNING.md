@@ -7,7 +7,7 @@ New certificates are sealed with Ed25519 signatures using PHP Sodium. The signed
 Run this during a fresh installation with PHP Sodium:
 
 ```powershell
-php tools/configure-certificate-keys.php
+php tools/configure-certificate-keys.php --initial-install
 ```
 
 The command verifies a complete existing pair or generates a new Ed25519 pair and writes the three settings directly into the private `.env` file. It does not print the secret key. Keep `.env` outside the public web root and restrict its permissions:
