@@ -175,7 +175,7 @@ final class DocumentRenderer
                 $count = max(1, min(12, (int) ($props['limit'] ?? 6)));
                 $columns = max(1, min(4, (int) ($props['columns'] ?? 3)));
                 $empty = trim((string) ($props['emptyText'] ?? ''));
-                return '<div' . $styledAttrs . '>' . self::repeater($source, $count, $columns, (string) ($node['id'] ?? 'repeater'), (array) ($node['children'] ?? []), $responsive, $empty !== '' ? $empty : 'Nothing to show yet.') . '</div>';
+                return '<div' . $styledAttrs . '>' . self::repeater($source, $count, $columns, (string) ($node['id'] ?? 'repeater'), (array) ($node['children'] ?? []), $responsive, $empty !== '' ? $empty : 'Nothing to show yet.', $editor) . '</div>';
             case 'spacer':
                 $height = self::dimension($props['height'] ?? 40) ?: '40px';
                 $responsive[] = '.' . str_replace(' ', '.', $class) . '{height:' . $height . ';' . $desktop . '}';
@@ -286,7 +286,7 @@ final class DocumentRenderer
         return $values;
     }
 
-    private static function repeater(string $source, int $limit, int $columns, string $nodeId, array $template, array &$responsive, string $emptyText): string
+    private static function repeater(string $source, int $limit, int $columns, string $nodeId, array $template, array &$responsive, string $emptyText, bool $editor = false): string
     {
         $items = $source === 'courses'
             ? ((new \App\Services\CourseService())->catalogue([], 1, $limit, true)['items'] ?? [])
@@ -309,7 +309,7 @@ final class DocumentRenderer
                 'url' => $slug !== '' ? ($source === 'courses' ? '/courses/' : '/products/') . rawurlencode($slug) : '',
                 'image' => $publicId !== '' ? '/media/' . rawurlencode($publicId) : '',
             ];
-            foreach ($template as $child) $html .= self::node((array) $child, $responsive, false, $bindings);
+            foreach ($template as $child) $html .= self::node((array) $child, $responsive, $editor, $bindings);
         }
         return '<div class="' . self::escape($class) . '">' . $html . '</div>';
     }
