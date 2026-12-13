@@ -83,6 +83,7 @@ final class BuilderComponentService
             $nextRevision = $this->ensureInitialRevision($current) + 1;
             $changed = db()->execute('UPDATE page_builder_components SET name = ?, component_json = ?, checksum = ? WHERE id = ? AND checksum = ?', [$name, $json, $checksum, $id, $expectedChecksum]);
             if ($changed !== 1) throw new RuntimeException('This shared component changed elsewhere. Reload it before saving.', 409);
+            db()->execute('DELETE FROM page_builder_component_revisions WHERE component_id = ? AND revision_number NOT IN (SELECT revision_number FROM page_builder_component_revisions WHERE component_id = ? ORDER BY revision_number DESC LIMIT 50)', [$id, $id]);
             db()->insert('page_builder_component_revisions', [
                 'component_id' => $id,
                 'revision_number' => $nextRevision,
