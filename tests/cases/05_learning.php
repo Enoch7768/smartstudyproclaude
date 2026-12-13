@@ -264,6 +264,26 @@ $incompleteEnrollment = enrol_user($uid, $incompleteCourse);
 db()->update('enrollments', ['status' => 'completed', 'completed_at' => Clock::nowUtc()], 'id = ?', [$incompleteEnrollment]);
 T::eq((new CertificateService())->issue(db(), $incompleteEnrollment), null, 'certificate issuance rejects a completed enrollment without completed published lessons');
 
+$renewalCourse = make_course('Certificate Assessment Renewal', 'app', 0, 'UGX', 'published', 1);
+$oldEnrollment = enrol_user($uid, $renewalCourse);
+$renewalAssessment = make_quiz($renewalCourse);
+db()->insert('assessment_attempts', [
+    'assessment_id' => $renewalAssessment, 'user_id' => $uid, 'enrollment_id' => $oldEnrollment,
+    'attempt_number' => 1, 'score' => 100, 'passed' => 1, 'status' => 'graded',
+    'started_at' => Clock::nowUtc(), 'submitted_at' => Clock::nowUtc(), 'graded_at' => Clock::nowUtc(),
+]);
+db()->update('enrollments', ['status' => 'expired', 'expires_at' => Clock::plusMinutes(-1)], 'id = ?', [$oldEnrollment]);
+$newEnrollment = enrol_user($uid, $renewalCourse);
+$renewalLessons = db()->all("SELECT l.id FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? AND l.status = 'published'", [$renewalCourse]);
+foreach ($renewalLessons as $lesson) {
+    db()->insert('lesson_progress', [
+        'enrollment_id' => $newEnrollment, 'lesson_id' => $lesson['id'], 'status' => 'completed',
+        'started_at' => Clock::nowUtc(), 'completed_at' => Clock::nowUtc(), 'updated_at' => Clock::nowUtc(),
+    ]);
+}
+db()->update('enrollments', ['status' => 'completed', 'completed_at' => Clock::nowUtc()], 'id = ?', [$newEnrollment]);
+T::eq((new CertificateService())->issue(db(), $newEnrollment), null, 'a passed assessment from an expired prior enrollment cannot qualify a renewed enrollment for a certificate');
+
 
 
 $graceCourse = make_course('Assessment Grace Course', 'app', 0, 'UGX', 'published', 1);
