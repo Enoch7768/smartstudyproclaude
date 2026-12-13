@@ -60,7 +60,7 @@ final class DocumentRenderer
         $desktop = self::style((array) ($node['style']['desktop'] ?? []));
         if ($desktop !== '') $responsive[] = '.' . str_replace(' ', '.', $class) . '{' . $desktop . '}';
         foreach (['tablet' => 1024, 'mobile' => 640] as $breakpoint => $width) {
-            $rules = self::style((array) ($node['style'][$breakpoint] ?? []));
+            $rules = self::style((array) ($node['style'][$breakpoint] ?? []), true);
             if ($rules !== '') $responsive[] = '@media (max-width:' . $width . 'px){.' . str_replace(' ', '.', $class) . '{' . $rules . '}}';
         }
         $attrs = ' class="' . self::escape($class) . '"' . ($editor ? ' data-node-id="' . self::escape((string) ($node['id'] ?? '')) . '" data-node-type="' . self::escape($type) . '"' : '');
@@ -187,7 +187,9 @@ final class DocumentRenderer
                     $color = is_string($rules['borderColor'] ?? null) && preg_match('/^#[0-9a-f]{6}$/i', $rules['borderColor']) ? $rules['borderColor'] : '#D8DEE9';
                     $width = max(1, min(8, (int) ($rules['borderWidth'] ?? 1)));
                     $height = self::dimension($rules['height'] ?? '80px') ?: '80px';
-                    return '<div' . $attrs . ' role="separator" aria-orientation="vertical" style="width:' . $width . 'px;height:' . self::escape($height) . ';background-color:' . self::escape($color) . '"></div>';
+                    $dividerStyle = 'width:' . $width . 'px;height:' . $height . ';background-color:' . $color . ';' . $desktop;
+                    $responsive[] = '.' . str_replace(' ', '.', $class) . '{' . $dividerStyle . '}';
+                    return '<div' . $attrs . ' role="separator" aria-orientation="vertical"></div>';
                 }
                 return '<hr' . $styledAttrs . ' role="separator">';
             case 'shape':
