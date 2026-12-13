@@ -122,7 +122,6 @@ final class LearningService
             [$enrollmentId, $courseId]
         );
         $percent = $total > 0 ? (int) floor($done * 100 / $total) : 0;
-        $now = Clock::nowUtc();
         $db->run(
             'INSERT INTO course_progress (enrollment_id, completed_lessons, total_lessons, progress_percent, updated_at) VALUES (?,?,?,?,?)
              ON CONFLICT(enrollment_id) DO UPDATE SET completed_lessons = excluded.completed_lessons, total_lessons = excluded.total_lessons, progress_percent = excluded.progress_percent, updated_at = excluded.updated_at',
