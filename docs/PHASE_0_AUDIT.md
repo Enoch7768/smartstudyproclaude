@@ -46,7 +46,7 @@ Preserve the current modular-monolith architecture, SmartStudyPro identity and o
 10. **Archive uploads receive only shallow checks.** ZIP/Office uploads are checked by extension, MIME and ZIP signature, not archive structure or malware. Add host-provided scanning and decompression limits, or disable archive uploads where scanning is unavailable.
 11. **Certificate key recovery/rotation — IMPROVED in Phase 2.** Initial key generation now requires `--initial-install`, refuses when either the configured database or the default database exists, and the dedicated `tools/rotate-certificate-keys.php --confirm` tool validates the active pair and preserves every historical public key referenced by a certificate. Operators must still verify `DB_PATH` and keep encrypted offline key backups; real certificate-by-certificate verification after rotation remains an operational release check.
 12. **Account export/deletion and retention automation are absent.** Self-service export/deletion and an approved record-level retention schedule with automated deletion jobs are not implemented.
-13. **Migration 040 lacks a dedicated data-migration regression test.** The PayPal migration test exercises 037–038 but marks 039–040 as already applied. Add fixtures for legacy pending users, valid/expired tokens, case-insensitive email collisions and administrator-role preservation.
+13. **Migration 040 — RESOLVED in Phase 2.** A separate in-memory SQLite regression test now covers legacy student/admin migration, valid and expired verification tokens, tokenless resend eligibility, role preservation, case-insensitive uniqueness and foreign-key integrity.
 
 ### Low — consistency and documentation
 
@@ -72,7 +72,7 @@ The old CMS browser smoke workflow was retired at the user's direction. Do not r
 ## 6. Recommended implementation order
 
 1. **Phase 1 — Installer/deployment:** code and CI checks are complete; still require a full interactive Windows/XAMPP install and cPanel restore rehearsal.
-2. **Phase 2 — Authentication/security:** assessment expiry/grace, attendance expiry, trusted-proxy allowlisting and JSON size limits are implemented; remaining work is safe certificate-key recovery/rotation and real-device MFA/passkey verification.
+2. **Phase 2 — Authentication/security:** assessment expiry/grace, attendance expiry, trusted-proxy allowlisting, JSON size limits and safe certificate-key generation/rotation tooling are implemented; real-device MFA/passkey verification remains a release check.
 3. **Phase 3 — Commerce/inventory:** repair paid shipment cancellation/return/replacement integrity and add in-person course delivery pricing.
 4. **Phase 4 — Payments:** correct DPO PTL units, align token/reservation lifetime and run provider sandbox tests.
 5. **Phase 5 — Courses/live sessions:** define live-only completion and synchronize remote meeting lifecycle.
