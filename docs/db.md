@@ -399,11 +399,13 @@ Stores aggregate progress for an enrollment.
 | completed_lessons | INTEGER | Default 0 |
 | total_lessons | INTEGER | Default 0 |
 | progress_percent | INTEGER | Default 0 |
+| completed_sessions | INTEGER | Default 0; session-only courses |
+| total_sessions | INTEGER | Default 0; session-only courses |
 | last_lesson_id | INTEGER | Nullable FK to lessons |
 | last_accessed_at | TEXT | Nullable |
 | updated_at | TEXT | Not null |
 
-Progress must be recalculated from authoritative lesson completion records. Do not trust progress percentages submitted by the browser.
+Lesson-based progress must be recalculated from authoritative lesson completion records. For live-only courses, session progress is recalculated from non-cancelled session records and verified attendance. Do not trust progress percentages submitted by the browser.
 
 ### 7.7 `lesson_progress`
 
