@@ -23,6 +23,33 @@ final class BuilderComponentService
         }, $rows);
     }
 
+    public function find(int $id): ?array
+    {
+        $row = db()->one('SELECT id, name, component_json, checksum, created_at FROM page_builder_components WHERE id = ?', [$id]);
+        if (!$row || !hash_equals((string) $row['checksum'], hash('sha256', (string) $row['component_json']))) return null;
+        $node = json_decode((string) $row['component_json'], true);
+        if (!is_array($node)) return null;
+        return ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'node' => $node, 'checksum' => (string) $row['checksum'], 'created_at' => $row['created_at']];
+    }
+
+    public function update(int $id, string $name, array $node, string $expectedChecksum): array
+    {
+        $name = trim($name);
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 100) throw new RuntimeException('A shared section name must be between 2 and 100 characters.', 422);
+        if (($node['type'] ?? null) !== 'section') throw new RuntimeException('Only a complete section can be saved as a shared component.', 422);
+        $errors = DocumentSchema::validate(['schema_version' => DocumentSchema::VERSION, 'theme' => ['tokens' => []], 'nodes' => [$node]]);
+        if ($errors) throw new RuntimeException(implode(' ', $errors), 422);
+        $json = json_encode($node, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($json === false || strlen($json) > 524288) throw new RuntimeException('The shared section could not be saved or exceeds 512 KB.', 422);
+        $checksum = hash('sha256', $json);
+        $changed = db()->execute('UPDATE page_builder_components SET name = ?, component_json = ?, checksum = ? WHERE id = ? AND checksum = ?', [$name, $json, $checksum, $id, $expectedChecksum]);
+        if ($changed !== 1) {
+            if (!db()->value('SELECT 1 FROM page_builder_components WHERE id = ?', [$id])) throw new RuntimeException('The shared component could not be found.', 404);
+            throw new RuntimeException('This shared component changed elsewhere. Reload it before saving.', 409);
+        }
+        return ['id' => $id, 'name' => $name, 'node' => $node, 'checksum' => $checksum];
+    }
+
     public function create(string $name, array $node, ?int $userId): array
     {
         $name = trim($name);
