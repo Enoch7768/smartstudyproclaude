@@ -49,7 +49,7 @@ final class DocumentRenderer
         $html = '<div class="ssp-builder-document"' . ($vars ? ' style="' . self::escape(implode(';', $vars)) . '"' : '') . '>';
         foreach ((array) ($document['nodes'] ?? []) as $node) $html .= self::node((array) $node, $responsive, $editor);
         $html .= '</div>';
-        return ['html' => $html, 'css' => implode('', $responsive)];
+        return ['html' => $html, 'css' => implode('', array_unique($responsive))];
     }
 
     private static function node(array $node, array &$responsive, bool $editor = false, array $bindings = []): string
@@ -66,7 +66,7 @@ final class DocumentRenderer
         $attrs = ' class="' . self::escape($class) . '"' . ($editor ? ' data-node-id="' . self::escape((string) ($node['id'] ?? '')) . '" data-node-type="' . self::escape($type) . '"' : '');
         $styledAttrs = $attrs;
         $inner = '';
-        foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive, $editor, $bindings);
+        if ($type !== 'repeater') foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive, $editor, $bindings);
 
         switch ($type) {
             case 'section':
