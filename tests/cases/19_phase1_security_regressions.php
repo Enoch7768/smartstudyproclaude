@@ -1,3 +1,28 @@
+T::group('Phase 1 private path hardening: traversal and dangling symlinks');
+$traversalRejected = false;
+try {
+    App\Core\PrivatePath::resolve('storage/__ssp_missing_parent__/../../public/__ssp_private_probe__.sqlite', 'DB_PATH');
+} catch (RuntimeException) {
+    $traversalRejected = true;
+}
+T::ok($traversalRejected, 'private paths reject parent traversal through nonexistent directories');
+
+$storagePath = config('storage.path');
+$danglingLink = $storagePath . DIRECTORY_SEPARATOR . '__ssp_dangling_private_path__';
+@unlink($danglingLink);
+$linkCreated = function_exists('symlink') && @symlink(BASE_PATH . '/public/__ssp_missing_target__', $danglingLink);
+T::ok($linkCreated, 'test environment can create a dangling symlink for path validation');
+if ($linkCreated) {
+    $danglingLinkRejected = false;
+    try {
+        App\Core\PrivatePath::resolve($danglingLink . DIRECTORY_SEPARATOR . 'database.sqlite', 'STORAGE_PATH');
+    } catch (RuntimeException) {
+        $danglingLinkRejected = true;
+    }
+    T::ok($danglingLinkRejected, 'private paths reject dangling symlink ancestors');
+    @unlink($danglingLink);
+}
+
 <?php
 
 declare(strict_types=1);
