@@ -179,6 +179,7 @@ final class PaymentService
                     "UPDATE course_enrollment_reservations SET expires_at = ? WHERE status = 'held' AND order_item_id IN (SELECT id FROM order_items WHERE order_id = ?)",
                     [$reservationExpiry, $payment['order_id']]
                 );
+                $this->markEvent($db, $payment, $eventId);
                 return ['status' => 'pending'];
             }
             if ($status !== 'successful') {
