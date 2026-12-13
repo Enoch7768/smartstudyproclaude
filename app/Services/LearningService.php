@@ -146,7 +146,7 @@ final class LearningService
         }
         $required = $db->all("SELECT id FROM assessments WHERE course_id = ? AND status = 'published'", [$enrollment['course_id']]);
         foreach ($required as $a) {
-            $passed = $db->value('SELECT 1 FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND enrollment_id = ? AND status = 'graded' AND passed = 1', [$a['id'], $enrollment['user_id'], $enrollment['id']]);
+            $passed = $db->value("SELECT 1 FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND enrollment_id = ? AND status = 'graded' AND passed = 1", [$a['id'], $enrollment['user_id'], $enrollment['id']]);
             if (!$passed) {
                 return false;
             }
