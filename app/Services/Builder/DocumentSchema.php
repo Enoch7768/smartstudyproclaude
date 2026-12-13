@@ -9,7 +9,7 @@ final class DocumentSchema
     public const VERSION = 1;
     public const NODE_TYPES = [
         'section', 'container', 'grid', 'stack', 'text', 'heading', 'button',
-        'image', 'gallery', 'video', 'form', 'nav', 'product-grid', 'repeater', 'spacer', 'divider', 'shape', 'site-actions', 'site-footer-info', 'site-copyright', 'legacy-block',
+        'image', 'gallery', 'video', 'form', 'nav', 'product-grid', 'repeater', 'spacer', 'divider', 'shape', 'site-actions', 'site-footer-info', 'site-copyright', 'legacy-block', 'shared-component',
     ];
 
     private const PROP_KEYS = [
@@ -33,6 +33,7 @@ final class DocumentSchema
         'site-actions' => ['showThemeToggle', 'showCart', 'showAccount', 'showCta', 'showMobileMenu', 'ctaLabel', 'ctaUrl'],
         'site-footer-info' => ['showContact', 'showSocial', 'showOfferings'],
         'site-copyright' => [],
+        'shared-component' => ['componentId', 'name'],
         'legacy-block' => ['blockType', 'content', 'reusableId'],
     ];
 
@@ -175,6 +176,7 @@ final class DocumentSchema
                     }
                 }
             }
+            if ($type === 'shared-component' && (!isset($props['componentId']) || !is_int($props['componentId']) || $props['componentId'] < 1)) $errors[] = $path . ' has an invalid shared component reference.';
             if ($type === 'nav' && isset($props['primary']) && !is_bool($props['primary'])) $errors[] = $path . ' has an invalid primary navigation setting.';
             if ($type === 'site-actions') {
                 foreach (['showThemeToggle', 'showCart', 'showAccount', 'showCta', 'showMobileMenu'] as $key) if (isset($props[$key]) && !is_bool($props[$key])) $errors[] = $path . ' has an invalid site action setting.';
