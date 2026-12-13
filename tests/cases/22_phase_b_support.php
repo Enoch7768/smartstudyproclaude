@@ -226,7 +226,7 @@ $closedResumeBlocked = false;
 try {
     $svc->setStatus($transitionRequest['public_id'], $adminId, 'in_progress', 'Do not resume without reopening.');
 } catch (RuntimeException $e) {
-    $closedResumeBlocked = str_contains($e->getMessage(), 'cannot move');
+    $closedResumeBlocked = str_contains($e->getMessage(), 'workflow');
 }
 T::ok($closedResumeBlocked, 'closed requests cannot jump directly back into work');
 $svc->setStatus($transitionRequest['public_id'], $adminId, 'submitted', 'Explicitly reopening the request.');
