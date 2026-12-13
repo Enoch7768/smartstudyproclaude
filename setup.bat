@@ -29,7 +29,17 @@ echo Using PHP: %PHP_BIN%
 where powershell.exe >nul 2>nul
 if errorlevel 1 goto :powershell_missing
 
-if not exist ".env" if exist "storage\database\smartstudypro.sqlite" goto :existing_database
+if not exist ".env" if exist "storage\database\smartstudypro.sqlite" goto :server_failed
+echo.
+echo [ERROR] The local server did not pass its health and database checks.
+echo The installation has already been provisioned; do not rerun the fresh installer.
+echo Inspect the server window, correct the issue, then restart with:
+echo php -S localhost:3000 -t public public/router.php
+echo.
+pause
+exit /b 1
+
+:existing_database
 
 if not exist ".env" (
     if not exist ".env.example" (
@@ -90,7 +100,9 @@ echo Sample content skipped.
 echo.
 echo [6/6] Starting SmartStudyPro at http://localhost:3000 ...
 start "SmartStudyPro Local Server" cmd /k "php -S localhost:3000 -t public public/router.php"
-timeout /t 2 /nobreak >nul
+echo Waiting for the local application and database...
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$ready=$false; for($i=0;$i -lt 20;$i++){ try { $health=Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/health' -TimeoutSec 2; $about=Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/about' -TimeoutSec 2; if($health.StatusCode -eq 200 -and ($health.Content | ConvertFrom-Json).status -eq 'ok' -and $about.StatusCode -eq 200){ $ready=$true; break } } catch {}; Start-Sleep -Seconds 1 }; if(-not $ready){ exit 1 }"
+if errorlevel 1 goto :server_failed
 start "" "http://localhost:3000"
 
 echo.
