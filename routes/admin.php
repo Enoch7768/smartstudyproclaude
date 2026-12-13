@@ -104,6 +104,8 @@ return function (Router $r): void {
         $r->get('/builder/components', [BuilderController::class, 'components']);
         $r->post('/builder/components', [BuilderController::class, 'saveComponent']);
         $r->post('/builder/components/{componentId}', [BuilderController::class, 'updateComponent']);
+        $r->get('/builder/components/{componentId}/revisions', [BuilderController::class, 'componentHistory']);
+        $r->post('/builder/components/{componentId}/restore/{revision}', [BuilderController::class, 'restoreComponent']);
         $r->post('/builder/components/{componentId}/delete', [BuilderController::class, 'deleteComponent']);
         $r->post('/builder/pages/{id}/document', [BuilderController::class, 'saveDocument']);
         $r->get('/builder/pages/{id}/import-legacy-preview', [BuilderController::class, 'previewLegacyImport']);
