@@ -12,7 +12,7 @@ if (isset($opts['password-stdin'])) {
     $input = fgets(STDIN);
     $password = $input === false ? '' : rtrim($input, "\r\n");
 }
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($name) < 2 || mb_strlen($name) > 100 || preg_match('/[\\x00-\\x1F\\x7F]/', $name)) {
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($name) < 2 || mb_strlen($name) > 100 || preg_match('/[\x00-\x1F\x7F]/', $name)) {
     fwrite(STDERR, "Usage: php tools/create-admin.php --email=you@example.com --name=\"Your Name\" --password-stdin\n");
     exit(1);
 }
