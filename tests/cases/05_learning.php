@@ -264,6 +264,19 @@ $incompleteEnrollment = enrol_user($uid, $incompleteCourse);
 db()->update('enrollments', ['status' => 'completed', 'completed_at' => Clock::nowUtc()], 'id = ?', [$incompleteEnrollment]);
 T::eq((new CertificateService())->issue(db(), $incompleteEnrollment), null, 'certificate issuance rejects a completed enrollment without completed published lessons');
 
+$lateEvidenceCourse = make_course('Certificate Late Evidence Guard', 'app', 0, 'UGX', 'published', 1);
+$lateEvidenceEnrollment = enrol_user($uid, $lateEvidenceCourse);
+$lateEvidenceLesson = (int) db()->value("SELECT l.id FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? LIMIT 1", [$lateEvidenceCourse]);
+db()->update('enrollments', [
+    'status' => 'completed', 'completed_at' => '2026-12-13 12:00:00', 'expires_at' => '2026-12-13 12:01:00',
+], 'id = ?', [$lateEvidenceEnrollment]);
+db()->insert('lesson_progress', [
+    'enrollment_id' => $lateEvidenceEnrollment, 'lesson_id' => $lateEvidenceLesson, 'status' => 'completed',
+    'started_at' => '2026-12-13 12:02:00', 'completed_at' => '2026-12-13 12:02:00', 'updated_at' => '2026-12-13 12:02:00',
+]);
+T::eq((new CertificateService())->issue(db(), $lateEvidenceEnrollment), null, 'certificate issuance rejects lesson completion evidence recorded after enrollment expiry');
+T::eq((new LearningService())->recalc(db(), $lateEvidenceEnrollment)['completed'], false, 'progress recalculation cannot use lesson evidence recorded after enrollment expiry');
+
 $renewalCourse = make_course('Certificate Assessment Renewal', 'app', 0, 'UGX', 'published', 1);
 $oldEnrollment = enrol_user($uid, $renewalCourse);
 $renewalAssessment = make_quiz($renewalCourse);
