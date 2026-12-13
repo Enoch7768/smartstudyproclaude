@@ -19,7 +19,7 @@
       <?php if ($totals['has_physical']): $a = $address ?? []; ?>
       <div class="card">
         <h3>Delivery details</h3>
-        <p class="small muted">Needed for your physical items.</p>
+        <p class="small muted">Needed for in-person courses and physical products.</p>
         <div class="form-grid">
           <?= form_field('ship_name', 'Recipient name', ['required' => true, 'value' => $a['recipient_name'] ?? $user['name'], 'autocomplete' => 'name']) ?>
           <?= form_field('ship_phone', 'Phone', ['type' => 'tel', 'required' => true, 'value' => $a['phone'] ?? ($user['phone'] ?? ''), 'autocomplete' => 'tel']) ?>
