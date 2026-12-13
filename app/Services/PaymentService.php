@@ -170,9 +170,14 @@ final class PaymentService
             $status = $result['status'] ?? 'failed';
             if ($status === 'pending') {
                 $db->update('payments', ['updated_at' => $now], 'id = ?', [$paymentId]);
+                $reservationExpiry = Clock::plusMinutes(60);
+                if ($payment['provider'] === 'dpo') {
+                    $reservationExpiry = (new \DateTimeImmutable($payment['created_at'], new \DateTimeZone('UTC')))
+                        ->modify('+60 minutes')->format('Y-m-d H:i:s');
+                }
                 $db->run(
                     "UPDATE course_enrollment_reservations SET expires_at = ? WHERE status = 'held' AND order_item_id IN (SELECT id FROM order_items WHERE order_id = ?)",
-                    [Clock::plusMinutes(60), $payment['order_id']]
+                    [$reservationExpiry, $payment['order_id']]
                 );
                 return ['status' => 'pending'];
             }
