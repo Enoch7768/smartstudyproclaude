@@ -76,3 +76,22 @@ jobs:
           if ($index -lt 0 -or -not $line.EndsWith('"')) { throw 'The embedded PowerShell command was not found in setup.bat.' }
           $command = $line.Substring($index + $marker.Length, $line.Length - $index - $marker.Length - 1)
           [scriptblock]::Create($command) | Out-Null
+
+      - name: Verify PHP discovery through PATH
+        shell: powershell
+        run: |
+          $probe = Join-Path $env:RUNNER_TEMP 'ssp-php-path'
+          New-Item -ItemType Directory -Force -Path $probe | Out-Null
+          New-Item -ItemType File -Force -Path (Join-Path $probe 'php.exe') | Out-Null
+          $env:PATH = "$probe;$env:PATH"
+          $script = Join-Path $env:RUNNER_TEMP 'ssp-php-path.bat'
+          @'
+          @echo off
+          setlocal
+          set "PHP_BIN="
+          for %%P in (php.exe) do if not defined PHP_BIN set "PHP_BIN=%%~$PATH:P"
+          for %%P in ("%PHP_BIN%") do set "PATH=%%~dpP;%PATH%"
+          echo %PHP_BIN%
+          '@ | Set-Content -LiteralPath $script -Encoding ASCII
+          $result = & cmd.exe /d /c $script
+          if ($LASTEXITCODE -ne 0 -or $result -ne (Join-Path $probe 'php.exe')) { throw 'The batch installer did not resolve php.exe from PATH.' }
