@@ -123,6 +123,7 @@ final class OrderService
             if (!$quote || $quote['request_status'] !== 'quoted' || ($quote['expires_at'] && $quote['expires_at'] <= Clock::nowUtc())) {
                 throw new RuntimeException('This quote is no longer available.');
             }
+            SupportDeskService::assertTransition((string) $quote['request_status'], 'awaiting_payment');
             $now = Clock::nowUtc();
             $number = $this->orderNumber($db);
             $orderId = $db->insert('orders', [
@@ -202,6 +203,7 @@ final class OrderService
                     $db->update('support_quotes', ['status' => 'cancelled', 'updated_at' => Clock::nowUtc()], 'id = ?', [$quote['id']]);
                     $request = $db->one('SELECT * FROM support_requests WHERE id = ?', [$quote['request_id']]);
                     if ($request && $request['status'] === 'awaiting_payment') {
+                        SupportDeskService::assertTransition((string) $request['status'], 'submitted');
                         $db->update('support_requests', ['status' => 'submitted', 'updated_at' => Clock::nowUtc()], 'id = ?', [$request['id']]);
                         $db->insert('support_status_history', [
                             'request_id' => $request['id'], 'actor_user_id' => null, 'from_status' => 'awaiting_payment',
