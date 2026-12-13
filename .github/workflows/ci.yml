@@ -107,6 +107,7 @@ jobs:
           if ($LASTEXITCODE -eq 0) { throw 'An invalid administrator email was accepted.' }
           & $php 'tools/validate-admin-input.php' 'admin@example.com' 'A'
           if ($LASTEXITCODE -eq 0) { throw 'An invalid administrator name was accepted.' }
+          $global:LASTEXITCODE = 0
 
       - name: Verify PHP discovery through PATH
         shell: powershell
