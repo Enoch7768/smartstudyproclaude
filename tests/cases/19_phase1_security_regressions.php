@@ -238,6 +238,13 @@ $noAllowlist = new \App\Core\Request('GET', '/', [], [], [], [
 ]);
 T::eq($noAllowlist->ip(), '10.1.2.3', 'TRUSTED_PROXY without a CIDR allowlist does not trust forwarded headers');
 T::eq($noAllowlist->isSecure(), false, 'forwarded scheme is ignored without a trusted proxy allowlist');
+\App\Core\Env::set('TRUSTED_PROXY_IPS', '0.0.0.0/0');
+\App\Core\Config::flush();
+$unrestrictedRange = new \App\Core\Request('GET', '/', [], [], [], [
+    'REMOTE_ADDR' => '198.51.100.20',
+    'HTTP_X_FORWARDED_FOR' => '203.0.113.9',
+]);
+T::eq($unrestrictedRange->ip(), '198.51.100.20', 'zero-prefix CIDRs cannot make every address a trusted proxy');
 \App\Core\Env::set('TRUSTED_PROXY', $originalTrustedProxy === false ? null : $originalTrustedProxy);
 \App\Core\Env::set('TRUSTED_PROXY_IPS', $originalTrustedProxyIps === false ? null : $originalTrustedProxyIps);
 \App\Core\Config::flush();
