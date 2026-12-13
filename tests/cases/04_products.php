@@ -142,6 +142,19 @@ T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$mixedOrder['id']])
 T::eq(db()->value('SELECT status FROM enrollments WHERE user_id = ? AND course_id = ?', [db()->value('SELECT user_id FROM orders WHERE id = ?', [$mixedOrder['id']]), $remainingCourse]), 'active', 'shipment cancellation does not revoke a paid course enrollment');
 T::eq((int) db()->value('SELECT quantity_available FROM product_inventory WHERE product_id = ?', [$remainingPhysical]), 2, 'mixed-order shipment cancellation restores physical stock');
 T::eq(db()->value('SELECT status FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$mixedOrder['id']]), 'successful', 'mixed-order shipment cancellation leaves payment state truthful');
+$supportPhysical = make_product('Mixed Order Support Delivery Item', 'physical', ['standard' => 7000], 'UGX', 2, 0);
+$cancelBuyer->post('/cart/add', ['item_type' => 'product', 'item_id' => $supportPhysical]);
+buy_all($cancelBuyer, 'demo', $ship);
+$supportMixedOrder = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+db()->insert('order_items', [
+    'order_id' => $supportMixedOrder['id'], 'item_type' => 'product', 'item_id' => $supportPhysical,
+    'item_name_snapshot' => 'Academic support service', 'item_kind_snapshot' => 'support:service',
+    'access_type' => null, 'quantity' => 1, 'unit_price_minor' => 0, 'total_price_minor' => 0,
+    'delivery_minor' => 0, 'currency' => 'UGX', 'fulfillment_status' => 'not_applicable',
+    'created_at' => App\\Support\\Clock::nowUtc(),
+]);
+$cancelAdmin->post('/admin/orders/' . $supportMixedOrder['public_id'] . '/shipment', ['status' => 'cancelled']);
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$supportMixedOrder['id']]), 'paid', 'shipment cancellation leaves an ongoing academic support service paid rather than falsely fulfilled');
 
 T::group('Physical products: reservation, contention, cancellation');
 T::fresh();
