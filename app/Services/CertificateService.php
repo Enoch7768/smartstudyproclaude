@@ -39,8 +39,8 @@ final class CertificateService
         }
         foreach ($db->all("SELECT id FROM assessments WHERE course_id = ? AND status = 'published'", [$enrollment['course_id']]) as $assessment) {
             if (!$db->value(
-                'SELECT 1 FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND passed = 1',
-                [$assessment['id'], $enrollment['user_id']]
+                'SELECT 1 FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND enrollment_id = ? AND status = 'graded' AND passed = 1',
+                [$assessment['id'], $enrollment['user_id'], $enrollmentId]
             )) {
                 return null;
             }
