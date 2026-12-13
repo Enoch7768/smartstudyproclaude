@@ -206,7 +206,7 @@ $invalidCompletionBlocked = false;
 try {
     $svc->setStatus($transitionRequest['public_id'], $adminId, 'completed', 'Cannot skip the work stages.');
 } catch (RuntimeException $e) {
-    $invalidCompletionBlocked = str_contains($e->getMessage(), 'cannot move');
+    $invalidCompletionBlocked = str_contains($e->getMessage(), 'workflow');
 }
 T::ok($invalidCompletionBlocked, 'submitted requests cannot jump directly to completed');
 T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$transitionRequest['id']]), 'submitted', 'rejected status transitions do not mutate the request');
