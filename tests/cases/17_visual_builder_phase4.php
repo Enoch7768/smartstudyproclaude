@@ -242,4 +242,6 @@ $sharedUpdate = $sharedService->update((int) $sharedCreated['id'], 'Student supp
 $sharedSecondHtml = DocumentRenderer::render($sharedReferenceDocument);
 T::contains($sharedSecondHtml, 'Science project innovation starts here', 'updating the shared source updates existing page references on render');
 T::lacks($sharedSecondHtml, 'Homework support for every learner', 'updated shared content replaces the prior source content');
-T::ok($sharedService->update((int) $sharedCreated['id'], 'Student support banner', $sharedNode, (string) $sharedLoaded['checksum']) instanceof array, 'shared component update uses checksum conflict protection') === false;
+$sharedConflictRejected = false;
+try { $sharedService->update((int) $sharedCreated['id'], 'Student support banner', $sharedNode, (string) $sharedLoaded['checksum']); } catch (\\RuntimeException $error) { $sharedConflictRejected = $error->getCode() === 409; }
+T::ok($sharedConflictRejected, 'stale shared component updates are rejected');
