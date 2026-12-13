@@ -202,7 +202,7 @@ T::lacks($buyer->body(), 'Cancel order', 'customer cannot release the order whil
 $buyer->post('/orders/' . $order['public_id'] . '/cancel');
 T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$order['id']]), 'awaiting_payment', 'server also blocks cancellation while DPO outcome is unknown');
 db()->update('orders', ['created_at' => Clock::plusMinutes(-120)], 'id = ?', [$order['id']]);
-T::eq((new OrderService())->expireStale(), 0, 'order expiry preserves an unresolved DPO initialization');
+T::eq((new OrderService())->expireStale(), 0, 'order expiry preserves an unresolved DPO initialization while its provider token is within the sixty-minute PTL');
 $timeoutGateway->companyReferenceOutcomes[$uncertainPayment['public_id']] = [
     'status' => 'successful',
     'amount_minor' => (int) $uncertainPayment['amount_minor'],
@@ -252,11 +252,32 @@ $flightBuyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $staleCou
 $flightBuyer->post('/checkout', ['billing_name' => 'DPO Flight Buyer', 'billing_email' => 'dpo-flight@example.com', 'provider' => 'demo']);
 $staleOrder = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
 $stalePayment = db()->one('SELECT * FROM payments WHERE order_id = ?', [$staleOrder['id']]);
-db()->update('payments', ['provider' => 'dpo', 'status' => 'pending', 'provider_reference' => 'DPO-STALE-1', 'updated_at' => Clock::plusMinutes(-40)], 'id = ?', [$stalePayment['id']]);
+db()->update('payments', ['provider' => 'dpo', 'status' => 'pending', 'provider_reference' => 'DPO-STALE-1', 'created_at' => Clock::plusMinutes(-120), 'updated_at' => Clock::plusMinutes(-40)], 'id = ?', [$stalePayment['id']]);
 db()->update('orders', ['created_at' => Clock::plusMinutes(-120)], 'id = ?', [$staleOrder['id']]);
-T::eq((new OrderService())->expireStale(), 1, 'stale DPO orders can still expire after the reconciliation grace window');
+T::eq((new OrderService())->expireStale(), 1, 'a DPO payment is expired after its original PTL even if recent reconciliation updated its status timestamp');
 T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$staleOrder['id']]), 'cancelled', 'expired unpaid DPO order is closed after its grace period');
 T::eq(db()->value('SELECT status FROM payments WHERE id = ?', [$stalePayment['id']]), 'cancelled', 'expired DPO payment attempt is closed with its order');
+
+T::group('Phase 4: ambiguous DPO initialization expires after its provider PTL');
+T::fresh();
+$expiredBuyerId = make_user('dpo-unknown-expired@example.com', 'Expired DPO Buyer');
+$expiredBuyer = new Client();
+$expiredBuyer->login('dpo-unknown-expired@example.com');
+$expiredCourse = make_course('Expired uncertain DPO course', 'app', 24000);
+$expiredBuyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $expiredCourse]);
+$expiredBuyer->post('/checkout', ['billing_name' => 'Expired DPO Buyer', 'billing_email' => 'dpo-unknown-expired@example.com', 'provider' => 'demo']);
+$expiredOrder = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+$expiredPayment = db()->one('SELECT * FROM payments WHERE order_id = ?', [$expiredOrder['id']]);
+db()->update('payments', [
+    'provider' => 'dpo', 'status' => 'initiated', 'failure_reason' => 'initialization_outcome_unknown',
+    'created_at' => Clock::plusMinutes(-120), 'updated_at' => Clock::nowUtc(),
+], 'id = ?', [$expiredPayment['id']]);
+db()->update('orders', ['created_at' => Clock::plusMinutes(-120)], 'id = ?', [$expiredOrder['id']]);
+T::eq((new OrderService())->expireStale(), 1, 'an ambiguous DPO initialization is not retained indefinitely after the provider payment time limit');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$expiredOrder['id']]), 'cancelled', 'expired ambiguous DPO order is closed');
+T::eq(db()->value('SELECT status FROM payments WHERE id = ?', [$expiredPayment['id']]), 'cancelled', 'expired ambiguous DPO payment is closed for manual reconciliation if needed');
+T::eq(db()->value('SELECT status FROM course_enrollment_reservations WHERE order_item_id = (SELECT id FROM order_items WHERE order_id = ?)', [$expiredOrder['id']]), 'released', 'expired ambiguous DPO checkout releases its course seat');
+
 
 T::group('Phase A: scheduled payment reconciliation leases');
 T::fresh();
