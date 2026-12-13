@@ -40,6 +40,26 @@ try {
 T::ok($missingReleaseRejected, 'releasing more stock than reserved is rejected');
 T::eq((int) db()->value('SELECT COUNT(*) FROM inventory_movements WHERE order_id = ?', [$inventoryOrder]), 0, 'rejected inventory mutations do not create audit movements');
 
+$secondInventoryOrder = db()->insert('orders', [
+    'public_id' => bin2hex(random_bytes(12)), 'order_number' => 'INV-GUARD-2', 'user_id' => make_user('inventory-guard-two@example.com'),
+    'status' => 'awaiting_payment', 'currency' => 'UGX', 'subtotal_minor' => 12000, 'delivery_minor' => 0,
+    'discount_minor' => 0, 'tax_minor' => 0, 'total_minor' => 12000, 'created_at' => \App\Support\Clock::nowUtc(),
+    'updated_at' => \App\Support\Clock::nowUtc(),
+]);
+$inventoryService->reserve(db(), $inventoryProduct, 1, $inventoryOrder);
+$inventoryService->reserve(db(), $inventoryProduct, 1, $secondInventoryOrder);
+$crossOrderReleaseRejected = false;
+try {
+    $inventoryService->release(db(), $inventoryProduct, 2, $inventoryOrder, 'cross-order over-release');
+} catch (RuntimeException) {
+    $crossOrderReleaseRejected = true;
+}
+T::ok($crossOrderReleaseRejected, 'an order cannot release stock reserved by another order');
+T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$inventoryProduct]), 2, 'cross-order release rejection preserves both orders reservations');
+$inventoryService->release(db(), $inventoryProduct, 1, $inventoryOrder, 'first order cancellation');
+$inventoryService->release(db(), $inventoryProduct, 1, $secondInventoryOrder, 'second order cancellation');
+T::eq((int) db()->value('SELECT quantity_reserved FROM product_inventory WHERE product_id = ?', [$inventoryProduct]), 0, 'each order can release only its own reservation');
+
 
 use App\Integrations\Payments\DpoGateway;
 use App\Core\Config;
