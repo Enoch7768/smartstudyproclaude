@@ -2,15 +2,15 @@
 
 New certificates are sealed with Ed25519 signatures using PHP Sodium. The signed payload binds the issuer identity, certificate number, recipient name, course title and exact UTC issue timestamp. The private key signs; the public-key registry verifies. The private key is never stored in the database or repository.
 
-## Generate the production keypair
+## Create the initial keypair
 
-Run this once on a trusted machine with PHP Sodium:
+Run this during a fresh installation with PHP Sodium:
 
 ```powershell
-php tools/generate-certificate-keys.php
+php tools/configure-certificate-keys.php
 ```
 
-Copy the three emitted variables into the production environment or secret manager:
+The command verifies a complete existing pair or generates a new Ed25519 pair and writes the three settings directly into the private `.env` file. It does not print the secret key. Keep `.env` outside the public web root and restrict its permissions:
 
 - `CERTIFICATE_SIGNING_KEY_ID`
 - `CERTIFICATE_SIGNING_SECRET_KEY`
@@ -20,7 +20,7 @@ Never commit the secret key, put it in a public file, or paste it into support t
 
 ## Key rotation
 
-Generate a new keypair and set its key ID and secret as the active signing key. Add the new public key to `CERTIFICATE_SIGNING_PUBLIC_KEYS` while retaining every previous key ID/public-key entry. Old certificates continue to verify against their original key ID.
+Do not use the initial-setup key configuration command as a production rotation procedure. A rotation must generate a new keypair, set its key ID and secret as the active signing key, and merge the new public key into `CERTIFICATE_SIGNING_PUBLIC_KEYS` while retaining every previous key ID/public-key entry. Verify a sample certificate for every retained key ID before deployment. Keep an encrypted offline copy of the previous `.env` and key registry. Old certificates continue to verify against their original key ID.
 
 ## Verification and legacy records
 
