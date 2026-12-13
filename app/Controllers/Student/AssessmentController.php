@@ -46,7 +46,7 @@ final class AssessmentController extends Controller
         }
         $assessment = $svc->find((int) $attempt['assessment_id']);
         $left = $svc->secondsLeft($assessment, $attempt);
-        if ($left === 0 && $assessment['time_limit_minutes']) {
+        if ($left === 0 && $assessment['time_limit_minutes'] && $svc->overGrace($assessment, $attempt)) {
             $svc->grade($attempt, [], true);
             flash('warning', 'Time ran out before the assessment was submitted.');
             return $this->redirect('/dashboard/attempts/' . $attempt['id'] . '/result');
