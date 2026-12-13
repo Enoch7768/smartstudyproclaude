@@ -7,8 +7,8 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-$email = strtolower(trim((string) ($argv[1] ?? '')));
-$name = trim((string) ($argv[2] ?? ''));
+$email = strtolower(trim((string) (getenv('SSP_ADMIN_EMAIL') ?: '')));
+$name = trim((string) (getenv('SSP_ADMIN_NAME') ?: ''));
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($name) < 2 || mb_strlen($name) > 100 || preg_match('/[\x00-\x1F\x7F]/', $name)) {
     fwrite(STDERR, "Enter a valid administrator name and email address.\n");
     exit(1);
