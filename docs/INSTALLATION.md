@@ -25,7 +25,7 @@ Run `php tools/check-host.php` from the project directory to check the CLI PHP e
 7. The installer registers the administrator as pending and sends a one-time email-verification link. The account is not created until that link is confirmed. With the example configuration's `MAIL_DRIVER=log`, the message is written under `storage/mail`; configure SMTP in `.env` for inbox delivery. Choose whether to load optional sample courses and products; demo seeding refuses to run when `APP_ENV=production`.
 8. The installer launches the PHP development server in a separate Command Prompt window and opens http://localhost:3000. Close that server window to stop the local site.
 
-The batch file is deliberately a fresh-install workflow. If the database at the configured `DB_PATH` already exists, it stops before registering an administrator. It does not delete databases, overwrite existing `.env` files or replace existing signing keys.
+The batch file is deliberately a fresh-install workflow. If the database at the configured `DB_PATH` already exists, it stops before registering an administrator. It does not delete an existing database or overwrite an existing `.env` file. A complete existing signing-key pair is verified and preserved; an incomplete pair is regenerated only when the configured database does not already exist.
 
 ## Manual setup (macOS, Linux, or hosting)
 
