@@ -34,6 +34,26 @@ try {
     $publicValue = $values['CERTIFICATE_SIGNING_PUBLIC_KEYS'] ?? '';
     $complete = $keyId !== '' && $secretValue !== '' && $publicValue !== '';
 
+    $databasePath = trim((string) ($values['DB_PATH'] ?? 'storage/database/smartstudypro.sqlite'), " \t\n\r\0\x0B\"'");
+    $absoluteDatabasePath = str_starts_with($databasePath, DIRECTORY_SEPARATOR)
+        || preg_match('/^[A-Za-z]:[\/\\\\]/', $databasePath) === 1;
+    if (!$absoluteDatabasePath) {
+        $databasePath = $base . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $databasePath);
+    }
+    $defaultDatabasePath = $base . '/storage/database/smartstudypro.sqlite';
+    if (is_link($databasePath) || is_link($defaultDatabasePath)) {
+        throw new RuntimeException('The configured or default database path is a symbolic link. Resolve the real private database path before continuing.');
+    }
+    $configuredPath = realpath($databasePath) ?: $databasePath;
+    $defaultPath = realpath($defaultDatabasePath) ?: $defaultDatabasePath;
+    $normalizePath = static fn (string $path): string => strtolower(str_replace('\\', '/', $path));
+    if (file_exists($defaultDatabasePath) && $normalizePath($configuredPath) !== $normalizePath($defaultPath)) {
+        throw new RuntimeException('The default SmartStudyPro database exists but DB_PATH points elsewhere. Verify the configured database path before changing certificate keys or provisioning another database.');
+    }
+    $databaseExists = file_exists($databasePath);
+    if ($databaseExists && !is_file($databasePath)) {
+        throw new RuntimeException('DB_PATH exists but is not a regular database file.');
+    }
     if ($complete) {
         $decode = static function (string $value): string {
             if (strlen($value) >= 2 && $value[0] === '"' && substr($value, -1) === '"') {
@@ -53,23 +73,24 @@ try {
     }
 
     if ($complete) {
+        if ($databaseExists) {
+            $pdo = new PDO('sqlite:' . $databasePath, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            $hasCertificates = $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'certificates'")->fetchColumn();
+            if ($hasCertificates) {
+                $references = $pdo->query("SELECT DISTINCT signature_key_id FROM certificates WHERE signature_key_id IS NOT NULL AND signature_key_id <> ''")->fetchAll(PDO::FETCH_COLUMN);
+                foreach ($references as $referencedKeyId) {
+                    if (!array_key_exists((string) $referencedKeyId, $ring)) {
+                        throw new RuntimeException('An issued certificate references a public key missing from CERTIFICATE_SIGNING_PUBLIC_KEYS. Restore the historical public key before continuing.');
+                    }
+                }
+            }
+        }
         echo "Certificate signing keys already exist and form a valid Ed25519 key pair.\n";
         exit(0);
     }
 
-    $databasePath = trim((string) ($values['DB_PATH'] ?? 'storage/database/smartstudypro.sqlite'), " \t\n\r\0\x0B\"'");
-    $absoluteDatabasePath = str_starts_with($databasePath, DIRECTORY_SEPARATOR)
-        || preg_match('/^[A-Za-z]:[\/\\\\]/', $databasePath) === 1;
-    if (!$absoluteDatabasePath) {
-        $databasePath = $base . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $databasePath);
-    }
-    $defaultDatabasePath = $base . '/storage/database/smartstudypro.sqlite';
-    if (file_exists($databasePath) || is_link($databasePath)
-        || (realpath($databasePath) !== realpath($defaultDatabasePath) && (file_exists($defaultDatabasePath) || is_link($defaultDatabasePath)))) {
-        throw new RuntimeException('An existing database was found at the configured or default path, but the certificate key configuration is incomplete or mismatched. The initial setup command will not replace trusted keys on an existing installation. Restore the original keypair or follow the documented key-rotation procedure.');
-    }
-    if (!in_array('--initial-install', $argv, true)) {
-        throw new RuntimeException('Initial certificate key generation requires the explicit --initial-install flag. Do not use this command to repair or rotate production keys.');
+    if ($databaseExists) {
+        throw new RuntimeException('An existing database was found, but the certificate key configuration is incomplete or mismatched. The initial setup command will not replace trusted keys on an existing installation. Restore the original keypair or follow the documented key-rotation procedure.');
     }
 
     $keys = App\Services\CertificateKeyGenerator::generate();
