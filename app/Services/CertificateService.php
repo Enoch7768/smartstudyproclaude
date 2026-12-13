@@ -17,7 +17,7 @@ final class CertificateService
         if ($existing) {
             return $existing;
         }
-        $enrollment = $db->one("SELECT e.*, c.title AS course_title, u.name AS user_name FROM enrollments e JOIN courses c ON c.id = e.course_id JOIN users u ON u.id = e.user_id WHERE e.id = ? AND e.status = 'completed' AND e.completed_at IS NOT NULL AND (e.expires_at IS NULL OR e.completed_at <= e.expires_at)", [$enrollmentId]);
+        $enrollment = $db->one("SELECT e.*, c.title AS course_title, c.delivery_type AS course_delivery_type, u.name AS user_name FROM enrollments e JOIN courses c ON c.id = e.course_id JOIN users u ON u.id = e.user_id WHERE e.id = ? AND e.status = 'completed' AND e.completed_at IS NOT NULL AND (e.expires_at IS NULL OR e.completed_at <= e.expires_at)", [$enrollmentId]);
         if (!$enrollment) {
             return null;
         }
@@ -35,7 +35,25 @@ final class CertificateService
                AND s.course_id = ? AND l.status = 'published'",
             [$enrollmentId, $enrollment['expires_at'], $enrollment['expires_at'], $enrollment['course_id']]
         );
-        if ($totalLessons === 0 || $completedLessons < $totalLessons) {
+        if ($totalLessons === 0) {
+            if (!in_array($enrollment['course_delivery_type'], ['live_online', 'physical'], true)) {
+                return null;
+            }
+            $sessions = $db->all("SELECT id, ends_at FROM live_sessions WHERE course_id = ? AND status != 'cancelled' ORDER BY id", [$enrollment['course_id']]);
+            if (!$sessions) {
+                return null;
+            }
+            foreach ($sessions as $session) {
+                if ($session['ends_at'] > $enrollment['completed_at'] || !$db->value(
+                    "SELECT 1 FROM live_session_attendees WHERE live_session_id = ? AND user_id = ? AND status = 'attended'
+                       AND attended_at IS NOT NULL AND attended_at <= ?
+                       AND (? IS NULL OR attended_at <= ?)",
+                    [$session['id'], $enrollment['user_id'], $enrollment['completed_at'], $enrollment['expires_at'], $enrollment['expires_at']]
+                )) {
+                    return null;
+                }
+            }
+        } elseif ($completedLessons < $totalLessons) {
             return null;
         }
         foreach ($db->all("SELECT id FROM assessments WHERE course_id = ? AND status = 'published'", [$enrollment['course_id']]) as $assessment) {
