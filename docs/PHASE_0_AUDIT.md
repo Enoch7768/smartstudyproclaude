@@ -1,108 +1,82 @@
 # SmartStudyPro — Phase 0 Repository Audit
 
-**Status:** Complete — source baseline and prioritized implementation register  
+**Status:** Complete — source audit and prioritized implementation register  
 **Audit date:** 13 December 2026  
-**Repository:** Enoch7768/smartstudyproclaude  
-**Source baseline inspected:** 4fd056d91e814ef2c8407fe2aeaa9e2760026c82  
-**Installer/deployment follow-up:** e6803068ee3168aa4a18b32d37dc9a99b544f966  
-**Architecture:** PHP 8.2+, PDO/SQLite, native PHP routing, vanilla JavaScript/CSS, no Composer/npm runtime dependencies.
+**Repository:** `Enoch7768/smartstudyproclaude`  
+**Audited baseline:** `f4c88fb0249820e9a0bed437cabb3f406b5daed1`  
+**Architecture:** PHP 8.2+, PDO/SQLite, native routing, vanilla JavaScript/CSS; no Composer/npm runtime dependencies.
 
-Phase 0 establishes the current application shape, verified safeguards, source-level defects and external acceptance gaps. It is not a security certification, browser acceptance sign-off or production launch approval.
+This is an engineering source audit, not a penetration-test certification, legal opinion, browser acceptance sign-off or production launch approval. The audit covers the complete tracked-file inventory, all 40 SQL migrations, critical routing/security boundaries, key business services, deployment tools, documentation and automated test coverage. External provider and real-browser/device behavior remain separate verification tasks.
 
 ## 1. Repository inventory
 
-The recursive Git tree at the inspected baseline contains **414 tracked files**.
+The recursive Git tree contains **414 tracked files**: 276 PHP files, 33 controllers, 43 services, 40 SQL migrations, 96 PHP views, 33 test/harness files, 39 documentation files, 11 JavaScript files and 26 CSS files.
 
-| Area | Count |
-|---|---:|
-| PHP files | 276 |
-| Controllers | 33 |
-| Services | 43 |
-| SQL migrations | 40 |
-| PHP views | 96 |
-| Test and harness files | 33 |
-| Test cases | 31 |
-| Documentation files | 39 |
-| JavaScript files | 11 |
-| CSS files | 26 |
+Preserve the current modular-monolith architecture, SmartStudyPro identity and original logo, navy/orange palette, single-administrator model and existing learning, commerce, support, media and builder capabilities. Do not add Composer/npm dependencies, a framework, build step or CMS replacement. The retired CMS browser-acceptance suite must remain retired.
 
-The application remains a modular monolith. Keep the existing architecture; do not introduce a framework, Composer/npm dependencies, a build step or a CMS replacement. Preserve the SmartStudyPro identity, original logo, navy/orange palette, single-administrator model and the existing student, commerce, learning and builder capabilities.
+## 2. Verified strengths
 
-## 2. Confirmed implementation
+- Registration remains pending outside `users` until email verification; tokens are hashed, expiring and single-use. Google OpenID Connect uses PKCE, state and nonce checks.
+- TOTP, recovery codes, passkeys/WebAuthn, session revocation, CSRF, throttling, role middleware, security headers and a database-enforced single administrator are implemented.
+- Course/lesson access, enrollment expiry, progress, assessments and signed certificates have server-side integrity checks. Assessment resume, expiry, grading and the 60-second submission grace period have regression coverage.
+- Course and live-session capacity have database triggers and service-level checks. Checkout reserves course seats; verified payment consumes the reservation.
+- DPO payment verification checks amount, currency and merchant reference. Events are deduplicated; stale payments use reconciliation leases; uncertain and late outcomes are retained for manual review.
+- Online-learning reimbursements require payout method, reference and explicit confirmation before being marked paid.
+- Digital read/download entitlements and private delivery are checked server-side. Media uploads are centralized; resumable uploads use bounded chunks, ownership checks, hashes and background handoff.
+- The visual builder uses structured document validation, restricted server rendering, responsive styles, autosave/revisions, reusable sections and the central media picker.
+- Transactional email uses an outbox with deduplication, leases and retry/backoff. Backups validate SQLite integrity, file inventory and checksums; restore is staged outside the live application.
+- CI checks PHP and JavaScript syntax (including `public/upload-worker.js`), fresh SQLite provisioning, certificate-key configuration, pending-admin creation, HTTP smoke routes and the custom test suite.
 
-- Authentication includes email verification before account creation, password reset, Google OpenID Connect, session controls, TOTP, recovery codes and passkeys. The database enforces a single administrator.
-- CSRF protection, role middleware, request throttling, security headers, session expiry and private file delivery are implemented.
-- Courses, lessons, preview access, enrollments, progress, assessments, certificates, live sessions and attendance are implemented.
-- Course capacity is enforced by database-level reservation/enrollment safeguards. Physical-product stock uses transactional reservation and sale movements.
-- DPO Pay uses server-side transaction verification, amount/currency checks, event idempotency, reconciliation leases and manual-review handling for late or inconsistent payment outcomes.
-- Reimbursements are restricted to eligible online learning activity. A reimbursement cannot be marked paid without payout method, reference and explicit confirmation.
-- Digital products support separate read/download entitlements and protected delivery.
-- The media manager is the central source of admin uploads. Resumable chunk uploads, IndexedDB persistence, background handoff and a shared upload interface are implemented.
-- The visual builder supports structured page documents, drag/drop, responsive styles, inline editing, revision history, reusable sections, media selection and server-side schema/render validation.
-- Notification email uses a database-backed outbox with deduplication, leases, retry/backoff and manual retry. Verification and password-reset emails remain synchronous.
-- Backup sets include the database, private media/uploads, published-page artifacts and public assets, with manifests and checksums. Restore is staged outside the live installation. Environment files, signing keys, provider credentials and the storage MFA key require a separate encrypted secrets backup.
-- The Academic Support Desk includes student-visible requests, messages, internal notes, attachments, quotes and payment-aware status updates.
+## 3. Prioritized findings
 
-## 3. Prioritized source findings
+### High — resolve before production launch
 
-### High priority — fix before production launch
+1. **DPO token lifetime mismatch.** `DpoGateway.php` sends `<PTL>30</PTL>` without `PTLtype`. DPO createToken documentation says the default unit is hours, so this requests 30 hours rather than 30 minutes. The application normally expires unpaid orders and reservations after about 60 minutes. Set the intended unit explicitly, align local reservation/order expiry and test late callbacks in the DPO sandbox. [DPO createToken documentation](https://directpayonline.atlassian.net/wiki/spaces/API/pages/36110341/createToken%2BV6).
+2. **Paid shipment cancellation leaves inventory and order state inconsistent.** `ShipmentService::transition()` permits cancellation before dispatch and marks shipment items cancelled, but stock was already deducted at payment and no restock movement is created. The paid order remains `processing` with cancelled fulfillment items. Define an auditable cancellation/return/replacement policy and consistent stock/order/payment handling.
+3. **In-person course delivery fees are not represented.** The course schema has no delivery-fee field and `CartService` sets course `delivery_minor` to zero. Physical products do have delivery fees. Add course delivery pricing to server-calculated totals and immutable order snapshots.
+4. **Live-only courses cannot complete normally.** Publishing allows live-online/physical courses with sessions and no lessons, but `LearningService::completionMet()` requires at least one published lesson. Attendance is not linked to completion or certificate eligibility. Define and implement the completion policy for session-only courses if certificates are intended.
+5. **External meeting lifecycle is not synchronized.** Editing/cancelling a local Zoom/Google Meet session does not update/cancel the provider-side meeting/event. Implement supported update/cancel operations or explicitly prevent edits that imply remote synchronization.
 
-1. **Assessment enrollment expiry.** The attempt ownership lookup checks assessment/course/lesson publication but does not consistently enforce the enrollment's expiry. Course-level assessment grading can trigger progress recalculation and certificate eligibility without independently rechecking expiry. Enforce valid enrollment state at every start, resume, submit, grade, recalculate and issue boundary.
-2. **Assessment grace-period consistency.** Submission allows a 60-second grace period, but reopening an attempt treats zero seconds remaining as immediately expired. Align the attempt, resume and submit rules and test refresh/reconnect behavior at the boundary.
-3. **Paid shipment cancellation and inventory.** A shipment can be cancelled before dispatch, but cancellation does not restore sold stock or reconcile the paid order into a clear cancelled/returned/refunded/manual-review state. Add an auditable restock/return movement and a consistent order/payment state policy. Do not silently refund or erase a paid transaction.
-4. **DPO payment-session timeout.** The gateway sends PTL=30 without an explicit PTLtype unit. DPO's documented default unit is hours, not minutes. Define the intended timeout explicitly, align reservation lifetime and reconciliation, and verify the behavior in the DPO sandbox.
-5. **Course delivery pricing.** Course cart resolution currently sets delivery to zero. The product model supports physical-product delivery fees, but the course checkout calculation does not represent the required in-person course delivery price. Define the course delivery policy and include it in immutable order snapshots and totals.
-6. **Remote meeting lifecycle.** Editing or cancelling a Zoom/Google Meet session updates the local record but does not update or cancel the external meeting. Add provider update/cancel operations where supported, or make the UI explicitly preserve and disclose the external meeting lifecycle.
-7. **Support status graph.** Support status changes validate the target status but do not enforce a complete transition graph. Define legal transitions, explicit reopen behavior, and audit history rules.
+### Medium — harden before broad release
 
-### Medium priority — complete during hardening
+6. **Attendance accepts expired enrollments.** `LiveSessionService::markAttendance()` checks enrollment status but not `expires_at`; apply the active-and-unexpired predicate used by registration.
+7. **Support statuses lack a transition graph.** `SupportDeskService::setStatus()` accepts any listed status from any current state. Define allowed transitions, including explicit reopening from closed.
+8. **Ordinary JSON parsing has no byte limit.** `Request::json()` reads the full body. Add a request-size ceiling before decoding, especially for the AI endpoint.
+9. **Archive uploads receive only shallow checks.** ZIP/Office uploads are checked by extension, MIME and ZIP signature, not archive structure or malware. Add host-provided scanning and decompression limits, or disable archive uploads where scanning is unavailable.
+10. **Certificate key configuration can replace the trusted key registry.** `tools/configure-certificate-keys.php` generates a new pair and one-key public registry when existing configuration is incomplete/mismatched. Re-running it on an existing site could make old certificates unverifiable. Refuse destructive replacement when a database exists and use a separate key-rotation procedure that retains historical public keys.
+11. **Account export/deletion and retention automation are absent.** Self-service export/deletion and an approved record-level retention schedule with automated deletion jobs are not implemented.
+12. **Migration 040 lacks a dedicated data-migration regression test.** The PayPal migration test exercises 037–038 but marks 039–040 as already applied. Add fixtures for legacy pending users, valid/expired tokens, case-insensitive email collisions and administrator-role preservation.
 
-- ZIP/Office validation checks extension, MIME and ZIP signature; it does not inspect archive entries, expansion ratios, nested archives or malware. Do not extract untrusted archives in the application.
-- Account export and self-service deletion are not implemented. Define retention, financial-record and certificate exceptions before implementing.
-- Certificate key rotation must preserve historical public keys. The manual key-configuration tool can replace the configured public-key registry when repairing an incomplete pair; document and test safe rotation before using it on a live installation.
-- Some time-dependent SQL uses SQLite datetime('now') instead of the application Clock. Standardize clock usage where deterministic tests or business deadlines depend on it.
-- Preview-lesson bookmarks can be created without enrollment, but the bookmark listing joins enrollments and can hide those saved previews until enrollment exists.
-- Digital read/download access controls delivery mode; it is not DRM or copy protection.
-- About-page hero blocks are filtered from the page output, but residual first-section styling should be checked against the intended ordinary About-page design.
+### Low — consistency and documentation
 
-## 4. Installer and CI remediation
+13. `LiveSessionService::save()` converts the end time to UTC twice; remove the redundant conversion when modifying that service.
+14. Some date-sensitive queries use SQLite `datetime('now')` while other paths use the application Clock. Production timestamps are UTC, but consistent Clock usage would make fixed-clock tests deterministic.
+15. The old Phase 0 and testing documentation baselines were stale; this report and the testing baseline are updated to the audited commit.
 
-The original installer contained a malformed PowerShell email-validation expression and unreachable duplicate text after its failure handler. setup.bat now has corrected validation, removes the unreachable duplicate tail, discovers PHP from PATH or PHP_BIN, and checks common XAMPP locations without introducing Python or a second installer file. tools/provision.php now creates and verifies required private storage directories, and tools/check-host.php prints the correct certificate-key command.
+## 4. Assessment finding disposition
 
-CI was extended to:
-- Parse the embedded PowerShell command on a Windows runner.
-- Syntax-check public/upload-worker.js as well as the public/assets/js directory.
-- Retain PHP lint, fresh provisioning, certificate-key validation, HTTP smoke tests and the custom PHP test suite.
+An earlier snapshot raised concerns about resuming/grading assessments after enrollment expiry and the submission grace period. The current audited baseline checks enrollment validity when reopening and grading an in-progress attempt, prevents expired enrollment progress/certificate completion, and preserves answers through the 60-second grace period. Regression tests cover these cases. **Do not carry the earlier assessment issue forward as an open defect.**
 
-The verified run for the installer/CI baseline is [GitHub Actions run 49114019925](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49114019925), commit e6803068ee3168aa4a18b32d37dc9a99b544f966: **1,656 passed, 0 failed**. The Ubuntu test job and Windows PowerShell syntax job both passed.
+## 5. Verification evidence and limits
 
-The Windows job parses the embedded PowerShell command; it does not yet execute the complete interactive setup.bat workflow on a clean Windows host.
+**Audited commit:** `f4c88fb0249820e9a0bed437cabb3f406b5daed1`  
+**CI run:** [49115959303](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49115959303)  
+**Result:** **1,667 passed, 0 failed**; Linux test and Windows installer jobs succeeded.
 
-## 5. Verification boundaries
+CI does not prove full Windows/XAMPP execution on the user's machine, real-browser builder interactions, WCAG 2.2 AA conformance, screen-reader behavior, real-device passkeys, live DPO/Groq/Zoom/Google Meet/SMTP operation, production cPanel permissions, off-site backups or a completed restore rehearsal. Legal operator identity, jurisdictional applicability, provider regions/contracts, children's privacy, retention and final legal text require operator/counsel approval.
 
-A green CI run proves only the checks actually executed. These remain separate release gates:
+The old CMS browser smoke workflow was retired at the user's direction. Do not reintroduce it; use focused browser/device acceptance that does not revive that suite.
 
-- Full interactive Windows installer execution with real PHP 8.2+, required extensions, a fresh database, admin verification email and server startup.
-- cPanel/Apache deployment, private storage permissions, cron scheduling, encrypted off-site backups and a restore rehearsal.
-- DPO Pay sandbox payments, callbacks, retries, timeout and late-payment reconciliation.
-- Real SMTP delivery, mailbox rendering, SPF/DKIM/DMARC and retry operations.
-- Groq requests, provider failures, privacy controls and course-context correctness.
-- Zoom and Google Meet create/update/cancel behavior.
-- Browser authoring of builder pages: pointer drag/drop, resize, inline text editing, autosave recovery, publishing and revision restore.
-- Responsive review across phone, tablet, desktop and foldable widths; keyboard-only, screen-reader and WCAG 2.2 AA review.
-- Legal review of operator identity, Uganda PDPO obligations, minors, cross-border processors, retention and consumer terms.
+## 6. Recommended implementation order
 
-The retired CMS browser-acceptance workflow must not be reintroduced. Focused PHP builder schema/service/API tests remain in use; real-browser verification is a separate release activity.
+1. **Phase 1 — Installer/deployment:** preserve the native BAT-only installer; verify fresh install, upgrade safety, private storage and cPanel instructions.
+2. **Phase 2 — Authentication/security:** bound JSON parsing, protect certificate-key rotation and verify MFA/passkeys on real devices.
+3. **Phase 3 — Commerce/inventory:** repair paid shipment cancellation/return/replacement integrity and add in-person course delivery pricing.
+4. **Phase 4 — Payments:** correct DPO PTL units, align token/reservation lifetime and run provider sandbox tests.
+5. **Phase 5 — Courses/live sessions:** define live-only completion, enforce attendance expiry and synchronize remote meeting lifecycle.
+6. **Phase 6 — CMS/visual builder:** preserve the existing builder and finish remaining template/data-binding work without restoring retired tests.
+7. **Phase 7 — UI/UX/accessibility:** browser/device, contrast, alignment, keyboard and screen-reader validation.
+8. **Phase 8 — AI/privacy/media:** preserve opt-in memory, bound JSON input, strengthen archive scanning and implement approved data-rights workflows.
+9. **Phase 9 — Release readiness:** provider verification, legal review, backup/restore rehearsal, monitoring and release sign-off.
 
-## 6. Implementation order
-
-1. Complete Phase 1 installer/deployment hardening and verify a clean Windows setup.
-2. Fix assessment expiry and timer/grace integrity.
-3. Repair paid shipment cancellation, inventory restoration and order-state integrity.
-4. Correct DPO timeout units and late-payment recovery.
-5. Add course delivery pricing and external meeting lifecycle handling.
-6. Enforce support status transitions.
-7. Complete builder, accessibility, AI, media and legal/release verification.
-8. Reconcile the remaining operational and documentation gaps before release.
-
-**Phase 0 conclusion:** the repository has substantial implemented functionality and meaningful automated coverage. The findings above are the implementation priorities; provider, browser, accessibility and production-host checks remain explicit acceptance gates.
+**Phase 0 exit:** repository inventory, migration review, critical-path findings, CI baseline and implementation order are recorded. No application source code was changed during this audit consolidation.
