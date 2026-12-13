@@ -77,7 +77,7 @@ $buyer = new Client();
 $buyer->login('seat-late@example.com');
 $buyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $courseId]);
 $buyer->post('/cart/add', ['item_type' => 'product', 'item_id' => $physicalId]);
-$buyer->post('/checkout', ['billing_name' => 'Late Seat Buyer', 'billing_email' => 'seat-late@example.com', 'provider' => 'demo']);
+$buyer->post('/checkout', ['billing_name' => 'Late Seat Buyer', 'billing_email' => 'seat-late@example.com', 'provider' => 'demo', 'ship_name' => 'Late Seat Buyer', 'ship_phone' => '+256700000000', 'ship_line1' => 'Plot 1', 'ship_city' => 'Kampala', 'ship_country' => 'Uganda']);
 $payment = db()->one('SELECT * FROM payments ORDER BY id DESC LIMIT 1');
 db()->update('payments', ['provider' => 'dpo'], 'id = ?', [$payment['id']]);
 db()->update('course_enrollment_reservations', ['expires_at' => '2026-01-01 00:00:00'], 'order_item_id IN (SELECT id FROM order_items WHERE order_id = ?)', [$payment['order_id']]);
