@@ -242,3 +242,15 @@ T::eq($noAllowlist->isSecure(), false, 'forwarded scheme is ignored without a tr
 \App\Core\Env::set('TRUSTED_PROXY_IPS', $originalTrustedProxyIps === false ? null : $originalTrustedProxyIps);
 \App\Core\Config::flush();
 
+T::group('Security: JSON request body size limits');
+$smallJson = new \App\Core\Request('POST', '/', [], [], [], [], [], '{"ready":true}');
+T::eq($smallJson->json(14), ['ready' => true], 'JSON bodies at the configured size limit are accepted');
+$largeJson = new \App\Core\Request('POST', '/', [], [], [], [], [], '{"payload":"' . str_repeat('x', 64) . '"}');
+$payloadException = null;
+try {
+    $largeJson->json(32);
+} catch (\App\Core\HttpException $e) {
+    $payloadException = $e;
+}
+T::eq($payloadException?->status, 413, 'oversized JSON bodies are rejected with HTTP 413');
+
