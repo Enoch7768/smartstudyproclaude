@@ -20,8 +20,8 @@
 6. From SSH or the cPanel terminal, run `php tools/provision.php`. Then create the first administrator using a hidden password prompt (Bash/cPanel Terminal):
    ```bash
    read -r -s -p "Administrator password: " SSP_ADMIN_PASSWORD
-   printf '\\n'
-   printf '%s\\n' "$SSP_ADMIN_PASSWORD" | php tools/create-admin.php --email=you@example.com --name="Your Name" --password-stdin
+   printf '\n'
+   printf '%s\n' "$SSP_ADMIN_PASSWORD" | php tools/create-admin.php --email=you@example.com --name="Your Name" --password-stdin
    RESULT=$?
    unset SSP_ADMIN_PASSWORD
    test "$RESULT" -eq 0
