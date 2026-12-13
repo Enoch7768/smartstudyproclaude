@@ -186,3 +186,34 @@ try {
 T::ok($largeRejected, 'oversized support attachments are rejected before media inspection');
 
 Clock::$fixed = null;
+
+
+T::group('Phase B: support request status transition graph and explicit reopening');
+$transitionRequest = $svc->createRequest($studentId, [
+    'category' => 'homework_help', 'subject_area' => 'Physics', 'academic_level' => 'Senior 4',
+    'title' => 'Transition graph test request', 'description' => 'Test controlled status transitions.',
+    'deadline_at' => null,
+]);
+$invalidCompletionBlocked = false;
+try {
+    $svc->setStatus($transitionRequest['public_id'], $adminId, 'completed', 'Cannot skip the work stages.');
+} catch (RuntimeException $e) {
+    $invalidCompletionBlocked = str_contains($e->getMessage(), 'cannot move');
+}
+T::ok($invalidCompletionBlocked, 'submitted requests cannot jump directly to completed');
+T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$transitionRequest['id']]), 'submitted', 'rejected status transitions do not mutate the request');
+$transitionQuoteId = $svc->createQuote($transitionRequest['public_id'], $adminId, 12000, 'UGX', 'A scoped support consultation.');
+$svc->setStatus($transitionRequest['public_id'], $adminId, 'closed', 'Closing this request before payment.');
+T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$transitionRequest['id']]), 'closed', 'valid admin transition closes a request');
+T::eq(db()->value('SELECT status FROM support_quotes WHERE id = ?', [$transitionQuoteId]), 'cancelled', 'closing a request cancels any outstanding quote');
+$closedResumeBlocked = false;
+try {
+    $svc->setStatus($transitionRequest['public_id'], $adminId, 'in_progress', 'Do not resume without reopening.');
+} catch (RuntimeException $e) {
+    $closedResumeBlocked = str_contains($e->getMessage(), 'cannot move');
+}
+T::ok($closedResumeBlocked, 'closed requests cannot jump directly back into work');
+$svc->setStatus($transitionRequest['public_id'], $adminId, 'submitted', 'Explicitly reopening the request.');
+T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$transitionRequest['id']]), 'submitted', 'closed requests can be explicitly reopened to submitted');
+$svc->setStatus($transitionRequest['public_id'], $adminId, 'in_progress', 'Work can now begin after reopening.');
+T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$transitionRequest['id']]), 'in_progress', 'reopened requests can progress through the normal workflow');
