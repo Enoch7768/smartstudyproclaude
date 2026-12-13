@@ -26,11 +26,11 @@ The GitHub Actions workflow runs:
 5. An HTTP smoke test against PHP's built-in server for `/health`, database-backed `/about` and `/courses` pages, a static CSS asset and clean-route 404s.
 6. The complete `php tests/run.php` suite.
 
-**Verified current baseline run:** [CI run 49120085338](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49120085338), commit `51a7359d270a4d73820483661fa0ce5cfe034262` (13 December 2026): **1,693 passed, 0 failed**. Both Ubuntu and Windows jobs passed, including PHP/JavaScript lint, fresh SQLite provisioning, HTTP smoke tests, installer PowerShell parsing, batch-label/branch validation, administrator-input validation and PHP PATH discovery. This still does not constitute a full interactive installer run on the user's Windows/XAMPP machine.
+**Verified current baseline run:** [CI run 49120969907](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49120969907), commit `2ec2b9ff4af35f57109e9c2f3566f79b7599415b` (13 December 2026): **1,693 passed, 0 failed**. Both Ubuntu and Windows jobs passed, including PHP/JavaScript lint, fresh SQLite provisioning, HTTP smoke tests, installer PowerShell parsing, batch-label/branch validation, explicit initial certificate-key generation, safe certificate-key rotation with historical-key retention, administrator-input validation and PHP PATH discovery. This still does not constitute a full interactive installer run on the user's Windows/XAMPP machine.
 
 ## Test scope
 
-The PHP suite covers core/security, authentication and access, payments and commerce, inventory and digital entitlements, media safety, reimbursements, learning and certificates, assessments, live sessions, CMS persistence/publishing, AI privacy, notifications, diagnostics, theme contrast, responsive document rules and visual-builder document/API behavior.
+The PHP suite covers core/security, authentication and access, payments and commerce, inventory and digital entitlements, media safety, reimbursements, learning and certificates, assessments, live sessions, CMS persistence/publishing, AI privacy, notifications, diagnostics, theme contrast, responsive document rules and visual-builder document/API behavior. CI additionally exercises fresh certificate-key generation and rotation while retaining historical public keys.
 
 The Phase 1 regression case also verifies:
 - Published pages containing visitor-dependent header/footer output are not served from shared static artifacts.
