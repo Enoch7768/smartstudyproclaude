@@ -28,6 +28,19 @@ final class GoogleMeetClient
         return $res['json']['access_token'];
     }
 
+    public function cancelMeeting(string $eventId): void
+    {
+        if (!$this->configured()) {
+            throw new RuntimeException('Google Meet is not configured. Restore the integration credentials before cancelling this provider-managed meeting.');
+        }
+        $res = HttpClient::request('DELETE', 'https://www.googleapis.com/calendar/v3/calendars/primary/events/' . rawurlencode($eventId), [
+            'Authorization' => 'Bearer ' . $this->token(),
+        ]);
+        if (!in_array($res['status'], [204, 404], true)) {
+            throw new RuntimeException('Google Calendar could not cancel the meeting (HTTP ' . $res['status'] . ').');
+        }
+    }
+
     public function createMeeting(string $title, string $startUtc, string $endUtc): array
     {
         $res = HttpClient::request('POST', 'https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1', [
