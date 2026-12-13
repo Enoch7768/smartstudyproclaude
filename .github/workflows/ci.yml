@@ -38,6 +38,7 @@ jobs:
           php tools/seed-demo.php
       - name: Lint JavaScript
         run: find public/assets/js -name '*.js' -print0 | xargs -0 -n1 node --check
+          node --check public/upload-worker.js
       - name: Smoke-test PHP built-in server
         run: |
           php -S 127.0.0.1:8080 -t public public/router.php > /tmp/smartstudypro-server.log 2>&1 &
@@ -60,3 +61,15 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/route-that-does-not-exist)" = "404"
       - name: Test suite
         run: php tests/run.php
+
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse the embedded PowerShell installer command
+        shell: powershell
+        run: |
+          $content = Get-Content setup.bat -Raw
+          $match = [regex]::Match($content, '(?m)^powershell\.exe .*?-Command "(.*)"$')
+          if (-not $match.Success) { throw 'The embedded PowerShell command was not found in setup.bat.' }
+          [scriptblock]::Create($match.Groups[1].Value) | Out-Null
