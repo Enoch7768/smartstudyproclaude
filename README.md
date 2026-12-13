@@ -53,7 +53,7 @@ On XAMPP, point a virtual host (or the document root) at the `public/` folder, o
 | --- | --- |
 | `php tools/provision.php` | Apply pending migrations (with an automatic pre-migration backup) and seed base content |
 | `php tools/migrate.php status` | Show applied and pending migrations |
-| `php tools/create-admin.php ...` | Create or promote the single administrator |
+| `php tools/create-admin.php --email=... --password-stdin` | Register the single administrator; email verification activates the account |
 | `php tools/backup.php [--keep=14]` | Verified SQLite backup into `storage/backups` |
 | `php tests/run.php [filter]` | Run the test suite |
 
