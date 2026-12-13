@@ -33,6 +33,11 @@ jobs:
       - name: Provision fresh application and administrator
         run: |
           php tools/provision.php
+          if php tools/create-admin.php --email=unsafe-admin@example.test --name="Unsafe CLI" --password=Visible-Process-Password-123; then
+            echo "The unsafe --password option must not be accepted."
+            exit 1
+          fi
+          test "$(php -r '$db=new PDO("sqlite:storage/database/smartstudypro.sqlite");echo (int)$db->query("SELECT COUNT(*) FROM pending_registrations")->fetchColumn();')" = "0"
           printf '%s\n' 'Test-Admin-Password-123!' | php tools/create-admin.php --email=ci-admin@example.test --name="CI Administrator" --password-stdin
           php -r '$db=new PDO("sqlite:storage/database/smartstudypro.sqlite");$q=$db->prepare("SELECT email,password_hash,role FROM pending_registrations WHERE email = ?");$q->execute(["ci-admin@example.test"]);$p=$q->fetch(PDO::FETCH_ASSOC);if(($p["role"]??"")!=="admin"||!password_verify("Test-Admin-Password-123!",$p["password_hash"]??""))exit(1);$q2=$db->prepare("SELECT COUNT(*) FROM users WHERE role = ?");$q2->execute(["admin"]);if((int)$q2->fetchColumn()!==0)exit(1);'
           php tools/seed-demo.php
