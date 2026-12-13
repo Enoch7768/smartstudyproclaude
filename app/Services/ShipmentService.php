@@ -18,6 +18,10 @@ final class ShipmentService
         'cancelled' => [],
     ];
 
+    public function __construct(private InventoryService $inventory = new InventoryService())
+    {
+    }
+
     public function allowedTransitions(string $status): array
     {
         return self::TRANSITIONS[$status] ?? [];
@@ -73,6 +77,23 @@ final class ShipmentService
                     'UPDATE order_items SET fulfillment_status = ? WHERE id IN (SELECT order_item_id FROM shipment_items WHERE shipment_id = ?)',
                     [$status, $shipmentId]
                 );
+            }
+
+            if ($status === 'cancelled' && !$sameState) {
+                $items = $db->all(
+                    "SELECT oi.item_id, si.quantity FROM shipment_items si JOIN order_items oi ON oi.id = si.order_item_id
+                     WHERE si.shipment_id = ? AND oi.item_kind_snapshot = 'product:physical'",
+                    [$shipmentId]
+                );
+                foreach ($items as $item) {
+                    $this->inventory->returnToStock(
+                        $db,
+                        (int) $item['item_id'],
+                        (int) $item['quantity'],
+                        (int) $shipment['order_id'],
+                        'Shipment cancelled before dispatch'
+                    );
+                }
             }
 
             if ($status === 'delivered' && !$sameState) {
