@@ -20,6 +20,7 @@ final class LearningService
         return db()->all(
             "SELECT e.*, c.title, c.slug, c.delivery_type, c.category, c.cover_media_id, c.id AS course_id_ref,
                     COALESCE(cp.progress_percent, 0) AS progress_percent, COALESCE(cp.completed_lessons, 0) AS completed_lessons, COALESCE(cp.total_lessons, 0) AS total_lessons,
+                    COALESCE(cp.completed_sessions, 0) AS completed_sessions, COALESCE(cp.total_sessions, 0) AS total_sessions,
                     cp.last_lesson_id, cp.last_accessed_at,
                     (SELECT public_id FROM media_files m WHERE m.id = c.cover_media_id AND m.visibility = 'public') AS cover_public_id
              FROM enrollments e JOIN courses c ON c.id = e.course_id LEFT JOIN course_progress cp ON cp.enrollment_id = e.id
@@ -115,6 +116,7 @@ final class LearningService
             ];
         }
         $courseId = (int) $enrollment['course_id'];
+        $course = $db->one('SELECT delivery_type FROM courses WHERE id = ?', [$courseId]);
         $total = (int) $db->value("SELECT COUNT(*) FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? AND l.status = 'published'", [$courseId]);
         $done = (int) $db->value(
             "SELECT COUNT(*) FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id JOIN course_sections s ON s.id = l.section_id
@@ -122,11 +124,25 @@ final class LearningService
                AND (? IS NULL OR lp.completed_at <= ?) AND s.course_id = ? AND l.status = 'published'",
             [$enrollmentId, $enrollment['expires_at'], $enrollment['expires_at'], $courseId]
         );
-        $percent = $total > 0 ? (int) floor($done * 100 / $total) : 0;
+        $sessionOnly = $total === 0 && $course && in_array($course['delivery_type'], ['live_online', 'physical'], true);
+        $totalSessions = $sessionOnly ? (int) $db->value("SELECT COUNT(*) FROM live_sessions WHERE course_id = ? AND status != 'cancelled'", [$courseId]) : 0;
+        $doneSessions = $sessionOnly ? (int) $db->value(
+            "SELECT COUNT(*) FROM live_sessions ls
+             WHERE ls.course_id = ? AND ls.status != 'cancelled' AND ls.ends_at <= ?
+               AND EXISTS (
+                   SELECT 1 FROM live_session_attendees a
+                   WHERE a.live_session_id = ls.id AND a.user_id = ? AND a.status = 'attended'
+                     AND a.attended_at IS NOT NULL AND a.attended_at <= ?
+                     AND (? IS NULL OR a.attended_at <= ?)
+               )",
+            [$courseId, $now, $enrollment['user_id'], $now, $enrollment['expires_at'], $enrollment['expires_at']]
+        ) : 0;
+        $percent = $total > 0 ? (int) floor($done * 100 / $total) : ($totalSessions > 0 ? (int) floor($doneSessions * 100 / $totalSessions) : 0);
         $db->run(
-            'INSERT INTO course_progress (enrollment_id, completed_lessons, total_lessons, progress_percent, updated_at) VALUES (?,?,?,?,?)
-             ON CONFLICT(enrollment_id) DO UPDATE SET completed_lessons = excluded.completed_lessons, total_lessons = excluded.total_lessons, progress_percent = excluded.progress_percent, updated_at = excluded.updated_at',
-            [$enrollmentId, $done, $total, $percent, $now]
+            'INSERT INTO course_progress (enrollment_id, completed_lessons, total_lessons, completed_sessions, total_sessions, progress_percent, updated_at) VALUES (?,?,?,?,?,?,?)
+             ON CONFLICT(enrollment_id) DO UPDATE SET completed_lessons = excluded.completed_lessons, total_lessons = excluded.total_lessons,
+             completed_sessions = excluded.completed_sessions, total_sessions = excluded.total_sessions, progress_percent = excluded.progress_percent, updated_at = excluded.updated_at',
+            [$enrollmentId, $done, $total, $doneSessions, $totalSessions, $percent, $now]
         );
         $complete = $this->completionMet($db, $enrollment, $total, $done);
         $certificate = null;
@@ -142,7 +158,29 @@ final class LearningService
     private function completionMet(Database $db, array $enrollment, int $totalLessons, int $doneLessons): bool
     {
         $course = $db->one('SELECT delivery_type FROM courses WHERE id = ?', [$enrollment['course_id']]);
-        if ($totalLessons === 0 || $doneLessons < $totalLessons) {
+        if (!$course) {
+            return false;
+        }
+        if ($totalLessons === 0) {
+            if (!in_array($course['delivery_type'], ['live_online', 'physical'], true)) {
+                return false;
+            }
+            $requiredSessions = (int) $db->value("SELECT COUNT(*) FROM live_sessions WHERE course_id = ? AND status != 'cancelled'", [$enrollment['course_id']]);
+            $attendedSessions = (int) $db->value(
+                "SELECT COUNT(*) FROM live_sessions ls
+                 WHERE ls.course_id = ? AND ls.status != 'cancelled' AND ls.ends_at <= ?
+                   AND EXISTS (
+                       SELECT 1 FROM live_session_attendees a
+                       WHERE a.live_session_id = ls.id AND a.user_id = ? AND a.status = 'attended'
+                         AND a.attended_at IS NOT NULL AND a.attended_at <= ?
+                         AND (? IS NULL OR a.attended_at <= ?)
+                   )",
+                [$enrollment['course_id'], Clock::nowUtc(), $enrollment['user_id'], Clock::nowUtc(), $enrollment['expires_at'], $enrollment['expires_at']]
+            );
+            if ($requiredSessions < 1 || $attendedSessions < $requiredSessions) {
+                return false;
+            }
+        } elseif ($doneLessons < $totalLessons) {
             return false;
         }
         $required = $db->all("SELECT id FROM assessments WHERE course_id = ? AND status = 'published'", [$enrollment['course_id']]);
@@ -152,7 +190,7 @@ final class LearningService
                 return false;
             }
         }
-        return $course !== null;
+        return true;
     }
 
     public function progressMap(int $enrollmentId): array
