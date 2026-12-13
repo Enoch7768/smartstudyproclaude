@@ -18,6 +18,7 @@ try {
 T::ok($traversalRejected, 'private paths reject parent traversal through nonexistent directories');
 
 $storagePath = config('storage.path');
+@mkdir($storagePath, 0750, true);
 $danglingLink = $storagePath . DIRECTORY_SEPARATOR . '__ssp_dangling_private_path__';
 @unlink($danglingLink);
 $linkCreated = function_exists('symlink') && @symlink(BASE_PATH . '/public/__ssp_missing_target__', $danglingLink);
