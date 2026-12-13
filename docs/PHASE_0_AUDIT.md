@@ -61,8 +61,8 @@ An earlier snapshot raised concerns about resuming/grading assessments after enr
 ## 5. Verification evidence and limits
 
 **Audited source baseline:** `4fd056d91e814ef2c8407fe2aeaa9e2760026c82`  
-**Latest verified implementation/test commit:** `9eab7c9ad1866e6487b56245f77b6adb584092f7`  
-**CI run:** [49130557462](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49130557462)  
+**Latest verified implementation/test commit:** `9b8c89749940dabb5444a1b84525f6411c9a9c24`  
+**CI run:** [49130898537](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49130898537)  
 **Result:** **1,828 passed, 0 failed**; Linux and Windows jobs succeeded. This run includes the support request transition graph and payment/quote bypass protections, commerce/inventory safeguards, DPO token-lifetime alignment, course delivery pricing, live-only attendance completion/certificates, provider-managed meeting safeguards, and visual builder responsive rendering, published course/product repeater bindings, live shared-component references, revision-and-checksum concurrency control, shared component version history/restore and deletion guards. Coverage includes PHP and JavaScript lint (including `public/upload-worker.js`), fresh SQLite provisioning, HTTP smoke tests, PowerShell parsing, duplicate/missing batch-label branch detection, explicit initial certificate-key generation, safe certificate-key rotation with historical-key retention, administrator input validation and PHP PATH discovery. The interactive installer is still not executed end-to-end on the user's Windows/XAMPP machine.
 
 CI does not prove full Windows/XAMPP execution on the user's machine, real-browser builder interactions, WCAG 2.2 AA conformance, screen-reader behavior, real-device passkeys, live DPO/Groq/Zoom/Google Meet/SMTP operation, production cPanel permissions, off-site backups or a completed restore rehearsal. Legal operator identity, jurisdictional applicability, provider regions/contracts, children's privacy, retention and final legal text require operator/counsel approval.
