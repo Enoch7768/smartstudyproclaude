@@ -6,6 +6,25 @@ use App\Services\OrderService;
 use App\Services\PaymentService;
 use App\Support\Clock;
 
+
+T::group('DPO payment lifetime: pending verification cannot extend a provider token beyond its PTL');
+T::fresh();
+$ttlUserId = make_user('dpo-ttl@example.com', 'DPO TTL Buyer');
+$ttlCourseId = make_course('DPO TTL Course', 'app', 15000);
+$ttlBuyer = new Client();
+$ttlBuyer->login('dpo-ttl@example.com');
+$ttlBuyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $ttlCourseId]);
+$ttlBuyer->post('/checkout', ['billing_name' => 'DPO TTL Buyer', 'billing_email' => 'dpo-ttl@example.com', 'provider' => 'demo']);
+$ttlPayment = db()->one('SELECT * FROM payments ORDER BY id DESC LIMIT 1');
+$providerCreatedAt = Clock::plusMinutes(-20);
+db()->update('payments', ['provider' => 'dpo', 'created_at' => $providerCreatedAt], 'id = ?', [$ttlPayment['id']]);
+$pendingResult = (new PaymentService())->apply((int) $ttlPayment['id'], ['status' => 'pending']);
+$expectedProviderExpiry = (new DateTimeImmutable($providerCreatedAt, new DateTimeZone('UTC')))->modify('+60 minutes')->format('Y-m-d H:i:s');
+$actualSeatExpiry = db()->value('SELECT expires_at FROM course_enrollment_reservations WHERE order_item_id IN (SELECT id FROM order_items WHERE order_id = ?)', [$ttlPayment['order_id']]);
+T::eq($pendingResult['status'], 'pending', 'DPO pending verification remains pending');
+T::eq($actualSeatExpiry, $expectedProviderExpiry, 'pending DPO verification keeps the seat expiry anchored to token creation rather than extending it on every check');
+T::ok($actualSeatExpiry < Clock::plusMinutes(60), 'a delayed pending callback cannot extend the reservation beyond the original provider token lifetime');
+
 T::group('Course capacity: database enforcement includes direct enrolments');
 T::fresh();
 $courseId = make_course('Capacity Guard Course');
