@@ -1,6 +1,7 @@
 <?php
 
 use App\Integrations\AI\GroqClient;
+use App\Integrations\Meetings\ZoomClient;
 use App\Services\AiService;
 use App\Services\FulfilmentService;
 use App\Services\LiveSessionService;
@@ -625,3 +626,42 @@ T::eq($student->last->status, 403, 'students cannot reorder CMS blocks');
 $student->post("/admin/pages/{$firstPage}/undo", [], ['Accept' => 'application/json']);
 T::eq($student->last->status, 403, 'students cannot undo CMS draft changes');
 T::eq($student->post("/admin/pages/{$secondPage}/reusable-blocks/{$reusableId}")->status, 403, 'students cannot insert reusable CMS blocks');
+
+
+T::group('Live sessions: provider-managed meetings cannot be edited out of sync');
+T::fresh();
+make_user('meeting-admin@example.com', 'Meeting Admin', 'admin');
+$meetingCourse = make_course('Provider Managed Meeting Course', 'live_online', 10000);
+$meetingStart = gmdate('Y-m-d\\TH:i', strtotime('+2 days'));
+$meetingEnd = gmdate('Y-m-d\\TH:i', strtotime('+2 days +1 hour'));
+$meetingStartUtc = Clock::localToUtc($meetingStart);
+$meetingEndUtc = Clock::localToUtc($meetingEnd);
+$managedMeetingId = db()->insert('live_sessions', [
+    'course_id' => $meetingCourse, 'title' => 'Provider managed session', 'platform' => 'zoom',
+    'meeting_url' => 'https://us02web.zoom.us/j/123456', 'external_meeting_id' => 'zoom-managed-123',
+    'starts_at' => $meetingStartUtc, 'ends_at' => $meetingEndUtc, 'timezone' => 'UTC',
+    'status' => 'scheduled', 'created_at' => Clock::nowUtc(), 'updated_at' => Clock::nowUtc(),
+]);
+$meetingEditBlocked = false;
+try {
+    (new LiveSessionService())->save($managedMeetingId, [
+        'course_id' => $meetingCourse, 'title' => 'Moved provider meeting', 'description' => '',
+        'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456',
+        'venue_name' => '', 'venue_address' => '', 'starts_local' => $meetingStart,
+        'ends_local' => $meetingEnd, 'capacity' => '',
+    ], false);
+} catch (RuntimeException $e) {
+    $meetingEditBlocked = str_contains($e->getMessage(), 'provider-managed');
+}
+T::ok($meetingEditBlocked, 'provider-managed meeting title or time edits are rejected until the session is cancelled and recreated');
+T::eq(db()->value('SELECT title FROM live_sessions WHERE id = ?', [$managedMeetingId]), 'Provider managed session', 'blocked provider meeting edit leaves the local session unchanged');
+if (!(new ZoomClient())->configured()) {
+    $meetingCancelBlocked = false;
+    try {
+        (new LiveSessionService())->cancel($managedMeetingId);
+    } catch (RuntimeException $e) {
+        $meetingCancelBlocked = str_contains($e->getMessage(), 'Zoom is not configured');
+    }
+    T::ok($meetingCancelBlocked, 'provider-managed meeting cancellation requires configured provider credentials');
+    T::eq(db()->value('SELECT status FROM live_sessions WHERE id = ?', [$managedMeetingId]), 'scheduled', 'failed remote cancellation does not falsely cancel the local session');
+}
