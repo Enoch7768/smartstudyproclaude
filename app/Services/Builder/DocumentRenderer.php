@@ -58,12 +58,13 @@ final class DocumentRenderer
         $props = (array) ($node['props'] ?? []);
         $class = 'ssp-builder-node ssp-builder-' . self::classToken((string) ($node['id'] ?? 'node'));
         $desktop = self::style((array) ($node['style']['desktop'] ?? []));
+        if ($desktop !== '') $responsive[] = '.' . str_replace(' ', '.', $class) . '{' . $desktop . '}';
         foreach (['tablet' => 1024, 'mobile' => 640] as $breakpoint => $width) {
-            $rules = self::style((array) ($node['style'][$breakpoint] ?? []), true);
+            $rules = self::style((array) ($node['style'][$breakpoint] ?? []));
             if ($rules !== '') $responsive[] = '@media (max-width:' . $width . 'px){.' . str_replace(' ', '.', $class) . '{' . $rules . '}}';
         }
         $attrs = ' class="' . self::escape($class) . '"' . ($editor ? ' data-node-id="' . self::escape((string) ($node['id'] ?? '')) . '" data-node-type="' . self::escape($type) . '"' : '');
-        $styledAttrs = $attrs . ($desktop !== '' ? ' style="' . self::escape($desktop) . '"' : '');
+        $styledAttrs = $attrs;
         $inner = '';
         foreach ((array) ($node['children'] ?? []) as $child) $inner .= self::node((array) $child, $responsive, $editor);
 
@@ -78,15 +79,20 @@ final class DocumentRenderer
             case 'container':
                 $max = self::dimension($props['maxWidth'] ?? '');
                 $style = trim(($max !== '' ? 'max-width:' . $max . ';margin-left:auto;margin-right:auto;' : '') . $desktop, ';');
-                return '<div' . $attrs . ($style !== '' ? ' style="' . self::escape($style) . '"' : '') . '>' . $inner . '</div>';
+                if ($style !== '') $responsive[] = '.' . str_replace(' ', '.', $class) . '{' . $style . '}';
+                return '<div' . $attrs . '>' . $inner . '</div>';
             case 'grid':
                 $columns = max(1, min(12, (int) ($props['columns'] ?? 2)));
                 $gap = self::dimension($props['gap'] ?? '24px') ?: '24px';
-                return '<div' . $attrs . ' style="' . self::escape(trim('display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:' . $gap . ';' . $desktop, ';')) . '">' . $inner . '</div>';
+                $layoutStyle = trim('display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:' . $gap . ';' . $desktop, ';');
+                $responsive[] = '.' . str_replace(' ', '.', $class) . '{' . $layoutStyle . '}';
+                return '<div' . $attrs . '>' . $inner . '</div>';
             case 'stack':
                 $direction = ($props['direction'] ?? 'vertical') === 'horizontal' ? 'row' : 'column';
                 $gap = self::dimension($props['gap'] ?? '16px') ?: '16px';
-                return '<div' . $attrs . ' style="' . self::escape(trim('display:flex;flex-direction:' . $direction . ';gap:' . $gap . ';' . $desktop, ';')) . '">' . $inner . '</div>';
+                $layoutStyle = trim('display:flex;flex-direction:' . $direction . ';gap:' . $gap . ';' . $desktop, ';');
+                $responsive[] = '.' . str_replace(' ', '.', $class) . '{' . $layoutStyle . '}';
+                return '<div' . $attrs . '>' . $inner . '</div>';
             case 'heading':
                 $level = max(1, min(6, (int) ($props['level'] ?? 2)));
                 return '<h' . $level . $styledAttrs . '>' . self::richText($props['richText'] ?? null, (string) ($props['text'] ?? '')) . '</h' . $level . '>';
@@ -108,10 +114,11 @@ final class DocumentRenderer
                 $zoom = max(1, min(3, (float) ($props['zoom'] ?? 1)));
                 $aspectRatio = in_array($props['aspectRatio'] ?? 'auto', ['auto', '1 / 1', '4 / 3', '3 / 2', '16 / 9', '3 / 4', '2 / 3'], true) ? (string) ($props['aspectRatio'] ?? 'auto') : 'auto';
                 $frameStyle = $aspectRatio !== 'auto' ? 'aspect-ratio:' . $aspectRatio . ';overflow:hidden;' : ($zoom > 1 ? 'overflow:hidden;' : '');
-                $figureStyle = trim($desktop . ';' . $frameStyle, ';');
+                $figureStyle = trim($frameStyle, ';');
+                if ($figureStyle !== '') $responsive[] = '.' . str_replace(' ', '.', $class) . '{' . $figureStyle . '}';
                 $imageDimensions = $aspectRatio !== 'auto' ? 'width:100%;height:100%;' : 'max-width:100%;height:auto;';
                 $imageStyle = $imageDimensions . 'object-fit:' . $fit . ';object-position:' . $focalX . '% ' . $focalY . '%;transform:scale(' . $zoom . ');transform-origin:' . $focalX . '% ' . $focalY . '%';
-                return '<figure' . $attrs . ($figureStyle !== '' ? ' style="' . self::escape($figureStyle) . '"' : '') . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="' . self::escape($imageStyle) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
+                return '<figure' . $attrs . '><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($props['alt'] ?? '')) . '" loading="lazy" decoding="async" style="' . self::escape($imageStyle) . '">' . (!empty($props['caption']) ? '<figcaption>' . self::escape((string) $props['caption']) . '</figcaption>' : '') . '</figure>';
             case 'gallery':
                 $items = '';
                 foreach ((array) ($props['items'] ?? []) as $item) {
@@ -121,7 +128,9 @@ final class DocumentRenderer
                     $items .= '<figure><img src="' . self::escape($src) . '" alt="' . self::escape((string) ($item['alt'] ?? '')) . '" loading="lazy" decoding="async" style="width:100%;height:auto"><figcaption>' . self::escape((string) ($item['caption'] ?? '')) . '</figcaption></figure>';
                 }
                 $columns = max(1, min(8, (int) ($props['columns'] ?? 3)));
-                return '<div' . $attrs . ' style="' . self::escape(trim('display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:16px;' . $desktop, ';')) . '">' . $items . '</div>';
+                $galleryStyle = trim('display:grid;grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));gap:16px;' . $desktop, ';');
+                $responsive[] = '.' . str_replace(' ', '.', $class) . '{' . $galleryStyle . '}';
+                return '<div' . $attrs . '>' . $items . '</div>';
             case 'video':
                 $src = self::safeUrl((string) ($props['src'] ?? ''));
                 if ($src === '') return '';
@@ -169,7 +178,8 @@ final class DocumentRenderer
                 return '<div' . $styledAttrs . '>' . self::collection($source, $count, $columns, (string) ($node['id'] ?? 'repeater'), $responsive, $empty !== '' ? $empty : 'Nothing to show yet.') . '</div>';
             case 'spacer':
                 $height = self::dimension($props['height'] ?? 40) ?: '40px';
-                return '<div' . $attrs . ' aria-hidden="true" style="height:' . self::escape($height) . ';' . self::escape($desktop) . '"></div>';
+                $responsive[] = '.' . str_replace(' ', '.', $class) . '{height:' . $height . ';' . $desktop . '}';
+                return '<div' . $attrs . ' aria-hidden="true"></div>';
             case 'divider':
                 $orientation = ($props['orientation'] ?? 'horizontal') === 'vertical' ? 'vertical' : 'horizontal';
                 if ($orientation === 'vertical') {
@@ -182,7 +192,9 @@ final class DocumentRenderer
                 return '<hr' . $styledAttrs . ' role="separator">';
             case 'shape':
                 $shape = ($props['shape'] ?? 'rectangle') === 'circle' ? 'border-radius:50%;' : (($props['shape'] ?? 'rectangle') === 'pill' ? 'border-radius:999px;' : '');
-                return '<div' . $attrs . ' aria-hidden="true" style="' . self::escape($shape . $desktop) . '"></div>';
+                $shapeStyle = $shape . $desktop;
+                if ($shapeStyle !== '') $responsive[] = '.' . str_replace(' ', '.', $class) . '{' . $shapeStyle . '}';
+                return '<div' . $attrs . ' aria-hidden="true"></div>';
             case 'site-actions':
                 return '<div' . $styledAttrs . '>' . self::siteActions($props) . '</div>';
             case 'site-footer-info':
