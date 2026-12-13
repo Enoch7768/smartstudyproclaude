@@ -31,12 +31,17 @@ cp .env.example .env
 php tools/check-host.php
 php tools/configure-certificate-keys.php
 php tools/provision.php                     # migrations + base pages and settings
-php tools/create-admin.php --email=you@example.com --name="Your Name"
+read -r -s -p "Administrator password: " SSP_ADMIN_PASSWORD
+printf '\n'
+printf '%s\n' "$SSP_ADMIN_PASSWORD" | php tools/create-admin.php --email=you@example.com --name="Your Name" --password-stdin
+RESULT=$?
+unset SSP_ADMIN_PASSWORD
+test "$RESULT" -eq 0
 php tools/seed-demo.php                     # optional sample courses and products (refuses to run in production)
 php -S localhost:3000 -t public public/router.php
 ```
 
-Open http://localhost:3000 and sign in at /login. If you omit `--password`, a temporary one is printed once.
+Open http://localhost:3000 and sign in at /login after confirming the administrator's email-verification link. The password is read through stdin rather than a command-line argument.
 
 For an existing deployment, run `php tools/provision.php` from the project root using the same PHP runtime as the website. This applies pending migrations and safely refreshes only untouched starter privacy/terms pages. It does not create or reset an administrator.
 
