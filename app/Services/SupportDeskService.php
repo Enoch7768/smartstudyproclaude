@@ -46,7 +46,7 @@ final class SupportDeskService
         if ($from === $to) {
             return;
         }
-        if (!in_array($to, self::allowedTransitions($from), true)) {
+        if (!in_array($to, self::TRANSITIONS[$from] ?? [], true)) {
             throw new RuntimeException('Support requests cannot move from ' . str_replace('_', ' ', $from) . ' to ' . str_replace('_', ' ', $to) . '. Reopen closed requests explicitly before resuming work.');
         }
     }
