@@ -203,10 +203,10 @@ final class DocumentSchema
             if ($type === 'heading' && isset($props['level']) && !in_array($props['level'], [1, 2, 3, 4, 5, 6], true)) {
                 $errors[] = $path . ' heading level must be between 1 and 6.';
             }
-            if (isset($props['url']) && (!is_string($props['url']) || !self::safeUrl($props['url']))) {
+            if (isset($props['url']) && (!is_string($props['url']) || !self::safeBoundUrl($props['url'], 'url'))) {
                 $errors[] = $path . ' contains an unsafe link.';
             }
-            if (isset($props['src']) && (!is_string($props['src']) || !self::safeUrl($props['src']))) {
+            if (isset($props['src']) && (!is_string($props['src']) || !self::safeBoundUrl($props['src'], 'image'))) {
                 $errors[] = $path . ' contains an unsafe media URL.';
             }
         }
@@ -316,6 +316,11 @@ final class DocumentSchema
     private static function safeCssValue(string $value): bool
     {
         return !preg_match('/(?:url\\s*\\(|expression\\s*\\(|javascript:|@import|[{};<>]|\\/\\*|\\*\\/)/i', $value) && !str_contains($value, chr(92));
+    }
+
+    private static function safeBoundUrl(string $url, string $field): bool
+    {
+        return self::safeUrl($url) || preg_match('/^\\{\\{\\s*item\\.' . preg_quote($field, '/') . '\\s*\\}\\}$/D', $url) === 1;
     }
 
     private static function safeUrl(string $url): bool
