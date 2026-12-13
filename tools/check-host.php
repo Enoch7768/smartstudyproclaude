@@ -15,6 +15,7 @@ $checks = [
     'Fileinfo (secure upload MIME detection)' => extension_loaded('fileinfo'),
     'OpenSSL (secure transport and OAuth)' => extension_loaded('openssl'),
     'mbstring (Unicode-safe text handling)' => extension_loaded('mbstring'),
+    'allow_url_fopen (native outbound HTTPS integrations)' => filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN),
 ];
 
 $optional = [
@@ -24,7 +25,6 @@ $optional = [
     'GD (image transformations)' => extension_loaded('gd'),
     'Intl (locale-aware formatting)' => extension_loaded('intl'),
     'ZipArchive (not required; uploads are not deep-scanned)' => extension_loaded('zip'),
-    'allow_url_fopen (outbound provider APIs)' => filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN),
 ];
 
 echo "SmartStudyPro hosting compatibility check\n";
