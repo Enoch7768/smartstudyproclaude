@@ -30,6 +30,19 @@ final class ZoomClient
         return $res['json']['access_token'];
     }
 
+    public function cancelMeeting(string $meetingId): void
+    {
+        if (!$this->configured()) {
+            throw new RuntimeException('Zoom is not configured. Restore the integration credentials before cancelling this provider-managed meeting.');
+        }
+        $res = HttpClient::request('DELETE', 'https://api.zoom.us/v2/meetings/' . rawurlencode($meetingId), [
+            'Authorization' => 'Bearer ' . $this->token(),
+        ]);
+        if (!in_array($res['status'], [204, 404], true)) {
+            throw new RuntimeException('Zoom could not cancel the meeting (HTTP ' . $res['status'] . ').');
+        }
+    }
+
     public function createMeeting(string $topic, string $startUtc, int $durationMinutes): array
     {
         $res = HttpClient::request('POST', 'https://api.zoom.us/v2/users/me/meetings', [
