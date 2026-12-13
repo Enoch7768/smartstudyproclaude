@@ -260,6 +260,29 @@ final class BuilderController extends Controller
         }
     }
 
+    public function componentHistory(Request $request, string $componentId): Response
+    {
+        try {
+            return Response::json(['revisions' => (new BuilderComponentService())->history((int) $componentId)]);
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+        }
+    }
+
+    public function restoreComponent(Request $request, string $componentId, string $revision): Response
+    {
+        $payload = $request->isJson() ? $request->json() : $request->post;
+        $checksum = (string) ($payload['checksum'] ?? '');
+        if (!preg_match('/^[a-f0-9]{64}$/D', $checksum)) return Response::json(['ok' => false, 'message' => 'The current component checksum is required.'], 422);
+        try {
+            $restored = (new BuilderComponentService())->restore((int) $componentId, (int) $revision, $checksum);
+            AuditService::admin('builder.component.restore', 'builder_component', (int) $componentId, null, ['source_revision' => (int) $revision, 'revision' => $restored['revision']]);
+            return Response::json(['ok' => true, 'component' => $restored]);
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+        }
+    }
+
     public function deleteComponent(Request $request, string $componentId): Response
     {
         try {
