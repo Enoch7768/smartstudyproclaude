@@ -4,7 +4,7 @@
 **Audit date:** 13 December 2026  
 **Repository:** Enoch7768/smartstudyproclaude  
 **Source baseline inspected:** 4fd056d91e814ef2c8407fe2aeaa9e2760026c82  
-**Installer and CI remediation:** d6131a156b3c8b25630d476fb7b05a15f9a87bbc  
+**Installer/deployment follow-up:** e6803068ee3168aa4a18b32d37dc9a99b544f966  
 **Architecture:** PHP 8.2+, PDO/SQLite, native PHP routing, vanilla JavaScript/CSS, no Composer/npm runtime dependencies.
 
 Phase 0 establishes the current application shape, verified safeguards, source-level defects and external acceptance gaps. It is not a security certification, browser acceptance sign-off or production launch approval.
@@ -67,14 +67,14 @@ The application remains a modular monolith. Keep the existing architecture; do n
 
 ## 4. Installer and CI remediation
 
-The original installer contained a malformed PowerShell email-validation expression and unreachable duplicate text after its failure handler. The installer was repaired in setup.bat without introducing Python or a second installer file.
+The original installer contained a malformed PowerShell email-validation expression and unreachable duplicate text after its failure handler. setup.bat now has corrected validation, removes the unreachable duplicate tail, discovers PHP from PATH or PHP_BIN, and checks common XAMPP locations without introducing Python or a second installer file. tools/provision.php now creates and verifies required private storage directories, and tools/check-host.php prints the correct certificate-key command.
 
 CI was extended to:
 - Parse the embedded PowerShell command on a Windows runner.
 - Syntax-check public/upload-worker.js as well as the public/assets/js directory.
 - Retain PHP lint, fresh provisioning, certificate-key validation, HTTP smoke tests and the custom PHP test suite.
 
-The verified run for the installer/CI baseline is [GitHub Actions run 49113058424](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49113058424), commit d6131a156b3c8b25630d476fb7b05a15f9a87bbc: **1,656 passed, 0 failed**. The Ubuntu test job and Windows PowerShell syntax job both passed.
+The verified run for the installer/CI baseline is [GitHub Actions run 49114019925](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49114019925), commit e6803068ee3168aa4a18b32d37dc9a99b544f966: **1,656 passed, 0 failed**. The Ubuntu test job and Windows PowerShell syntax job both passed.
 
 The Windows job parses the embedded PowerShell command; it does not yet execute the complete interactive setup.bat workflow on a clean Windows host.
 
