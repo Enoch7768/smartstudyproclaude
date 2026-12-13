@@ -2,6 +2,7 @@
 
 use App\Services\Builder\DocumentSchema;
 use App\Services\Builder\DocumentRenderer;
+use App\Services\Builder\BuilderComponentService;
 
 T::group('Visual builder Phase 4: responsive geometry validation');
 
@@ -200,3 +201,45 @@ T::contains($courseHtml, 'Applied Science Projects', 'repeater resolves publishe
 T::contains($courseHtml, 'Short Applied Science Projects', 'repeater resolves published course descriptions');
 T::contains($courseHtml, '/courses/' . $boundCourse['slug'], 'repeater resolves published course URLs');
 
+
+
+T::group('Visual builder linked shared components');
+T::fresh();
+$sharedService = new BuilderComponentService();
+$sharedNode = [
+    'id' => 'saved_shared_root',
+    'type' => 'section',
+    'props' => ['label' => 'Global student support'],
+    'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []],
+    'children' => [[
+        'id' => 'saved_shared_heading',
+        'type' => 'heading',
+        'props' => ['text' => 'Homework support for every learner', 'level' => 2],
+        'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []],
+        'children' => [],
+    ]],
+];
+$sharedCreated = $sharedService->create('Student support banner', $sharedNode, null);
+$sharedLoaded = $sharedService->find((int) $sharedCreated['id']);
+T::ok(is_array($sharedLoaded) && preg_match('/^[a-f0-9]{64}$/D', (string) ($sharedLoaded['checksum'] ?? '')) === 1, 'shared section has a verifiable edit checksum');
+$sharedReferenceDocument = [
+    'schema_version' => 1,
+    'theme' => ['tokens' => []],
+    'nodes' => [[
+        'id' => 'shared_support_instance',
+        'type' => 'shared-component',
+        'props' => ['componentId' => (int) $sharedCreated['id'], 'name' => 'Student support banner'],
+        'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []],
+        'children' => [],
+    ]],
+];
+T::eq(DocumentSchema::validate($sharedReferenceDocument), [], 'shared component references pass document validation');
+$sharedFirstHtml = DocumentRenderer::render($sharedReferenceDocument);
+T::contains($sharedFirstHtml, 'Homework support for every learner', 'linked section renders its saved shared content');
+$sharedUpdatedNode = $sharedNode;
+$sharedUpdatedNode['children'][0]['props']['text'] = 'Science project innovation starts here';
+$sharedUpdate = $sharedService->update((int) $sharedCreated['id'], 'Student support banner', $sharedUpdatedNode, (string) $sharedLoaded['checksum']);
+$sharedSecondHtml = DocumentRenderer::render($sharedReferenceDocument);
+T::contains($sharedSecondHtml, 'Science project innovation starts here', 'updating the shared source updates existing page references on render');
+T::lacks($sharedSecondHtml, 'Homework support for every learner', 'updated shared content replaces the prior source content');
+T::ok($sharedService->update((int) $sharedCreated['id'], 'Student support banner', $sharedNode, (string) $sharedLoaded['checksum']) instanceof array, 'shared component update uses checksum conflict protection') === false;
