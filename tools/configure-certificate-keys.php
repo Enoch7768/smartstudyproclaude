@@ -57,12 +57,11 @@ try {
         exit(0);
     }
 
-    $databasePath = trim((string) ($values['DB_PATH'] ?? 'storage/database/smartstudypro.sqlite'), " \\t\\n\\r\\0\\x0B\\\"'");
+    $databasePath = trim((string) ($values['DB_PATH'] ?? 'storage/database/smartstudypro.sqlite'), " \t\n\r\0\x0B\"'");
     $absoluteDatabasePath = str_starts_with($databasePath, DIRECTORY_SEPARATOR)
-        || preg_match('/^[A-Za-z]:[\\\\\\/]/', $databasePath) === 1
-        || str_starts_with($databasePath, '\\\\\\');
+        || preg_match('/^[A-Za-z]:[\/\\\\]/', $databasePath) === 1;
     if (!$absoluteDatabasePath) {
-        $databasePath = $base . DIRECTORY_SEPARATOR . str_replace(['/', '\\\\'], DIRECTORY_SEPARATOR, $databasePath);
+        $databasePath = $base . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $databasePath);
     }
     if (file_exists($databasePath) || is_link($databasePath)) {
         throw new RuntimeException('An existing database was found, but the certificate key configuration is incomplete or mismatched. The initial setup command will not replace trusted keys on an existing installation. Restore the original keypair or follow the documented key-rotation procedure.');
