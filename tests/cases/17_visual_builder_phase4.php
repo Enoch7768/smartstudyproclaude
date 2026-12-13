@@ -57,7 +57,7 @@ $responsiveCascade = [
     ],
 ];
 T::eq(DocumentSchema::validate($responsiveCascade), [], 'responsive cascade fixture is valid');
-$cascadeArtifacts = \\App\\Services\\Builder\\DocumentRenderer::renderArtifacts($responsiveCascade);
+$cascadeArtifacts = \App\Services\Builder\DocumentRenderer::renderArtifacts($responsiveCascade);
 T::contains($cascadeArtifacts['css'], '.ssp-builder-node.ssp-builder-cascade_heading{font-size:48px}', 'desktop typography is emitted as a stylesheet rule');
 T::contains($cascadeArtifacts['css'], '@media (max-width:1024px){.ssp-builder-node.ssp-builder-cascade_heading{font-size:34px!important}}', 'tablet typography overrides desktop cascade');
 T::contains($cascadeArtifacts['css'], '@media (max-width:640px){.ssp-builder-node.ssp-builder-cascade_heading{font-size:24px!important}}', 'mobile typography overrides desktop cascade');
