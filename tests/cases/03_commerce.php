@@ -99,7 +99,7 @@ $feeSlug = db()->value('SELECT slug FROM courses WHERE id = ?', [$feeCourseId]);
 T::eq($feeBuyer->get('/courses/' . $feeSlug)->status, 200, 'in-person course detail page renders');
 T::contains($feeBuyer->body(), 'UGX 5,000', 'public course details disclose the delivery fee');
 $feeBuyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $feeCourseId]);
-$feeCart = new \\App\\Services\\CartService();
+$feeCart = new \App\Services\CartService();
 $feeLines = $feeCart->lines();
 $feeTotals = $feeCart->totals($feeLines);
 T::eq((int) $feeLines[0]['delivery_minor'], 5000, 'cart line includes the server-side course delivery fee');
