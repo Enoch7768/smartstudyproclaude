@@ -289,8 +289,8 @@ final class DocumentRenderer
     private static function repeater(string $source, int $limit, int $columns, string $nodeId, array $template, array &$responsive, string $emptyText): string
     {
         $items = $source === 'courses'
-            ? ((new \\App\\Services\\CourseService())->catalogue([], 1, $limit, true)['items'] ?? [])
-            : ((new \\App\\Services\\ProductService())->catalogue([], 1, $limit, true)['items'] ?? []);
+            ? ((new \App\Services\CourseService())->catalogue([], 1, $limit, true)['items'] ?? [])
+            : ((new \App\Services\ProductService())->catalogue([], 1, $limit, true)['items'] ?? []);
         if (!$items) return '<p class="muted">' . self::escape($emptyText) . '</p>';
         if (!$template) return self::collection($source, $limit, $columns, $nodeId, $responsive, $emptyText);
         $class = 'ssp-builder-repeater-' . self::classToken($nodeId);
