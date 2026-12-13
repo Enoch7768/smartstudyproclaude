@@ -7,6 +7,7 @@ use App\Services\ReimbursementService;
 use App\Services\OrderService;
 use App\Services\ProductService;
 use App\Services\StorefrontLayoutService;
+use App\Support\Clock;
 
 function buy_all(Client $c, string $provider = 'demo', array $extra = []): void
 {
@@ -151,7 +152,7 @@ db()->insert('order_items', [
     'item_name_snapshot' => 'Academic support service', 'item_kind_snapshot' => 'support:service',
     'access_type' => null, 'quantity' => 1, 'unit_price_minor' => 0, 'total_price_minor' => 0,
     'delivery_minor' => 0, 'currency' => 'UGX', 'fulfillment_status' => 'not_applicable',
-    'created_at' => App\Support\Clock::nowUtc(),
+    'created_at' => Clock::nowUtc(),
 ]);
 $cancelAdmin->post('/admin/orders/' . $supportMixedOrder['public_id'] . '/shipment', ['status' => 'cancelled']);
 T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$supportMixedOrder['id']]), 'paid', 'shipment cancellation leaves an ongoing academic support service paid rather than falsely fulfilled');
