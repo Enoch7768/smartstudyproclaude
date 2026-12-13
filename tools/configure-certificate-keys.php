@@ -63,8 +63,13 @@ try {
     if (!$absoluteDatabasePath) {
         $databasePath = $base . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $databasePath);
     }
-    if (file_exists($databasePath) || is_link($databasePath)) {
-        throw new RuntimeException('An existing database was found, but the certificate key configuration is incomplete or mismatched. The initial setup command will not replace trusted keys on an existing installation. Restore the original keypair or follow the documented key-rotation procedure.');
+    $defaultDatabasePath = $base . '/storage/database/smartstudypro.sqlite';
+    if (file_exists($databasePath) || is_link($databasePath)
+        || (realpath($databasePath) !== realpath($defaultDatabasePath) && (file_exists($defaultDatabasePath) || is_link($defaultDatabasePath)))) {
+        throw new RuntimeException('An existing database was found at the configured or default path, but the certificate key configuration is incomplete or mismatched. The initial setup command will not replace trusted keys on an existing installation. Restore the original keypair or follow the documented key-rotation procedure.');
+    }
+    if (!in_array('--initial-install', $argv, true)) {
+        throw new RuntimeException('Initial certificate key generation requires the explicit --initial-install flag. Do not use this command to repair or rotate production keys.');
     }
 
     $keys = App\Services\CertificateKeyGenerator::generate();
