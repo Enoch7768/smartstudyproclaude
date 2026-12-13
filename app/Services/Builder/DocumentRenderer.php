@@ -288,9 +288,10 @@ final class DocumentRenderer
         $cards = '';
         foreach ($items as $item) $cards .= View::partial($partial, [$key => $item]);
         $class = 'ssp-builder-collection-' . self::classToken($nodeId);
+        $responsive[] = '.' . $class . '{display:grid;grid-template-columns:repeat(' . max(1, min(4, $columns)) . ',minmax(0,1fr));gap:1.25rem}';
         $responsive[] = '@media(max-width:900px){.' . $class . '{grid-template-columns:repeat(2,minmax(0,1fr))!important}}';
         $responsive[] = '@media(max-width:600px){.' . $class . '{grid-template-columns:1fr!important}}';
-        return '<div class="grid ' . self::escape($class) . '" style="display:grid;grid-template-columns:repeat(' . max(1, min(4, $columns)) . ',minmax(0,1fr));gap:1.25rem">' . $cards . '</div>';
+        return '<div class="grid ' . self::escape($class) . '">' . $cards . '</div>';
     }
 
     private static function style(array $rules, bool $important = false): string
