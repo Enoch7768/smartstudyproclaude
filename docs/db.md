@@ -399,6 +399,8 @@ Stores aggregate progress for an enrollment.
 | completed_lessons | INTEGER | Default 0 |
 | total_lessons | INTEGER | Default 0 |
 | progress_percent | INTEGER | Default 0 |
+| completed_sessions | INTEGER | Default 0; live-only courses |
+| total_sessions | INTEGER | Default 0; live-only courses |
 | completed_sessions | INTEGER | Default 0; session-only courses |
 | total_sessions | INTEGER | Default 0; session-only courses |
 | last_lesson_id | INTEGER | Nullable FK to lessons |
