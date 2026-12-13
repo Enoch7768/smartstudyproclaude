@@ -3,6 +3,9 @@
 <?php if (!$courses): ?><div class="alert alert-warning"><?= icon('alert') ?><div>You need a live online, in-person or hybrid course first. <a href="/admin/courses/new">Create one</a>.</div></div><?php endif; ?>
 <form class="card ssp-admin-form" method="post" action="<?= $new ? '/admin/sessions' : '/admin/sessions/' . (int) $s['id'] ?>" novalidate style="max-width:820px"><?= csrf_field() ?>
   <?php component('form-errors'); ?>
+<?php if ($s && !empty($s['external_meeting_id']) && in_array($s['platform'], ['zoom', 'google_meet'], true)): ?>
+  <div class="alert alert-info">This session is linked to a provider-managed <?= e($s['platform'] === 'zoom' ? 'Zoom' : 'Google Meet') ?> meeting. Its course, title, time and meeting link cannot be changed here. Cancel this session to remove the provider meeting, then create a new one.</div>
+<?php endif; ?>
   <?= form_field('course_id', 'Course', ['type' => 'select', 'required' => true, 'options' => array_column($courses, 'title', 'id'), 'value' => $courseId]) ?>
   <?= form_field('title', 'Session title', ['required' => true, 'value' => $s['title'] ?? '']) ?>
   <?= form_field('description', 'Description', ['type' => 'textarea', 'rows' => 3, 'value' => $s['description'] ?? '']) ?>
