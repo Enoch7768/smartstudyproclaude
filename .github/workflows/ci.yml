@@ -70,7 +70,9 @@ jobs:
       - name: Parse the embedded PowerShell installer command
         shell: powershell
         run: |
-          $content = Get-Content setup.bat -Raw
-          $match = [regex]::Match($content, '(?m)^powershell\.exe .*?-Command "(.*)"$')
-          if (-not $match.Success) { throw 'The embedded PowerShell command was not found in setup.bat.' }
-          [scriptblock]::Create($match.Groups[1].Value) | Out-Null
+          $line = Get-Content setup.bat | Where-Object { $_ -like 'powershell.exe *' } | Select-Object -First 1
+          $marker = '-Command "'
+          $index = $line.IndexOf($marker)
+          if ($index -lt 0 -or -not $line.EndsWith('"')) { throw 'The embedded PowerShell command was not found in setup.bat.' }
+          $command = $line.Substring($index + $marker.Length, $line.Length - $index - $marker.Length - 1)
+          [scriptblock]::Create($command) | Out-Null
