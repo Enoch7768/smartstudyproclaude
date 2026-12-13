@@ -61,38 +61,69 @@ final class AssessmentService
 
     public function start(int $userId, array $assessment, ?int $enrollmentId): array
     {
-        if (!$this->availableForStudents((int) $assessment['id'])) throw new RuntimeException('This assessment is not available.');
-        $open = $this->inProgress((int) $assessment['id'], $userId);
-        if ($open) {
-            if ($this->secondsLeft($assessment, $open) === 0 && $assessment['time_limit_minutes']) $this->grade($open, [], true);
-            else return $open;
+        if (!$this->availableForStudents((int) $assessment['id'])) {
+            throw new RuntimeException('This assessment is not available.');
+        }
+        if ($enrollmentId === null) {
+            throw new RuntimeException('An active course enrollment is required.');
         }
 
         return db()->transaction(function (Database $db) use ($assessment, $userId, $enrollmentId): array {
+            $now = Clock::nowUtc();
             $freshAssessment = $db->one("SELECT a.* FROM assessments a JOIN courses c ON c.id = a.course_id LEFT JOIN lessons l ON l.id = a.lesson_id WHERE a.id = ? AND a.status = 'published' AND c.status = 'published' AND (a.lesson_id IS NULL OR l.status = 'published')", [(int) $assessment['id']]);
-            if (!$freshAssessment) throw new RuntimeException('This assessment is not available.');
-            $open = $db->one("SELECT * FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND status = 'in_progress' ORDER BY id DESC LIMIT 1", [(int) $assessment['id'], $userId]);
-            if ($open) return $open;
+            if (!$freshAssessment) {
+                throw new RuntimeException('This assessment is not available.');
+            }
+            $enrollment = $db->one("SELECT id FROM enrollments WHERE id = ? AND user_id = ? AND course_id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)", [$enrollmentId, $userId, (int) $freshAssessment['course_id'], $now]);
+            if (!$enrollment) {
+                throw new RuntimeException('An active, unexpired course enrollment is required.');
+            }
+
+            $open = $db->one("SELECT * FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND status = 'in_progress' ORDER BY id DESC LIMIT 1", [(int) $freshAssessment['id'], $userId]);
+            if ($open) {
+                $openEnrollment = $db->one("SELECT id FROM enrollments WHERE id = ? AND user_id = ? AND course_id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)", [$open['enrollment_id'], $userId, (int) $freshAssessment['course_id'], $now]);
+                $pastDeadline = !empty($freshAssessment['time_limit_minutes']) && $this->overGrace($freshAssessment, $open);
+                if (!$openEnrollment || $pastDeadline) {
+                    $db->update('assessment_attempts', [
+                        'score' => 0,
+                        'passed' => 0,
+                        'status' => 'expired',
+                        'submitted_at' => $now,
+                        'graded_at' => $now,
+                    ], 'id = ? AND status = ?', [$open['id'], 'in_progress']);
+                } else {
+                    return $open;
+                }
+            }
+
             $max = $freshAssessment['max_attempts'] ? (int) $freshAssessment['max_attempts'] : null;
-            $used = (int) $db->value("SELECT COUNT(*) FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND status != 'in_progress'", [(int) $assessment['id'], $userId]);
-            if ($max !== null && $used >= $max) throw new RuntimeException('You have used all ' . $max . ' attempts for this assessment.');
-            if (!$db->value('SELECT 1 FROM assessment_questions WHERE assessment_id = ?', [(int) $assessment['id']])) throw new RuntimeException('This assessment has no questions yet.');
-            $number = (int) $db->value('SELECT COALESCE(MAX(attempt_number),0) + 1 FROM assessment_attempts WHERE assessment_id = ? AND user_id = ?', [(int) $assessment['id'], $userId]);
-            $id = $db->insert('assessment_attempts', ['assessment_id' => $assessment['id'], 'user_id' => $userId, 'enrollment_id' => $enrollmentId, 'attempt_number' => $number, 'status' => 'in_progress', 'started_at' => Clock::nowUtc()]);
+            $used = (int) $db->value("SELECT COUNT(*) FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND status != 'in_progress'", [(int) $freshAssessment['id'], $userId]);
+            if ($max !== null && $used >= $max) {
+                throw new RuntimeException('You have used all ' . $max . ' attempts for this assessment.');
+            }
+            if (!$db->value('SELECT 1 FROM assessment_questions WHERE assessment_id = ?', [(int) $freshAssessment['id']])) {
+                throw new RuntimeException('This assessment has no questions yet.');
+            }
+            $number = (int) $db->value('SELECT COALESCE(MAX(attempt_number),0) + 1 FROM assessment_attempts WHERE assessment_id = ? AND user_id = ?', [(int) $freshAssessment['id'], $userId]);
+            $id = $db->insert('assessment_attempts', [
+                'assessment_id' => $freshAssessment['id'],
+                'user_id' => $userId,
+                'enrollment_id' => $enrollmentId,
+                'attempt_number' => $number,
+                'status' => 'in_progress',
+                'started_at' => $now,
+            ]);
             return $db->one('SELECT * FROM assessment_attempts WHERE id = ?', [$id]);
         });
     }
     public function submit(array $attempt, array $answers): array
     {
         $assessment = $this->find((int) $attempt['assessment_id']);
-        $late = false;
-        if ($assessment['time_limit_minutes']) {
-            $late = $this->secondsLeft($assessment, $attempt) === 0 && $this->overGrace($assessment, $attempt);
-        }
+        $late = !empty($assessment['time_limit_minutes']) && $this->overGrace($assessment, $attempt);
         return $this->grade($attempt, $answers, $late);
     }
 
-    private function overGrace(array $assessment, array $attempt): bool
+    public function overGrace(array $assessment, array $attempt): bool
     {
         $end = (new DateTimeImmutable($attempt['started_at'], new DateTimeZone('UTC')))->getTimestamp() + ((int) $assessment['time_limit_minutes'] * 60) + 60;
         $now = (new DateTimeImmutable(Clock::nowUtc(), new DateTimeZone('UTC')))->getTimestamp();
@@ -107,13 +138,24 @@ final class AssessmentService
                 return $fresh ?? [];
             }
             $assessment = $db->one('SELECT * FROM assessments WHERE id = ?', [$fresh['assessment_id']]);
+            if (!$assessment) {
+                return $fresh;
+            }
+            $now = Clock::nowUtc();
+            $enrollment = $fresh['enrollment_id'] ? $db->one(
+                "SELECT id FROM enrollments WHERE id = ? AND user_id = ? AND course_id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)",
+                [$fresh['enrollment_id'], $fresh['user_id'], $assessment['course_id'], $now]
+            ) : null;
+            if (!$enrollment) {
+                $expired = true;
+            }
+
             $questions = $db->all('SELECT * FROM assessment_questions WHERE assessment_id = ? ORDER BY position, id', [$assessment['id']]);
             $total = 0;
             $earned = 0;
-            $now = Clock::nowUtc();
             foreach ($questions as $q) {
                 $total += (int) $q['points'];
-                $given = $answers[$q['id']] ?? [];
+                $given = $expired ? [] : ($answers[$q['id']] ?? []);
                 $given = is_array($given) ? $given : ($given === '' ? [] : [$given]);
                 $validIds = array_map('strval', array_column($this->options($q), 'id'));
                 $given = array_values(array_unique(array_intersect(array_map('strval', $given), $validIds)));
@@ -174,9 +216,14 @@ final class AssessmentService
 
     public function attemptForUser(int $attemptId, int $userId): ?array
     {
-        return db()->one("SELECT aa.* FROM assessment_attempts aa JOIN assessments a ON a.id = aa.assessment_id JOIN courses c ON c.id = a.course_id
+        return db()->one("SELECT aa.* FROM assessment_attempts aa
+            JOIN assessments a ON a.id = aa.assessment_id
+            JOIN courses c ON c.id = a.course_id
+            JOIN enrollments e ON e.id = aa.enrollment_id AND e.user_id = aa.user_id AND e.course_id = a.course_id
             LEFT JOIN lessons l ON l.id = a.lesson_id
-            WHERE aa.id = ? AND aa.user_id = ? AND a.status = 'published' AND c.status = 'published' AND (a.lesson_id IS NULL OR l.status = 'published')", [$attemptId, $userId]);
+            WHERE aa.id = ? AND aa.user_id = ? AND a.status = 'published' AND c.status = 'published'
+              AND (a.lesson_id IS NULL OR l.status = 'published')
+              AND (aa.status != 'in_progress' OR (e.status IN ('active','completed') AND (e.expires_at IS NULL OR e.expires_at > ?)))", [$attemptId, $userId, Clock::nowUtc()]);
     }
 
     public function saveQuestion(int $assessmentId, ?int $questionId, array $data): void
