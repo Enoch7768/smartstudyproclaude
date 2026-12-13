@@ -61,9 +61,9 @@ An earlier snapshot raised concerns about resuming/grading assessments after enr
 ## 5. Verification evidence and limits
 
 **Audited source baseline:** `4fd056d91e814ef2c8407fe2aeaa9e2760026c82`  
-**Latest verified implementation/test commit:** `51a7359d270a4d73820483661fa0ce5cfe034262`  
-**CI run:** [49120085338](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49120085338)  
-**Result:** **1,693 passed, 0 failed**; Linux and Windows jobs succeeded. Coverage includes PHP and JavaScript lint (including `public/upload-worker.js`), fresh SQLite provisioning, HTTP smoke tests, PowerShell parsing, duplicate/missing batch-label branch detection, administrator input validation and PHP PATH discovery. The interactive installer is still not executed end-to-end on the user's Windows/XAMPP machine.
+**Latest verified implementation/test commit:** `2ec2b9ff4af35f57109e9c2f3566f79b7599415b`  
+**CI run:** [49120969907](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49120969907)  
+**Result:** **1,693 passed, 0 failed**; Linux and Windows jobs succeeded. Coverage includes PHP and JavaScript lint (including `public/upload-worker.js`), fresh SQLite provisioning, HTTP smoke tests, PowerShell parsing, duplicate/missing batch-label branch detection, explicit initial certificate-key generation, safe certificate-key rotation with historical-key retention, administrator input validation and PHP PATH discovery. The interactive installer is still not executed end-to-end on the user's Windows/XAMPP machine.
 
 CI does not prove full Windows/XAMPP execution on the user's machine, real-browser builder interactions, WCAG 2.2 AA conformance, screen-reader behavior, real-device passkeys, live DPO/Groq/Zoom/Google Meet/SMTP operation, production cPanel permissions, off-site backups or a completed restore rehearsal. Legal operator identity, jurisdictional applicability, provider regions/contracts, children's privacy, retention and final legal text require operator/counsel approval.
 
