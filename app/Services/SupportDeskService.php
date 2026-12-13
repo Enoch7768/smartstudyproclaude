@@ -14,6 +14,31 @@ final class SupportDeskService
     public const STATUSES = ['submitted', 'needs_information', 'quoted', 'awaiting_payment', 'in_progress', 'ready_for_review', 'completed', 'closed'];
     public const CATEGORIES = ['homework_help', 'science_project', 'academic_guidance'];
     public const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
+    public const TRANSITIONS = [
+        'submitted' => ['needs_information', 'quoted', 'in_progress', 'closed'],
+        'needs_information' => ['submitted', 'quoted', 'closed'],
+        'quoted' => ['submitted', 'awaiting_payment', 'closed'],
+        'awaiting_payment' => ['submitted', 'in_progress'],
+        'in_progress' => ['needs_information', 'ready_for_review', 'completed', 'closed'],
+        'ready_for_review' => ['needs_information', 'in_progress', 'completed', 'closed'],
+        'completed' => ['closed'],
+        'closed' => ['submitted'],
+    ];
+
+    public static function allowedTransitions(string $status): array
+    {
+        return self::TRANSITIONS[$status] ?? [];
+    }
+
+    public static function assertTransition(string $from, string $to): void
+    {
+        if ($from === $to) {
+            return;
+        }
+        if (!in_array($to, self::allowedTransitions($from), true)) {
+            throw new RuntimeException('Support requests cannot move from ' . str_replace('_', ' ', $from) . ' to ' . str_replace('_', ' ', $to) . '. Reopen closed requests explicitly before resuming work.');
+        }
+    }
 
     public function studentRequests(int $userId): array
     {
@@ -262,8 +287,8 @@ final class SupportDeskService
                 throw new RuntimeException('Administrator access is required.');
             }
             $request = $db->one('SELECT * FROM support_requests WHERE public_id = ?', [$publicId]);
-            if (!$request || in_array($request['status'], ['completed', 'closed', 'awaiting_payment'], true)) {
-                throw new RuntimeException('This request cannot receive a quote.');
+            if (!$request || !in_array($request['status'], ['submitted', 'needs_information', 'quoted'], true)) {
+                throw new RuntimeException('This request cannot receive a quote in its current status.');
             }
             $now = Clock::nowUtc();
             $db->run("UPDATE support_quotes SET status = 'expired', updated_at = ? WHERE request_id = ? AND status = 'sent' AND expires_at IS NOT NULL AND expires_at <= ?", [$now, $request['id'], $now]);
@@ -275,7 +300,9 @@ final class SupportDeskService
                 'currency' => strtoupper($currency), 'description' => trim($description), 'status' => 'sent',
                 'expires_at' => $expiresAt, 'created_at' => $now, 'updated_at' => $now,
             ]);
-            $this->changeStatusWithin($db, $request, 'quoted', $adminId, 'A quote was sent to the student');
+            if ($request['status'] !== 'quoted') {
+                $this->changeStatusWithin($db, $request, 'quoted', $adminId, 'A quote was sent to the student');
+            }
             (new NotificationService())->notify((int) $request['user_id'], 'support', 'Your support quote is ready', $request['title'], '/dashboard/support/' . $publicId, true, 'support-quote:' . $quoteId);
             AuditService::admin('support.quote_sent', 'support_quote', $quoteId, null, ['amount_minor' => $amountMinor, 'currency' => strtoupper($currency)]);
             return $quoteId;
@@ -332,7 +359,11 @@ final class SupportDeskService
 
     private function changeStatusWithin(Database $db, array $request, string $status, ?int $actorId, string $note): void
     {
+        self::assertTransition((string) $request['status'], $status);
         $now = Clock::nowUtc();
+        if ($status === 'closed') {
+            $db->run("UPDATE support_quotes SET status = 'cancelled', updated_at = ? WHERE request_id = ? AND status = 'sent'", [$now, $request['id']]);
+        }
         $db->update('support_requests', [
             'status' => $status,
             'updated_at' => $now,
