@@ -12,18 +12,21 @@
    - Use SMTP credentials for a mailbox on your domain; keep the password only in the server-side `.env`, never in Git. Production defaults to SMTP when `MAIL_DRIVER` is omitted; local/test environments default to the log driver.
    - `DEVELOPER_EMAILS=you@example.com`
    - DPO Pay: set `DPO_MODE=sandbox` for testing or `DPO_MODE=live` for production, plus `DPO_COMPANY_TOKEN` and `DPO_SERVICE_TYPE`; configure the pushPayments callback URL shown below.
-   - DPO: set `DPO_COMPANY_TOKEN`, `DPO_SERVICE_TYPE`, and the currencies enabled for your merchant account; configure the pushPayments callback URL shown below.
    - payment provider credentials
    - Configure DPO Pay pushPayments callback URL as `https://your-domain/payments/webhook/dpo` in the merchant account
    - leave `DEMO_PAYMENTS_ALLOWED` unset or `false`
 4. Make `storage/` writable by the web user (`chmod -R 750 storage`, owner = web user). This includes `database/`, `logs/`, `sessions/`, `uploads/`, `backups/`, `mail/` and `published-pages/`. `STORAGE_PATH` and `DB_PATH` must remain private; the application rejects public-web-root paths and unprotected project-root paths. The protected `storage/` directory has its own Apache deny rule.
 5. Static asset URLs include each file's modification time as a cache version. Apache serves versioned CSS, JavaScript, images, fonts and icons with a one-year immutable browser cache when `mod_headers` is available; deploy changed assets with the updated file so the version changes automatically.
-6. From SSH or the cPanel terminal, run:
+6. From SSH or the cPanel terminal, run `php tools/provision.php`. Then create the first administrator using a hidden password prompt (Bash/cPanel Terminal):
+   ```bash
+   read -r -s -p "Administrator password: " SSP_ADMIN_PASSWORD
+   printf '\\n'
+   printf '%s\\n' "$SSP_ADMIN_PASSWORD" | php tools/create-admin.php --email=you@example.com --name="Your Name" --password-stdin
+   RESULT=$?
+   unset SSP_ADMIN_PASSWORD
+   test "$RESULT" -eq 0
    ```
-   php tools/provision.php
-   php tools/create-admin.php --email=you@example.com --name="Your Name"
-   ```
-   If you have no terminal, run the same files once through a temporary cron job, then remove it.
+   Use a password of at least 10 characters. The administrator remains pending until the verification email is confirmed. Do not put the password in command-line arguments, shell history, a cron entry or a public PHP file. If your hosting plan has no terminal, ask the host to run these CLI commands securely; do not expose the CLI scripts over HTTP.
 7. Open `/admin/diagnostics` (as a developer account) and confirm every health check is green.
 8. Ensure `public/assets/published-pages/` (or its parent `public/assets/`) is writable so the visual builder can publish versioned CSS. The developer diagnostics page checks this and the private HTML artifact directory.
 9. Add a daily cron job for complete backup sets: `php /path/to/tools/backup.php --keep=14`. Each private backup directory contains a consistent SQLite snapshot, `storage/uploads`, `storage/published-pages`, generated `public/assets/published-pages` CSS when present, a manifest and SHA-256 checksums. Verify a set with `php tools/backup.php --verify=/absolute/path/to/backup-set`. Copy completed backup directories to encrypted off-site storage; local retention alone is not disaster recovery.
@@ -39,7 +42,7 @@
 - [ ] `.env` is not reachable in a browser (`/.env` must return 404)
 - [ ] Privacy policy and terms reviewed by a qualified person and edited in Pages
 - [ ] Payment provider is in live mode, return URL and webhook URL set in the provider dashboard
-  - - [ ] A test purchase completed end to end with a small real amount, then reimbursed
+  - [ ] A test purchase completed end to end with a small real amount, then reimbursed
 - [ ] Complete backup cron running; verify the manifest/checksums and copy backup sets to encrypted off-site storage
 - [ ] Restore rehearsal completed with `php tools/restore.php --source=/path/to/backup-set --target=/private/restore-stage` on a target outside the application directory; inspect SQLite integrity and uploaded files before any live cutover
 - [ ] Preserve `.env`, OAuth/payment/SMTP credentials, certificate-signing keys and `STORAGE_PATH/mfa.key` in a separate encrypted secrets backup; they are deliberately excluded from application backup sets
