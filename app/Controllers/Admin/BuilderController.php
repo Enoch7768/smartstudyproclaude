@@ -243,6 +243,23 @@ final class BuilderController extends Controller
         }
     }
 
+    public function updateComponent(Request $request, string $componentId): Response
+    {
+        $payload = $request->isJson() ? $request->json() : $request->post;
+        $node = $payload['node'] ?? null;
+        $checksum = (string) ($payload['checksum'] ?? '');
+        if (!is_array($node) || !preg_match('/^[a-f0-9]{64}$/D', $checksum)) {
+            return Response::json(['ok' => false, 'message' => 'A section and its current checksum are required.'], 422);
+        }
+        try {
+            $saved = (new BuilderComponentService())->update((int) $componentId, (string) ($payload['name'] ?? ''), $node, $checksum);
+            AuditService::admin('builder.component.update', 'builder_component', (int) $componentId, null, ['name' => $saved['name'], 'checksum' => $saved['checksum']]);
+            return Response::json(['ok' => true, 'component' => $saved]);
+        } catch (RuntimeException $e) {
+            return Response::json(['ok' => false, 'message' => $e->getMessage()], $this->status($e));
+        }
+    }
+
     public function deleteComponent(Request $request, string $componentId): Response
     {
         try {
