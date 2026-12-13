@@ -103,7 +103,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: mbstring
+          extensions: mbstring, pdo_sqlite, sodium
       - name: Parse the embedded PowerShell installer command
         shell: powershell
         run: |
@@ -115,6 +115,21 @@ jobs:
             if ($index -lt 0 -or -not $line.EndsWith('"')) { throw 'An embedded PowerShell command is malformed in setup.bat.' }
             $command = $line.Substring($index + $marker.Length, $line.Length - $index - $marker.Length - 1)
             [scriptblock]::Create($command) | Out-Null
+          }
+
+      - name: Verify initial certificate key generation on Windows
+        shell: powershell
+        run: |
+          if (Test-Path .env) { throw 'The Windows key-generation test requires a clean environment file.' }
+          Copy-Item .env.example .env
+          try {
+            & php tools/configure-certificate-keys.php --initial-install
+            if ($LASTEXITCODE -ne 0) { throw 'Initial certificate key generation failed on Windows.' }
+            & php tools/configure-certificate-keys.php
+            if ($LASTEXITCODE -ne 0) { throw 'The generated certificate keypair could not be verified on Windows.' }
+          } finally {
+            Remove-Item .env -Force -ErrorAction SilentlyContinue
+            Get-ChildItem -Path . -Filter '.env.tmp-*' -Force | Remove-Item -Force -ErrorAction SilentlyContinue
           }
 
       - name: Verify batch installer labels and branches
