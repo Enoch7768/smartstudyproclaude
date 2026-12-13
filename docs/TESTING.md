@@ -20,12 +20,13 @@ The project uses its own PHP test harness. Composer, PHPUnit, npm and browser au
 The GitHub Actions workflow runs:
 
 1. PHP syntax lint across PHP files outside runtime storage.
-2. JavaScript syntax checks for the shipped frontend assets.
-3. A fresh SQLite migration/provisioning run.
-4. An HTTP smoke test against PHP's built-in server for `/health`, database-backed `/about` and `/courses` pages, a static CSS asset and a clean-route 404.
-5. The complete `php tests/run.php` suite.
+2. JavaScript syntax checks for `public/assets/js/*.js` and the root `public/upload-worker.js`.
+3. A Windows runner parses the PowerShell command embedded in `setup.bat`.
+4. Fresh SQLite migration/provisioning, certificate-key validation and pending-administrator creation.
+5. An HTTP smoke test against PHP's built-in server for `/health`, database-backed `/about` and `/courses` pages, a static CSS asset and clean-route 404s.
+6. The complete `php tests/run.php` suite.
 
-**Latest successful main-branch run after Phase A merge:** [CI run 48178597658](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/48178597658), commit `9f66bcedb1f6992edc30d36e88ee6fed916de7bf` (9 December 2026): **1,122 passed, 0 failed**. PHP syntax lint, JavaScript syntax checks, fresh migrations (30 applied), built-in-server smoke checks and the full PHP suite all passed.
+**Verified baseline run:** [CI run 49113058424](https://github.com/Enoch7768/smartstudyproclaude/actions/runs/49113058424), commit `d6131a156b3c8b25630d476fb7b05a15f9a87bbc` (13 December 2026): **1,656 passed, 0 failed**. Both the Ubuntu test job and Windows installer-syntax job passed. The batch installer itself is not yet executed end-to-end on Windows; this job verifies that its embedded PowerShell command parses.
 
 ## Test scope
 
