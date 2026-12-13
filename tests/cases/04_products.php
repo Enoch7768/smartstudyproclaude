@@ -130,6 +130,18 @@ T::eq((int) db()->value("SELECT quantity_change FROM inventory_movements WHERE o
 $cancelAdmin->post('/admin/orders/' . $processingCancelOrder['public_id'] . '/shipment', ['status' => 'delivered']);
 T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$processingCancelOrder['id']]), 'cancelled', 'cancelling the only prepared shipment closes the paid order as cancelled');
 T::eq(db()->value('SELECT status FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$processingCancelOrder['id']]), 'successful', 'prepared shipment cancellation does not imply a payment refund');
+$remainingCourse = make_course('Mixed Order Online Course', 'app', 18000);
+$remainingPhysical = make_product('Mixed Order Physical Workbook', 'physical', ['standard' => 9000], 'UGX', 2, 0);
+$cancelBuyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $remainingCourse]);
+$cancelBuyer->post('/cart/add', ['item_type' => 'product', 'item_id' => $remainingPhysical]);
+buy_all($cancelBuyer, 'demo', $ship);
+$mixedOrder = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$mixedOrder['id']]), 'processing', 'mixed course and physical order starts in processing');
+$cancelAdmin->post('/admin/orders/' . $mixedOrder['public_id'] . '/shipment', ['status' => 'cancelled']);
+T::eq(db()->value('SELECT status FROM orders WHERE id = ?', [$mixedOrder['id']]), 'fulfilled', 'cancelling the only physical shipment closes remaining non-shippable paid items as fulfilled');
+T::eq(db()->value('SELECT status FROM enrollments WHERE user_id = ? AND course_id = ?', [db()->value('SELECT user_id FROM orders WHERE id = ?', [$mixedOrder['id']]), $remainingCourse]), 'active', 'shipment cancellation does not revoke a paid course enrollment');
+T::eq((int) db()->value('SELECT quantity_available FROM product_inventory WHERE product_id = ?', [$remainingPhysical]), 2, 'mixed-order shipment cancellation restores physical stock');
+T::eq(db()->value('SELECT status FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$mixedOrder['id']]), 'successful', 'mixed-order shipment cancellation leaves payment state truthful');
 
 T::group('Physical products: reservation, contention, cancellation');
 T::fresh();
