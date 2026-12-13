@@ -86,6 +86,15 @@ $b->post("/dashboard/sessions/{$sid}/register");
 T::eq((int) db()->value("SELECT COUNT(*) FROM live_session_attendees WHERE user_id = ? AND status = 'registered'", [$s2]), 1, 'cancelling frees a place');
 $admin->post("/admin/sessions/{$sid}/attendance", ['user_id' => $s2, 'status' => 'attended']);
 T::eq(db()->value('SELECT status FROM live_session_attendees WHERE user_id = ?', [$s2]), 'attended', 'admin marks attendance');
+db()->update('enrollments', ['expires_at' => Clock::plusMinutes(-1)], 'user_id = ? AND course_id = ?', [$s2, $live]);
+$expiredAttendanceBlocked = false;
+try {
+    (new LiveSessionService())->markAttendance($sid, $s2, 'absent');
+} catch (RuntimeException $e) {
+    $expiredAttendanceBlocked = str_contains($e->getMessage(), 'not enrolled');
+}
+T::ok($expiredAttendanceBlocked, 'expired enrollment cannot be marked absent or attended');
+T::eq(db()->value('SELECT status FROM live_session_attendees WHERE user_id = ?', [$s2]), 'attended', 'expired attendance update leaves the existing record unchanged');
 $capacityBlocked = false;
 try {
     (new LiveSessionService())->save($sid, ['course_id' => $live, 'title' => 'Intro call', 'description' => '', 'platform' => 'zoom', 'meeting_url' => 'https://us02web.zoom.us/j/123456', 'venue_name' => '', 'venue_address' => '', 'starts_local' => $start, 'ends_local' => $end, 'capacity' => '0'], false);
