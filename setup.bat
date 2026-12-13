@@ -141,7 +141,12 @@ goto :failed
 
 :failed
 echo.
-echo SmartStudyPro setup stopped. Read the error above, correct it, then rerun.
+echo SmartStudyPro setup stopped. Read the error above and correct the reported issue.
+echo If the configured DB_PATH now exists, do not rerun this fresh installer.
+echo Resume safely with: php tools/provision.php
+echo If no database exists, you can run setup.bat again after fixing the issue.
+echo If admin verification is pending, start the app and use /verify-email/resend,
+echo or check storage\mail when MAIL_DRIVER=log.
 echo No existing database or .env file was intentionally overwritten.
 echo.
 pause
