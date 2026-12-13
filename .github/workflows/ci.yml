@@ -97,6 +97,48 @@ jobs:
             [scriptblock]::Create($command) | Out-Null
           }
 
+      - name: Verify batch installer labels and branches
+        shell: powershell
+        run: |
+          $source = Get-Content setup.bat -Raw
+          $labels = [regex]::Matches($source, '(?im)^\s*:([A-Za-z0-9_]+)\s*
+        shell: powershell
+        run: |
+          $php = (Get-Command php -ErrorAction Stop).Source
+          & $php 'tools/validate-admin-input.php' 'admin@example.com' 'CI Administrator'
+          if ($LASTEXITCODE -ne 0) { throw 'A valid administrator identity was rejected.' }
+          & $php 'tools/validate-admin-input.php' 'not-an-email' 'CI Administrator'
+          if ($LASTEXITCODE -eq 0) { throw 'An invalid administrator email was accepted.' }
+          & $php 'tools/validate-admin-input.php' 'admin@example.com' 'A'
+          if ($LASTEXITCODE -eq 0) { throw 'An invalid administrator name was accepted.' }
+          $global:LASTEXITCODE = 0
+
+      - name: Verify PHP discovery through PATH
+        shell: powershell
+        run: |
+          $probe = Join-Path $env:RUNNER_TEMP 'ssp-php-path'
+          New-Item -ItemType Directory -Force -Path $probe | Out-Null
+          New-Item -ItemType File -Force -Path (Join-Path $probe 'php.exe') | Out-Null
+          $env:PATH = "$probe;$env:PATH"
+          $script = Join-Path $env:RUNNER_TEMP 'ssp-php-path.bat'
+          @'
+          @echo off
+          setlocal
+          set "PHP_BIN="
+          for %%P in (php.exe) do if not defined PHP_BIN set "PHP_BIN=%%~$PATH:P"
+          for %%P in ("%PHP_BIN%") do set "PATH=%%~dpP;%PATH%"
+          echo %PHP_BIN%
+          '@ | Set-Content -LiteralPath $script -Encoding ASCII
+          $result = & cmd.exe /d /c $script
+          if ($LASTEXITCODE -ne 0 -or $result -ne (Join-Path $probe 'php.exe')) { throw 'The batch installer did not resolve php.exe from PATH.' }
+) | ForEach-Object { $_.Groups[1].Value.ToLowerInvariant() }
+          $duplicates = $labels | Group-Object | Where-Object Count -gt 1
+          if ($duplicates) { throw ('Duplicate batch labels: ' + (($duplicates | ForEach-Object Name) -join ', ')) }
+          $targets = [regex]::Matches($source, '(?im)\bgoto\s+:([A-Za-z0-9_]+)') | ForEach-Object { $_.Groups[1].Value.ToLowerInvariant() }
+          foreach ($target in $targets) {
+            if ($target -notin $labels) { throw ('Batch branch points to missing label: ' + $target) }
+          }
+          if ($labels -notcontains 'server_failed' -or $labels -notcontains 'existing_database') { throw 'Required installer recovery labels are missing.' }
       - name: Verify administrator input validation with Windows PowerShell
         shell: powershell
         run: |
