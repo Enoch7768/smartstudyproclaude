@@ -30,7 +30,7 @@ The GitHub Actions workflow runs:
 
 ## Test scope
 
-The PHP suite covers core/security, authentication and access, payments and commerce, inventory and digital entitlements, media safety, reimbursements, learning and certificates, assessments, live sessions, CMS persistence/publishing, AI privacy, notifications, diagnostics, theme contrast, responsive document rules and visual-builder document/API behavior. CI additionally exercises fresh certificate-key generation and rotation while retaining historical public keys.
+The PHP suite covers core/security, authentication and access, payments and commerce, inventory and digital entitlements, media safety, reimbursements, learning and certificates, assessments, live sessions, CMS persistence/publishing, AI privacy, notifications, diagnostics, theme contrast, responsive document rules and visual-builder document/API behavior. CI additionally exercises fresh certificate-key generation and rotation while retaining historical public keys. The PHP suite includes an isolated SQLite regression for legacy pending-registration migration and verification-token preservation.
 
 The Phase 1 regression case also verifies:
 - Published pages containing visitor-dependent header/footer output are not served from shared static artifacts.
