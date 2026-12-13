@@ -17,6 +17,7 @@ final class BuilderComponentService
             return [
                 'id' => (int) $row['id'],
                 'name' => $row['name'],
+                'checksum' => (string) $row['checksum'],
                 'node' => is_array($node) ? $node : null,
                 'created_at' => $row['created_at'],
             ];
@@ -81,8 +82,25 @@ final class BuilderComponentService
         return ['id' => $id, 'name' => $name, 'node' => $node];
     }
 
+    private function containsReference(array $nodes, int $id): bool
+    {
+        foreach ($nodes as $node) {
+            if (!is_array($node)) continue;
+            if (($node['type'] ?? '') === 'shared-component' && (int) ($node['props']['componentId'] ?? 0) === $id) return true;
+            if ($this->containsReference((array) ($node['children'] ?? []), $id)) return true;
+        }
+        return false;
+    }
+
     public function delete(int $id): void
     {
+        $rows = db()->all('SELECT document_json FROM page_builder_documents');
+        foreach ($rows as $row) {
+            $document = json_decode((string) $row['document_json'], true);
+            if (is_array($document) && $this->containsReference((array) ($document['nodes'] ?? []), $id)) {
+                throw new RuntimeException('This shared section is used by one or more pages. Remove its linked instances before deleting it.', 409);
+            }
+        }
         $deleted = db()->execute('DELETE FROM page_builder_components WHERE id = ?', [$id]);
         if ($deleted !== 1) {
             throw new RuntimeException('The saved section could not be found.', 404);
