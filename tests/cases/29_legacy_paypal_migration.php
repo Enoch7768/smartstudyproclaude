@@ -16,6 +16,18 @@ CREATE TABLE schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NU
 CREATE TABLE users (id INTEGER PRIMARY KEY);
 CREATE TABLE orders (id INTEGER PRIMARY KEY);
 CREATE TABLE order_items (id INTEGER PRIMARY KEY);
+CREATE TABLE course_pricing (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    course_id INTEGER NOT NULL,
+    price_minor INTEGER NOT NULL,
+    currency TEXT NOT NULL,
+    sale_price_minor INTEGER,
+    valid_from TEXT,
+    valid_until TEXT,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT,
+    updated_at TEXT
+);
 CREATE TABLE payments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     public_id TEXT NOT NULL UNIQUE,
@@ -78,6 +90,7 @@ SQL);
 $pdo->exec("INSERT INTO users (id) VALUES (1)");
 $pdo->exec("INSERT INTO orders (id) VALUES (1)");
 $pdo->exec("INSERT INTO order_items (id) VALUES (1)");
+$pdo->exec("INSERT INTO course_pricing (course_id, price_minor, currency) VALUES (1, 25000, 'UGX')");
 $pdo->exec(<<<'SQL'
 INSERT INTO payments (id, public_id, order_id, provider, provider_reference, transaction_reference, amount_minor, currency, status, idempotency_key, created_at, updated_at)
 VALUES
@@ -110,7 +123,8 @@ foreach (['039_pending_email_registrations', '040_move_legacy_unverified_users']
 }
 
 $applied = (new Migrator($legacy, BASE_PATH . '/database/migrations'))->run();
-T::eq($applied, ['037_retire_legacy_paypal_payments', '038_require_reimbursement_payout_evidence'], 'forward migrations apply to an already-installed schema');
+T::eq($applied, ['037_retire_legacy_paypal_payments', '038_require_reimbursement_payout_evidence', '041_add_course_delivery_fee'], 'forward migrations apply to an already-installed schema');
+T::eq((int) $legacy->value('SELECT delivery_fee_minor FROM course_pricing LIMIT 1'), 0, 'existing course pricing receives a zero delivery fee without changing historical prices');
 T::eq((int) $legacy->value("SELECT COUNT(*) FROM payments WHERE provider = 'paypal'"), 0, 'retired PayPal provider value is removed from payment rows');
 T::eq((int) $legacy->value("SELECT COUNT(*) FROM payments WHERE provider = 'legacy_paypal'"), 2, 'historical PayPal payment records are retained under a non-processable legacy provider');
 T::eq($legacy->value('SELECT status FROM payments WHERE id = 1'), 'failed', 'unresolved legacy PayPal payment is closed so it cannot block a new DPO attempt');
