@@ -264,10 +264,7 @@ $incompleteEnrollment = enrol_user($uid, $incompleteCourse);
 db()->update('enrollments', ['status' => 'completed', 'completed_at' => Clock::nowUtc()], 'id = ?', [$incompleteEnrollment]);
 T::eq((new CertificateService())->issue(db(), $incompleteEnrollment), null, 'certificate issuance rejects a completed enrollment without completed published lessons');
 
-$incompleteCourse = make_course('Incomplete Certificate Guard', 'app', 0, 'UGX', 'published', 1);
-$incompleteEnrollment = enrol_user($uid, $incompleteCourse);
-db()->update('enrollments', ['status' => 'completed', 'completed_at' => Clock::nowUtc()], 'id = ?', [$incompleteEnrollment]);
-T::eq((new CertificateService())->issue(db(), $incompleteEnrollment), null, 'certificate issuance rejects a completed enrollment without completed published lessons');
+
 
 $graceCourse = make_course('Assessment Grace Course', 'app', 0, 'UGX', 'published', 1);
 $graceEnrollment = enrol_user($uid, $graceCourse);
@@ -290,4 +287,14 @@ $student->post('/dashboard/attempts/' . $graceAttempt['id'] . '/submit', ['q' =>
 $graceResult = db()->one('SELECT status, score FROM assessment_attempts WHERE id = ?', [$graceAttempt['id']]);
 T::eq($graceResult['status'], 'graded', 'submission within the grace period is graded normally');
 T::eq((int) $graceResult['score'], 100, 'grace-period submission retains the saved answers');
+
+T::group('Assessments: exact submission grace boundary');
+$boundaryAssessment = ['time_limit_minutes' => 10];
+$boundaryAttempt = ['started_at' => '2026-12-13 12:00:00'];
+Clock::$fixed = '2026-12-13 12:11:00';
+T::eq($svc->overGrace($boundaryAssessment, $boundaryAttempt), false, 'submission at the exact 60-second grace boundary is accepted');
+T::eq($svc->secondsLeft($boundaryAssessment, $boundaryAttempt), 0, 'countdown reaches zero at the assessment deadline while grace remains available');
+Clock::$fixed = '2026-12-13 12:11:01';
+T::eq($svc->overGrace($boundaryAssessment, $boundaryAttempt), true, 'submission one second beyond the grace boundary is expired');
+Clock::$fixed = null;
 
