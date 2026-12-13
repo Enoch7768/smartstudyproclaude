@@ -141,6 +141,9 @@ final class AssessmentService
             if (!$assessment) {
                 return $fresh;
             }
+            if (!empty($assessment['time_limit_minutes']) && $this->overGrace($assessment, $fresh)) {
+                $expired = true;
+            }
             $now = Clock::nowUtc();
             $enrollment = $fresh['enrollment_id'] ? $db->one(
                 "SELECT id FROM enrollments WHERE id = ? AND user_id = ? AND course_id = ? AND status IN ('active','completed') AND (expires_at IS NULL OR expires_at > ?)",
