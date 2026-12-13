@@ -260,7 +260,7 @@ final class CartService
             }
             return $base + [
                 'name' => $course['title'], 'slug' => $course['slug'], 'kind' => 'course:' . $course['delivery_type'], 'currency' => $course['currency'],
-                'unit_minor' => (int) $course['effective_minor'], 'quantity' => 1, 'total_minor' => (int) $course['effective_minor'], 'delivery_minor' => 0,
+                'unit_minor' => (int) $course['effective_minor'], 'quantity' => 1, 'total_minor' => (int) $course['effective_minor'], 'delivery_minor' => in_array($course['delivery_type'], ['physical', 'hybrid'], true) ? (int) $course['delivery_fee_minor'] : 0, 'requires_shipping' => in_array($course['delivery_type'], ['physical', 'hybrid'], true),
                 'stock' => null, 'detail' => CourseService::DELIVERY[$course['delivery_type']], 'error' => $error,
                 'cover' => $course['cover_public_id'], 'seed' => $course['id'],
             ];
@@ -312,7 +312,7 @@ final class CartService
             'delivery_minor' => $delivery,
             'total_minor' => $subtotal + $delivery,
             'currency' => $currency,
-            'has_physical' => (bool) array_filter($valid, fn ($l) => $l['kind'] === 'product:physical'),
+            'has_physical' => (bool) array_filter($valid, fn ($l) => $l['kind'] === 'product:physical' || !empty($l['requires_shipping'])),
             'has_errors' => count($valid) !== count($lines),
             'count' => count($valid),
         ];
