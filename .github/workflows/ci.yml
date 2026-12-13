@@ -46,6 +46,14 @@ jobs:
           fi
           grep -q 'initial setup command will not replace trusted keys' /tmp/ssp-key-guard.log
           mv .env.ci-backup .env
+          cp -p .env .env.path-backup
+          sed -i 's#^DB_PATH=.*#DB_PATH=storage/database/misdirected.sqlite#' .env
+          if php tools/configure-certificate-keys.php > /tmp/ssp-path-guard.log 2>&1; then
+            echo "A complete keypair must not hide a database path mismatch."
+            exit 1
+          fi
+          grep -q 'default SmartStudyPro database exists but DB_PATH points elsewhere' /tmp/ssp-path-guard.log
+          mv .env.path-backup .env
           old_certificate_key_id=$(php -r 'require "app/Core/Env.php"; $env="App".chr(92)."Core".chr(92)."Env"; $env::load(".env"); echo $env::get("CERTIFICATE_SIGNING_KEY_ID");')
           if php tools/rotate-certificate-keys.php > /tmp/ssp-rotation-guard.log 2>&1; then
             echo "Certificate key rotation must require explicit confirmation."
