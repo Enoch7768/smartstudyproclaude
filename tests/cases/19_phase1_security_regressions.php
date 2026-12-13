@@ -1,3 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Services\AiService;
+use App\Services\Builder\PublishedPageService;
+use App\Services\FulfilmentService;
+use App\Support\Clock;
+use App\Support\Str;
+
 T::group('Phase 1 private path hardening: traversal and dangling symlinks');
 $traversalRejected = false;
 try {
@@ -23,15 +33,7 @@ if ($linkCreated) {
     @unlink($danglingLink);
 }
 
-<?php
 
-declare(strict_types=1);
-
-use App\Services\AiService;
-use App\Services\Builder\PublishedPageService;
-use App\Services\FulfilmentService;
-use App\Support\Clock;
-use App\Support\Str;
 
 T::group('Phase 1 integrity: global site sections cannot be deleted');
 T::fresh();
