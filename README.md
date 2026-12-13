@@ -29,7 +29,7 @@ The script is for a fresh local installation and deliberately stops if the Smart
 ```bash
 cp .env.example .env
 php tools/check-host.php
-php tools/configure-certificate-keys.php
+php tools/configure-certificate-keys.php --initial-install
 php tools/provision.php                     # migrations + base pages and settings
 read -r -s -p "Administrator password: " SSP_ADMIN_PASSWORD
 printf '\n'
