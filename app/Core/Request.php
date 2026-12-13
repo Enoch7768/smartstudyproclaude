@@ -196,9 +196,14 @@ final class Request
         return $this->rawBody = (string) file_get_contents('php://input', false, null, 0, $length);
     }
 
-    public function json(): array
+    public function json(int $maxBytes = 2097152): array
     {
-        $data = json_decode($this->body(), true);
+        $maxBytes = max(1, $maxBytes);
+        $body = $this->body($maxBytes);
+        if (strlen($body) > $maxBytes) {
+            throw new HttpException(413, 'The request body is too large.');
+        }
+        $data = json_decode($body, true);
         return is_array($data) ? $data : [];
     }
 
