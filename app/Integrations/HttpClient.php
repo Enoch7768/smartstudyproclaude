@@ -10,6 +10,9 @@ final class HttpClient
 {
     public static function request(string $method, string $url, array $headers = [], ?string $body = null, int $timeout = 20, ?string $basicAuth = null): array
     {
+        if (!filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN)) {
+            throw new RuntimeException('Outbound HTTPS integrations require allow_url_fopen=On in the PHP configuration.');
+        }
         $parts = parse_url($url);
         if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https' || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
             throw new RuntimeException('External requests must use a valid HTTPS URL.');
