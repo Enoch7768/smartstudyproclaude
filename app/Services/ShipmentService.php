@@ -31,7 +31,7 @@ final class ShipmentService
     {
         return $db->transaction(function (Database $db) use ($shipmentId, $status, $trackingNumber, $carrier): array {
             $shipment = $db->one(
-                'SELECT s.*, o.id AS order_id, o.user_id, o.order_number, o.public_id AS order_public_id FROM shipments s JOIN orders o ON o.id = s.order_id WHERE s.id = ?',
+                'SELECT s.*, o.id AS order_id, o.user_id, o.order_number, o.public_id AS order_public_id, o.status AS order_status FROM shipments s JOIN orders o ON o.id = s.order_id WHERE s.id = ?',
                 [$shipmentId]
             );
             if (!$shipment) {
@@ -97,12 +97,17 @@ final class ShipmentService
             }
 
             if ($status === 'cancelled' && !$sameState) {
-                $remainingItems = (int) $db->value(
-                    "SELECT COUNT(*) FROM order_items WHERE order_id = ? AND fulfillment_status <> 'cancelled'",
+                $openPhysicalItems = (int) $db->value(
+                    "SELECT COUNT(*) FROM order_items WHERE order_id = ? AND item_kind_snapshot = 'product:physical' AND fulfillment_status NOT IN ('delivered','cancelled')",
                     [$shipment['order_id']]
                 );
-                if ($remainingItems === 0) {
-                    $db->update('orders', ['status' => 'cancelled', 'updated_at' => $now], 'id = ?', [$shipment['order_id']]);
+                if ($openPhysicalItems === 0 && in_array($shipment['order_status'], ['paid', 'processing'], true)) {
+                    $remainingItems = (int) $db->value(
+                        "SELECT COUNT(*) FROM order_items WHERE order_id = ? AND fulfillment_status <> 'cancelled'",
+                        [$shipment['order_id']]
+                    );
+                    $orderStatus = $remainingItems === 0 ? 'cancelled' : 'fulfilled';
+                    $db->update('orders', ['status' => $orderStatus, 'updated_at' => $now], 'id = ?', [$shipment['order_id']]);
                 }
             }
 
