@@ -26,6 +26,18 @@ final class InventoryService
     public function release(Database $db, int $productId, int $qty, int $orderId, string $reason): void
     {
         $this->assertMovementArguments($productId, $qty, $orderId);
+        $orderReserved = (int) $db->value(
+            "SELECT COALESCE(SUM(CASE movement_type
+                WHEN 'reservation' THEN quantity_change
+                WHEN 'release' THEN -quantity_change
+                WHEN 'sale' THEN quantity_change
+                ELSE 0 END), 0)
+             FROM inventory_movements WHERE product_id = ? AND order_id = ?",
+            [$productId, $orderId]
+        );
+        if ($orderReserved < $qty) {
+            throw new RuntimeException('This order does not hold enough reserved stock to release.');
+        }
         $changed = $db->execute(
             'UPDATE product_inventory SET quantity_reserved = quantity_reserved - ?, updated_at = ? WHERE product_id = ? AND quantity_reserved >= ?',
             [$qty, Clock::nowUtc(), $productId, $qty]
