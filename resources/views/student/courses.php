@@ -7,7 +7,8 @@
       <div class="card-meta"><span class="tag"><?= e(delivery_label($e['delivery_type'])) ?></span><?= status_badge($e['status']) ?></div>
       <h3 class="card-title"><a href="<?= in_array($e['delivery_type'], ['app', 'hybrid'], true) ? '/learn/' . e($e['slug']) : '/dashboard/sessions' ?>"><?= e($e['title']) ?></a></h3>
       <?= progress_bar((int) $e['progress_percent'], 'Progress') ?>
-      <p class="small muted" style="margin:0"><?= (int) $e['progress_percent'] ?>% · <?= (int) $e['completed_lessons'] ?>/<?= (int) $e['total_lessons'] ?> lessons</p>
+      <?php $sessionOnly = in_array($e['delivery_type'], ['live_online', 'physical'], true) && (int) $e['total_lessons'] === 0; ?>
+      <p class="small muted" style="margin:0"><?= (int) $e['progress_percent'] ?>% · <?= $sessionOnly ? (int) $e['completed_sessions'] . '/' . (int) $e['total_sessions'] . ' sessions attended' : (int) $e['completed_lessons'] . '/' . (int) $e['total_lessons'] . ' lessons' ?></p>
     </div>
   </article>
 <?php endforeach; ?></div><?php endif; ?>
