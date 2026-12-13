@@ -20,8 +20,8 @@ if ($password === '' && !isset($opts['password-stdin'])) {
     fwrite(STDERR, "A password is required.\n");
     exit(1);
 }
-if (strlen($password) < 10) {
-    fwrite(STDERR, "Password must be at least 10 characters.\n");
+if (mb_strlen($password) < 10 || mb_strlen($password) > 200) {
+    fwrite(STDERR, "Password must be between 10 and 200 characters.\n");
     exit(1);
 }
 try {
