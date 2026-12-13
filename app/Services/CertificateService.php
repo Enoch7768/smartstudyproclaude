@@ -30,17 +30,19 @@ final class CertificateService
             "SELECT COUNT(*) FROM lesson_progress lp
              JOIN lessons l ON l.id = lp.lesson_id
              JOIN course_sections s ON s.id = l.section_id
-             WHERE lp.enrollment_id = ? AND lp.status = 'completed'
+             WHERE lp.enrollment_id = ? AND lp.status = 'completed' AND lp.completed_at IS NOT NULL
+               AND (? IS NULL OR lp.completed_at <= ?)
                AND s.course_id = ? AND l.status = 'published'",
-            [$enrollmentId, $enrollment['course_id']]
+            [$enrollmentId, $enrollment['expires_at'], $enrollment['expires_at'], $enrollment['course_id']]
         );
         if ($totalLessons === 0 || $completedLessons < $totalLessons) {
             return null;
         }
         foreach ($db->all("SELECT id FROM assessments WHERE course_id = ? AND status = 'published'", [$enrollment['course_id']]) as $assessment) {
             if (!$db->value(
-                "SELECT 1 FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND enrollment_id = ? AND status = 'graded' AND passed = 1",
-                [$assessment['id'], $enrollment['user_id'], $enrollmentId]
+                "SELECT 1 FROM assessment_attempts WHERE assessment_id = ? AND user_id = ? AND enrollment_id = ? AND status = 'graded' AND passed = 1
+                   AND (? IS NULL OR graded_at <= ?)",
+                [$assessment['id'], $enrollment['user_id'], $enrollmentId, $enrollment['expires_at'], $enrollment['expires_at']]
             )) {
                 return null;
             }
