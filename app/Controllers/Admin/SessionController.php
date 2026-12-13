@@ -80,9 +80,13 @@ final class SessionController extends Controller
 
     public function cancel(Request $r, string $id): Response
     {
-        (new LiveSessionService())->cancel((int) $id);
-        AuditService::admin('session.cancel', 'live_session', (int) $id);
-        flash('success', 'Session cancelled and students notified.');
+        try {
+            (new LiveSessionService())->cancel((int) $id);
+            AuditService::admin('session.cancel', 'live_session', (int) $id);
+            flash('success', 'Session cancelled and students notified.');
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
+        }
         return $this->redirect('/admin/sessions');
     }
 
