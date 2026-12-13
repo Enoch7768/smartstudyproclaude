@@ -168,10 +168,14 @@ $boundDocument = [
             ['id' => 'dynamic_item_title', 'type' => 'heading', 'props' => ['text' => '{{item.title}}', 'level' => 3], 'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []], 'children' => []],
             ['id' => 'dynamic_item_description', 'type' => 'text', 'props' => ['text' => '{{item.description}}'], 'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []], 'children' => []],
             ['id' => 'dynamic_item_link', 'type' => 'button', 'props' => ['text' => 'View resource', 'url' => '{{item.url}}'], 'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []], 'children' => []],
+            ['id' => 'dynamic_item_image', 'type' => 'image', 'props' => ['src' => '{{item.image}}', 'alt' => '{{item.title}}'], 'style' => ['desktop' => [], 'tablet' => [], 'mobile' => []], 'children' => []],
         ],
     ]],
 ];
 T::eq(DocumentSchema::validate($boundDocument), [], 'repeater item template is accepted by the document schema');
+$unsafeBoundDocument = $boundDocument;
+$unsafeBoundDocument['nodes'][0]['children'][2]['props']['url'] = '{{item.url}}javascript:alert(1)';
+T::ok(DocumentSchema::validate($unsafeBoundDocument) !== [], 'repeater URL bindings cannot be combined with unsafe URL payloads');
 $boundHtml = DocumentRenderer::render($boundDocument);
 T::contains($boundHtml, 'Dynamic study guide', 'repeater renders the published product title from its item binding');
 T::contains($boundHtml, 'A practical guide for students.', 'repeater renders the published product description from its item binding');
