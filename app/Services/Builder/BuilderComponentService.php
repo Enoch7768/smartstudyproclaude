@@ -9,6 +9,7 @@ use RuntimeException;
 
 final class BuilderComponentService
 {
+    private static array $cache = [];
     public function list(): array
     {
         $rows = db()->all('SELECT id, name, component_json, checksum, created_at FROM page_builder_components ORDER BY name COLLATE NOCASE ASC, id DESC LIMIT 50');
@@ -33,11 +34,12 @@ final class BuilderComponentService
 
     public function find(int $id): ?array
     {
+        if (array_key_exists($id, self::$cache)) return self::$cache[$id];
         $row = db()->one('SELECT id, name, component_json, checksum, created_at FROM page_builder_components WHERE id = ?', [$id]);
-        if (!$row || !hash_equals((string) $row['checksum'], hash('sha256', (string) $row['component_json']))) return null;
+        if (!$row || !hash_equals((string) $row['checksum'], hash('sha256', (string) $row['component_json']))) return self::$cache[$id] = null;
         $node = json_decode((string) $row['component_json'], true);
-        if (!is_array($node)) return null;
-        return ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'node' => $node, 'checksum' => (string) $row['checksum'], 'created_at' => $row['created_at']];
+        if (!is_array($node)) return self::$cache[$id] = null;
+        return self::$cache[$id] = ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'node' => $node, 'checksum' => (string) $row['checksum'], 'created_at' => $row['created_at']];
     }
 
     public function update(int $id, string $name, array $node, string $expectedChecksum): array
@@ -56,7 +58,8 @@ final class BuilderComponentService
             if (!db()->value('SELECT 1 FROM page_builder_components WHERE id = ?', [$id])) throw new RuntimeException('The shared component could not be found.', 404);
             throw new RuntimeException('This shared component changed elsewhere. Reload it before saving.', 409);
         }
-        return ['id' => $id, 'name' => $name, 'node' => $node, 'checksum' => $checksum];
+        self::$cache[$id] = ['id' => $id, 'name' => $name, 'node' => $node, 'checksum' => $checksum];
+        return self::$cache[$id];
     }
 
     public function create(string $name, array $node, ?int $userId): array
@@ -88,6 +91,7 @@ final class BuilderComponentService
             'created_by' => $userId,
             'created_at' => Clock::nowUtc(),
         ]);
+        self::$cache[$id] = ['id' => $id, 'name' => $name, 'node' => $node, 'checksum' => hash('sha256', $json)];
         return ['id' => $id, 'name' => $name, 'node' => $node];
     }
 
@@ -114,5 +118,6 @@ final class BuilderComponentService
         if ($deleted !== 1) {
             throw new RuntimeException('The saved section could not be found.', 404);
         }
+        unset(self::$cache[$id]);
     }
 }
