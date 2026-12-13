@@ -20,7 +20,13 @@ Never commit the secret key, put it in a public file, or paste it into support t
 
 ## Key rotation
 
-Do not use the initial-setup key configuration command as a production rotation procedure. A rotation must generate a new keypair, set its key ID and secret as the active signing key, and merge the new public key into `CERTIFICATE_SIGNING_PUBLIC_KEYS` while retaining every previous key ID/public-key entry. Verify a sample certificate for every retained key ID before deployment. Keep an encrypted offline copy of the previous `.env` and key registry. Old certificates continue to verify against their original key ID.
+Back up `.env` and the current public-key registry to an encrypted offline location before rotating. Then run the dedicated CLI tool:
+
+```bash
+php tools/rotate-certificate-keys.php --confirm
+```
+
+The tool requires an existing migrated database, validates the active Ed25519 keypair, checks that every key ID referenced by an issued certificate remains in the registry, generates a new keypair, and adds its public key without removing historical entries. It updates the active key ID and secret in `.env` atomically and never prints the private key. After rotation, verify sample certificates from every retained key ID and keep the encrypted pre-rotation backup. Do not use the initial-install command for rotation.
 
 ## Verification and legacy records
 
