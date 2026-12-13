@@ -248,11 +248,12 @@ final class BuilderController extends Controller
         $payload = $request->isJson() ? $request->json() : $request->post;
         $node = $payload['node'] ?? null;
         $checksum = (string) ($payload['checksum'] ?? '');
-        if (!is_array($node) || !preg_match('/^[a-f0-9]{64}$/D', $checksum)) {
+        $revision = filter_var($payload['revision'] ?? null, FILTER_VALIDATE_INT);
+        if (!is_array($node) || !preg_match('/^[a-f0-9]{64}$/D', $checksum) || $revision === false || $revision === null || $revision < 1) {
             return Response::json(['ok' => false, 'message' => 'A section and its current checksum are required.'], 422);
         }
         try {
-            $saved = (new BuilderComponentService())->update((int) $componentId, (string) ($payload['name'] ?? ''), $node, $checksum);
+            $saved = (new BuilderComponentService())->update((int) $componentId, (string) ($payload['name'] ?? ''), $node, $checksum, (int) $revision);
             AuditService::admin('builder.component.update', 'builder_component', (int) $componentId, null, ['name' => $saved['name'], 'checksum' => $saved['checksum']]);
             return Response::json(['ok' => true, 'component' => $saved]);
         } catch (RuntimeException $e) {
@@ -273,9 +274,10 @@ final class BuilderController extends Controller
     {
         $payload = $request->isJson() ? $request->json() : $request->post;
         $checksum = (string) ($payload['checksum'] ?? '');
-        if (!preg_match('/^[a-f0-9]{64}$/D', $checksum)) return Response::json(['ok' => false, 'message' => 'The current component checksum is required.'], 422);
+        $currentRevision = filter_var($payload['revision'] ?? null, FILTER_VALIDATE_INT);
+        if (!preg_match('/^[a-f0-9]{64}$/D', $checksum) || $currentRevision === false || $currentRevision === null || $currentRevision < 1) return Response::json(['ok' => false, 'message' => 'The current component revision and checksum are required.'], 422);
         try {
-            $restored = (new BuilderComponentService())->restore((int) $componentId, (int) $revision, $checksum);
+            $restored = (new BuilderComponentService())->restore((int) $componentId, (int) $revision, $checksum, (int) $currentRevision);
             AuditService::admin('builder.component.restore', 'builder_component', (int) $componentId, null, ['source_revision' => (int) $revision, 'revision' => $restored['revision']]);
             return Response::json(['ok' => true, 'component' => $restored]);
         } catch (RuntimeException $e) {
