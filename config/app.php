@@ -10,6 +10,7 @@ return [
     'admin_email' => env('ADMIN_EMAIL'),
     'developer_emails' => array_values(array_filter(array_map(fn ($e) => strtolower(trim($e)), explode(',', (string) env('DEVELOPER_EMAILS', ''))))),
     'trusted_proxy' => env('TRUSTED_PROXY', false) === true,
+    'trusted_proxies' => array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXY_IPS', ''))))),
     'session' => [
         'idle_minutes' => (int) env('SESSION_IDLE_MINUTES', 120),
         'absolute_hours' => (int) env('SESSION_ABSOLUTE_HOURS', 12),
