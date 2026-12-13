@@ -82,6 +82,48 @@ T::eq((int) db()->value('SELECT quantity_available FROM product_inventory WHERE 
 T::eq((int) db()->value("SELECT COUNT(*) FROM inventory_movements WHERE order_id = ? AND movement_type = 'return'", [$secondInventoryOrder]), 1, 'only one return movement is recorded for the sold quantity');
 
 
+T::group('Commerce: in-person course delivery fees');
+T::fresh();
+make_user('course-fee-admin@example.com', 'Course Fee Admin', 'admin');
+$feeBuyerId = make_user('course-fee-buyer@example.com', 'Course Fee Buyer');
+$feeCourseId = make_course('In-person Delivery Course', 'physical', 25000);
+$feeAdmin = new Client();
+$feeAdmin->login('course-fee-admin@example.com');
+$feeAdmin->post('/admin/courses/' . $feeCourseId . '/pricing', [
+    'currency' => 'UGX', 'price' => '25000', 'delivery_fee' => '5000',
+]);
+T::eq((int) db()->value('SELECT delivery_fee_minor FROM course_pricing WHERE course_id = ? AND is_active = 1', [$feeCourseId]), 5000, 'admin pricing saves the in-person delivery fee in minor units');
+$feeBuyer = new Client();
+$feeBuyer->login('course-fee-buyer@example.com');
+$feeSlug = db()->value('SELECT slug FROM courses WHERE id = ?', [$feeCourseId]);
+T::eq($feeBuyer->get('/courses/' . $feeSlug)->status, 200, 'in-person course detail page renders');
+T::contains($feeBuyer->body(), 'UGX 5,000', 'public course details disclose the delivery fee');
+$feeBuyer->post('/cart/add', ['item_type' => 'course', 'item_id' => $feeCourseId]);
+$feeCart = new CartService();
+$feeLines = $feeCart->lines();
+$feeTotals = $feeCart->totals($feeLines);
+T::eq((int) $feeLines[0]['delivery_minor'], 5000, 'cart line includes the server-side course delivery fee');
+T::eq($feeTotals['delivery_minor'], 5000, 'cart totals include the in-person delivery fee');
+T::eq($feeTotals['total_minor'], 30000, 'cart total reconciles course price and delivery');
+T::eq($feeTotals['has_physical'], true, 'in-person course checkout requires delivery details');
+$feeBuyer->post('/checkout', ['billing_name' => 'Course Fee Buyer', 'billing_email' => 'course-fee-buyer@example.com', 'provider' => 'demo']);
+T::eq((int) db()->value('SELECT COUNT(*) FROM orders'), 0, 'checkout cannot place an in-person course order without delivery details');
+$feeBuyer->post('/checkout', [
+    'billing_name' => 'Course Fee Buyer', 'billing_email' => 'course-fee-buyer@example.com', 'provider' => 'demo',
+    'ship_name' => 'Course Fee Buyer', 'ship_phone' => '+256700000000', 'ship_line1' => 'Plot 10',
+    'ship_city' => 'Kampala', 'ship_country' => 'Uganda',
+]);
+$feeOrder = db()->one('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+$feeItem = db()->one('SELECT * FROM order_items WHERE order_id = ?', [$feeOrder['id']]);
+T::eq((int) $feeOrder['subtotal_minor'], 25000, 'course subtotal remains the course price');
+T::eq((int) $feeOrder['delivery_minor'], 5000, 'order snapshots the course delivery fee');
+T::eq((int) $feeOrder['total_minor'], 30000, 'payable order total includes the delivery fee');
+T::eq((int) $feeItem['delivery_minor'], 5000, 'order item keeps an immutable delivery fee snapshot');
+$feeShipping = json_decode((string) $feeOrder['shipping_snapshot_json'], true);
+T::eq($feeShipping['city'], 'Kampala', 'in-person course delivery address is snapshotted with the order');
+T::eq((int) db()->value('SELECT COUNT(*) FROM shipments WHERE order_id = ?', [$feeOrder['id']]), 0, 'in-person course delivery fees do not incorrectly create product shipments');
+
+
 use App\Integrations\Payments\DpoGateway;
 use App\Core\Config;
 use App\Core\Env;
