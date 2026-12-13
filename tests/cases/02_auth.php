@@ -278,3 +278,24 @@ $pendingGoogle = auth()->googleLogin([
 ]);
 T::ok(!$pendingGoogle['ok'] && $pendingGoogle['reason'] === 'pending_registration', 'Google sign-up cannot create a second account while email registration is pending');
 T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['pending-google@example.com']), 0, 'pending email registration remains uncreated after Google sign-up attempt');
+
+T::group('Auth: idle and absolute session expiry');
+T::fresh();
+$idleUserId = make_user('idle-session@example.com', 'Idle Session Student');
+$idleUser = db()->one('SELECT * FROM users WHERE id = ?', [$idleUserId]);
+auth()->login($idleUser);
+$idleToken = (string) session()->get('auth_token');
+session()->put('last_activity', time() - (((int) config('app.session.idle_minutes', 120)) * 60) - 1);
+T::eq(auth()->user(), null, 'an authenticated session expires after the configured idle timeout');
+T::eq((int) db()->value('SELECT COUNT(*) FROM user_sessions WHERE session_token_hash = ?', [hash('sha256', $idleToken)]), 0, 'idle expiry revokes the server-side session token');
+T::eq(session()->flashed('expired'), true, 'idle expiry records an expired-session notice');
+
+T::fresh();
+$absoluteUserId = make_user('absolute-session@example.com', 'Absolute Session Student');
+$absoluteUser = db()->one('SELECT * FROM users WHERE id = ?', [$absoluteUserId]);
+auth()->login($absoluteUser);
+$absoluteToken = (string) session()->get('auth_token');
+session()->put('last_activity', time());
+session()->put('login_at', time() - (((int) config('app.session.absolute_hours', 12)) * 3600) - 1);
+T::eq(auth()->user(), null, 'an authenticated session expires after the absolute lifetime even with recent activity');
+T::eq((int) db()->value('SELECT COUNT(*) FROM user_sessions WHERE session_token_hash = ?', [hash('sha256', $absoluteToken)]), 0, 'absolute expiry revokes the server-side session token');
