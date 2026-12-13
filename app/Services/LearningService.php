@@ -97,6 +97,23 @@ final class LearningService
     public function recalc(Database $db, int $enrollmentId): array
     {
         $enrollment = $db->one('SELECT * FROM enrollments WHERE id = ?', [$enrollmentId]);
+        if (!$enrollment) {
+            return ['percent' => 0, 'done' => 0, 'total' => 0, 'completed' => false, 'certificate' => null];
+        }
+        $now = Clock::nowUtc();
+        $validActive = $enrollment['status'] === 'active' && (empty($enrollment['expires_at']) || $enrollment['expires_at'] > $now);
+        $validCompleted = $enrollment['status'] === 'completed' && !empty($enrollment['completed_at'])
+            && (empty($enrollment['expires_at']) || $enrollment['completed_at'] <= $enrollment['expires_at']);
+        if (!$validActive && !$validCompleted) {
+            $progress = $db->one('SELECT completed_lessons, total_lessons, progress_percent FROM course_progress WHERE enrollment_id = ?', [$enrollmentId]) ?? [];
+            return [
+                'percent' => (int) ($progress['progress_percent'] ?? 0),
+                'done' => (int) ($progress['completed_lessons'] ?? 0),
+                'total' => (int) ($progress['total_lessons'] ?? 0),
+                'completed' => false,
+                'certificate' => null,
+            ];
+        }
         $courseId = (int) $enrollment['course_id'];
         $total = (int) $db->value("SELECT COUNT(*) FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? AND l.status = 'published'", [$courseId]);
         $done = (int) $db->value(
