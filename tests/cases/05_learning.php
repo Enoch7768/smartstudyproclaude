@@ -277,6 +277,25 @@ db()->insert('lesson_progress', [
 T::eq((new CertificateService())->issue(db(), $lateEvidenceEnrollment), null, 'certificate issuance rejects lesson completion evidence recorded after enrollment expiry');
 T::eq((new LearningService())->recalc(db(), $lateEvidenceEnrollment)['completed'], false, 'progress recalculation cannot use lesson evidence recorded after enrollment expiry');
 
+$lateAssessmentCourse = make_course('Certificate Late Assessment Guard', 'app', 0, 'UGX', 'published', 1);
+$lateAssessmentEnrollment = enrol_user($uid, $lateAssessmentCourse);
+$lateAssessmentId = make_quiz($lateAssessmentCourse);
+$lateAssessmentLesson = (int) db()->value("SELECT l.id FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? LIMIT 1", [$lateAssessmentCourse]);
+db()->update('enrollments', [
+    'status' => 'completed', 'completed_at' => '2026-12-13 12:00:00', 'expires_at' => '2026-12-13 12:01:00',
+], 'id = ?', [$lateAssessmentEnrollment]);
+db()->insert('lesson_progress', [
+    'enrollment_id' => $lateAssessmentEnrollment, 'lesson_id' => $lateAssessmentLesson, 'status' => 'completed',
+    'started_at' => '2026-12-13 12:00:00', 'completed_at' => '2026-12-13 12:00:00', 'updated_at' => '2026-12-13 12:00:00',
+]);
+db()->insert('assessment_attempts', [
+    'assessment_id' => $lateAssessmentId, 'user_id' => $uid, 'enrollment_id' => $lateAssessmentEnrollment,
+    'attempt_number' => 1, 'score' => 100, 'passed' => 1, 'status' => 'graded',
+    'started_at' => '2026-12-13 12:00:00', 'submitted_at' => '2026-12-13 12:02:00', 'graded_at' => '2026-12-13 12:02:00',
+]);
+T::eq((new CertificateService())->issue(db(), $lateAssessmentEnrollment), null, 'certificate issuance rejects a passed assessment graded after enrollment expiry');
+T::eq((new LearningService())->recalc(db(), $lateAssessmentEnrollment)['completed'], false, 'progress recalculation cannot use assessment evidence graded after enrollment expiry');
+
 $renewalCourse = make_course('Certificate Assessment Renewal', 'app', 0, 'UGX', 'published', 1);
 $oldEnrollment = enrol_user($uid, $renewalCourse);
 $renewalAssessment = make_quiz($renewalCourse);
