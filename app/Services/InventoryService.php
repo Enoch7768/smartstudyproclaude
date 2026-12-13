@@ -40,6 +40,21 @@ final class InventoryService
         $this->movement($db, $productId, $orderId, 'sale', -$qty, 'Order paid');
     }
 
+    public function returnToStock(Database $db, int $productId, int $qty, int $orderId, string $reason): void
+    {
+        if ($qty < 1) {
+            throw new RuntimeException('Returned inventory quantity must be positive.');
+        }
+        $changed = $db->execute(
+            'UPDATE product_inventory SET quantity_available = quantity_available + ?, updated_at = ? WHERE product_id = ?',
+            [$qty, Clock::nowUtc(), $productId]
+        );
+        if ($changed !== 1) {
+            throw new RuntimeException('Inventory record is missing for a cancelled shipment item.');
+        }
+        $this->movement($db, $productId, $orderId, 'return', $qty, $reason);
+    }
+
     public function adjust(int $productId, int $newAvailable, int $threshold, string $reason): void
     {
         db()->transaction(function (Database $db) use ($productId, $newAvailable, $threshold, $reason) {
