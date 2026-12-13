@@ -80,15 +80,88 @@ final class Request
         return $this->server[$key] ?? $default;
     }
 
-    public function ip(): string
+    private function remoteAddress(): string
     {
-        if (config('app.trusted_proxy')) {
-            $forwarded = $this->header('X-Forwarded-For');
-            if ($forwarded) {
-                return trim(explode(',', $forwarded)[0]);
+        $remote = (string) ($this->server['REMOTE_ADDR'] ?? '0.0.0.0');
+        return filter_var($remote, FILTER_VALIDATE_IP) ? $remote : '0.0.0.0';
+    }
+
+    private function isTrustedProxy(string $address): bool
+    {
+        if (!config('app.trusted_proxy')) {
+            return false;
+        }
+        $ranges = config('app.trusted_proxies', []);
+        if (!is_array($ranges)) {
+            return false;
+        }
+        foreach ($ranges as $range) {
+            if ($this->matchesCidr($address, trim((string) $range))) {
+                return true;
             }
         }
-        return (string) ($this->server['REMOTE_ADDR'] ?? '0.0.0.0');
+        return false;
+    }
+
+    private function matchesCidr(string $address, string $range): bool
+    {
+        if ($range === '') {
+            return false;
+        }
+        $parts = explode('/', $range, 2);
+        $network = inet_pton($parts[0]);
+        $packedAddress = inet_pton($address);
+        if ($network === false || $packedAddress === false || strlen($network) !== strlen($packedAddress)) {
+            return false;
+        }
+        $maxBits = strlen($network) * 8;
+        if (!isset($parts[1])) {
+            return hash_equals($network, $packedAddress);
+        }
+        if (!ctype_digit($parts[1])) {
+            return false;
+        }
+        $bits = (int) $parts[1];
+        if ($bits < 0 || $bits > $maxBits) {
+            return false;
+        }
+        $bytes = intdiv($bits, 8);
+        $remaining = $bits % 8;
+        if ($bytes > 0 && !hash_equals(substr($network, 0, $bytes), substr($packedAddress, 0, $bytes))) {
+            return false;
+        }
+        if ($remaining === 0) {
+            return true;
+        }
+        $mask = (0xff << (8 - $remaining)) & 0xff;
+        return (ord($network[$bytes]) & $mask) === (ord($packedAddress[$bytes]) & $mask);
+    }
+
+    public function ip(): string
+    {
+        $remote = $this->remoteAddress();
+        if (!$this->isTrustedProxy($remote)) {
+            return $remote;
+        }
+        $forwarded = $this->header('X-Forwarded-For');
+        if (!$forwarded || strlen($forwarded) > 1024) {
+            return $remote;
+        }
+        $chain = explode(',', $forwarded);
+        if (count($chain) > 20) {
+            return $remote;
+        }
+        $chain[] = $remote;
+        for ($i = count($chain) - 1; $i >= 0; $i--) {
+            $candidate = trim($chain[$i]);
+            if (!filter_var($candidate, FILTER_VALIDATE_IP)) {
+                return $remote;
+            }
+            if (!$this->isTrustedProxy($candidate)) {
+                return $candidate;
+            }
+        }
+        return $remote;
     }
 
     public function userAgent(): string
@@ -175,7 +248,17 @@ final class Request
 
     public function isSecure(): bool
     {
-        return (!empty($this->server['HTTPS']) && $this->server['HTTPS'] !== 'off')
-            || (config('app.trusted_proxy') && $this->header('X-Forwarded-Proto') === 'https');
+        if (!empty($this->server['HTTPS']) && strtolower((string) $this->server['HTTPS']) !== 'off') {
+            return true;
+        }
+        if (!$this->isTrustedProxy($this->remoteAddress())) {
+            return false;
+        }
+        $forwarded = $this->header('X-Forwarded-Proto');
+        if (!$forwarded || strlen($forwarded) > 128) {
+            return false;
+        }
+        $parts = explode(',', $forwarded);
+        return strtolower(trim((string) end($parts))) === 'https';
     }
 }
