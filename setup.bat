@@ -63,7 +63,7 @@ if not errorlevel 1 (
 
 echo.
 echo [3/6] Generating or verifying Ed25519 certificate signing keys...
-php tools/configure-certificate-keys.php
+php tools/configure-certificate-keys.php --initial-install
 if errorlevel 1 goto :failed
 
 echo.
