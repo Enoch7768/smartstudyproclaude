@@ -41,6 +41,13 @@ if not exist ".env" (
     echo [1/6] Existing .env found - preserving it.
 )
 
+echo.
+echo [2/6] Checking PHP 8.2+ and required extensions...
+php -v
+if errorlevel 1 goto :failed
+php tools/check-host.php
+if errorlevel 1 goto :failed
+
 php -r "require 'app/Core/Env.php'; App\Core\Env::load('.env'); $p=(string)App\Core\Env::get('DB_PATH','storage/database/smartstudypro.sqlite'); $p=str_replace('/', DIRECTORY_SEPARATOR, $p); $absolute=str_starts_with($p,DIRECTORY_SEPARATOR)||(strlen($p)>2&&ctype_alpha($p[0])&&$p[1]===':'&&$p[2]===DIRECTORY_SEPARATOR); if(!$absolute){$p=__DIR__.DIRECTORY_SEPARATOR.$p;} exit(is_file($p)?1:0);"
 if errorlevel 1 goto :existing_database
 
@@ -51,13 +58,6 @@ if not errorlevel 1 (
     echo Close the application using localhost:3000 and run setup again.
     goto :failed
 )
-
-echo.
-echo [2/6] Checking PHP 8.2+ and required extensions...
-php -v
-if errorlevel 1 goto :failed
-php tools/check-host.php
-if errorlevel 1 goto :failed
 
 echo.
 echo [3/6] Generating or verifying Ed25519 certificate signing keys...
