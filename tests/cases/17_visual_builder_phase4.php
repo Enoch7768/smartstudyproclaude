@@ -222,6 +222,7 @@ $sharedNode = [
 $sharedCreated = $sharedService->create('Student support banner', $sharedNode, null);
 $sharedLoaded = $sharedService->find((int) $sharedCreated['id']);
 T::ok(is_array($sharedLoaded) && preg_match('/^[a-f0-9]{64}$/D', (string) ($sharedLoaded['checksum'] ?? '')) === 1, 'shared section has a verifiable edit checksum');
+T::eq((int) ($sharedLoaded['revision'] ?? 0), 1, 'new shared sections start at revision one');
 $sharedReferenceDocument = [
     'schema_version' => 1,
     'theme' => ['tokens' => []],
@@ -242,6 +243,12 @@ $sharedUpdate = $sharedService->update((int) $sharedCreated['id'], 'Student supp
 $sharedSecondHtml = DocumentRenderer::render($sharedReferenceDocument);
 T::contains($sharedSecondHtml, 'Science project innovation starts here', 'updating the shared source updates existing page references on render');
 T::lacks($sharedSecondHtml, 'Homework support for every learner', 'updated shared content replaces the prior source content');
+T::eq((int) ($sharedUpdate['revision'] ?? 0), 2, 'shared edits create a new component revision');
+T::eq(count($sharedService->history((int) $sharedCreated['id'])), 2, 'shared component history retains the original and updated versions');
+$sharedRestored = $sharedService->restore((int) $sharedCreated['id'], 1, (string) $sharedUpdate['checksum']);
+T::eq((int) ($sharedRestored['revision'] ?? 0), 3, 'restoring an older version creates a new revision instead of rewriting history');
+$sharedRestoredHtml = DocumentRenderer::render($sharedReferenceDocument);
+T::contains($sharedRestoredHtml, 'Homework support for every learner', 'restoring a shared component revision restores its original content for every reference');
 $sharedConflictRejected = false;
 try { $sharedService->update((int) $sharedCreated['id'], 'Student support banner', $sharedNode, (string) $sharedLoaded['checksum']); } catch (\RuntimeException $sharedConflictError) { $sharedConflictRejected = $sharedConflictError->getCode() === 409; }
 T::ok($sharedConflictRejected, 'stale shared component updates are rejected');
