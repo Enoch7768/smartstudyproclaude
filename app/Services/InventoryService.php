@@ -51,6 +51,18 @@ final class InventoryService
     public function sell(Database $db, int $productId, int $qty, int $orderId): void
     {
         $this->assertMovementArguments($productId, $qty, $orderId);
+        $orderReserved = (int) $db->value(
+            "SELECT COALESCE(SUM(CASE movement_type
+                WHEN 'reservation' THEN quantity_change
+                WHEN 'release' THEN -quantity_change
+                WHEN 'sale' THEN quantity_change
+                ELSE 0 END), 0)
+             FROM inventory_movements WHERE product_id = ? AND order_id = ?",
+            [$productId, $orderId]
+        );
+        if ($orderReserved < $qty) {
+            throw new RuntimeException('This order does not hold enough reserved stock to complete the sale.');
+        }
         $changed = $db->execute(
             'UPDATE product_inventory SET quantity_available = quantity_available - ?, quantity_reserved = quantity_reserved - ?, updated_at = ? WHERE product_id = ? AND quantity_reserved >= ? AND quantity_available >= ?',
             [$qty, $qty, Clock::nowUtc(), $productId, $qty, $qty]
