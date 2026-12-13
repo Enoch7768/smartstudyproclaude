@@ -218,3 +218,66 @@ T::eq((int) db()->value('SELECT score FROM assessment_attempts WHERE id = ?', [$
 $draft = make_quiz($course, 50, null, null, 'draft');
 $c->post("/dashboard/assessments/{$draft}/start");
 T::ok(!str_contains($c->loc(), '/attempts/'), 'draft assessments cannot be started');
+
+T::group('Assessments: enrollment expiry and submission grace integrity');
+T::fresh();
+$uid = make_user('expiry-quiz@example.com', 'Expiry Quiz Student');
+$course = make_course('Expiry Guarded Course', 'app', 0, 'UGX', 'published', 1);
+$eid = enrol_user($uid, $course);
+$aid = make_quiz($course, 50, null, 10);
+$svc = new AssessmentService();
+$assessment = $svc->find($aid);
+$attempt = $svc->start($uid, $assessment, $eid);
+$lessonId = (int) db()->value('SELECT l.id FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? LIMIT 1', [$course]);
+$now = Clock::nowUtc();
+db()->insert('lesson_progress', [
+    'enrollment_id' => $eid, 'lesson_id' => $lessonId, 'status' => 'completed',
+    'started_at' => $now, 'completed_at' => $now, 'updated_at' => $now,
+]);
+db()->update('enrollments', ['expires_at' => Clock::plusMinutes(-1)], 'id = ?', [$eid]);
+T::eq($svc->attemptForUser((int) $attempt['id'], $uid), null, 'an in-progress assessment is inaccessible after enrollment expiry');
+$answers = [
+    (int) db()->value("SELECT id FROM assessment_questions WHERE assessment_id = ? AND question_type = 'single_choice'", [$aid]) => 'b',
+    (int) db()->value("SELECT id FROM assessment_questions WHERE assessment_id = ? AND question_type = 'multiple_choice'", [$aid]) => ['a', 'b'],
+    (int) db()->value("SELECT id FROM assessment_questions WHERE assessment_id = ? AND question_type = 'true_false'", [$aid]) => 'true',
+];
+$expiredGrade = $svc->grade($attempt, $answers);
+T::eq($expiredGrade['status'], 'expired', 'grading after enrollment expiry closes the attempt as expired');
+T::eq((int) $expiredGrade['score'], 0, 'answers submitted after enrollment expiry receive no points');
+T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$eid]), 'active', 'expired enrollment cannot be completed by assessment grading');
+$progress = (new LearningService())->recalc(db(), $eid);
+T::eq($progress['completed'], false, 'progress recalculation cannot complete an expired enrollment');
+T::eq((int) db()->value('SELECT COUNT(*) FROM certificates WHERE enrollment_id = ?', [$eid]), 0, 'expired enrollment cannot earn a certificate through assessment grading');
+T::ok($svc->attemptForUser((int) $attempt['id'], $uid) !== null, 'owner can still view a completed attempt result after enrollment expiry');
+
+$invalidCourse = make_course('Invalid Certificate Expiry', 'app', 0, 'UGX', 'published', 1);
+$invalidEnrollment = enrol_user($uid, $invalidCourse);
+db()->update('enrollments', [
+    'status' => 'completed',
+    'completed_at' => Clock::plusMinutes(-1),
+    'expires_at' => Clock::plusMinutes(-2),
+], 'id = ?', [$invalidEnrollment]);
+T::eq((new CertificateService())->issue(db(), $invalidEnrollment), null, 'certificate issuance rejects completion recorded after enrollment expiry');
+
+$graceCourse = make_course('Assessment Grace Course', 'app', 0, 'UGX', 'published', 1);
+$graceEnrollment = enrol_user($uid, $graceCourse);
+$graceAssessmentId = make_quiz($graceCourse, 50, null, 10);
+$graceAttempt = $svc->start($uid, $svc->find($graceAssessmentId), $graceEnrollment);
+db()->update('assessment_attempts', ['started_at' => Clock::plusMinutes(-10)], 'id = ?', [$graceAttempt['id']]);
+$student = new Client();
+$student->login('expiry-quiz@example.com');
+T::eq($student->get('/dashboard/attempts/' . $graceAttempt['id'])->status, 200, 'attempt remains resumable during the submission grace period');
+$graceQuestions = db()->all('SELECT id, question_type FROM assessment_questions WHERE assessment_id = ?', [$graceAssessmentId]);
+$graceAnswers = [];
+foreach ($graceQuestions as $question) {
+    $graceAnswers[(int) $question['id']] = match ($question['question_type']) {
+        'single_choice' => 'b',
+        'multiple_choice' => ['a', 'b'],
+        default => 'true',
+    };
+}
+$student->post('/dashboard/attempts/' . $graceAttempt['id'] . '/submit', ['q' => $graceAnswers]);
+$graceResult = db()->one('SELECT status, score FROM assessment_attempts WHERE id = ?', [$graceAttempt['id']]);
+T::eq($graceResult['status'], 'graded', 'submission within the grace period is graded normally');
+T::eq((int) $graceResult['score'], 100, 'grace-period submission retains the saved answers');
+
