@@ -34,7 +34,7 @@ Run these commands from the project root:
 ```bash
 cp .env.example .env
 php tools/check-host.php
-php tools/configure-certificate-keys.php
+php tools/configure-certificate-keys.php --initial-install
 php tools/provision.php
 read -r -s -p "Administrator password: " SSP_ADMIN_PASSWORD
 printf '\n'
