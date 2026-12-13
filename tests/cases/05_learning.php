@@ -369,7 +369,7 @@ $liveSessionTwo = db()->insert('live_sessions', [
     'meeting_url' => 'https://us02web.zoom.us/j/234567', 'starts_at' => $pastStart, 'ends_at' => $pastEnd,
     'timezone' => 'UTC', 'status' => 'scheduled', 'created_at' => Clock::nowUtc(), 'updated_at' => Clock::nowUtc(),
 ]);
-$liveAttendance = new \\App\\Services\\LiveSessionService();
+$liveAttendance = new \App\Services\LiveSessionService();
 $liveAttendance->markAttendance($liveSessionOne, $liveOnlyUser, 'attended');
 T::eq(db()->value('SELECT status FROM enrollments WHERE id = ?', [$liveOnlyEnrollment]), 'active', 'attending only part of a live-only course does not complete it');
 T::eq((int) db()->value('SELECT completed_sessions FROM course_progress WHERE enrollment_id = ?', [$liveOnlyEnrollment]), 1, 'live-only progress counts attended sessions');
@@ -384,7 +384,8 @@ T::eq((int) db()->value('SELECT progress_percent FROM course_progress WHERE enro
 T::eq((int) db()->value('SELECT COUNT(*) FROM certificates WHERE enrollment_id = ?', [$liveOnlyEnrollment]), 1, 'live-only attendance completion issues one certificate');
 $liveOnlyStudent = new Client();
 $liveOnlyStudent->login('live-only-certificate@example.com');
-T::contains($liveOnlyStudent->get('/dashboard/courses')->body(), '2/2 sessions attended', 'student progress labels session attendance instead of lessons');
+$liveOnlyStudent->get('/dashboard/courses');
+T::contains($liveOnlyStudent->body(), '2/2 sessions attended', 'student progress labels session attendance instead of lessons');
 $attendanceCorrectionBlocked = false;
 try {
     $liveAttendance->markAttendance($liveSessionTwo, $liveOnlyUser, 'absent');
