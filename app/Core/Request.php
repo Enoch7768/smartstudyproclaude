@@ -122,7 +122,7 @@ final class Request
             return false;
         }
         $bits = (int) $parts[1];
-        if ($bits < 0 || $bits > $maxBits) {
+        if ($bits < 1 || $bits > $maxBits) {
             return false;
         }
         $bytes = intdiv($bits, 8);
