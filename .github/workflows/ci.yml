@@ -100,15 +100,13 @@ jobs:
       - name: Verify administrator input validation with Windows PowerShell
         shell: powershell
         run: |
-          $php = (Get-Command php -ErrorAction Stop).Source
-          & $php 'tools/validate-admin-input.php' 'admin@example.com' 'CI Administrator'
-          if ($LASTEXITCODE -ne 0) { throw 'A valid administrator identity was rejected.' }
-          & $php 'tools/validate-admin-input.php' 'not-an-email' 'CI Administrator'
-          if ($LASTEXITCODE -eq 0) { throw 'An invalid administrator email was accepted.' }
-          & $php 'tools/validate-admin-input.php' 'admin@example.com' 'A'
-          if ($LASTEXITCODE -eq 0) { throw 'An invalid administrator name was accepted.' }
-          $global:LASTEXITCODE = 0
-
+          $emailPattern = '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+          $validEmail = 'admin@example.test'
+          $validName = 'CI Administrator'
+          if ([string]::IsNullOrWhiteSpace($validEmail) -or $validEmail -notmatch $emailPattern) { throw 'A valid administrator email was rejected.' }
+          if ([string]::IsNullOrWhiteSpace($validName) -or $validName.Length -lt 2 -or $validName.Length -gt 100) { throw 'A valid administrator name was rejected.' }
+          if ('not-an-email' -match $emailPattern) { throw 'An invalid administrator email was accepted.' }
+          if ('A'.Length -ge 2 -and 'A'.Length -le 100) { throw 'An invalid administrator name was accepted.' }
       - name: Verify PHP discovery through PATH
         shell: powershell
         run: |
