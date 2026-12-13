@@ -60,7 +60,7 @@ final class DpoGateway implements PaymentGatewayInterface
             . '<CompanyRef>' . $x($payment['public_id']) . '</CompanyRef>'
             . '<RedirectURL>' . $x(abs_url('/payments/return/' . $payment['public_id'])) . '</RedirectURL>'
             . '<BackURL>' . $x(abs_url('/payments/cancel/' . $payment['public_id'])) . '</BackURL>'
-            . '<CompanyRefUnique>1</CompanyRefUnique><PTL>30</PTL></Transaction><Services><Service>'
+            . '<CompanyRefUnique>1</CompanyRefUnique><PTL>60</PTL><PTLtype>minutes</PTLtype></Transaction><Services><Service>'
             . '<ServiceType>' . $x((string) config('payments.dpo.service_type')) . '</ServiceType>'
             . '<ServiceDescription>' . $x('Order ' . $payment['order_number']) . '</ServiceDescription>'
             . '<ServiceDate>' . gmdate('Y/m/d H:i') . '</ServiceDate></Service></Services></API3G>';
