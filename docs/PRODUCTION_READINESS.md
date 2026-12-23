@@ -1,0 +1,92 @@
+# Production readiness and launch checklist
+
+This document separates controls that are already present in the codebase from controls that require deployment-provider access or real production infrastructure. A checked item must have evidence (CI run, test output, provider configuration, or restore record); code existing in the repository alone is not proof that an operational control is active.
+
+## Repository baseline
+
+The project is plain PHP 8.2+ with SQLite and no Composer dependencies. The existing GitHub Actions workflow already:
+- lints PHP and JavaScript;
+- provisions a clean SQLite test installation;
+- exercises the native Windows installer;
+- smoke-tests the built-in PHP server and important public routes;
+- runs the PHP test harness (the repository's regression suite).
+
+The application also contains a request summary/logger, structured error pages, a database-backed rate limiter, backup and restore CLI tools, AI provider timeout/error handling, and privacy/terms starter pages. Verify behavior and deployment configuration before treating these as production controls.
+
+## Delivery and testing
+
+- [x] Keep CI on pushes and pull requests; existing workflow is `.github/workflows/ci.yml`.
+- [x] PHP syntax checks, existing unit/regression harness, provisioning and HTTP smoke tests run in CI.
+- [ ] Add focused unit tests whenever a new service or behavior is introduced; keep tests deterministic and isolated from live providers.
+- [ ] Add end-to-end browser smoke and regression runs against a deployed staging URL (Chromium, Firefox and WebKit; desktop and mobile viewports).
+- [ ] Test throttled network profiles (slow 4G/3G), offline transitions, timeouts and retry behavior.
+- [ ] Add AI eval fixtures for correctness, refusal behavior, prompt-injection resistance, privacy leakage and context overflow. Use synthetic data and assert safe outcomes, not exact prose.
+- [ ] Add a staging deployment and require CI plus staging smoke checks before production promotion.
+- [ ] Keep production deploys reversible: retain the previous release, make migrations backward-compatible, snapshot the database before risky schema changes, and document the exact rollback command.
+
+## Security and identity
+
+- [ ] Run the scheduled secret and dependency scans added by `.github/workflows/security.yml`; triage and fix findings.
+- [ ] Review every route's middleware and authorization policy. Public routes must be intentionally public; student/admin/developer routes must enforce role and resource ownership. Add negative tests for unauthenticated and cross-account access to every protected endpoint.
+- [ ] Confirm `.env` and all provider credentials are excluded from Git. If a real credential was ever committed, revoke it at its provider, issue a replacement, update deployment secrets and review access logs. Deleting a value from Git history does not revoke it.
+- [ ] Verify rate limits on login, password reset, email verification, AI, uploads and other expensive/mutation endpoints; use shared storage if the app is horizontally scaled.
+- [ ] Test password reset and email verification end-to-end with real SMTP, including expired, reused and tampered tokens.
+- [ ] Verify account deletion removes or anonymizes personal data, including related records and backups according to the retention policy.
+- [ ] Test prompt-injection defenses with untrusted retrieved content, malicious instructions, tool-output spoofing and attempts to expose system prompts/secrets.
+- [ ] Confirm AI provider failure, 429, timeout, malformed output and token/context-limit paths return a safe, useful fallback without leaking provider details.
+- [ ] Review security headers, CSRF, session cookie flags, upload validation, SQL access, IDOR and administrator access before launch.
+
+## SEO and AEO
+
+- [ ] Serve a canonical, public `/robots.txt` and a generated `/sitemap.xml` containing only canonical, indexable public URLs. Exclude account, admin, checkout, private and parameterized duplicate URLs.
+- [ ] Validate JSON-LD structured data against the page content and Google Rich Results Test where eligible. Do not add fabricated ratings/reviews.
+- [ ] Ensure public pages have unique titles, descriptions, canonical URLs, semantic headings and crawlable internal links.
+- [ ] Add Open Graph and social metadata with an absolute HTTPS image URL; provide a valid favicon and app icons.
+- [ ] Make key answers concise and attributable for answer engines, while keeping structured data accurate and visible content consistent.
+
+## Reliability, monitoring and analytics
+
+- [ ] Connect error tracking (for example Sentry or an equivalent) with PII/secret scrubbing and release identifiers.
+- [ ] Configure uptime checks for the public site and a safe health endpoint; alert on sustained failures, latency and certificate expiry.
+- [ ] Monitor request latency, error rate, throughput, database size/locks, storage capacity, mail delivery and AI provider availability.
+- [ ] Configure alerts with an owner, severity, threshold, runbook and escalation path. Avoid alerting on expected health-check noise.
+- [ ] Add privacy-respecting product analytics with documented events, retention limits and consent where required. Never send passwords, tokens, message contents or sensitive student data.
+- [ ] Configure provider spend limits and billing alerts for AI, hosting, email, monitoring and analytics. These are provider-console settings, not repository settings.
+
+## Database backup and recovery
+
+- [ ] Schedule encrypted, off-host backups and define retention (daily/weekly/monthly) and recovery-point/recovery-time objectives.
+- [ ] Verify backup integrity and monitor failed or stale backups.
+- [ ] Restore a recent backup into an isolated staging environment; verify schema, user login, courses, orders and file references. Record date, backup ID, duration and result.
+- [ ] Never test restore over production. Protect backup encryption keys separately from the backup destination.
+
+## Hosting, domain and email
+
+- [ ] Configure a staging hostname and production custom domain with HTTPS; force HTTPS and renew certificates automatically.
+- [ ] Configure SPF, DKIM and DMARC for the actual sending domain; verify alignment and monitor DMARC reports before moving to a restrictive policy.
+- [ ] Confirm the web root is `public/`, private storage is not web-accessible, and production has `APP_ENV=production`, `APP_DEBUG=false`, strong unique secrets and least-privilege file permissions.
+- [ ] Configure provider-side billing alerts and limits before enabling paid AI or payment integrations.
+
+## UX, accessibility and privacy
+
+- [ ] Verify 404, 500, empty, loading, validation, timeout and offline states on desktop and mobile.
+- [ ] Run automated accessibility checks and manual keyboard, focus, screen-reader, contrast, zoom and reduced-motion checks. Target WCAG 2.2 AA.
+- [ ] Test responsive layouts on real iOS/Android devices or a device cloud, not only browser resizing.
+- [ ] Review privacy policy and terms with the actual data flows, processors, retention and jurisdiction. Add consent controls for non-essential cookies/analytics where applicable.
+- [ ] Confirm users can access, export where promised, and delete their account/data; test the full workflow.
+
+## Release evidence
+
+Before marking launch-ready, attach:
+1. successful CI run URL and test counts;
+2. security scan results and remediation notes;
+3. browser/device/network test report;
+4. staging deployment and rollback rehearsal;
+5. backup and isolated restore evidence;
+6. uptime/error/analytics dashboards and alert test;
+7. domain/TLS and SPF/DKIM/DMARC verification;
+8. owner-approved privacy/terms and cookie-consent review.
+
+## Important boundary
+
+GitHub changes cannot configure a hosting provider, DNS, mail sender, monitoring vendor, analytics account, billing account or database backup destination. Those tasks remain open until credentials and access are deliberately configured in the relevant provider consoles. Never put those credentials in this repository or in issue/PR comments.
