@@ -79,6 +79,34 @@ const viewports = [
           }
         }
 
+        if (viewport.name === 'mobile') {
+          const menuButton = page.locator('[data-nav-toggle]');
+          if (await menuButton.count()) {
+            await menuButton.click();
+            if (await menuButton.getAttribute('aria-expanded') !== 'true' || !(await page.locator('#primary-nav').evaluate(node => node.classList.contains('open')))) {
+              failures++;
+              process.stderr.write(`FAIL ${engineName}/mobile: public navigation did not open\\n`);
+            }
+            await page.keyboard.press('Escape');
+            if (await menuButton.getAttribute('aria-expanded') !== 'false') {
+              failures++;
+              process.stderr.write(`FAIL ${engineName}/mobile: Escape did not close public navigation\\n`);
+            }
+          }
+        }
+
+        const themeButton = page.locator('[data-theme-toggle]');
+        if (await themeButton.count()) {
+          const beforeTheme = await page.locator('html').getAttribute('data-theme');
+          await themeButton.click();
+          const afterTheme = await page.locator('html').getAttribute('data-theme');
+          if (beforeTheme === afterTheme) {
+            failures++;
+            process.stderr.write(`FAIL ${engineName}/${viewport.name}: public theme toggle did not change theme\\n`);
+          }
+          await themeButton.click();
+        }
+
         const dashboard = await page.goto(baseURL + '/dashboard', { waitUntil: 'domcontentloaded' });
         if (!dashboard || !page.url().includes('/login')) {
           failures++;
