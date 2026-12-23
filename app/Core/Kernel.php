@@ -107,14 +107,14 @@ final class Kernel
         }
         $response = SecurityHeadersMiddleware::apply($response, $request);
         $response->header('X-Request-ID', $requestId);
-        $elapsedMs = (hrtime(true) - $started) / 1000000;
-        $response->header('Server-Timing', 'app;dur=' . number_format($elapsedMs, 1, '.', ''));
-        $durationMs = (int) round($elapsedMs);
+        $durationMs = (int) round((hrtime(true) - $started) / 1000000);
         try {
             (new RequestSummaryService())->record($request, $routePath, $response, $durationMs);
         } catch (Throwable $e) {
             Logger::warning('diagnostics.request_summary', 'Request summary could not be recorded', ['error' => $e->getMessage()]);
         }
+        $elapsedMs = (hrtime(true) - $started) / 1000000;
+        $response->header('Server-Timing', 'app;dur=' . number_format($elapsedMs, 1, '.', ''));
         return $response;
     }
 
