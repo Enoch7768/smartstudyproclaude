@@ -29,6 +29,6 @@ These are targets, not claims about current production measurements. Collect fie
 
 ## Verification
 
-The browser smoke suite checks that web fonts are promoted only after initial parsing. Its throttled 3G run reports browser navigation TTFB, DOMContentLoaded, First Contentful Paint, resource count, and transferred bytes. These measurements are CI diagnostics, not production field data.
+The browser smoke suite checks that web fonts are promoted only after initial parsing. The application also emits a `Server-Timing: app;dur=...` measurement that includes request-summary recording, allowing origin processing time to be separated from network latency. The throttled 3G run reports browser navigation TTFB, DOMContentLoaded, First Contentful Paint, resource count, and transferred bytes. These measurements are CI diagnostics, not production field data.
 
 Before release, measure real-user Core Web Vitals and warm/cold origin TTFB from multiple regions. Configure equivalent cache, compression, HTTP/2 or HTTP/3, and CDN behaviour on the actual hosting platform; the repository's Apache rules do not configure Nginx, a reverse proxy, or a CDN automatically.
