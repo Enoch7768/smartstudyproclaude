@@ -72,6 +72,7 @@ const viewports = [
         if (engineName === 'chromium' && viewport.name === 'desktop') {
           for (const path of ['/', '/courses', '/products']) {
             await page.goto(baseURL + path, { waitUntil: 'domcontentloaded', timeout: 30000 });
+            await page.waitForFunction(() => Array.from(document.querySelectorAll('link[rel="stylesheet"]')).every(link => link.sheet !== null), { timeout: 15000 });
             const results = await new AxeBuilder({ page })
               .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
               .analyze();
@@ -152,6 +153,9 @@ const viewports = [
           connectionType: 'cellular3g',
         });
         const response = await page.goto(baseURL + '/courses', { waitUntil: 'domcontentloaded', timeout: 60000 });
+        if (response) {
+          await page.waitForFunction(() => Array.from(document.querySelectorAll('link[rel="stylesheet"]')).every(link => link.sheet !== null), { timeout: 45000 });
+        }
         if (!response || response.status() !== 200) {
           failures++;
           process.stderr.write('FAIL chromium/slow-3g: courses did not load successfully\n');
