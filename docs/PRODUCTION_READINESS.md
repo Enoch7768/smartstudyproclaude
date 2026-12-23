@@ -20,7 +20,7 @@ The application also contains a request summary/logger, structured error pages, 
 - [ ] Add focused unit tests whenever a new service or behavior is introduced; keep tests deterministic and isolated from live providers.
 - [x] Add automated browser smoke coverage in `.github/workflows/browser-smoke.yml` for Chromium, Firefox and WebKit at mobile and desktop viewport sizes. This currently targets an isolated CI deployment; repeat against staging before launch.
 - [x] Add a Chromium slow-3G throttled-network smoke check in the browser workflow. Offline transitions, timeouts and retry scenarios still need dedicated tests.
-- [ ] Add AI eval fixtures for correctness, refusal behavior, prompt-injection resistance, privacy leakage and context overflow. Use synthetic data and assert safe outcomes, not exact prose.
+- [x] Add synthetic AI prompt-injection/context-boundary and oversized-input evals in `tests/cases/35_ai_prompt_injection_eval.php`. These verify prompt policy framing and bounded input, not real-model resistance; provider-backed adversarial evals and privacy-leakage scoring remain open.
 - [ ] Add a staging deployment and require CI plus staging smoke checks before production promotion.
 - [ ] Keep production deploys reversible: retain the previous release, make migrations backward-compatible, snapshot the database before risky schema changes, and document the exact rollback command.
 
