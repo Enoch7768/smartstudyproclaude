@@ -16,7 +16,7 @@
       window.setTimeout(apply, 0);
     }
   }
-  promoteDeferredResources();
+  document.addEventListener('DOMContentLoaded', promoteDeferredResources, { once: true });
 
   var pathParts = window.location.pathname.split('/').filter(Boolean);
   var path = pathParts.length ? '/' + pathParts.join('/') : '/';
