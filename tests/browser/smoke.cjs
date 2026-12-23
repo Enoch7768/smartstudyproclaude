@@ -76,6 +76,10 @@ const viewports = [
           for (const path of ['/', '/courses', '/products']) {
             await page.goto(baseURL + path, { waitUntil: 'domcontentloaded', timeout: 30000 });
             await page.waitForFunction(() => Array.from(document.querySelectorAll('link[rel="stylesheet"]')).every(link => link.sheet !== null), { timeout: 15000 });
+            if (!(await page.locator('#ssp-public-contrast').count())) {
+              failures++;
+              process.stderr.write(`FAIL chromium/desktop: public contrast safeguards are missing on ${path}\\n`);
+            }
             const results = await new AxeBuilder({ page })
               .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
               .analyze();
