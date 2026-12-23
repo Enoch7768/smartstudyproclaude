@@ -20,6 +20,7 @@ These are targets, not claims about current production measurements. Collect fie
 ## Changes in this branch
 
 - Public pages keep system-font fallbacks available while Google Fonts loads asynchronously.
+- Public pages load a dedicated 5.5 KB JavaScript bundle for navigation, theme switching, toasts, confirmation dialogs, and reveal effects instead of the full 63.9 KB application bundle. This is roughly 91% smaller before compression; admin and student layouts retain the full application bundle.
 - The existing early theme selection remains in place to avoid a light/dark flash.
 - Page-motion enhancement promotes the font stylesheet after HTML parsing.
 - The homepage hero image already uses `fetchpriority="high"`; content and gallery images use lazy loading and asynchronous decoding.
