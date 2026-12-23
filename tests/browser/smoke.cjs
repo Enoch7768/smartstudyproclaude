@@ -1,0 +1,91 @@
+'use strict';
+
+const { chromium, firefox, webkit } = require('playwright');
+
+const baseURL = process.env.SSP_BASE_URL || 'http://127.0.0.1:8080';
+const engines = [['chromium', chromium], ['firefox', firefox], ['webkit', webkit]];
+const viewports = [
+  { name: 'mobile', width: 390, height: 844 },
+  { name: 'desktop', width: 1440, height: 900 },
+];
+
+(async () => {
+  let failures = 0;
+  for (const [engineName, engine] of engines) {
+    const browser = await engine.launch({ headless: true });
+    try {
+      for (const viewport of viewports) {
+        const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+        const page = await context.newPage();
+        page.on('pageerror', error => {
+          failures++;
+          process.stderr.write(`FAIL ${engineName}/${viewport.name}: uncaught page error: ${error.message}\n`);
+        });
+
+        for (const path of ['/', '/courses', '/products']) {
+          const response = await page.goto(baseURL + path, { waitUntil: 'domcontentloaded', timeout: 30000 });
+          if (!response || response.status() !== 200) {
+            failures++;
+            process.stderr.write(`FAIL ${engineName}/${viewport.name}: ${path} returned ${response ? response.status() : 'no response'}\n`);
+          }
+          if (!(await page.locator('body').count())) {
+            failures++;
+            process.stderr.write(`FAIL ${engineName}/${viewport.name}: ${path} has no body\n`);
+          }
+        }
+
+        const dashboard = await page.goto(baseURL + '/dashboard', { waitUntil: 'domcontentloaded' });
+        if (!dashboard || !page.url().includes('/login')) {
+          failures++;
+          process.stderr.write(`FAIL ${engineName}/${viewport.name}: private dashboard did not redirect to login\n`);
+        }
+
+        const missing = await page.goto(baseURL + '/browser-test-route-that-does-not-exist', { waitUntil: 'domcontentloaded' });
+        if (!missing || missing.status() !== 404) {
+          failures++;
+          process.stderr.write(`FAIL ${engineName}/${viewport.name}: missing route did not return 404\n`);
+        }
+
+        const dimensions = await page.evaluate(() => ({
+          viewport: document.documentElement.clientWidth,
+          document: document.documentElement.scrollWidth,
+        }));
+        process.stdout.write(`PASS ${engineName}/${viewport.name}: viewport ${dimensions.viewport}px, document ${dimensions.document}px\n`);
+        await context.close();
+      }
+
+      if (engineName === 'chromium') {
+        const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const page = await context.newPage();
+        const client = await context.newCDPSession(page);
+        await client.send('Network.enable');
+        await client.send('Network.emulateNetworkConditions', {
+          offline: false,
+          latency: 1500,
+          downloadThroughput: 150 * 1024 / 8,
+          uploadThroughput: 75 * 1024 / 8,
+          connectionType: 'cellular3g',
+        });
+        const response = await page.goto(baseURL + '/courses', { waitUntil: 'domcontentloaded', timeout: 60000 });
+        if (!response || response.status() !== 200) {
+          failures++;
+          process.stderr.write('FAIL chromium/slow-3g: courses did not load successfully\n');
+        } else {
+          process.stdout.write('PASS chromium/slow-3g: courses loaded under throttled network conditions\n');
+        }
+        await context.close();
+      }
+    } finally {
+      await browser.close();
+    }
+  }
+
+  if (failures > 0) {
+    process.stderr.write(`Browser smoke suite failed: ${failures} failure(s).\n`);
+    process.exit(1);
+  }
+  process.stdout.write('Browser smoke suite passed.\n');
+})().catch(error => {
+  process.stderr.write((error && error.stack) || String(error));
+  process.exit(1);
+});
