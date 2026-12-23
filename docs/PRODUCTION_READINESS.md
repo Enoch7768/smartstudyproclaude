@@ -18,8 +18,8 @@ The application also contains a request summary/logger, structured error pages, 
 - [x] Keep CI on pushes and pull requests; existing workflow is `.github/workflows/ci.yml`.
 - [x] PHP syntax checks, existing unit/regression harness, provisioning and HTTP smoke tests run in CI.
 - [ ] Add focused unit tests whenever a new service or behavior is introduced; keep tests deterministic and isolated from live providers.
-- [ ] Add end-to-end browser smoke and regression runs against a deployed staging URL (Chromium, Firefox and WebKit; desktop and mobile viewports).
-- [ ] Test throttled network profiles (slow 4G/3G), offline transitions, timeouts and retry behavior.
+- [x] Add automated browser smoke coverage in `.github/workflows/browser-smoke.yml` for Chromium, Firefox and WebKit at mobile and desktop viewport sizes. This currently targets an isolated CI deployment; repeat against staging before launch.
+- [x] Add a Chromium slow-3G throttled-network smoke check in the browser workflow. Offline transitions, timeouts and retry scenarios still need dedicated tests.
 - [ ] Add AI eval fixtures for correctness, refusal behavior, prompt-injection resistance, privacy leakage and context overflow. Use synthetic data and assert safe outcomes, not exact prose.
 - [ ] Add a staging deployment and require CI plus staging smoke checks before production promotion.
 - [ ] Keep production deploys reversible: retain the previous release, make migrations backward-compatible, snapshot the database before risky schema changes, and document the exact rollback command.
@@ -27,7 +27,7 @@ The application also contains a request summary/logger, structured error pages, 
 ## Security and identity
 
 - [ ] Run the scheduled secret and dependency scans added by `.github/workflows/security.yml`; triage and fix findings.
-- [ ] Review every route's middleware and authorization policy. Public routes must be intentionally public; student/admin/developer routes must enforce role and resource ownership. Add negative tests for unauthenticated and cross-account access to every protected endpoint.
+- [x] Add a route-inventory regression test for student, admin and developer middleware boundaries plus guest/student/admin denial checks in `tests/cases/34_production_route_security.php`. Existing feature tests cover several resource-ownership cases; continue expanding negative tests for every protected resource/action.
 - [ ] Confirm `.env` and all provider credentials are excluded from Git. If a real credential was ever committed, revoke it at its provider, issue a replacement, update deployment secrets and review access logs. Deleting a value from Git history does not revoke it.
 - [ ] Verify rate limits on login, password reset, email verification, AI, uploads and other expensive/mutation endpoints; use shared storage if the app is horizontally scaled.
 - [ ] Test password reset and email verification end-to-end with real SMTP, including expired, reused and tampered tokens.
@@ -57,7 +57,7 @@ The application also contains a request summary/logger, structured error pages, 
 
 - [ ] Schedule encrypted, off-host backups and define retention (daily/weekly/monthly) and recovery-point/recovery-time objectives.
 - [ ] Verify backup integrity and monitor failed or stale backups.
-- [ ] Restore a recent backup into an isolated staging environment; verify schema, user login, courses, orders and file references. Record date, backup ID, duration and result.
+- [x] The automated suite already creates, verifies and stages a backup restore in an isolated test directory, checks SQLite integrity and validates restored file bytes (`tests/cases/21_phase_a_reliability.php`). A scheduled off-host production backup and restore rehearsal remain open.
 - [ ] Never test restore over production. Protect backup encryption keys separately from the backup destination.
 
 ## Hosting, domain and email
