@@ -1,6 +1,7 @@
 'use strict';
 
 const { chromium, firefox, webkit } = require('playwright');
+const AxeBuilder = require('@axe-core/playwright').default;
 
 const baseURL = process.env.SSP_BASE_URL || 'http://127.0.0.1:8080';
 const engines = [['chromium', chromium], ['firefox', firefox], ['webkit', webkit]];
@@ -31,6 +32,26 @@ const viewports = [
           if (!(await page.locator('body').count())) {
             failures++;
             process.stderr.write(`FAIL ${engineName}/${viewport.name}: ${path} has no body\n`);
+          }
+        }
+
+
+        if (engineName === 'chromium' && viewport.name === 'desktop') {
+          for (const path of ['/', '/courses', '/products']) {
+            await page.goto(baseURL + path, { waitUntil: 'domcontentloaded', timeout: 30000 });
+            const results = await new AxeBuilder({ page })
+              .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+              .analyze();
+            const blocking = results.violations.filter(item => ['critical', 'serious'].includes(item.impact));
+            for (const item of results.violations) {
+              process.stdout.write(`A11Y ${path}: ${item.impact} ${item.id} - ${item.help} (${item.nodes.length} node(s))\\n`);
+            }
+            if (blocking.length) {
+              failures += blocking.length;
+              process.stderr.write(`FAIL chromium/desktop: ${blocking.length} serious/critical accessibility violation(s) on ${path}\\n`);
+            } else {
+              process.stdout.write(`PASS chromium/desktop accessibility: ${path} has no serious/critical axe violations\\n`);
+            }
           }
         }
 
