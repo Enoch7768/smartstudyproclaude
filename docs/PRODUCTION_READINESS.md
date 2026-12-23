@@ -27,7 +27,7 @@ The application also contains a request summary/logger, structured error pages, 
 ## Security and identity
 
 - [x] Add scheduled and PR/push secret and dependency scans in `.github/workflows/security.yml`. The current PR run passed; continue reviewing scheduled findings and triage any new alerts.
-- [x] Add a route-inventory regression test for student, admin and developer middleware boundaries plus guest/student/admin denial checks in `tests/cases/34_production_route_security.php`. Existing feature tests cover several resource-ownership cases; continue expanding negative tests for every protected resource/action.
+- [x] Add route-inventory and role-denial regression tests, plus response-header checks for CSP, MIME sniffing, framing, referrer policy, cache controls and HTTPS-only HSTS in `tests/cases/34_production_route_security.php`. Existing feature tests cover several resource-ownership cases; continue expanding negative tests for every protected resource/action.
 - [ ] Confirm `.env` and all provider credentials are excluded from Git. If a real credential was ever committed, revoke it at its provider, issue a replacement, update deployment secrets and review access logs. Deleting a value from Git history does not revoke it.
 - [ ] Verify rate limits on login, password reset, email verification, AI, uploads and other expensive/mutation endpoints; use shared storage if the app is horizontally scaled.
 - [ ] Test password reset and email verification end-to-end with real SMTP, including expired, reused and tampered tokens.
