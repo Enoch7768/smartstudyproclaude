@@ -26,7 +26,7 @@ The application also contains a request summary/logger, structured error pages, 
 
 ## Security and identity
 
-- [ ] Run the scheduled secret and dependency scans added by `.github/workflows/security.yml`; triage and fix findings.
+- [x] Add scheduled and PR/push secret and dependency scans in `.github/workflows/security.yml`. The current PR run passed; continue reviewing scheduled findings and triage any new alerts.
 - [x] Add a route-inventory regression test for student, admin and developer middleware boundaries plus guest/student/admin denial checks in `tests/cases/34_production_route_security.php`. Existing feature tests cover several resource-ownership cases; continue expanding negative tests for every protected resource/action.
 - [ ] Confirm `.env` and all provider credentials are excluded from Git. If a real credential was ever committed, revoke it at its provider, issue a replacement, update deployment secrets and review access logs. Deleting a value from Git history does not revoke it.
 - [ ] Verify rate limits on login, password reset, email verification, AI, uploads and other expensive/mutation endpoints; use shared storage if the app is horizontally scaled.
@@ -38,8 +38,8 @@ The application also contains a request summary/logger, structured error pages, 
 
 ## SEO and AEO
 
-- [ ] Serve a canonical, public `/robots.txt` and a generated `/sitemap.xml` containing only canonical, indexable public URLs. Exclude account, admin, checkout, private and parameterized duplicate URLs.
-- [ ] Validate JSON-LD structured data against the page content and Google Rich Results Test where eligible. Do not add fabricated ratings/reviews.
+- [x] Serve public `/robots.txt`, generated `/sitemap.xml`, and `/llms.txt`; add regression coverage for crawl directives, published course/product entries and private-route exclusion in `tests/cases/36_public_seo_routes.php`. Recheck sitemap output after introducing new public route types.
+- [ ] Validate existing WebPage JSON-LD against rendered page content and Google Rich Results Test where eligible. Do not add fabricated ratings/reviews.
 - [ ] Ensure public pages have unique titles, descriptions, canonical URLs, semantic headings and crawlable internal links.
 - [ ] Add Open Graph and social metadata with an absolute HTTPS image URL; provide a valid favicon and app icons.
 - [ ] Make key answers concise and attributable for answer engines, while keeping structured data accurate and visible content consistent.
