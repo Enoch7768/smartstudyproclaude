@@ -1,0 +1,55 @@
+name: Browser smoke and network checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite, mbstring, fileinfo, openssl, sodium
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Provision isolated test application
+        run: |
+          cp .env.example .env
+          php tools/check-host.php
+          php tools/configure-certificate-keys.php --initial-install
+          php tools/provision.php
+      - name: Install browser engines
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Start isolated PHP application
+        run: |
+          php -S 127.0.0.1:8080 -t public public/router.php > /tmp/ssp-browser-server.log 2>&1 &
+          echo $! > /tmp/ssp-browser-server.pid
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8080/health >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/ssp-browser-server.log
+          exit 1
+      - name: Test desktop, mobile, browser engines and slow network
+        run: node tests/browser/smoke.cjs
+      - name: Show server log on failure
+        if: failure()
+        run: cat /tmp/ssp-browser-server.log || true
+      - name: Stop isolated PHP application
+        if: always()
+        run: |
+          if test -f /tmp/ssp-browser-server.pid; then
+            kill "$(cat /tmp/ssp-browser-server.pid)" 2>/dev/null || true
+          fi
