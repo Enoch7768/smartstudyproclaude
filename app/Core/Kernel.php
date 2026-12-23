@@ -113,6 +113,8 @@ final class Kernel
         } catch (Throwable $e) {
             Logger::warning('diagnostics.request_summary', 'Request summary could not be recorded', ['error' => $e->getMessage()]);
         }
+        $elapsedMs = (hrtime(true) - $started) / 1000000;
+        $response->header('Server-Timing', 'app;dur=' . number_format($elapsedMs, 1, '.', ''));
         return $response;
     }
 

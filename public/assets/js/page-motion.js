@@ -1,6 +1,23 @@
 (function () {
   'use strict';
 
+  // Paint the base layout first, then apply secondary CSS and web fonts.
+  function promoteDeferredResources() {
+    var apply = function () {
+      var webFonts = document.getElementById('ssp-web-fonts');
+      if (webFonts) webFonts.media = 'all';
+      document.querySelectorAll('link[data-deferred-stylesheet]').forEach(function (stylesheet) {
+        stylesheet.media = 'all';
+      });
+    };
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () { window.requestAnimationFrame(apply); });
+    } else {
+      window.setTimeout(apply, 0);
+    }
+  }
+  document.addEventListener('DOMContentLoaded', promoteDeferredResources, { once: true });
+
   var pathParts = window.location.pathname.split('/').filter(Boolean);
   var path = pathParts.length ? '/' + pathParts.join('/') : '/';
   var routes = {

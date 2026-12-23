@@ -551,3 +551,94 @@ body.ssp-public-site .ssp-about-page > section :where(.card, .feature-card, .val
   background: #111827;
   border-color: #475569;
 }
+
+
+/* WCAG contrast corrections for public CMS sections and catalogue controls. */
+body.ssp-public-site .ssp-cms-block-layout .section-title h2,
+body.ssp-public-site .ssp-cms-block-layout .section-title h3,
+body.ssp-public-site .ssp-cms-block-layout .ssp-empty-state h3 {
+  color: #0c086b !important;
+}
+body.ssp-public-site .ssp-cms-block-layout .section-title p,
+body.ssp-public-site .ssp-cms-block-layout .ssp-empty-state p,
+body.ssp-public-site .ssp-cms-block-layout .ssp-empty-state .muted {
+  color: #475569 !important;
+}
+body.ssp-public-site .ssp-cms-block-layout .section-title > .btn,
+body.ssp-public-site .ssp-cms-block-layout .section-title .btn {
+  color: #0c086b !important;
+  background: #ffffff !important;
+  border-color: #0c086b !important;
+}
+body.ssp-public-site .ssp-catalogue-filters label,
+body.ssp-public-site .filters label {
+  color: #0c086b !important;
+}
+body.ssp-public-site .ssp-catalogue-filters input,
+body.ssp-public-site .ssp-catalogue-filters select,
+body.ssp-public-site .filters input,
+body.ssp-public-site .filters select {
+  color: #0f172a !important;
+}
+body.ssp-public-site .ssp-catalogue-filters input::placeholder,
+body.ssp-public-site .filters input::placeholder {
+  color: #475569 !important;
+  opacity: 1;
+}
+body.ssp-public-site .ssp-catalogue-filters .muted,
+body.ssp-public-site .filters .muted,
+body.ssp-public-site .ssp-catalogue-filters .empty p,
+body.ssp-public-site .filters .empty p {
+  color: #475569 !important;
+}
+body.ssp-public-site .ssp-catalogue-filters .btn-primary,
+body.ssp-public-site .filters .btn-primary {
+  background: #bf5500 !important;
+  border-color: #bf5500 !important;
+  color: #ffffff !important;
+}
+
+/* Public-page WCAG 2.2 AA contrast fixes found by the real-browser axe audit. */
+body.ssp-public-site main#main .ssp-eyebrow {
+  color: #0c086b !important;
+}
+body.ssp-public-site main#main .ssp-about-intro,
+body.ssp-public-site main#main .ssp-cms-block-layout p[data-cms-field="text"],
+body.ssp-public-site main#main .ssp-cms-block-layout p[data-cms-field="intro"],
+body.ssp-public-site main#main .ssp-cms-block-layout .ssp-empty-state p,
+body.ssp-public-site main#main .ssp-cms-block-layout .empty p,
+body.ssp-public-site main#main .ssp-cms-block-layout .muted {
+  color: #475569 !important;
+}
+body.ssp-public-site main#main .ssp-cms-block-layout .section-title h2,
+body.ssp-public-site main#main .ssp-cms-block-layout .section-title h3,
+body.ssp-public-site main#main .ssp-cms-block-layout .empty h3 {
+  color: #0c086b !important;
+}
+body.ssp-public-site main#main label[for],
+body.ssp-public-site main#main .filters label,
+body.ssp-public-site main#main .ssp-catalogue-filters label {
+  color: #0c086b !important;
+}
+body.ssp-public-site main#main input,
+body.ssp-public-site main#main select,
+body.ssp-public-site main#main textarea {
+  color: #0f172a !important;
+}
+body.ssp-public-site main#main input::placeholder,
+body.ssp-public-site main#main textarea::placeholder {
+  color: #475569 !important;
+  opacity: 1;
+}
+body.ssp-public-site main#main .btn-primary,
+body.ssp-public-site main#main button[type="submit"] {
+  color: #ffffff !important;
+  background-color: #a84300 !important;
+  border-color: #a84300 !important;
+}
+body.ssp-public-site main#main .empty .btn-primary,
+body.ssp-public-site main#main .ssp-empty-state .btn-primary {
+  color: #ffffff !important;
+  background-color: #a84300 !important;
+  border-color: #a84300 !important;
+}
