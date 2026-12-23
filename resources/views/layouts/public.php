@@ -12,7 +12,7 @@
 <main id="main"><?= $content ?></main>
 <?php component('site-footer'); ?>
 <?php component('flash'); component('confirm'); ?>
-<script src="<?= e(asset('js/app.js')) ?>" defer></script>
+<script src="<?= e(asset('js/public.js')) ?>" defer></script>
 <script src="<?= e(asset('js/front.js')) ?>" defer></script>
 </body>
 </html>
