@@ -23,6 +23,20 @@ const viewports = [
           process.stderr.write(`FAIL ${engineName}/${viewport.name}: uncaught page error: ${error.message}\n`);
         });
 
+        if (engineName === 'chromium' && viewport.name === 'desktop') {
+          await page.goto(baseURL + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+          const fontDelivery = await page.locator('#ssp-web-fonts').evaluate(link => ({
+            media: link.media,
+            rel: link.rel,
+          }));
+          if (fontDelivery.media !== 'all' || fontDelivery.rel !== 'stylesheet') {
+            failures++;
+            process.stderr.write(`FAIL chromium/desktop: web fonts were not promoted after initial HTML parsing (media=${fontDelivery.media})\n`);
+          } else {
+            process.stdout.write('PASS chromium/desktop: Google Fonts stylesheet is deferred off the initial render-blocking path\n');
+          }
+        }
+
         for (const path of ['/', '/courses', '/products']) {
           const response = await page.goto(baseURL + path, { waitUntil: 'domcontentloaded', timeout: 30000 });
           if (!response || response.status() !== 200) {
