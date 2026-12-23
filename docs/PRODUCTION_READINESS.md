@@ -70,7 +70,7 @@ The application also contains a request summary/logger, structured error pages, 
 ## UX, accessibility and privacy
 
 - [ ] Verify 404, 500, empty, loading, validation, timeout and offline states on desktop and mobile.
-- [ ] Run automated accessibility checks and manual keyboard, focus, screen-reader, contrast, zoom and reduced-motion checks. Target WCAG 2.2 AA.
+- [x] Add axe-core WCAG 2.2 AA automated checks for the public home, courses and products pages to the Chromium desktop browser smoke suite; serious/critical violations fail CI. Manual keyboard, focus, screen-reader, contrast, zoom and reduced-motion checks remain open.
 - [ ] Test responsive layouts on real iOS/Android devices or a device cloud, not only browser resizing.
 - [ ] Review privacy policy and terms with the actual data flows, processors, retention and jurisdiction. Add consent controls for non-essential cookies/analytics where applicable.
 - [ ] Confirm users can access, export where promised, and delete their account/data; test the full workflow.
