@@ -23,7 +23,7 @@ These are targets, not claims about current production measurements. Collect fie
 - Public pages load a dedicated 5.5 KB JavaScript bundle for navigation, theme switching, toasts, confirmation dialogs, and reveal effects instead of the full 63.9 KB application bundle. This is roughly 91% smaller before compression; admin and student layouts retain the full application bundle.
 - The existing early theme selection remains in place to avoid a light/dark flash.
 - Page-motion enhancement promotes the font stylesheet after HTML parsing.
-- The homepage hero image already uses `fetchpriority="high"`; content and gallery images use lazy loading and asynchronous decoding.
+- The homepage hero image already uses `fetchpriority="high"`; content and gallery images use lazy loading and asynchronous decoding, and the header logo decodes asynchronously.
 - Static assets already receive one-year immutable cache headers on Apache, and text responses use DEFLATE where the hosting server has the relevant modules enabled.
 
 ## Verification
