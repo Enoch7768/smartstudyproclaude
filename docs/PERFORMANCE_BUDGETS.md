@@ -20,7 +20,7 @@ These are targets, not claims about current production measurements. Collect fie
 ## Changes in this branch
 
 - Public pages keep system-font fallbacks available while Google Fonts loads asynchronously.
-- The base application stylesheet remains critical; secondary brand, interface, mentor, storefront, builder, and page-specific stylesheets download without blocking the initial HTML parse, then apply after the deferred enhancement script runs. A `noscript` fallback keeps the full styling available without JavaScript.
+- The base application stylesheet remains critical; secondary brand, interface, mentor, storefront, builder, and page-specific stylesheets download without blocking the initial HTML parse, then apply after the browser has had an opportunity to paint the base layout. A `noscript` fallback keeps the full styling available without JavaScript.
 - Public pages load a dedicated 5.5 KB JavaScript bundle for navigation, theme switching, toasts, confirmation dialogs, and reveal effects instead of the full 63.9 KB application bundle. This is roughly 91% smaller before compression; admin and student layouts retain the full application bundle.
 - The existing early theme selection remains in place to avoid a light/dark flash.
 - Page-motion enhancement promotes the font stylesheet after HTML parsing.
