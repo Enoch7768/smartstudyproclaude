@@ -25,6 +25,11 @@ const viewports = [
 
         if (engineName === 'chromium' && viewport.name === 'desktop') {
           await page.goto(baseURL + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+          await page.waitForFunction(() => {
+            const font = document.getElementById('ssp-web-fonts');
+            const styles = Array.from(document.querySelectorAll('link[data-deferred-stylesheet]'));
+            return font && font.media === 'all' && styles.length > 0 && styles.every(link => link.media === 'all');
+          }, { timeout: 5000 });
           const publicScripts = await page.evaluate(() => performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname));
           if (!publicScripts.some(path => path.endsWith('/assets/js/public.js')) || publicScripts.some(path => path.endsWith('/assets/js/app.js'))) {
             failures++;
