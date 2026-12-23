@@ -77,3 +77,22 @@ $admin = new Client();
 $admin->login('route-policy-admin@example.com');
 T::eq($admin->get('/admin')->status, 200, 'administrator can access admin area');
 T::eq($admin->get('/admin/diagnostics')->status, 404, 'administrator outside developer allow-list cannot access diagnostics');
+
+T::group('Production security: response headers are applied consistently');
+$plainRequest = new \\App\\Core\\Request('GET', '/');
+$plainResponse = \\App\\Middleware\\SecurityHeadersMiddleware::apply(\\App\\Core\\Response::html('public page'), $plainRequest);
+T::eq($plainResponse->headers['X-Content-Type-Options'] ?? null, 'nosniff', 'responses prevent MIME-type sniffing');
+T::eq($plainResponse->headers['X-Frame-Options'] ?? null, 'SAMEORIGIN', 'responses prevent cross-origin framing');
+T::eq($plainResponse->headers['Referrer-Policy'] ?? null, 'strict-origin-when-cross-origin', 'responses use a restrictive referrer policy');
+T::contains($plainResponse->headers['Content-Security-Policy'] ?? '', "object-src 'none'", 'CSP disables plugin content');
+T::contains($plainResponse->headers['Content-Security-Policy'] ?? '', "frame-ancestors 'self'", 'CSP restricts which origins can frame the app');
+T::eq($plainResponse->headers['Cache-Control'] ?? null, 'no-store, private', 'dynamic responses are not stored by shared caches');
+T::ok(!isset($plainResponse->headers['Strict-Transport-Security']), 'HSTS is not emitted for an insecure request');
+
+$secureRequest = new \\App\\Core\\Request('GET', '/', [], [], [], ['HTTPS' => 'on']);
+$secureResponse = \\App\\Middleware\\SecurityHeadersMiddleware::apply(\\App\\Core\\Response::html('secure page'), $secureRequest);
+T::eq($secureResponse->headers['Strict-Transport-Security'] ?? null, 'max-age=31536000; includeSubDomains', 'HTTPS responses enable one-year HSTS');
+
+$privateFileResponse = new \\App\\Core\\Response('', 200, ['Cache-Control' => 'private, no-store']);
+$privateFileResponse = \\App\\Middleware\\SecurityHeadersMiddleware::apply($privateFileResponse, $secureRequest);
+T::eq($privateFileResponse->headers['Cache-Control'], 'private, no-store', 'existing private file cache policy is preserved');
