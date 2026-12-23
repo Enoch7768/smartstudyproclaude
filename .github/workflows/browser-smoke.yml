@@ -30,7 +30,7 @@ jobs:
           php tools/provision.php
       - name: Install browser engines
         run: |
-          npm install --no-save --package-lock=false playwright
+          npm install --no-save --package-lock=false playwright @axe-core/playwright
           npx playwright install --with-deps chromium firefox webkit
       - name: Start isolated PHP application
         run: |
