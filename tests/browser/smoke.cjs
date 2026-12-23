@@ -32,6 +32,13 @@ const viewports = [
           } else {
             process.stdout.write('PASS chromium/desktop: public pages use the lightweight public JavaScript bundle\\n');
           }
+          const deferredStyles = await page.locator('link[data-deferred-stylesheet]').evaluateAll(links => links.map(link => link.media));
+          if (!deferredStyles.length || deferredStyles.some(media => media !== 'all')) {
+            failures++;
+            process.stderr.write('FAIL chromium/desktop: secondary stylesheets were not promoted after HTML parsing\\n');
+          } else {
+            process.stdout.write('PASS chromium/desktop: secondary stylesheets do not block initial HTML parsing\\n');
+          }
           const fontDelivery = await page.locator('#ssp-web-fonts').evaluate(link => ({
             media: link.media,
             rel: link.rel,
