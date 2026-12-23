@@ -22,10 +22,17 @@
 <link id="ssp-web-fonts" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('css/brand.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('css/interface-states.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('css/mentor.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('css/ssp-front.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('css/builder-render.css')) ?>">
-
-<?php if ($builderCss = \App\Core\View::get('page_stylesheet')): ?><link rel="stylesheet" href="<?= e($builderCss) ?>"><?php endif; ?>
+<link rel="stylesheet" href="<?= e(asset('css/brand.css')) ?>" media="print" data-deferred-stylesheet>
+<link rel="stylesheet" href="<?= e(asset('css/interface-states.css')) ?>" media="print" data-deferred-stylesheet>
+<link rel="stylesheet" href="<?= e(asset('css/mentor.css')) ?>" media="print" data-deferred-stylesheet>
+<link rel="stylesheet" href="<?= e(asset('css/ssp-front.css')) ?>" media="print" data-deferred-stylesheet>
+<link rel="stylesheet" href="<?= e(asset('css/builder-render.css')) ?>" media="print" data-deferred-stylesheet>
+<?php if ($builderCss = \App\Core\View::get('page_stylesheet')): ?><link rel="stylesheet" href="<?= e($builderCss) ?>" media="print" data-deferred-stylesheet><?php endif; ?>
+<noscript>
+  <link rel="stylesheet" href="<?= e(asset('css/brand.css')) ?>">
+  <link rel="stylesheet" href="<?= e(asset('css/interface-states.css')) ?>">
+  <link rel="stylesheet" href="<?= e(asset('css/mentor.css')) ?>">
+  <link rel="stylesheet" href="<?= e(asset('css/ssp-front.css')) ?>">
+  <link rel="stylesheet" href="<?= e(asset('css/builder-render.css')) ?>">
+  <?php if ($builderCss = \App\Core\View::get('page_stylesheet')): ?><link rel="stylesheet" href="<?= e($builderCss) ?>"><?php endif; ?>
+</noscript>
