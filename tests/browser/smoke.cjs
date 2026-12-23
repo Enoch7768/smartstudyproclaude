@@ -61,6 +61,9 @@ const viewports = [
           if (!response || response.status() !== 200) {
             failures++;
             process.stderr.write(`FAIL ${engineName}/${viewport.name}: ${path} returned ${response ? response.status() : 'no response'}\n`);
+          } else if (!(response.headers()['server-timing'] || '').includes('app;dur=')) {
+            failures++;
+            process.stderr.write(`FAIL ${engineName}/${viewport.name}: ${path} did not expose application Server-Timing\n`);
           }
           if (!(await page.locator('body').count())) {
             failures++;
