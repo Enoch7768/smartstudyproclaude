@@ -14,7 +14,7 @@ $accountLabel = $user ? ($user['role'] === 'admin' ? 'Admin area' : 'My learning
 ?>
 <header class="site-header ssp-site-header ssp-header" data-site-header>
   <div class="container nav ssp-nav">
-    <a class="brand ssp-brand" href="/" aria-label="<?= e(config('app.name')) ?> home"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="60" height="60"></a>
+    <a class="brand ssp-brand" href="/" aria-label="<?= e(config('app.name')) ?> home"><img src="<?= e(asset('images/smartstudypro-logo.png')) ?>" alt="SmartStudyPro" width="60" height="60" decoding="async"></a>
     <nav class="ssp-nav-main" aria-label="Main navigation"><ul class="nav-links" id="primary-nav">
       <?php foreach ($nav as $item): $active = $item['url'] === '/' ? $path === '/' : str_starts_with($path, $item['url']); ?>
         <li><a href="<?= e($item['url']) ?>"<?= $active ? ' class="is-active" aria-current="page"' : '' ?>><?= e($item['label']) ?></a></li>
