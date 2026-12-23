@@ -109,7 +109,21 @@ const viewports = [
           failures++;
           process.stderr.write('FAIL chromium/slow-3g: courses did not load successfully\n');
         } else {
+          const metrics = await page.evaluate(() => {
+            const navigation = performance.getEntriesByType('navigation')[0];
+            const paints = performance.getEntriesByType('paint');
+            const firstContentfulPaint = paints.find(entry => entry.name === 'first-contentful-paint');
+            const resources = performance.getEntriesByType('resource');
+            return {
+              ttfbMs: Math.round(navigation ? navigation.responseStart : 0),
+              domContentLoadedMs: Math.round(navigation ? navigation.domContentLoadedEventEnd : 0),
+              firstContentfulPaintMs: firstContentfulPaint ? Math.round(firstContentfulPaint.startTime) : null,
+              resourceCount: resources.length,
+              transferredBytes: resources.reduce((total, entry) => total + (entry.transferSize || 0), 0),
+            };
+          });
           process.stdout.write('PASS chromium/slow-3g: courses loaded under throttled network conditions\n');
+          process.stdout.write('PERF chromium/slow-3g: ' + JSON.stringify(metrics) + '\n');
         }
         await context.close();
       }
