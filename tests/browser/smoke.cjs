@@ -25,6 +25,13 @@ const viewports = [
 
         if (engineName === 'chromium' && viewport.name === 'desktop') {
           await page.goto(baseURL + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+          const publicScripts = await page.evaluate(() => performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname));
+          if (!publicScripts.some(path => path.endsWith('/assets/js/public.js')) || publicScripts.some(path => path.endsWith('/assets/js/app.js'))) {
+            failures++;
+            process.stderr.write('FAIL chromium/desktop: public page loaded the full application bundle instead of the lightweight public bundle\\n');
+          } else {
+            process.stdout.write('PASS chromium/desktop: public pages use the lightweight public JavaScript bundle\\n');
+          }
           const fontDelivery = await page.locator('#ssp-web-fonts').evaluate(link => ({
             media: link.media,
             rel: link.rel,
