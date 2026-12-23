@@ -1,6 +1,10 @@
 (function () {
   'use strict';
 
+  // Keep third-party web fonts off the critical rendering path.
+  var webFonts = document.getElementById('ssp-web-fonts');
+  if (webFonts) webFonts.media = 'all';
+
   var pathParts = window.location.pathname.split('/').filter(Boolean);
   var path = pathParts.length ? '/' + pathParts.join('/') : '/';
   var routes = {
