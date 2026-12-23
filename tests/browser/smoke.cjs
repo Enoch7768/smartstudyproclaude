@@ -45,6 +45,9 @@ const viewports = [
             const blocking = results.violations.filter(item => ['critical', 'serious'].includes(item.impact));
             for (const item of results.violations) {
               process.stdout.write(`A11Y ${path}: ${item.impact} ${item.id} - ${item.help} (${item.nodes.length} node(s))\\n`);
+              for (const node of item.nodes) {
+                process.stdout.write(`  TARGET ${node.target.join(', ')}\\n  ${(node.failureSummary || '').replace(/\\n/g, ' | ')}\\n`);
+              }
             }
             if (blocking.length) {
               failures += blocking.length;
