@@ -107,7 +107,9 @@ final class Kernel
         }
         $response = SecurityHeadersMiddleware::apply($response, $request);
         $response->header('X-Request-ID', $requestId);
-        $durationMs = (int) round((hrtime(true) - $started) / 1000000);
+        $elapsedMs = (hrtime(true) - $started) / 1000000;
+        $response->header('Server-Timing', 'app;dur=' . number_format($elapsedMs, 1, '.', ''));
+        $durationMs = (int) round($elapsedMs);
         try {
             (new RequestSummaryService())->record($request, $routePath, $response, $durationMs);
         } catch (Throwable $e) {
