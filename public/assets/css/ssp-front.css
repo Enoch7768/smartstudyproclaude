@@ -551,3 +551,49 @@ body.ssp-public-site .ssp-about-page > section :where(.card, .feature-card, .val
   background: #111827;
   border-color: #475569;
 }
+
+
+/* WCAG contrast corrections for public CMS sections and catalogue controls. */
+body.ssp-public-site .ssp-cms-block-layout .section-title h2,
+body.ssp-public-site .ssp-cms-block-layout .section-title h3,
+body.ssp-public-site .ssp-cms-block-layout .ssp-empty-state h3 {
+  color: #0c086b !important;
+}
+body.ssp-public-site .ssp-cms-block-layout .section-title p,
+body.ssp-public-site .ssp-cms-block-layout .ssp-empty-state p,
+body.ssp-public-site .ssp-cms-block-layout .ssp-empty-state .muted {
+  color: #475569 !important;
+}
+body.ssp-public-site .ssp-cms-block-layout .section-title > .btn,
+body.ssp-public-site .ssp-cms-block-layout .section-title .btn {
+  color: #0c086b !important;
+  background: #ffffff !important;
+  border-color: #0c086b !important;
+}
+body.ssp-public-site .ssp-catalogue-filters label,
+body.ssp-public-site .filters label {
+  color: #0c086b !important;
+}
+body.ssp-public-site .ssp-catalogue-filters input,
+body.ssp-public-site .ssp-catalogue-filters select,
+body.ssp-public-site .filters input,
+body.ssp-public-site .filters select {
+  color: #0f172a !important;
+}
+body.ssp-public-site .ssp-catalogue-filters input::placeholder,
+body.ssp-public-site .filters input::placeholder {
+  color: #475569 !important;
+  opacity: 1;
+}
+body.ssp-public-site .ssp-catalogue-filters .muted,
+body.ssp-public-site .filters .muted,
+body.ssp-public-site .ssp-catalogue-filters .empty p,
+body.ssp-public-site .filters .empty p {
+  color: #475569 !important;
+}
+body.ssp-public-site .ssp-catalogue-filters .btn-primary,
+body.ssp-public-site .filters .btn-primary {
+  background: #bf5500 !important;
+  border-color: #bf5500 !important;
+  color: #ffffff !important;
+}
