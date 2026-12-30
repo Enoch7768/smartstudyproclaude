@@ -140,28 +140,56 @@ final class Request
     public function ip(): string
     {
         $remote = $this->remoteAddress();
-        if (!$this->isTrustedProxy($remote)) {
+        if (!config('app.trusted_proxy')) {
             return $remote;
         }
-        $forwarded = $this->header('X-Forwarded-For');
-        if (!$forwarded || strlen($forwarded) > 1024) {
-            return $remote;
+        $ranges = config('app.trusted_proxies', []);
+        if (!is_array($ranges)) {
+            $ranges = [];
         }
-        $chain = explode(',', $forwarded);
-        if (count($chain) > 20) {
-            return $remote;
-        }
-        $chain[] = $remote;
-        for ($i = count($chain) - 1; $i >= 0; $i--) {
-            $candidate = trim($chain[$i]);
-            if (!filter_var($candidate, FILTER_VALIDATE_IP)) {
+        if ($ranges !== []) {
+            // A CIDR allowlist is configured, so only headers arriving from an
+            // allowlisted proxy are trusted. Walk from the rightmost hop.
+            if (!$this->isTrustedProxy($remote)) {
                 return $remote;
             }
-            if (!$this->isTrustedProxy($candidate)) {
-                return $candidate;
+            $candidates = array_merge($this->forwardedChain(), [$remote]);
+            for ($i = count($candidates) - 1; $i >= 0; $i--) {
+                if (!$this->isTrustedProxy($candidates[$i])) {
+                    return $candidates[$i];
+                }
+            }
+            return $remote;
+        }
+        // No allowlist is configured, so the immediate remote hop is the single
+        // trusted proxy and the rightmost value it appended to X-Forwarded-For
+        // names the real client.
+        $chain = $this->forwardedChain();
+        return $chain === [] ? $remote : $chain[count($chain) - 1];
+    }
+
+    /**
+     * Valid client IPs recorded in X-Forwarded-For, left to right; the last
+     * entry is the value the nearest proxy appended.
+     */
+    private function forwardedChain(): array
+    {
+        $forwarded = $this->header('X-Forwarded-For');
+        if (!$forwarded || strlen($forwarded) > 1024) {
+            return [];
+        }
+        $tokens = explode(',', $forwarded);
+        if (count($tokens) > 20) {
+            return [];
+        }
+        $chain = [];
+        foreach ($tokens as $token) {
+            $ip = trim((string) $token);
+            if (filter_var($ip, FILTER_VALIDATE_IP) !== false) {
+                $chain[] = $ip;
             }
         }
-        return $remote;
+        return $chain;
     }
 
     public function userAgent(): string

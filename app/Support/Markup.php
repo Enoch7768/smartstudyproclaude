@@ -61,13 +61,18 @@ final class Markup
         $text = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $text) ?? $text;
         $text = preg_replace('/(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])/s', '<em>$1</em>', $text) ?? $text;
         $text = preg_replace_callback(
-            '/\[([^\]]+)\]\((https?:\/\/[^\s)"\']+|\/(?!\/)[^\s)"\']*)\)/',
+            '/\[([^\]]+)\]\(([^\s)"\']+)\)/',
             function (array $m): string {
-                if (str_contains($m[2], '\\') || preg_match('/%5c/i', $m[2])) {
+                $url = $m[2];
+                if (str_contains($url, '\\') || preg_match('/%5c/i', $url)) {
                     return $m[1];
                 }
-                $external = str_starts_with($m[2], 'http');
-                return '<a href="' . $m[2] . '"' . ($external ? ' rel="noopener noreferrer" target="_blank"' : '') . '>' . $m[1] . '</a>';
+                // Strict URL scheme whitelist (http, https, mailto, relative starting with /)
+                if (!preg_match('/^(https?:\/\/|mailto:|\/(?!\/))/i', $url)) {
+                    return $m[1];
+                }
+                $external = str_starts_with(strtolower($url), 'http');
+                return '<a href="' . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"' . ($external ? ' rel="noopener noreferrer" target="_blank"' : '') . '>' . $m[1] . '</a>';
             },
             $text
         ) ?? $text;

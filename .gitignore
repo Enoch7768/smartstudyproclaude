@@ -5,5 +5,12 @@ storage/sessions/*
 storage/uploads/*
 storage/backups/*
 storage/mail/*
+storage/mfa.key
 !storage/**/.gitkeep
 storage/demo-payments/*
+test_results.txt
+.vscode/*
+.agents/*
+.claude/*
+skills-lock.json
+ui-audit/*

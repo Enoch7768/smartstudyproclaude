@@ -1,34 +1,35 @@
-<?php \App\Core\View::set('noindex', true); ?>
 <?php
-$user = current_user();
-$unread = (new \App\Services\NotificationService())->unreadCount((int) $user['id']);
-$navGroups = [
-    'Overview' => [
-        ['/admin', 'Dashboard', 'grid', true],
-    ],
-    'Learning' => [
-        ['/admin/courses', 'Courses', 'book', false],
-        ['/admin/sessions', 'Live sessions', 'calendar', false],
-        ['/admin/users', 'Students', 'users', false],
-        ['/admin/support', 'Academic support', 'message', false],
-    ],
-    'Commerce' => [
-        ['/admin/products', 'Products', 'package', false],
-        ['/admin/orders', 'Orders', 'cart', false],
-        ['/admin/payments', 'Payments', 'card', false],
-        ['/admin/reimbursements', 'Reimbursements', 'activity', false],
-    ],
-    'Content & Insights' => [
-        ['/admin/pages', 'Pages', 'file', false],
-        ['/admin/storefront', 'Storefront', 'layout', false],
-        ['/admin/media', 'Media', 'image', false],
-        ['/admin/reports', 'Reports', 'chart', false],
-    ],
-    'Configuration' => [
-        ['/admin/settings', 'Settings', 'tool', false],
-        ['/account/security', 'Account security', 'shield', false],
-    ],
-];
+use App\Services\Builder\BuilderThemeService;
+
+$user = current_user() ?? ['id' => 0, 'name' => 'Guest'];
+$unread = $user['id'] ? (new \App\Services\NotificationService())->unreadCount((int) $user['id']) : 0;
+$navGroups = $navGroups ?? [
+        'Overview' => [
+            ['/admin', 'Dashboard', 'grid', true],
+        ],
+        'Learning' => [
+            ['/admin/courses', 'Courses', 'book', false],
+            ['/admin/sessions', 'Live sessions', 'calendar', false],
+            ['/admin/users', 'Students', 'users', false],
+            ['/admin/support', 'Academic support', 'message', false],
+        ],
+        'Commerce' => [
+            ['/admin/products', 'Products', 'package', false],
+            ['/admin/orders', 'Orders', 'cart', false],
+            ['/admin/payments', 'Payments', 'card', false],
+            ['/admin/reimbursements', 'Reimbursements', 'activity', false],
+        ],
+        'Content & Insights' => [
+            ['/admin/pages', 'Pages', 'file', false],
+            ['/admin/storefront', 'Storefront', 'layout', false],
+            ['/admin/media', 'Media', 'image', false],
+            ['/admin/reports', 'Reports', 'chart', false],
+        ],
+        'Configuration' => [
+            ['/admin/settings', 'Settings', 'tool', false],
+            ['/account/security', 'Account security', 'shield', false],
+        ],
+    ];
 ?>
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -37,6 +38,7 @@ $navGroups = [
 <link rel="stylesheet" href="<?= e(asset('css/admin-workspace.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/admin-operations.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/upload-manager.css')) ?>">
+<style id="ssp-site-builder-theme"><?= (new BuilderThemeService())->css() ?></style>
 </head>
 <body class="admin-shell">
 <a class="skip-link" href="#main">Skip to main content</a>

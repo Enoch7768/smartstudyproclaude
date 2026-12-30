@@ -10,7 +10,7 @@ use Throwable;
 
 final class Database
 {
-    private PDO $pdo;
+    private ?PDO $pdo;
     private int $depth = 0;
 
     public function __construct(private string $path, array $options = [])
@@ -26,10 +26,10 @@ final class Database
         ]);
         $this->pdo->exec('PRAGMA foreign_keys = ON');
         $this->pdo->exec('PRAGMA busy_timeout = ' . (int) ($options['busy_timeout'] ?? 5000));
-        if (!empty($options['wal'])) {
-            $this->pdo->exec('PRAGMA journal_mode = WAL');
-        }
+        $this->pdo->exec('PRAGMA journal_mode = WAL');
         $this->pdo->exec('PRAGMA synchronous = NORMAL');
+        $this->pdo->exec('PRAGMA cache_size = -2000'); // 2MB cache
+        $this->pdo->exec('PRAGMA temp_store = MEMORY');
     }
 
     public function path(): string
@@ -39,7 +39,20 @@ final class Database
 
     public function pdo(): PDO
     {
+        if ($this->pdo === null) {
+            throw new RuntimeException('The database connection has been closed.');
+        }
         return $this->pdo;
+    }
+
+    /**
+     * Release the underlying PDO handle so the SQLite file can be removed.
+     * Notably needed on Windows, where the OS holds a lock on open database files.
+     */
+    public function close(): void
+    {
+        $this->pdo = null;
+        $this->depth = 0;
     }
 
     public function run(string $sql, array $params = []): PDOStatement

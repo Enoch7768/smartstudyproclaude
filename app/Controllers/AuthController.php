@@ -125,7 +125,14 @@ final class AuthController extends Controller
         if ($v->fails()) {
             return $this->fail($v->errors(), $r->post, '/verify-email');
         }
-        auth()->resendEmailVerification($v->data()['email']);
+        $email = strtolower(trim($v->data()['email']));
+        $ip = $r->ip();
+        $limiter = new \App\Core\RateLimiter(db());
+        if (!$limiter->hitWithinLimits(['resend:email:' . $email => 5, 'resend:ip:' . $ip => 20], 3600)) {
+            flash('error', 'Too many verification requests. Please try again later.');
+            return $this->redirect('/verify-email');
+        }
+        auth()->resendEmailVerification($email);
         flash('success', 'If that address needs verification, a new link has been sent. Check your inbox.');
         return $this->redirect('/verify-email');
     }
@@ -142,7 +149,14 @@ final class AuthController extends Controller
         if ($v->fails()) {
             return $this->fail($v->errors(), $r->post, '/forgot-password');
         }
-        auth()->requestPasswordReset($v->data()['email']);
+        $email = strtolower(trim($v->data()['email']));
+        $ip = $r->ip();
+        $limiter = new \App\Core\RateLimiter(db());
+        if (!$limiter->hitWithinLimits(['forgot:email:' . $email => 5, 'forgot:ip:' . $ip => 20], 3600)) {
+            flash('error', 'Too many password reset requests. Please try again later.');
+            return $this->redirect('/forgot-password');
+        }
+        auth()->requestPasswordReset($email);
         flash('success', 'If that email has an account, a reset link is on its way. It works for 60 minutes.');
         return $this->redirect('/login');
     }

@@ -11,6 +11,11 @@ T::eq($options['attestation'], 'none', 'passkey enrollment requests privacy-pres
 T::ok(strlen($options['challenge']) >= 40, 'passkey registration uses a random challenge');
 
 $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+$rsaPrivate = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
+$opensslUsable = ($key !== false && $rsaPrivate !== false);
+if (!$opensslUsable) {
+    echo "  skip  WebAuthn signature verification is unavailable on this build (OpenSSL P-256/RSA key generation returned false).\n";
+} else {
 $details = openssl_pkey_get_details($key);
 T::ok(is_array($details) && isset($details['ec']['x'], $details['ec']['y']), 'test creates a P-256 authenticator key pair');
 $coordinateX = str_pad((string) ($details['ec']['x'] ?? ''), 32, "\0", STR_PAD_LEFT);
@@ -115,7 +120,6 @@ try {
 T::ok($userVerificationRejected, 'passkey assertions without local user verification are rejected');
 
 $rsaUserId = make_user('passkey.rsa@example.com', 'RSA Passkey User');
-$rsaPrivate = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
 $rsaDetails = openssl_pkey_get_details($rsaPrivate);
 $rsaOptions = $webAuthn->registrationOptions($rsaUserId);
 $rsaCredentialId = random_bytes(32);
@@ -144,6 +148,7 @@ T::ok($webAuthn->finishAssertion($rsaUserId, [
     'id' => $b64($rsaCredentialId), 'rawId' => $b64($rsaCredentialId), 'type' => 'public-key',
     'response' => ['clientDataJSON' => $b64($rsaAssertionClient), 'authenticatorData' => $b64($rsaAssertionAuth), 'signature' => $b64($rsaSignature)],
 ]), 'RS256 passkey/security-key signatures are supported');
+}
 
 T::group('MFA: WebAuthn origin and account isolation');
 T::fresh();

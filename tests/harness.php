@@ -23,6 +23,7 @@ final class T
     public static array $failures = [];
     public static string $group = '';
     public static string $tmp = '';
+    public static int $seq = 0;
 
     public static function group(string $name): void
     {
@@ -58,43 +59,62 @@ final class T
         self::ok(!str_contains($haystack, $needle), $label);
     }
 
-    public static function cleanup(): void
+    public static function cleanup(?string $tmp = null): void
     {
+        $target = $tmp ?? self::$tmp;
+
+        // Release the SQLite handle first so the file can be deleted on Windows.
+        try {
+            db()->close();
+        } catch (Throwable) {
+        }
+
         Application::reset();
         gc_collect_cycles();
 
-        if (self::$tmp === '' || !file_exists(self::$tmp)) {
+        if ($target === '' || !file_exists($target)) {
             return;
         }
 
-        if (is_link(self::$tmp) || is_file(self::$tmp)) {
-            unlink(self::$tmp);
-            return;
-        }
-
-        $items = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator(self::$tmp, FilesystemIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::CHILD_FIRST
-        );
-
-        foreach ($items as $item) {
-            if ($item->isLink() || $item->isFile()) {
-                unlink($item->getPathname());
-            } else {
-                rmdir($item->getPathname());
+        // Retry while the directory still exists: SQLite may hold the file open on
+        // Windows, so a single pass can leave leftovers. Warnings are suppressed
+        // (the pass below is the real check) so locked files never pollute output.
+        $retries = 0;
+        $maxRetries = 6;
+        while ($retries < $maxRetries && file_exists($target)) {
+            try {
+                $items = new RecursiveIteratorIterator(
+                    new RecursiveDirectoryIterator($target, FilesystemIterator::SKIP_DOTS),
+                    RecursiveIteratorIterator::CHILD_FIRST
+                );
+                foreach ($items as $item) {
+                    if ($item->isLink() || $item->isFile()) {
+                        @unlink($item->getPathname());
+                    } else {
+                        @rmdir($item->getPathname());
+                    }
+                }
+                @rmdir($target);
+            } catch (Throwable) {
+                // A directory snapshot can shift mid-iteration; the next pass retries it.
+            }
+            if (file_exists($target)) {
+                $retries++;
+                usleep(60000);
             }
         }
-
-        rmdir(self::$tmp);
     }
 
     public static function fresh(array $env = []): void
     {
-        if (self::$tmp === '') {
-            self::$tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ssp-test-' . getmypid();
-        }
+        // Each test group gets its own temp directory so tests never share state.
+        // The previous group's directory is released (SQLite handle closed, files
+        // deleted) before switching, which also clears the Windows file lock.
+        $previous = self::$tmp;
+        self::$seq++;
+        self::$tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ssp-test-' . getmypid() . '-' . self::$seq . '-' . bin2hex(random_bytes(4));
 
-        self::cleanup();
+        self::cleanup($previous);
 
         $sessions = self::$tmp . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'sessions';
         if (!is_dir($sessions) && !mkdir($sessions, 0777, true) && !is_dir($sessions)) {
@@ -110,6 +130,10 @@ final class T
             'APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_URL' => 'http://localhost:3000', 'DB_PATH' => self::$tmp . '/test.sqlite', 'STORAGE_PATH' => self::$tmp . '/storage',
             'MAIL_DRIVER' => 'log', 'DEMO_PAYMENTS_ALLOWED' => 'true', 'GROQ_API_KEY' => '', 'DPO_COMPANY_TOKEN' => '', 'DEVELOPER_EMAILS' => 'dev@example.com',
             'APP_CURRENCY' => 'UGX', 'SESSION_IDLE_MINUTES' => '120',
+            // Isolate tests from a developer's real credentials in the OS environment:
+            // these integrations are expected to be unconfigured unless a case opts in.
+            'GOOGLE_CLIENT_ID' => '', 'GOOGLE_CLIENT_SECRET' => '', 'GOOGLE_REFRESH_TOKEN' => '',
+            'ZOOM_ACCOUNT_ID' => '', 'ZOOM_CLIENT_ID' => '', 'ZOOM_CLIENT_SECRET' => '',
         ];
         foreach ($env + $defaults as $k => $v) {
             Env::set($k, $v);

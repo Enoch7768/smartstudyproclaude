@@ -37,7 +37,11 @@ $qrSvg = base64_decode(substr($qr, strlen('data:image/svg+xml;base64,')), true);
 T::ok(is_string($qrSvg) && str_contains($qrSvg, '<svg') && str_contains($qrSvg, 'shape-rendering="crispEdges"'), 'authenticator QR is a crisp self-contained SVG without an external service');
 
 T::ok(is_file(T::$tmp . '/storage/mfa.key'), 'authenticator encryption key is stored in private storage');
-T::eq(fileperms(T::$tmp . '/storage/mfa.key') & 0777, 0600, 'authenticator encryption key is owner-readable only');
+// Unix can enforce 0600 on the key file; Windows NTFS permissions are not controllable from PHP,
+// so the owner-readable assertion only applies where chmod is a no-op-safe operation.
+if (DIRECTORY_SEPARATOR !== '\\') {
+    T::eq(fileperms(T::$tmp . '/storage/mfa.key') & 0777, 0600, 'authenticator encryption key is owner-readable only');
+}
 $setupCode = $totpCode($setup['secret']);
 $recovery = $mfa->confirmTotp($studentId, $setupCode);
 $duplicateConfirmationRejected = false;

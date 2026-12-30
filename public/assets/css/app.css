@@ -5,6 +5,7 @@
   --surface-3: #e2e8f0;
   --ink: #0f172a;
   --muted: #475569;
+  --muted-soft: #94a3b8;
   --line: #dbe3ee;
   --line-strong: #cbd5e1;
   --primary: #0c086b;
@@ -54,6 +55,7 @@
   --surface-3: #1e293b;
   --ink: #f8fafc;
   --muted: #cbd5e1;
+  --muted-soft: #94a3b8;
   --line: #334155;
   --line-strong: #475569;
   --primary: #c7d2fe;
@@ -559,14 +561,14 @@ a:hover { color: var(--accent); }
 .auth-brand blockquote { font-family: var(--font-display); font-style: normal; font-weight: 700; }
 .auth-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: clamp(1.4rem,3vw,2.2rem); box-shadow: var(--shadow-2); }
 .app-shell { background: var(--bg); }
-.sidebar,.admin-shell .sidebar { background: #08064f; color: #fff; border-right: 1px solid #050338; }
-.sidebar .brand,.sidebar .brand b,.admin-shell .brand,.admin-shell .brand b { color: #fff; }
+.sidebar,.admin-shell .sidebar { background: #0c086b; color: #ffffff; border-right: 1px solid #07044a; }
+.sidebar .brand,.sidebar .brand b,.admin-shell .brand,.admin-shell .brand b { color: #ffffff; }
 .sidebar .brand img { height: 48px; max-width: 184px; }
-.side-nav a,.admin-shell .side-nav a { color: #eef2ff; border-radius: 9px; }
-.side-nav a:hover,.admin-shell .side-nav a:hover { background: rgba(255,255,255,.1); color: #fff; }
-.side-nav a.is-active,.admin-shell .side-nav a.is-active { background: rgba(230,106,0,.18); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
-.side-nav .count { background: var(--accent); color: #fff; }
-.side-label,.admin-shell .side-label { color: #b9b9dc; }
+.side-nav a,.admin-shell .side-nav a { color: #ffffff; border-radius: 9px; }
+.side-nav a:hover,.admin-shell .side-nav a:hover { background: rgba(255,255,255,.15); color: #ffffff; }
+.side-nav a.is-active,.admin-shell .side-nav a.is-active { background: rgba(230,106,0,.25); color: #ffffff; box-shadow: inset 3px 0 0 var(--accent); }
+.side-nav .count { background: var(--accent); color: #ffffff; }
+.side-label,.admin-shell .side-label { color: #ffd0a8; font-weight: 700; }
 .admin-tag { background: var(--accent); color: #fff; border-radius: 5px; font-family: var(--font-body); }
 .app-top,.learn-bar { background: var(--surface); border-bottom: 1px solid var(--line); }
 .app-content { background: var(--bg); }

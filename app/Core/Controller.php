@@ -8,6 +8,35 @@ abstract class Controller
 {
     protected function view(string $template, array $data = [], string $layout = 'public', int $status = 200): Response
     {
+        if ($layout === 'admin' && !isset($data['navGroups'])) {
+            $data['navGroups'] = [
+                'Overview' => [
+                    ['/admin', 'Dashboard', 'grid', true],
+                ],
+                'Learning' => [
+                    ['/admin/courses', 'Courses', 'book', false],
+                    ['/admin/sessions', 'Live sessions', 'calendar', false],
+                    ['/admin/users', 'Students', 'users', false],
+                    ['/admin/support', 'Academic support', 'message', false],
+                ],
+                'Commerce' => [
+                    ['/admin/products', 'Products', 'package', false],
+                    ['/admin/orders', 'Orders', 'cart', false],
+                    ['/admin/payments', 'Payments', 'card', false],
+                    ['/admin/reimbursements', 'Reimbursements', 'activity', false],
+                ],
+                'Content & Insights' => [
+                    ['/admin/pages', 'Pages', 'file', false],
+                    ['/admin/storefront', 'Storefront', 'layout', false],
+                    ['/admin/media', 'Media', 'image', false],
+                    ['/admin/reports', 'Reports', 'chart', false],
+                ],
+                'Configuration' => [
+                    ['/admin/settings', 'Settings', 'tool', false],
+                    ['/account/security', 'Account security', 'shield', false],
+                ],
+            ];
+        }
         return Response::html(View::render($template, $data, $layout), $status);
     }
 

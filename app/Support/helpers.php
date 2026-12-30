@@ -6,6 +6,7 @@ use App\Core\Application;
 use App\Core\Config;
 use App\Core\Database;
 use App\Core\Env;
+use App\Core\InvalidArgumentException;
 use App\Core\Response;
 use App\Core\Session;
 use App\Core\View;

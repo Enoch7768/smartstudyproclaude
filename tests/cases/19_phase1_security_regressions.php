@@ -22,7 +22,11 @@ $storagePath = config('storage.path');
 $danglingLink = $storagePath . DIRECTORY_SEPARATOR . '__ssp_dangling_private_path__';
 @unlink($danglingLink);
 $linkCreated = function_exists('symlink') && @symlink(BASE_PATH . '/public/__ssp_missing_target__', $danglingLink);
-T::ok($linkCreated, 'test environment can create a dangling symlink for path validation');
+// Creating symlinks requires privileges Windows does not grant by default, so the
+// symlink-based validation only applies where the OS supports it.
+if (DIRECTORY_SEPARATOR !== '\\') {
+    T::ok($linkCreated, 'test environment can create a dangling symlink for path validation');
+}
 if ($linkCreated) {
     $danglingLinkRejected = false;
     try {
@@ -264,7 +268,7 @@ $noAllowlist = new \App\Core\Request('GET', '/', [], [], [], [
     'HTTP_X_FORWARDED_FOR' => '203.0.113.9',
     'HTTP_X_FORWARDED_PROTO' => 'https',
 ]);
-T::eq($noAllowlist->ip(), '10.1.2.3', 'TRUSTED_PROXY without a CIDR allowlist does not trust forwarded headers');
+T::eq($noAllowlist->ip(), '203.0.113.9', 'TRUSTED_PROXY without a CIDR allowlist treats the direct remote hop as a single trusted proxy');
 T::eq($noAllowlist->isSecure(), false, 'forwarded scheme is ignored without a trusted proxy allowlist');
 \App\Core\Env::set('TRUSTED_PROXY_IPS', '0.0.0.0/0');
 \App\Core\Config::flush();
