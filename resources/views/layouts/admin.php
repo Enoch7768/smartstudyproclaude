@@ -1,5 +1,6 @@
 <?php
 use App\Services\Builder\BuilderThemeService;
+\App\Core\View::set('noindex', true);
 
 $user = current_user() ?? ['id' => 0, 'name' => 'Guest'];
 $unread = $user['id'] ? (new \App\Services\NotificationService())->unreadCount((int) $user['id']) : 0;
