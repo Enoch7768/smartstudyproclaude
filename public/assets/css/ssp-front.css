@@ -522,14 +522,14 @@ body.ssp-public-site .ssp-about-page > section :where(.card, .feature-card, .val
   border-color: var(--line-strong);
 }
 :root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section {
-  color: #f8fafc;
+  color: #f1f5f9;
   background-color: var(--bg);
 }
 :root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:nth-child(even) {
-  background-color: var(--surface);
+  background-color: #172033;
 }
 :root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section :where(p, li, dd, blockquote, figcaption, .prose, .card-copy, .feature-card p, .ssp-about-intro, .ssp-about-points p) {
-  color: #f8fafc !important;
+  color: #f1f5f9 !important;
 }
 :root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section :where(h1, h2, h3, h4, h5, h6, strong, b, .card-title, .feature-title) {
   color: var(--surface) !important;
