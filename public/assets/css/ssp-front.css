@@ -28,6 +28,8 @@ body.ssp-public-site {
   background: var(--bg); color: var(--ink); font-family: var(--font-body);
 }
 :root[data-theme="dark"] body.ssp-public-site {
+  --bg: #0b1020;
+  --surface-3: #1e293b;
   --ssp-navy: var(--primary);
   --ssp-soft: var(--surface-2);
   --ssp-card: var(--surface);
