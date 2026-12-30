@@ -20,7 +20,7 @@ body.ssp-public-site {
   --line: var(--line); --line-strong: var(--line-strong);
   --primary: var(--primary); --primary-hover: var(--primary-hover); --on-primary: var(--surface);
   --primary-soft: var(--primary-soft);
-  --accent: var(--accent); --accent-hover: var(--accent-hover); --on-accent: #201004;
+  --accent: var(--accent); --accent-hover: var(--accent-hover); --on-accent: #ffffff;
   --accent-soft: var(--accent-soft); --accent-text: var(--accent-hover); --focus: var(--focus);
   --font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-body: "Plus Jakarta Sans", "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
