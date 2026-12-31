@@ -135,8 +135,48 @@ async function runResumable(record,ui,allowQueue){
   throw error;
  }finally{clearInterval(leaseTimer);active=Math.max(0,active-1);record.leaseUntil=0;if(!isCancelled(record))await update(record).catch(function(){})}
 }
+async function optimizeAndWrap(file, ui){
+ if(!window.SSPMediaOptimize||!window.SSPMediaOptimize.canOptimize(file)) return file;
+ var originalSize = file.size;
+ var log = null;
+ var optimized = null;
+ try{
+   optimized = await window.SSPMediaOptimize(file, function(label, pct){
+     if(ui && ui.meta){
+       if(pct > 0) ui.meta.textContent = label + ' ' + Math.round(pct*100) + '%';
+       else ui.meta.textContent = label;
+     }
+     if(ui && ui.bar && pct > 0) ui.bar.style.width = Math.round(pct*100) + '%';
+   });
+ }catch(e){
+   if(ui && ui.meta) ui.meta.textContent = 'Optimization skipped: ' + e.message;
+   log = 'Optimization error: ' + e.message + ' \u2014 uploading original';
+   return Object.assign(file, {sspOptimizeLog: log});
+ }
+ if(!optimized || !optimized.converted || !optimized.file){
+   if(optimized && optimized.note && ui && ui.meta) ui.meta.textContent = optimized.note;
+   return file;
+ }
+ var newFile = optimized.file;
+ if(ui && ui.meta){
+   var saved = originalSize - newFile.size;
+   var pct = saved > 0 ? Math.round(saved/originalSize*100) : 0;
+   ui.meta.textContent = 'Optimized: ' + (originalSize/1024).toFixed(0) + ' KB \u2192 ' + (newFile.size/1024).toFixed(0) + ' KB (' + pct + '% smaller)';
+ }
+ log = 'Optimized: ' + (originalSize/1024).toFixed(0) + ' KB \u2192 ' + (newFile.size/1024).toFixed(0) + ' KB';
+ newFile.sspOptimizeLog = log;
+ return newFile;
+}
+
 async function upload(file,opts){
- opts=opts||{};if(!file||file.size<1)throw new Error('The selected file is empty. Choose a file with content and try again.');var recordId=id(),ui=opts.ui||row(file,recordId),record={id:recordId,name:file.name,size:file.size,blob:file,url:opts.url||'/admin/media',csrf:opts.csrf||csrf(opts.form),visibility:opts.visibility||'public',category:opts.category||'',target:'media',state:'queued',createdAt:Date.now(),leaseUntil:0,attempts:0,completedChunks:[],errorLog:[]};
+ opts=opts||{};if(!file||file.size<1)throw new Error('The selected file is empty. Choose a file with content and try again.');
+ var recordId=id(),ui=opts.ui||row(file,recordId);
+ file = await optimizeAndWrap(file, ui);
+ var record={id:recordId,name:file.name,size:file.size,blob:file,url:opts.url||'/admin/media',csrf:opts.csrf||csrf(opts.form),visibility:opts.visibility||'public',category:opts.category||'',target:'media',state:'queued',createdAt:Date.now(),leaseUntil:0,attempts:0,completedChunks:[],errorLog:[]};
+ if(file.sspOptimizeLog){
+   record.errorLog.push({at:Date.now(),level:file.sspOptimizeLog.indexOf('\u2192')!==-1?'success':'warning',message:file.sspOptimizeLog});
+   renderLog(record);
+ }
  record.leaseUntil=Date.now()+15000;
  try{await put(record);await registerWorker();if(backgroundCapable)schedule()}catch(e){ui.meta.textContent='Browser storage unavailable. Keep this page open while uploading.';record.state='foreground'}
  return runResumable(record,ui,true);

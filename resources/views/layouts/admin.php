@@ -89,7 +89,8 @@ $navGroups = $navGroups ?? [
   <div class="ssp-drive-grid" data-drive-grid><p class="muted">Loading your library…</p></div>
 </dialog>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
-<script src="<?= e(asset('js/upload-manager.js')) ?>" defer></script>
+<script src="<?= e(asset('js/media-optimizer.js')) ?>" defer></script>
+<script src="<?= e(asset('js/upload-manager.js?v=9')) ?>" defer></script>
 <?php foreach ((array) \App\Core\View::get('scripts', []) as $script): ?><script src="<?= e(asset($script)) ?>" defer></script><?php endforeach; ?>
 </body>
 </html>
