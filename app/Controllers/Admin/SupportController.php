@@ -28,7 +28,8 @@ final class SupportController extends Controller
         return $this->view('admin/support', [
             'requests' => $svc->adminRequests($status, $query, $priority),
             'status' => $status, 'priority' => $priority, 'query' => $query,
-            'statuses' => array_merge([$request['status']], SupportDeskService::allowedTransitions((string) $request['status'])), 'priorities' => SupportDeskService::PRIORITIES,
+            'statuses' => SupportDeskService::STATUSES,
+            'priorities' => SupportDeskService::PRIORITIES,
         ], 'admin');
     }
 
