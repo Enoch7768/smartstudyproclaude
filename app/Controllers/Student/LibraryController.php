@@ -43,7 +43,7 @@ final class LibraryController extends Controller
         if (!$products->entitlement((int) $user['id'], (int) $product['id'], 'read') && $user['role'] !== 'admin') {
             $this->forbidden();
         }
-        $files = array_values(array_filter($products->files((int) $product['id']), fn ($f) => in_array($f['access_type'], ['read', 'both'], true) && in_array($f['extension'], ['pdf', 'txt', 'png', 'jpg', 'jpeg', 'webp', 'mp4', 'webm', 'mp3'], true)));
+        $files = array_values(array_filter($products->files((int) $product['id']), fn ($f) => in_array($f['access_type'], ['read', 'both'], true) && in_array($f['extension'], ['pdf', 'txt', 'md', 'csv', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif', 'mp4', 'm4v', 'webm', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac'], true)));
         if (!$files) {
             flash('info', 'This item cannot be shown in the browser.');
             return $this->redirect('/dashboard/library');
