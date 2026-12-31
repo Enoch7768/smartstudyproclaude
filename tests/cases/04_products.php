@@ -220,6 +220,9 @@ T::eq((int) db()->value("SELECT COUNT(*) FROM digital_entitlements WHERE access_
 $r = $c->get("/dashboard/library/{$slug}/file/{$fileId}");
 T::eq($r->status, 200, 'reader can stream the file');
 T::contains($r->headers['Content-Disposition'], 'inline', 'read access is served inline');
+T::contains($r->headers['Cache-Control'] ?? '', 'no-store', 'read-only product streams are never cached');
+$inlineAttempt = $c->get("/dashboard/library/{$slug}/file/{$fileId}?download=1");
+T::contains($inlineAttempt->headers['Content-Disposition'] ?? '', 'inline', 'read entitlement cannot turn the stream route into a download');
 T::eq($c->get("/dashboard/library/{$slug}/download/{$fileId}")->status, 403, 'read-only buyer cannot download');
 T::eq($c->get("/dashboard/library/{$slug}/read")->status, 200, 'reader page renders');
 $c->post('/cart/add', ['item_type' => 'product', 'item_id' => $pid, 'access_type' => 'read']);
