@@ -147,7 +147,7 @@ async function optimizeImage(file){
   var qualities=[.82,.74,.66,.58,.50,.42,.34];
   for(var i=0;i<qualities.length;i++){
    var blob=await new Promise(function(resolve){canvas.toBlob(resolve,'image/webp',qualities[i])});
-   if(!blob)throw new Error('The browser could not encode this image as WebP.');
+   if(!blob||blob.type!=='image/webp')throw new Error('The browser could not encode this image as WebP.');
    if(blob.size<=1048576||i===qualities.length-1)return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.webp',{type:'image/webp',lastModified:Date.now()});
   }
   throw new Error('Image optimization failed.');
@@ -156,7 +156,7 @@ async function optimizeImage(file){
 async function optimizeVideo(file){
  if(!window.MediaRecorder||!HTMLMediaElement.prototype.captureStream&&!HTMLMediaElement.prototype.mozCaptureStream)throw new Error('This browser cannot re-encode videos locally. Use a current Chrome, Edge or Firefox browser.');
  var url=URL.createObjectURL(file),video=document.createElement('video'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),stream=null,recorder=null,chunks=[];
- video.muted=false;video.playsInline=true;video.preload='auto';video.src=url;
+ video.muted=false;video.volume=0;video.playsInline=true;video.preload='auto';video.src=url;
  try{
   await new Promise(function(resolve,reject){video.onloadedmetadata=resolve;video.onerror=function(){reject(new Error('This video could not be opened by your browser.'))}});
   var scale=Math.min(1,1280/Math.max(video.videoWidth,video.videoHeight));
