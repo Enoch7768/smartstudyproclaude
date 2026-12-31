@@ -22,6 +22,11 @@ function buy_all(Client $c, string $provider = 'demo', array $extra = []): void
 
 $ship = ['ship_name' => 'R', 'ship_phone' => '+256700000000', 'ship_line1' => 'Plot 1', 'ship_city' => 'Kampala', 'ship_country' => 'Uganda'];
 
+// Media format registry covers common image, video, audio and office document containers.
+foreach (['gif' => 'images', 'avif' => 'images', 'heic' => 'images', 'mov' => 'videos', 'mkv' => 'videos', 'avi' => 'videos', 'wav' => 'audio', 'flac' => 'audio', 'm4a' => 'audio', 'doc' => 'documents', 'odt' => 'documents', 'xls' => 'documents', 'ppt' => 'documents', 'csv' => 'documents', '7z' => 'documents'] as $extension => $category) {
+    T::eq(config('storage.categories')[$extension] ?? null, $category, $extension . ' media format is accepted in the correct category');
+}
+
 T::group('Cart merge: preserve incompatible currencies');
 T::fresh();
 $userId = make_user('merge-user@example.com', 'Merge User');
