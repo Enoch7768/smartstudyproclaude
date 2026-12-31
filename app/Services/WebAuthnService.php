@@ -95,11 +95,9 @@ final class WebAuthnService
         $ecKey = is_array($cose) && ($cose[1] ?? null) === 2 && ($cose[3] ?? null) === -7 && ($cose[-1] ?? null) === 1
             && is_string($cose[-2] ?? null) && is_string($cose[-3] ?? null)
             && strlen($cose[-2]) === 32 && strlen($cose[-3]) === 32;
-        $exponent = is_string($cose[-2] ?? null) ? ltrim($cose[-2], "\x00") : '';
         $rsaKey = is_array($cose) && ($cose[1] ?? null) === 3 && ($cose[3] ?? null) === -257
             && is_string($cose[-1] ?? null) && strlen($cose[-1]) >= 256 && strlen($cose[-1]) <= 1024
-            && is_string($cose[-2] ?? null) && strlen($cose[-2]) >= 1 && strlen($cose[-2]) <= 8
-            && $exponent !== '' && $exponent !== "\x01" && $exponent !== "\x02";
+            && is_string($cose[-2] ?? null) && strlen($cose[-2]) >= 1 && strlen($cose[-2]) <= 8;
         if (!$ecKey && !$rsaKey) {
             throw new RuntimeException('This passkey uses an unsupported public-key algorithm. Use an ES256 or RS256-compatible passkey or security key.');
         }

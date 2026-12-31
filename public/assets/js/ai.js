@@ -15,17 +15,14 @@
   var csrf = form.getAttribute('data-csrf');
 
   function appendInline(parent, value) {
-    var pattern = /(\x60\x60\x60[\s\S]+?\x60\x60\x60|\*\*[^*]+\*\*|\x60[^\x60]+\x60|\*[^*]+\*|\[[^\]]+\]\((?:https?:\/\/[^\s)]+|\/(?!\/)[^\s)]*)\))/g;
+    var pattern = /(\*\*[^*]+\*\*|\x60[^\x60]+\x60|\*[^*]+\*|\[[^\]]+\]\((?:https?:\/\/[^\s)]+|\/(?!\/)[^\s)]*)\))/g;
     var last = 0;
     var match;
     while ((match = pattern.exec(value))) {
       if (match.index > last) parent.appendChild(document.createTextNode(value.slice(last, match.index)));
       var token = match[0];
       var node;
-      if (token.slice(0, 3) === '```') {
-        node = document.createElement('code');
-        node.textContent = token.slice(3, -3).trim();
-      } else if (token.slice(0, 2) === '**') {
+      if (token.slice(0, 2) === '**') {
         node = document.createElement('strong');
         node.textContent = token.slice(2, -2);
       } else if (token.charAt(0) === '`') {
@@ -36,11 +33,7 @@
         node.textContent = token.slice(1, -1);
       } else {
         var link = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/(?!\/)[^\s)]*)\)$/.exec(token);
-        // Reject links whose URL embeds a raw or percent-encoded backslash; a
-        // `\` can be reinterpreted by browsers, and %5c is its percent form.
-        var url = link ? link[2] : '';
-        var unsafe = url.indexOf('\\') !== -1 || url.toLowerCase().indexOf('%5c') !== -1;
-        if (link && !unsafe) {
+        if (link) {
           node = document.createElement('a');
           node.href = link[2];
           node.textContent = link[1];
@@ -154,9 +147,6 @@
     message.replaceChildren();
     if (meta) message.appendChild(meta);
     message.appendChild(content);
-    // Move focus to the new message for assistive tech once rendered
-    content.setAttribute('tabindex', '-1');
-    content.focus();
   }
 
   function add(value, cls, role) {

@@ -228,9 +228,7 @@ final class MfaService
         if ($handle === false) {
             throw new RuntimeException('Unable to open the private MFA encryption key.');
         }
-        @chmod($path, 0600);
-        $isWindows = DIRECTORY_SEPARATOR === '\\';
-        if (is_link($path) || (!$isWindows && (!@chmod($path, 0600) && (fileperms($path) & 0777) !== 0600)) || !flock($handle, LOCK_EX)) {
+        if (is_link($path) || !@chmod($path, 0600) || !flock($handle, LOCK_EX)) {
             fclose($handle);
             throw new RuntimeException('Unable to secure or lock the private MFA encryption key.');
         }

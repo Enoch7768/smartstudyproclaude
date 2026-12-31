@@ -21,7 +21,7 @@ final class CsrfMiddleware
                 }
             }
             $expected = (string) session()->get('_csrf', '');
-            $given = (string) ($request->post('_csrf') ?? $request->header('X-CSRF-Token') ?? ($request->isJson() ? ($request->json()['_csrf'] ?? $request->header('X-CSRF-Token') ?? '') : ''));
+            $given = (string) ($request->post('_csrf') ?? $request->header('X-CSRF-Token') ?? '');
             if ($expected === '' || $given === '' || !hash_equals($expected, $given)) {
                 throw new HttpException(419, 'CSRF token mismatch');
             }

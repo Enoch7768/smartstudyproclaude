@@ -632,7 +632,7 @@ body.ssp-public-site .ssp-product-index-heading .breadcrumbs a { color: #fff; }
 body.ssp-public-site .ssp-catalogue-heading .breadcrumbs li[aria-current="page"],
 body.ssp-public-site .ssp-product-index-heading .breadcrumbs li[aria-current="page"] { color: #ffd0a8; }
 :root[data-theme="dark"] body.ssp-public-site .ssp-catalogue-heading .breadcrumbs li[aria-current="page"],
-:root[data-theme="dark"] body.ssp-public-site .ssp-product-index-heading .breadcrumbs li[aria-current="page"] { color: var(--muted); }
+:root[data-theme="dark"] body.ssp-public-site .ssp-product-index-heading .breadcrumbs li[aria-current="page"] { color: #ffd0a8; }
 @media(max-width:600px) {
   body.ssp-public-site .ssp-catalogue-heading,
   body.ssp-public-site .ssp-product-index-heading { min-height: 0; padding-block: 2.6rem; }

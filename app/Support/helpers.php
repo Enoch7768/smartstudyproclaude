@@ -6,7 +6,6 @@ use App\Core\Application;
 use App\Core\Config;
 use App\Core\Database;
 use App\Core\Env;
-use App\Core\InvalidArgumentException;
 use App\Core\Response;
 use App\Core\Session;
 use App\Core\View;
@@ -71,7 +70,7 @@ function asset(string $path): string
     $path = str_replace('\\', '/', ltrim($path, '/'));
     $decoded = rawurldecode($path);
     if ($path === '' || str_contains($decoded, chr(0)) || preg_match('#(^|/)\\.{1,2}(/|$)|[\\x00-\\x1F\\x7F]#', $decoded)) {
-        throw new \InvalidArgumentException('Asset paths must stay inside the public assets directory.');
+        throw new InvalidArgumentException('Asset paths must stay inside the public assets directory.');
     }
     $root = realpath(BASE_PATH . '/public/assets');
     $file = realpath(BASE_PATH . '/public/assets/' . $path);

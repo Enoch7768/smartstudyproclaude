@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-use App\Core\InvalidArgumentException;
-
 final class Response
 {
     public ?string $filePath = null;
@@ -36,17 +34,7 @@ final class Response
 
     public static function redirect(string $to, int $status = 302): self
     {
-        self::assertNoControlBytes('The redirect target', $to);
         return new self('', $status, ['Location' => $to]);
-    }
-
-    private static function assertNoControlBytes(string $context, string ...$values): void
-    {
-        foreach ($values as $value) {
-            if (preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
-                throw new InvalidArgumentException($context . ' must not contain newline or control characters.');
-            }
-        }
     }
 
     public static function file(string $path, string $name, string $mime, bool $inline, ?Request $request = null): self
@@ -92,8 +80,6 @@ final class Response
 
     public function header(string $name, string $value): self
     {
-        self::assertNoControlBytes('The header name', $name);
-        self::assertNoControlBytes('The header value', $value);
         $this->headers[$name] = $value;
         return $this;
     }
