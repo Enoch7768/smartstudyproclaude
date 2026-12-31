@@ -44,6 +44,9 @@ T::eq($about->status, 200, 'About page renders');
 T::contains($c->body(), 'About SmartStudyPro', 'About page banner uses the reference title');
 T::contains($c->body(), 'Why SmartStudyPro exists', 'About page explains the company purpose');
 T::contains($c->body(), 'Our mission and vision', 'About page explains its mission and vision');
+$aboutBlockSource = (string) file_get_contents($root . '/resources/views/components/blocks/about.php');
+T::ok(is_file($root . '/public/assets/images/smartbase-home-hero.jpg'), 'About block fallback image exists in the public assets');
+T::contains($aboutBlockSource, "asset('images/smartbase-home-hero.jpg')", 'About block fallback uses an image that is present in the repository');
 T::contains($c->body(), 'The principles behind our work', 'About page explains its learning principles');
 
 T::eq($c->get('/learning-formats')->status, 404, 'learning formats are presented on the homepage, not as a separate page');
