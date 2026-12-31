@@ -103,3 +103,14 @@ The next pass should continue with component-level form and data-table checks, t
 - Courses and Products catalogue mastheads now share one responsive grid for breadcrumb, title and intro, equalizing vertical rhythm and center alignment. Breadcrumb foregrounds remain white/pale-orange on the navy banner.
 - Replaced the login text `G` with an inline four-colour Google SVG mark and added a keyboard-visible “Back to home” link.
 - Automated checks cover route identities, reduced-motion overrides, shared catalogue geometry, banner contrast, Google SVG and the login home link. Live browser motion timing and screen-reader/keyboard walkthroughs remain required before declaring the visual phase complete.
+
+## Unified application system — 31 December 2026
+
+The application now has a single shared visual foundation loaded by `resources/views/components/head.php`, so public, authentication, student, learning and administrator pages inherit the same control geometry, typography, semantic surfaces, borders, focus behavior and responsive rules.
+
+The student, admin and lesson workspaces retain distinct navigation and task structure, but their navigation rails now share the same SmartStudyPro navy treatment, label hierarchy, active state, touch target and keyboard-focus behavior. This is intentional: one product identity does not mean forcing every page into the same layout.
+
+The new owner is `public/assets/css/design-system.css`. Existing page-family stylesheets remain responsible for genuinely unique composition and content-specific layout. New UI should use the shared semantic tokens and primitives instead of introducing another page-family colour, button, radius or surface system.
+
+Regression checks assert that the shared stylesheet is loaded globally, workspace navigation selectors remain unified, the mobile sidebar uses the existing `.open` disclosure state, and reduced-motion/focus rules remain present. This is source-level protection; it does not replace browser validation at desktop, tablet and mobile sizes, in both themes, or across every route.
+
