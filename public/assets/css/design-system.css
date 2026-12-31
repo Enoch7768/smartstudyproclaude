@@ -191,8 +191,7 @@ body.ssp-public-site .btn, .ssp-auth-shell .btn { min-height: var(--ssp-control-
     transform: translateX(-105%);
     transition: transform 180ms ease;
   }
-  .ssp-student-sidebar.is-open, .ssp-admin-sidebar.is-open,
-  .ssp-student-sidebar[data-open="true"], .ssp-admin-sidebar[data-open="true"] { transform: translateX(0); }
+  .ssp-student-sidebar.open, .ssp-admin-sidebar.open { transform: translateX(0); }
   .app-content { padding: 1.25rem 1rem 2rem; }
 }
 @media (max-width: 600px) {
