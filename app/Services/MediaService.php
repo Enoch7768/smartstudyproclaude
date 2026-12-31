@@ -68,8 +68,7 @@ final class MediaService
             throw new RuntimeException('Videos must be re-encoded by your browser before upload. Please use an up-to-date browser.');
         }
         $storageSource = $tmpPath;
-        try {
-            $stored = Str::token(16) . '.' . $extension;
+        $stored = Str::token(16) . '.' . $extension;
             $relative = 'uploads/' . $category . '/' . $stored;
             $target = (string) config('storage.path') . '/' . $relative;
             if (!is_dir(dirname($target))) {
@@ -108,7 +107,6 @@ final class MediaService
                 }
                 throw $e;
             }
-        }
     }
 
     private function looksLikeZip(string $path): bool
