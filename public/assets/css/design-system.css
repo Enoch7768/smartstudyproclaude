@@ -9,7 +9,7 @@
   --ssp-control-height: 44px;
   --ssp-border-subtle: color-mix(in srgb, var(--line) 78%, transparent);
   --ssp-panel-radius: var(--r-2);
-  --ssp-control-radius: var(--r-1);
+  --ssp-control-radius: var(--r-2);
   --ssp-focus-ring: 0 0 0 3px color-mix(in srgb, var(--focus) 25%, transparent);
 }
 
@@ -102,10 +102,10 @@ button, [role="button"], .btn, .icon-btn { -webkit-tap-highlight-color: transpar
   display: flex;
   align-items: center;
   gap: .7rem;
-  min-height: 42px;
+  min-height: 44px;
   padding: .62rem .72rem;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--ssp-control-radius);
   color: #edf0ff;
   background: transparent;
   font-size: .84rem;
