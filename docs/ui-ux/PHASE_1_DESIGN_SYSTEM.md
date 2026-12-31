@@ -125,3 +125,5 @@ The About block's default image path also pointed to a file that is not present 
 The source changes are covered by tests, but rendered student/admin workspace verification still requires a valid local test account; the credentials previously tried against the currently running localhost database were rejected. The local browser is also serving an older published-page snapshot until that runtime is synchronized with the updated branch.
 
 The follow-up also accounts for the CSS cascade: older admin workspace rules in the general component layer had higher selector specificity than the first shared navigation selectors. The final shared navigation rules now use layout-qualified selectors for student, admin and lesson sidebars, so their common navy surface, pale navigation text, active state and hover state win consistently without relying on blanket `!important` declarations. Regression checks protect these selector contracts.
+
+Shared navigation links now use the same 44px minimum height and control radius as buttons and form controls. This makes navigation easier to tap and removes a subtle mismatch between workspace controls.
