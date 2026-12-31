@@ -156,6 +156,8 @@ $designSystem = (string) file_get_contents($root . '/public/assets/css/design-sy
 $sharedHead = (string) file_get_contents($root . '/resources/views/components/head.php');
 T::ok(str_contains($sharedHead, "asset('css/design-system.css')"), 'one unified design system is loaded by the shared head for every layout');
 T::ok(str_contains($designSystem, '.ssp-student-sidebar, .ssp-admin-sidebar, .ssp-learn-side') && str_contains($designSystem, '.ssp-student-sidebar .side-nav a, .ssp-admin-sidebar .side-nav a'), 'student, admin and learning navigation share the same navigation language');
+T::ok(!str_contains($brand, 'background:#e6eaff!important') && !str_contains($brand, 'background:#34415e!important') && !str_contains($brand, 'background:var(--surface-2)!important'), 'legacy student and admin sidebar fills do not override the unified navigation surface');
+T::ok(!str_contains($brand, 'color:#34415e!important') && !str_contains($brand, 'color:#17233d!important'), 'legacy student navigation text colours do not override shared active and hover states');
 T::ok(str_contains($designSystem, '--ssp-control-height: 44px') && str_contains($designSystem, '--ssp-panel-radius: var(--r-2)') && str_contains($designSystem, 'background: var(--surface)'), 'shared controls and workspace surfaces use central design tokens');
 T::ok(str_contains($designSystem, '.ssp-student-sidebar.open, .ssp-admin-sidebar.open') && str_contains($sharedHead, "asset('css/design-system.css')"), 'mobile workspace navigation follows the existing accessible open-state contract');
 T::ok(str_contains($designSystem, '@media (prefers-reduced-motion: reduce)') && str_contains($designSystem, 'outline-color: #ffb36e'), 'unified workspace focus and reduced-motion states are explicit');
