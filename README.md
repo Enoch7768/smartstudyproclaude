@@ -16,7 +16,7 @@ New student and initial administrator registrations remain outside the `users` t
 
 ## Requirements
 
-PHP 8.2 or newer with `pdo_sqlite`, `mbstring`, `fileinfo`, `openssl` and `sodium` (Ed25519 certificate signing). Media optimization uses native browser codecs and requires no server-side media executable or third-party PHP package. cURL, iconv and SimpleXML are not required for the core application: outbound HTTPS uses PHP streams, and DPO is available only when SimpleXML is installed.
+PHP 8.2 or newer with `pdo_sqlite`, `mbstring`, `fileinfo`, `openssl` and `sodium` (Ed25519 certificate signing). Media optimization uses native browser codecs and requires no server-side media executable or third-party PHP package. Images are resized to a maximum 2560-pixel edge and compressed toward 1 MB; videos are scaled to a maximum 1280-pixel edge and re-encoded by the browser. Video compression takes approximately the video's playback duration and requires a browser with MediaRecorder and captureStream support. cURL, iconv and SimpleXML are not required for the core application: outbound HTTPS uses PHP streams, and DPO is available only when SimpleXML is installed.
 
 ## First installation
 
