@@ -188,3 +188,11 @@
 - Preserved existing block-based CMS pages until a deliberate legacy-to-builder import is implemented in a later phase.
 - Added focused schema, persistence, conflict and access-control tests.
 
+
+
+## 31 December 2026 — Workspace design consistency follow-up
+
+- Unified student, administrator and lesson navigation surfaces, link colours, active states and hover states through the shared design-system stylesheet, including selector specificity needed to override legacy workspace rules.
+- Aligned navigation links with the shared 44px control height and control radius.
+- Replaced the missing About-image fallback with the existing SmartStudyPro hero image asset in the block renderer and checked-in published home/About snapshots.
+- Added regression checks for the image fallback, shared navigation cascade, and control geometry.
