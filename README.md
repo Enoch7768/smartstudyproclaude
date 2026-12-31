@@ -64,7 +64,7 @@ On XAMPP, point a virtual host (or the document root) at the `public/` folder, o
 | `APP_ENV` | `local`, `testing` or `production`. In production demo payments and debug output are forced off |
 | `APP_URL` | Public URL, used in emails, canonical links and payment return URLs. Use https in production |
 | `APP_CURRENCY` | Default currency, e.g. `UGX` |
-| `DB_PATH`, `STORAGE_PATH` | SQLite file and the private storage folder (uploads, logs, sessions, mail outbox) |\n| `FFMPEG_BIN` | FFmpeg executable used to convert images to responsive-sized WebP and re-encode videos to optimized H.264/AAC MP4. Image optimization targets 1 MB; video size depends on duration and content. Only optimized image/video outputs are retained. |
+| `DB_PATH`, `STORAGE_PATH` | SQLite file and the private storage folder (uploads, logs, sessions, mail outbox) |
 | `TRUSTED_PROXY`, `TRUSTED_PROXY_IPS` | Honor forwarded client IP/scheme only when the connecting proxy matches an explicit IP/CIDR allowlist; leave disabled for direct access |
 | `ADMIN_EMAIL`, `DEVELOPER_EMAILS` | `DEVELOPER_EMAILS` is a comma list of accounts allowed to open `/admin/diagnostics` |
 | `MAIL_DRIVER` | `smtp` uses the native SMTP transport; `log` writes to `storage/mail` (local development/tests); `mail` uses PHP `mail()` |
