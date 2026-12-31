@@ -161,7 +161,7 @@ final class ProductController extends Controller
         $back = '/admin/products/' . $id . '?tab=files';
         $access = (string) $r->post('access_type');
         $mediaId = filter_var($r->post('media_id'), FILTER_VALIDATE_INT);
-        $m = $mediaId ? db()->one("SELECT * FROM media_files WHERE id = ? AND visibility = 'private' AND media_category IN ('documents','images')", [$mediaId]) : null;
+        $m = $mediaId ? db()->one("SELECT * FROM media_files WHERE id = ? AND visibility = 'private' AND media_category IN ('documents','images','videos','audio')", [$mediaId]) : null;
         if (!in_array($access, ['read', 'download', 'both'], true) || !$m) {
             return $this->fail(['media_id' => 'Choose a private document, image, video or audio file from the media library and set its access.'], [], $back);
         }
