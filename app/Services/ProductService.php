@@ -102,7 +102,7 @@ final class ProductService
 
     public function files(int $productId): array
     {
-        return db()->all('SELECT pf.*, m.original_name, m.mime_type, m.extension, m.size_bytes, m.public_id AS media_public_id FROM product_files pf JOIN media_files m ON m.id = pf.media_file_id WHERE pf.product_id = ? ORDER BY pf.id', [$productId]);
+        return db()->all('SELECT pf.*, m.original_name, m.mime_type, m.extension, m.size_bytes, m.public_id AS media_public_id FROM product_files pf JOIN media_files m ON m.id = pf.media_file_id WHERE pf.product_id = ? AND m.visibility = 'private' ORDER BY pf.id', [$productId]);
     }
 
     public function removeFile(int $productId, int $fileId): ?int
