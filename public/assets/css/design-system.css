@@ -1,0 +1,204 @@
+/* SmartStudyPro unified interface system.
+   One shared visual language across public, auth, student, learning and admin.
+   Page families keep their own information architecture; primitives and tokens do not fork. */
+
+:root {
+  --ssp-space-page: clamp(1.1rem, 3vw, 2.35rem);
+  --ssp-content-width: 1480px;
+  --ssp-sidebar-width: 264px;
+  --ssp-control-height: 44px;
+  --ssp-border-subtle: color-mix(in srgb, var(--line) 78%, transparent);
+  --ssp-panel-radius: var(--r-2);
+  --ssp-control-radius: var(--r-1);
+  --ssp-focus-ring: 0 0 0 3px color-mix(in srgb, var(--focus) 25%, transparent);
+}
+
+/* Shared typography and predictable control geometry. */
+body { font-family: var(--font-body); color: var(--ink); background: var(--bg); }
+h1, h2, h3, h4 { color: var(--heading); font-family: var(--font-display); }
+button, input, select, textarea { font: inherit; }
+button, [role="button"], .btn, .icon-btn { -webkit-tap-highlight-color: transparent; }
+.btn, button.btn, input.btn { min-height: var(--ssp-control-height); border-radius: var(--ssp-control-radius); font-weight: 700; }
+.icon-btn { min-width: var(--ssp-control-height); min-height: var(--ssp-control-height); border-radius: var(--ssp-control-radius); }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line-strong);
+  border-radius: var(--ssp-control-radius);
+}
+::placeholder { color: var(--muted); opacity: 1; }
+
+/* Shared application frame. Student and admin are different workspaces, not different products. */
+.app-shell, .learn-shell { min-height: 100vh; min-height: 100dvh; background: var(--bg); }
+.app-shell { display: flex; }
+.app-main, .learn-main { min-width: 0; flex: 1 1 auto; }
+.app-top, .learn-bar {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding-inline: var(--ssp-space-page);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.app-content {
+  width: min(100%, var(--ssp-content-width));
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem) var(--ssp-space-page);
+}
+.ssp-student-content, .ssp-admin-content { color: var(--ink); }
+.ssp-student-content > :first-child, .ssp-admin-content > :first-child { margin-top: 0; }
+
+/* One navigation treatment shared by student, admin and course study. */
+.ssp-student-sidebar, .ssp-admin-sidebar, .ssp-learn-side {
+  color: #f8faff;
+  background: #070443;
+  border-color: rgba(255,255,255,.12);
+}
+.ssp-student-sidebar, .ssp-admin-sidebar {
+  flex: 0 0 var(--ssp-sidebar-width);
+  width: var(--ssp-sidebar-width);
+  min-width: var(--ssp-sidebar-width);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1.15rem .9rem;
+}
+.ssp-student-sidebar .brand, .ssp-admin-sidebar .brand, .ssp-learn-side .brand {
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  margin: 0 .35rem 1rem;
+}
+.ssp-student-sidebar .brand img, .ssp-admin-sidebar .brand img, .ssp-learn-side .brand img {
+  width: auto;
+  height: auto;
+  max-width: 164px;
+  max-height: 48px;
+  object-fit: contain;
+}
+.ssp-student-sidebar nav, .ssp-admin-sidebar nav { min-width: 0; }
+.ssp-student-sidebar .side-label, .ssp-admin-sidebar .side-label {
+  margin: 1.2rem .7rem .45rem;
+  color: #c3c9e4;
+  font-size: .69rem;
+  font-weight: 800;
+  letter-spacing: .095em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.ssp-student-sidebar .side-nav, .ssp-admin-sidebar .side-nav {
+  display: grid;
+  gap: .2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ssp-student-sidebar .side-nav a, .ssp-admin-sidebar .side-nav a {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 42px;
+  padding: .62rem .72rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #edf0ff;
+  background: transparent;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.ssp-student-sidebar .side-nav a:hover, .ssp-admin-sidebar .side-nav a:hover {
+  color: #fff;
+  background: rgba(255,255,255,.10);
+}
+.ssp-student-sidebar .side-nav a.is-active, .ssp-admin-sidebar .side-nav a.is-active,
+.ssp-student-sidebar .side-nav a[aria-current="page"], .ssp-admin-sidebar .side-nav a[aria-current="page"] {
+  color: #fff;
+  background: #29265f;
+  border-color: rgba(255,255,255,.14);
+  box-shadow: inset 3px 0 #ff8a1a;
+}
+.ssp-student-sidebar .side-nav .icon, .ssp-admin-sidebar .side-nav .icon { flex: 0 0 18px; width: 18px; height: 18px; }
+.ssp-student-sidebar form, .ssp-admin-sidebar form { margin-top: auto; padding: 1rem .25rem .15rem; }
+.ssp-student-sidebar form .btn, .ssp-admin-sidebar form .btn {
+  min-height: 42px;
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.34);
+}
+.ssp-student-sidebar form .btn:hover, .ssp-admin-sidebar form .btn:hover { color: #070443; background: #fff; border-color: #fff; }
+.ssp-student-sidebar :focus-visible, .ssp-admin-sidebar :focus-visible, .ssp-learn-side :focus-visible {
+  outline-color: #ffb36e;
+}
+
+/* Shared content surfaces: use the same border, radius and elevation everywhere. */
+:where(.ssp-student-content, .ssp-admin-content, .ssp-learn-content) .card,
+:where(.ssp-student-content, .ssp-admin-content, .ssp-learn-content) .stat,
+:where(.ssp-student-content, .ssp-admin-content, .ssp-learn-content) .panel {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+  border-radius: var(--ssp-panel-radius);
+  box-shadow: none;
+}
+:where(.ssp-student-content, .ssp-admin-content) .table-wrap {
+  border: 1px solid var(--line);
+  border-radius: var(--ssp-panel-radius);
+  background: var(--surface);
+}
+:where(.ssp-student-content, .ssp-admin-content) .table th { color: var(--muted); background: var(--surface-2); }
+:where(.ssp-student-content, .ssp-admin-content) .table td { color: var(--ink); }
+:where(.ssp-student-content, .ssp-admin-content) .field label,
+:where(.ssp-student-content, .ssp-admin-content) label { color: var(--ink); }
+:where(.ssp-student-content, .ssp-admin-content) .muted,
+:where(.ssp-student-content, .ssp-admin-content) .small.muted { color: var(--muted); }
+
+/* Learning is a focused workspace, but shares the exact same shell materials. */
+.ssp-learn-shell { background: var(--bg); }
+.ssp-learn-side {
+  border-right: 1px solid rgba(255,255,255,.12);
+}
+.ssp-learn-side .sec { color: #c3c9e4; background: rgba(255,255,255,.06); }
+.ssp-learn-side nav li a { color: #edf0ff; }
+.ssp-learn-side nav li a:hover { color: #fff; background: rgba(255,255,255,.10); }
+.ssp-learn-side nav li a.is-current { color: #fff; background: #29265f; box-shadow: inset 3px 0 #ff8a1a; }
+.ssp-learn-bar { background: var(--surface); border-bottom: 1px solid var(--line); }
+.ssp-learn-content { color: var(--ink); }
+
+/* Public and authentication retain their distinct compositions but share control language. */
+body.ssp-public-site .btn, .ssp-auth-shell .btn { min-height: var(--ssp-control-height); border-radius: var(--ssp-control-radius); }
+.ssp-auth-card { border-radius: var(--r-3); }
+.ssp-public-site .card, .ssp-auth-shell .card { border-radius: var(--ssp-panel-radius); }
+
+/* Responsive navigation and workspace spacing. */
+@media (max-width: 960px) {
+  .ssp-student-sidebar, .ssp-admin-sidebar {
+    position: fixed;
+    z-index: 90;
+    inset: 0 auto 0 0;
+    width: min(86vw, 304px);
+    min-width: 0;
+    max-width: calc(100vw - 3rem);
+    min-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(-105%);
+    transition: transform 180ms ease;
+  }
+  .ssp-student-sidebar.is-open, .ssp-admin-sidebar.is-open,
+  .ssp-student-sidebar[data-open="true"], .ssp-admin-sidebar[data-open="true"] { transform: translateX(0); }
+  .app-content { padding: 1.25rem 1rem 2rem; }
+}
+@media (max-width: 600px) {
+  .app-top, .learn-bar { min-height: 58px; padding-inline: 1rem; }
+  .app-content { padding-inline: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ssp-student-sidebar, .ssp-admin-sidebar { transition: none; }
+}
