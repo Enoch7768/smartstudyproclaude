@@ -150,3 +150,13 @@ T::ok(str_contains($front, 'ssp-contact-card-enter') && str_contains($front, 'ss
 T::ok(str_contains($front, '.ssp-about-page > section') && str_contains($front, 'color: var(--ink);') && str_contains($front, 'background-color: var(--surface);'), 'About content sections set explicit readable foreground and surface colours');
 T::ok(str_contains($front, ':root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section') && str_contains($front, 'color: #f1f5f9;') && str_contains($front, 'background-color: #172033;'), 'About body copy and alternating panels retain high contrast in dark mode');
 
+
+
+$designSystem = (string) file_get_contents($root . '/public/assets/css/design-system.css');
+$sharedHead = (string) file_get_contents($root . '/resources/views/components/head.php');
+T::ok(str_contains($sharedHead, "asset('css/design-system.css')"), 'one unified design system is loaded by the shared head for every layout');
+T::ok(str_contains($designSystem, '.ssp-student-sidebar, .ssp-admin-sidebar, .ssp-learn-side') && str_contains($designSystem, '.ssp-student-sidebar .side-nav a, .ssp-admin-sidebar .side-nav a'), 'student, admin and learning navigation share the same navigation language');
+T::ok(str_contains($designSystem, '--ssp-control-height: 44px') && str_contains($designSystem, '--ssp-panel-radius: var(--r-2)') && str_contains($designSystem, 'background: var(--surface)'), 'shared controls and workspace surfaces use central design tokens');
+T::ok(str_contains($designSystem, '.ssp-student-sidebar.open, .ssp-admin-sidebar.open') && str_contains($sharedHead, "asset('css/design-system.css')"), 'mobile workspace navigation follows the existing accessible open-state contract');
+T::ok(str_contains($designSystem, '@media (prefers-reduced-motion: reduce)') && str_contains($designSystem, 'outline-color: #ffb36e'), 'unified workspace focus and reduced-motion states are explicit');
+T::ok(str_contains($designSystem, 'body.ssp-public-site .btn, .ssp-auth-shell .btn') && str_contains($designSystem, '.ssp-auth-card { border-radius:'), 'public and authentication controls share the same sizing and corner language');
