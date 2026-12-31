@@ -60,44 +60,56 @@ final class MediaService
         if (in_array($extension, ['docx', 'xlsx', 'pptx', 'zip'], true) && !$this->looksLikeZip($tmpPath)) {
             throw new RuntimeException('The file content does not match its file type.');
         }
-        $stored = Str::token(16) . '.' . $extension;
-        $relative = 'uploads/' . $category . '/' . $stored;
-        $target = (string) config('storage.path') . '/' . $relative;
-        if (!is_dir(dirname($target))) {
-            mkdir(dirname($target), 0750, true);
-        }
-        $ok = $move ? move_uploaded_file($tmpPath, $target) : copy($tmpPath, $target);
-        if (!$ok) {
-            throw new RuntimeException('The file could not be saved.');
-        }
-        chmod($target, 0640);
-        $name = mb_substr(preg_replace('/[^\p{L}\p{N}._ -]/u', '_', basename($originalName)) ?? 'file', 0, 150);
-        $id = null;
+        // Only optimized output is persisted; upload originals are temporary.
+        $optimized = (new MediaOptimizer())->optimize($tmpPath, $extension, $category);
+        $storageSource = (string) $optimized['path'];
+        $extension = (string) $optimized['extension'];
+        $mime = (string) $optimized['mime'];
+        $size = (int) $optimized['size'];
         try {
-            $id = db()->insert('media_files', [
-                'public_id' => Str::publicId(),
-                'original_name' => $name,
-                'stored_name' => $stored,
-                'storage_path' => $relative,
-                'mime_type' => $mime,
-                'extension' => $extension,
-                'size_bytes' => $size,
-                'media_category' => $category,
-                'visibility' => $visibility,
-                'alt_text' => $alt,
-                'uploaded_by' => $userId,
-                'created_at' => Clock::nowUtc(),
-            ]);
-            return db()->one('SELECT * FROM media_files WHERE id = ?', [$id]) ?? throw new RuntimeException('The saved media item could not be reloaded.');
-        } catch (\Throwable $e) {
-            @unlink($target);
-            if ($id !== null) {
-                try {
-                    db()->run('DELETE FROM media_files WHERE id = ?', [$id]);
-                } catch (\Throwable) {
-                }
+            $stored = Str::token(16) . '.' . $extension;
+            $relative = 'uploads/' . $category . '/' . $stored;
+            $target = (string) config('storage.path') . '/' . $relative;
+            if (!is_dir(dirname($target))) {
+                mkdir(dirname($target), 0750, true);
             }
-            throw $e;
+            $ok = !empty($optimized['temporary']) ? copy($storageSource, $target) : ($move ? move_uploaded_file($storageSource, $target) : copy($storageSource, $target));
+            if (!$ok) {
+                throw new RuntimeException('The optimized file could not be saved.');
+            }
+            chmod($target, 0640);
+            $name = mb_substr(preg_replace('/[^\\p{L}\\p{N}._ -]/u', '_', basename($originalName)) ?? 'file', 0, 150);
+            $id = null;
+            try {
+                $id = db()->insert('media_files', [
+                    'public_id' => Str::publicId(),
+                    'original_name' => $name,
+                    'stored_name' => $stored,
+                    'storage_path' => $relative,
+                    'mime_type' => $mime,
+                    'extension' => $extension,
+                    'size_bytes' => $size,
+                    'media_category' => $category,
+                    'visibility' => $visibility,
+                    'alt_text' => $alt,
+                    'uploaded_by' => $userId,
+                    'created_at' => Clock::nowUtc(),
+                ]);
+                return db()->one('SELECT * FROM media_files WHERE id = ?', [$id]) ?? throw new RuntimeException('The saved media item could not be reloaded.');
+            } catch (\\Throwable $e) {
+                @unlink($target);
+                if ($id !== null) {
+                    try {
+                        db()->run('DELETE FROM media_files WHERE id = ?', [$id]);
+                    } catch (\\Throwable) {
+                    }
+                }
+                throw $e;
+            }
+        } finally {
+            if (!empty($optimized['temporary'])) {
+                @unlink($storageSource);
+            }
         }
     }
 
