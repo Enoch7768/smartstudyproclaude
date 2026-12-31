@@ -25,7 +25,7 @@ final class LibraryController extends Controller
         if (!$products->entitlement((int) $user['id'], (int) $product['id'], $access) && $user['role'] !== 'admin') {
             $this->forbidden();
         }
-        $file = db()->one('SELECT pf.*, m.* , pf.id AS pf_id, pf.access_type AS file_access FROM product_files pf JOIN media_files m ON m.id = pf.media_file_id WHERE pf.id = ? AND pf.product_id = ? AND m.visibility = 'private'', [$fileId, $product['id']]);
+        $file = db()->one("SELECT pf.*, m.*, pf.id AS pf_id, pf.access_type AS file_access FROM product_files pf JOIN media_files m ON m.id = pf.media_file_id WHERE pf.id = ? AND pf.product_id = ? AND m.visibility = 'private'", [$fileId, $product['id']]);
         if (!$file || !in_array($file['file_access'], [$access, 'both'], true)) {
             $this->notFound();
         }
