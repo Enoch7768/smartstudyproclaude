@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Unified application interface — 31 December 2026
+- Added one shared design-system layer loaded by the global head across public, authentication, student, learning and administrator layouts.
+- Standardized shared typography, control sizing, focus treatment, content surfaces, borders, radii and responsive workspace navigation while preserving each area’s distinct information architecture and workflows.
+- Aligned student, admin and lesson navigation around the same high-contrast navy rail, readable labels, active states and keyboard focus treatment.
+- Added regression assertions to ensure every layout receives the shared stylesheet and mobile navigation continues to use the existing accessible disclosure contract.
+- Browser-wide visual verification and complete route-by-route screenshots remain a release gate; source-level checks alone do not prove pixel-perfect rendering.
+
+## Unreleased
+
 ### Central media library ingestion — 12 December 2026
 - Made the Media Manager the only administrator-facing upload destination for reusable application media. Course covers, lesson assets and product files now select validated existing library records instead of uploading separate copies.
 - Removed the visual builder's direct upload endpoint and file-drop/paste upload paths; its picker now only selects public library images and videos.
