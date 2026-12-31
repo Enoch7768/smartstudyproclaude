@@ -128,16 +128,12 @@
 /* Student workspace: clear learning priorities and calm application chrome */
 /* Student workspace — warm neutral learning environment */
 .ssp-student-shell{--bg:var(--surface-2);--ink:var(--heading);background:var(--bg);color:var(--ink)}
-.ssp-student-sidebar{background:#e6eaff!important;border-right:1px solid #aeb9d4!important;color:#26324a!important}
 .ssp-student-sidebar>.brand{display:flex;align-items:center;min-height:78px;padding:1rem 1.15rem;border-bottom:1px solid var(--line)}
 .ssp-student-sidebar>.brand img{max-width:164px;height:auto;padding:0;background:transparent}
 .ssp-student-sidebar .side-nav{padding:.75rem .65rem}
-.ssp-student-sidebar .side-nav a{min-height:41px;padding:.65rem .72rem;border-radius:var(--r-2);color:#34415e!important;font-size:.84rem;font-weight:700;opacity:1!important;text-shadow:none}
-.ssp-student-sidebar .side-nav a:hover{background:#d2daf4!important;color:#17233d!important}
-.ssp-student-sidebar .side-nav a.is-active{background:#34415e!important;color:#fff!important;box-shadow:inset 3px 0 #ff8a1a}
-.ssp-student-sidebar .side-label{margin:1.1rem 1rem .35rem;color:#475674!important;font:700 .84rem var(--font-nav);letter-spacing:0;text-transform:none}
+.ssp-student-sidebar .side-nav a{min-height:41px;padding:.65rem .72rem;border-radius:var(--r-2);font-size:.84rem;font-weight:700;opacity:1!important;text-shadow:none}
 .ssp-student-sidebar form{padding:.65rem}
-.ssp-student-sidebar form .btn{border:1px solid #aeb9d4;border-radius:var(--r-2);background:transparent;color:#34415e!important;font-size:.84rem}
+.ssp-student-sidebar form .btn{border:1px solid #aeb9d4;border-radius:var(--r-2);background:transparent;font-size:.84rem}
 .ssp-student-sidebar form .btn:hover{background:var(--primary);color:var(--on-primary)}
 .ssp-student-top{position:sticky;top:0;z-index:50;min-height:62px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px)}
 .ssp-student-content{max-width:1480px;padding:clamp(22px,3.4vw,48px)}
@@ -146,7 +142,6 @@
 
 /* Administration — warm paper, hard edges, restrained brand signal */
 .ssp-admin-shell{--bg:var(--surface-2);--font-mono:"SFMono-Regular",Consolas,monospace;background:var(--bg);color:var(--ink);font-family:var(--font-body)}
-.ssp-admin-sidebar{background:var(--surface-2)!important;border-right:1px solid var(--line)!important;color:var(--heading)!important}
 .ssp-admin-sidebar>.row{min-height:78px;padding:1rem 1.15rem;border-bottom:1px solid var(--line)}
 .ssp-admin-sidebar .brand{padding:0}
 .ssp-admin-sidebar .brand img{height:39px;max-width:145px;padding:0;background:transparent;border-radius:var(--r-2)}
