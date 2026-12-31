@@ -44,11 +44,11 @@ final class MediaOptimizer
         $targetBytes = 1024 * 1024;
         $attempts = [
             [2560, 82], [2560, 74], [2048, 70], [1920, 66],
-            [1600, 62], [1280, 56], [1024, 50],
+            [1600, 62], [1280, 56], [1024, 50], [768, 45], [640, 40],
         ];
         foreach ($attempts as [$maxDimension, $quality]) {
             $output = $dir . DIRECTORY_SEPARATOR . 'ssp-media-' . bin2hex(random_bytes(12)) . '.webp';
-            $filter = "scale=w='min(" . $maxDimension . ",iw)':h='min(" . $maxDimension . ",ih)':force_original_aspect_ratio=decrease";
+            $filter = "scale=w='min(" . $maxDimension . "\\,iw)':h='min(" . $maxDimension . "\\,ih)':force_original_aspect_ratio=decrease";
             $this->run([
                 $this->ffmpeg, '-hide_banner', '-loglevel', 'error', '-y',
                 '-i', $source, '-frames:v', '1', '-vf', $filter,
@@ -78,7 +78,7 @@ final class MediaOptimizer
     private function video(string $source): array
     {
         $output = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ssp-video-' . bin2hex(random_bytes(12)) . '.mp4';
-        $filter = "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2";
+        $filter = "scale=w='min(1280\\,iw)':h='min(1280\\,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2";
         $this->run([
             $this->ffmpeg, '-hide_banner', '-loglevel', 'error', '-y',
             '-i', $source, '-map', '0:v:0', '-map', '0:a:0?',
