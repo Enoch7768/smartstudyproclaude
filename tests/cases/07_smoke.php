@@ -26,9 +26,9 @@ $tmp = T::$tmp . '/s.pdf';
 pdf_file($tmp);
 $m = $media->storeFromPath($tmp, 'ebook.pdf', 'private', $adminId);
 db()->insert('product_files', ['product_id' => $digital, 'media_file_id' => $m['id'], 'access_type' => 'both', 'created_at' => App\Support\Clock::nowUtc()]);
-$img = T::$tmp . '/i.png';
-file_put_contents($img, tiny_png());
-$media->storeFromPath($img, 'cover.png', 'public', $adminId, 'Cover');
+$img = T::$tmp . '/i.webp';
+file_put_contents($img, base64_decode('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEAAUAmJaQAA3AA/v89WAAAAA=='));
+$media->storeFromPath($img, 'cover.webp', 'public', $adminId, 'Cover');
 
 $student = new Client();
 $student->login('stu@example.com');
