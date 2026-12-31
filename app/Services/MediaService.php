@@ -96,12 +96,12 @@ final class MediaService
                     'created_at' => Clock::nowUtc(),
                 ]);
                 return db()->one('SELECT * FROM media_files WHERE id = ?', [$id]) ?? throw new RuntimeException('The saved media item could not be reloaded.');
-            } catch (\\Throwable $e) {
+            } catch (\Throwable $e) {
                 @unlink($target);
                 if ($id !== null) {
                     try {
                         db()->run('DELETE FROM media_files WHERE id = ?', [$id]);
-                    } catch (\\Throwable) {
+                    } catch (\Throwable) {
                     }
                 }
                 throw $e;
