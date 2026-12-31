@@ -156,7 +156,7 @@ async function optimizeImage(file){
 async function optimizeVideo(file){
  if(!window.MediaRecorder||!HTMLMediaElement.prototype.captureStream&&!HTMLMediaElement.prototype.mozCaptureStream)throw new Error('This browser cannot re-encode videos locally. Use a current Chrome, Edge or Firefox browser.');
  var url=URL.createObjectURL(file),video=document.createElement('video'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),stream=null,recorder=null,chunks=[];
- video.muted=true;video.playsInline=true;video.preload='auto';video.src=url;
+ video.muted=false;video.playsInline=true;video.preload='auto';video.src=url;
  try{
   await new Promise(function(resolve,reject){video.onloadedmetadata=resolve;video.onerror=function(){reject(new Error('This video could not be opened by your browser.'))}});
   var scale=Math.min(1,1280/Math.max(video.videoWidth,video.videoHeight));
@@ -232,6 +232,14 @@ function handleWorkerMessage(event){
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',handleWorkerMessage);
 if('BroadcastChannel'in window){var channel=new BroadcastChannel('ssp-upload-events');channel.onmessage=function(e){handleWorkerMessage({data:e.data})}}
 document.addEventListener('submit',function(e){
+ var replaceForm=e.target.closest('form[action*="/admin/media/"][action$="/replace"]');
+ if(replaceForm&&replaceForm.dataset.mediaOptimized!=='1'){
+  var replaceInput=replaceForm.querySelector('input[type="file"]'),replaceFile=replaceInput&&replaceInput.files&&replaceInput.files[0];
+  if(!replaceFile)return;
+  e.preventDefault();var replaceButton=replaceForm.querySelector('button[type="submit"]');if(replaceButton){replaceButton.disabled=true;replaceButton.textContent='Optimizing…'}
+  optimizeMedia(replaceFile).then(function(optimized){var transfer=new DataTransfer();transfer.items.add(optimized);replaceInput.files=transfer.files;replaceForm.dataset.mediaOptimized='1';replaceForm.submit()}).catch(function(error){if(replaceButton){replaceButton.disabled=false;replaceButton.textContent='Replace'}var note=document.createElement('p');note.className='small';note.setAttribute('role','alert');note.textContent=error.message||'Media optimization failed.';replaceForm.appendChild(note)});
+  return;
+ }
  var form=e.target.closest('[data-media-upload-form]');if(!form)return;e.preventDefault();if(form.dataset.uploading==='1')return;
  var input=form.querySelector('[data-media-upload-input]'),files=Array.from(input&&input.files||[]);if(!files.length)return;
  if(files.length>20){if(input)input.setCustomValidity('Upload up to 20 files at a time.');input.reportValidity();return}
