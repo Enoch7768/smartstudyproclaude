@@ -61,10 +61,10 @@ final class MediaService
             throw new RuntimeException('The file content does not match its file type.');
         }
         // Browser-native codecs prepare images and videos before PHP receives them.
-        if ($category === 'images' && $extension !== 'webp') {
+        if ($category === 'images' && $onlyCategories === null && $extension !== 'webp') {
             throw new RuntimeException('Images must be optimized to WebP in your browser before upload. Please use an up-to-date browser.');
         }
-        if ($category === 'videos' && !in_array($extension, ['mp4', 'webm'], true)) {
+        if ($category === 'videos' && $onlyCategories === null && !in_array($extension, ['mp4', 'webm'], true)) {
             throw new RuntimeException('Videos must be re-encoded by your browser before upload. Please use an up-to-date browser.');
         }
         $storageSource = $tmpPath;
