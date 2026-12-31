@@ -114,3 +114,12 @@ The new owner is `public/assets/css/design-system.css`. Existing page-family sty
 
 Regression checks assert that the shared stylesheet is loaded globally, workspace navigation selectors remain unified, the mobile sidebar uses the existing `.open` disclosure state, and reduced-motion/focus rules remain present. This is source-level protection; it does not replace browser validation at desktop, tablet and mobile sizes, in both themes, or across every route.
 
+
+
+## Follow-up audit — remove conflicting workspace navigation overrides
+
+A source audit found that older student and administrator sidebar declarations in `brand.css` still used hard-coded colours and `!important`. Because those declarations could defeat the new shared stylesheet, the student/admin sidebar fills and student active/hover colours were removed from the legacy layer. Navigation colour, contrast, active state and hover state now have one owner: `design-system.css`. The legacy stylesheet continues to own workspace-specific structure and spacing.
+
+The About block's default image path also pointed to a file that is not present in the repository. Its fallback and the checked-in published home/About page snapshots now use the existing `smartbase-home-hero.jpg` asset. A regression check confirms that the fallback file exists.
+
+The source changes are covered by tests, but rendered student/admin workspace verification still requires a valid local test account; the credentials previously tried against the currently running localhost database were rejected. The local browser is also serving an older published-page snapshot until that runtime is synchronized with the updated branch.
