@@ -108,7 +108,6 @@ final class MediaService
                 }
                 throw $e;
             }
-        } finally {
         }
     }
 
