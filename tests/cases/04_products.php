@@ -385,7 +385,7 @@ T::ok(str_starts_with($media->path($row), realpath(T::$tmp . '/storage')), 'file
 $beforeOrphans = glob(config('storage.path') . '/uploads/images/*') ?: [];
 $failedInsert = false;
 try {
-    $media->storeFromPath("$dir/ok.png", 'orphan-check.png', 'public', 999999);
+    $media->storeFromPath("$dir/ok.webp", 'orphan-check.webp', 'public', 999999);
 } catch (Throwable) {
     $failedInsert = true;
 }
