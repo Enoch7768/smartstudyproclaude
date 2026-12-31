@@ -335,3 +335,12 @@
 .admin-shell .ssp-admin-content .table tbody td {
   color: var(--ink);
 }
+
+
+/* Compact the console header before the admin workspace reaches phone widths. */
+@media(max-width:600px){
+  .admin-shell .ssp-admin-top{gap:.5rem;padding-inline:.75rem;}
+  .admin-shell .ssp-console-bar-left{min-width:0;}
+  .admin-shell .ssp-console-bar-right{gap:.4rem;}
+  .admin-shell .ssp-console-user,.admin-shell .ssp-console-env{display:none;}
+}
