@@ -165,3 +165,8 @@ T::ok(str_contains($designSystem, '--ssp-control-radius: var(--r-2)') && str_con
 T::ok(str_contains($designSystem, '.ssp-student-sidebar.open, .ssp-admin-sidebar.open') && str_contains($sharedHead, "asset('css/design-system.css')"), 'mobile workspace navigation follows the existing accessible open-state contract');
 T::ok(str_contains($designSystem, '@media (prefers-reduced-motion: reduce)') && str_contains($designSystem, 'outline-color: #ffb36e'), 'unified workspace focus and reduced-motion states are explicit');
 T::ok(str_contains($designSystem, 'body.ssp-public-site .btn, .ssp-auth-shell .btn') && str_contains($designSystem, '.ssp-auth-card { border-radius:'), 'public and authentication controls share the same sizing and corner language');
+
+
+$adminOperations = (string) file_get_contents($root . '/public/assets/css/admin-operations.css');
+T::ok(str_contains($adminOperations, '@media(max-width:600px)') && str_contains($adminOperations, '.admin-shell .ssp-console-user,.admin-shell .ssp-console-env{display:none;}'), 'admin console header suppresses secondary identity metadata on narrow phones to prevent horizontal overflow');
+T::ok(str_contains($adminOperations, '.admin-shell .ssp-admin-top{gap:.5rem;padding-inline:.75rem;}') && str_contains($adminOperations, '.admin-shell .ssp-console-bar-right{gap:.4rem;}'), 'admin console header spacing contracts on phone widths');
