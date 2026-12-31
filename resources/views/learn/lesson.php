@@ -14,8 +14,8 @@
   case 'document':
   case 'resource': if ($media): ?>
     <?php if ($media['extension'] === 'pdf'): ?><iframe class="lesson-frame" src="<?= $base ?>/media" title="<?= e($lesson['title']) ?>"></iframe>
-    <?php elseif (in_array($media['extension'], ['png', 'jpg', 'jpeg', 'webp'], true)): ?><img class="lesson-media ssp-lesson-image" src="<?= $base ?>/media" alt="<?= e($media['alt_text'] ?: $lesson['title']) ?>">
-    <?php elseif ($media['extension'] === 'txt'): ?><iframe class="lesson-frame" src="<?= $base ?>/media" title="<?= e($lesson['title']) ?>"></iframe>
+    <?php elseif (in_array($media['extension'], ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif'], true)): ?><img class="lesson-media ssp-lesson-image" src="<?= $base ?>/media" alt="<?= e($media['alt_text'] ?: $lesson['title']) ?>">
+    <?php elseif (in_array($media['extension'], ['txt', 'md', 'csv'], true)): ?><iframe class="lesson-frame" src="<?= $base ?>/media" title="<?= e($lesson['title']) ?>"></iframe>
     <?php else: ?><div class="alert alert-info">This resource format cannot be previewed securely in the browser. Please contact the course administrator for an online-viewable version.</div><?php endif; ?>
   <?php endif; break;
   case 'assessment': if ($assessment): ?>
