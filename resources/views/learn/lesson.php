@@ -8,11 +8,16 @@
 </header>
 <section class="ssp-lesson-stage" aria-label="Lesson material">
 <?php switch ($lesson['content_type']):
-  case 'video': if ($media): ?><video class="lesson-media" controls preload="metadata" src="<?= $base ?>/media" aria-label="<?= e($lesson['title']) ?>"></video><?php endif; break;
-  case 'audio': if ($media): ?><div class="ssp-audio-stage"><span class="ssp-audio-mark"><?= icon('audio-lines') ?></span><div><p><?= e($lesson['title']) ?></p></div><audio controls preload="metadata" src="<?= $base ?>/media"></audio></div><?php endif; break;
+  case 'video': if ($media): ?><video class="lesson-media" controls controlsList="nodownload noplaybackrate" disablepictureinpicture preload="metadata" oncontextmenu="return false" src="<?= $base ?>/media" aria-label="<?= e($lesson['title']) ?>"></video><?php endif; break;
+  case 'audio': if ($media): ?><div class="ssp-audio-stage"><span class="ssp-audio-mark"><?= icon('audio-lines') ?></span><div><p><?= e($lesson['title']) ?></p></div><audio controls controlsList="nodownload" preload="metadata" oncontextmenu="return false" src="<?= $base ?>/media"></audio></div><?php endif; break;
   case 'image': if ($media): ?><img class="lesson-media ssp-lesson-image" src="<?= $base ?>/media" alt="<?= e($media['alt_text'] ?: $lesson['title']) ?>"><?php endif; break;
-  case 'document': if ($media): if ($media['extension'] === 'pdf'): ?><iframe class="lesson-frame" src="<?= $base ?>/media" title="<?= e($lesson['title']) ?>"></iframe><?php else: ?><div class="ssp-download-stage"><strong><?= e($media['original_name']) ?></strong><a class="btn btn-primary" href="<?= $base ?>/media?download=1"><?= icon('download') ?> Download file</a></div><?php endif; endif; break;
-  case 'resource': if ($media): ?><div class="ssp-download-stage"><strong><?= e($media['original_name']) ?></strong><a class="btn btn-primary" href="<?= $base ?>/media?download=1"><?= icon('download') ?> Download resource</a></div><?php endif; break;
+  case 'document':
+  case 'resource': if ($media): ?>
+    <?php if ($media['extension'] === 'pdf'): ?><iframe class="lesson-frame" src="<?= $base ?>/media" title="<?= e($lesson['title']) ?>"></iframe>
+    <?php elseif (in_array($media['extension'], ['png', 'jpg', 'jpeg', 'webp'], true)): ?><img class="lesson-media ssp-lesson-image" src="<?= $base ?>/media" alt="<?= e($media['alt_text'] ?: $lesson['title']) ?>">
+    <?php elseif ($media['extension'] === 'txt'): ?><iframe class="lesson-frame" src="<?= $base ?>/media" title="<?= e($lesson['title']) ?>"></iframe>
+    <?php else: ?><div class="alert alert-info">This resource format cannot be previewed securely in the browser. Please contact the course administrator for an online-viewable version.</div><?php endif; ?>
+  <?php endif; break;
   case 'assessment': if ($assessment): ?>
     <div class="ssp-assessment-stage"><h2><?= e($assessment['title']) ?></h2><p>Pass mark <?= (int) $assessment['passing_score'] ?>%<?= $assessment['time_limit_minutes'] ? ' · ' . (int) $assessment['time_limit_minutes'] . ' minute limit' : '' ?><?= $assessment['max_attempts'] ? ' · ' . (int) $assessment['max_attempts'] . ' attempts' : '' ?></p>
     <?php if ($canTrack): ?><form method="post" action="/dashboard/assessments/<?= (int) $assessment['id'] ?>/start"><?= csrf_field() ?><button class="btn btn-primary" type="submit">Start assessment <?= icon('arrow') ?></button></form><?php endif; ?></div>
