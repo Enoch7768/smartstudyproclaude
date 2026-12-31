@@ -1,6 +1,6 @@
 <?php
 $img = !empty($c['image']) ? $media->findByPublicId($c['image']) : null;
-$aboutImage = $img && $img['visibility'] === 'public' ? '/media/' . $img['public_id'] : asset('images/about.jpg');
+$aboutImage = $img && $img['visibility'] === 'public' ? '/media/' . $img['public_id'] : asset('images/smartbase-home-hero.jpg');
 $aboutSide = ($c['image_side'] ?? 'right') === 'left' ? 'left' : 'right';
 ?>
 <section class="section ssp-about" id="about"><div class="container ssp-about-grid is-image-<?= e($aboutSide) ?>">
