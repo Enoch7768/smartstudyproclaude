@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Core\InvalidArgumentException;
+
 final class Response
 {
     public ?string $filePath = null;
@@ -42,7 +44,7 @@ final class Response
     {
         foreach ($values as $value) {
             if (preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
-                throw new \InvalidArgumentException($context . ' must not contain newline or control characters.');
+                throw new InvalidArgumentException($context . ' must not contain newline or control characters.');
             }
         }
     }
