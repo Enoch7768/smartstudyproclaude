@@ -196,3 +196,5 @@
 - Aligned navigation links with the shared 44px control height and control radius.
 - Replaced the missing About-image fallback with the existing SmartStudyPro hero image asset in the block renderer and checked-in published home/About snapshots.
 - Added regression checks for the image fallback, shared navigation cascade, and control geometry.
+
+- Tightened the administrator console header at phone widths by hiding secondary environment and account metadata while preserving the primary controls, preventing the measured narrow-screen header from pushing the workspace beyond the viewport.
