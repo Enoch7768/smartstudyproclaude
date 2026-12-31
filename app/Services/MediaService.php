@@ -60,12 +60,14 @@ final class MediaService
         if (in_array($extension, ['docx', 'xlsx', 'pptx', 'zip'], true) && !$this->looksLikeZip($tmpPath)) {
             throw new RuntimeException('The file content does not match its file type.');
         }
-        // Only optimized output is persisted; upload originals are temporary.
-        $optimized = (new MediaOptimizer())->optimize($tmpPath, $extension, $category);
-        $storageSource = (string) $optimized['path'];
-        $extension = (string) $optimized['extension'];
-        $mime = (string) $optimized['mime'];
-        $size = (int) $optimized['size'];
+        // Browser-native codecs prepare images and videos before PHP receives them.
+        if ($category === 'images' && $extension !== 'webp') {
+            throw new RuntimeException('Images must be optimized to WebP in your browser before upload. Please use an up-to-date browser.');
+        }
+        if ($category === 'videos' && !in_array($extension, ['mp4', 'webm'], true)) {
+            throw new RuntimeException('Videos must be re-encoded by your browser before upload. Please use an up-to-date browser.');
+        }
+        $storageSource = $tmpPath;
         try {
             $stored = Str::token(16) . '.' . $extension;
             $relative = 'uploads/' . $category . '/' . $stored;
@@ -73,7 +75,7 @@ final class MediaService
             if (!is_dir(dirname($target))) {
                 mkdir(dirname($target), 0750, true);
             }
-            $ok = !empty($optimized['temporary']) ? copy($storageSource, $target) : ($move ? move_uploaded_file($storageSource, $target) : copy($storageSource, $target));
+            $ok = $move ? move_uploaded_file($storageSource, $target) : copy($storageSource, $target);
             if (!$ok) {
                 throw new RuntimeException('The optimized file could not be saved.');
             }
@@ -107,9 +109,6 @@ final class MediaService
                 throw $e;
             }
         } finally {
-            if (!empty($optimized['temporary'])) {
-                @unlink($storageSource);
-            }
         }
     }
 
