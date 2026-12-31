@@ -144,11 +144,11 @@ final class LearnController extends Controller
         if (!$media || $media['visibility'] !== 'private') {
             $this->notFound();
         }
-        $expectedCategory = match ($lesson['content_type']) {
-            'video' => 'videos', 'audio' => 'audio', 'image' => 'images',
-            'document', 'resource' => 'documents', default => null,
+        $expectedCategories = match ($lesson['content_type']) {
+            'video' => ['videos'], 'audio' => ['audio'], 'image' => ['images'],
+            'document', 'resource' => ['documents', 'images'], default => [],
         };
-        if ($expectedCategory === null || $media['media_category'] !== $expectedCategory) {
+        if (!$expectedCategories || !in_array($media['media_category'], $expectedCategories, true)) {
             $this->notFound();
         }
         // Course materials are never sent as attachments. The route itself
