@@ -16,7 +16,7 @@ New student and initial administrator registrations remain outside the `users` t
 
 ## Requirements
 
-PHP 8.2 or newer with `pdo_sqlite`, `mbstring`, `fileinfo`, `openssl` and `sodium` (Ed25519 certificate signing). **FFmpeg is required for Media Library image/video uploads** and must include the `libwebp`, `libx264` and AAC encoders. Set `FFMPEG_BIN` in `.env` when the executable is not available as `ffmpeg` on PATH. cURL, iconv and SimpleXML are not required for the core application: outbound HTTPS uses PHP streams, and DPO is available only when SimpleXML is installed.
+PHP 8.2 or newer with `pdo_sqlite`, `mbstring`, `fileinfo`, `openssl` and `sodium` (Ed25519 certificate signing). Media optimization uses native browser codecs and requires no server-side media executable or third-party PHP package. cURL, iconv and SimpleXML are not required for the core application: outbound HTTPS uses PHP streams, and DPO is available only when SimpleXML is installed.
 
 ## First installation
 
