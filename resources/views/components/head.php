@@ -26,5 +26,6 @@
 <link rel="stylesheet" href="<?= e(asset('css/mentor.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/ssp-front.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/builder-render.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/design-system.css')) ?>">
 
 <?php if ($builderCss = \App\Core\View::get('page_stylesheet')): ?><link rel="stylesheet" href="<?= e($builderCss) ?>"><?php endif; ?>
