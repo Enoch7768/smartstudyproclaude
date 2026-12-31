@@ -5,6 +5,7 @@ use App\Services\CertificateService;
 use App\Services\FulfilmentService;
 use App\Services\LearningService;
 use App\Services\LiveSessionService;
+use App\Services\MediaService;
 use App\Support\Clock;
 
 function enrol_user(int $uid, int $courseId): int
@@ -32,20 +33,6 @@ $course = make_course('Biology 101', 'app', 0, 'UGX', 'published', 3);
 $slug = db()->value('SELECT slug FROM courses WHERE id = ?', [$course]);
 $eid = enrol_user($uid, $course);
 
-// Protected course media must only stream through the authorized lesson route.
-$secureMediaPath = T::$tmp . '/course-private-resource.pdf';
-pdf_file($secureMediaPath);
-$secureMedia = (new MediaService())->storeFromPath($secureMediaPath, 'course-private-resource.pdf', 'private', 1);
-$firstLessonId = (int) db()->value("SELECT l.id FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? AND l.slug = 'lesson-1'", [$course]);
-db()->update('lessons', ['content_type' => 'document', 'media_id' => $secureMedia['id']], 'id = ?', [$firstLessonId]);
-$courseStream = $c->get("/learn/{$slug}/lesson-1/media?download=1");
-T::eq($courseStream->status, 200, 'enrolled student can stream protected course material');
-T::contains($courseStream->headers['Content-Disposition'] ?? '', 'inline', 'course material never becomes an attachment even with a download query');
-T::contains($courseStream->headers['Cache-Control'] ?? '', 'no-store', 'course media responses cannot be cached');
-T::contains($courseStream->headers['X-Robots-Tag'] ?? '', 'noarchive', 'course media is excluded from indexing and archives');
-T::eq((new Client())->get('/media/' . $secureMedia['public_id'])->status, 404, 'protected course media cannot be reached through the public media route');
-T::eq($out->get("/learn/{$slug}/lesson-1/media")->status, 404, 'another signed-in student cannot stream an unenrolled course lesson');
-db()->update('lessons', ['content_type' => 'text', 'media_id' => null], 'id = ?', [$firstLessonId]);
 $expiredCourse = make_course('Expired progress course', 'app', 0, 'UGX', 'published', 1);
 $expiredEnrollment = enrol_user($uid, $expiredCourse);
 $expiredLesson = (int) db()->value("SELECT l.id FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? LIMIT 1", [$expiredCourse]);
@@ -64,6 +51,20 @@ $c = new Client();
 $c->login('stu@example.com');
 $out = new Client();
 $out->login('out@example.com');
+// Protected course media must only stream through the authorized lesson route.
+$secureMediaPath = T::$tmp . '/course-private-resource.pdf';
+pdf_file($secureMediaPath);
+$secureMedia = (new MediaService())->storeFromPath($secureMediaPath, 'course-private-resource.pdf', 'private', 1);
+$firstLessonId = (int) db()->value("SELECT l.id FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? AND l.slug = 'lesson-1'", [$course]);
+db()->update('lessons', ['content_type' => 'document', 'media_id' => $secureMedia['id']], 'id = ?', [$firstLessonId]);
+$courseStream = $c->get("/learn/{$slug}/lesson-1/media?download=1");
+T::eq($courseStream->status, 200, 'enrolled student can stream protected course material');
+T::contains($courseStream->headers['Content-Disposition'] ?? '', 'inline', 'course material never becomes an attachment even with a download query');
+T::contains($courseStream->headers['Cache-Control'] ?? '', 'no-store', 'course media responses cannot be cached');
+T::contains($courseStream->headers['X-Robots-Tag'] ?? '', 'noarchive', 'course media is excluded from indexing and archives');
+T::eq((new Client())->get('/media/' . $secureMedia['public_id'])->status, 404, 'protected course media cannot be reached through the public media route');
+T::eq($out->get("/learn/{$slug}/lesson-1/media")->status, 404, 'another signed-in student cannot stream an unenrolled course lesson');
+db()->update('lessons', ['content_type' => 'text', 'media_id' => null], 'id = ?', [$firstLessonId]);
 $out->get("/learn/{$slug}/lesson-1");
 T::eq($out->loc(), "/courses/{$slug}", 'non-enrolled student is redirected to the course page');
 T::eq($out->get("/learn/{$slug}")->status, 302, 'course root redirects non-enrolled students');
