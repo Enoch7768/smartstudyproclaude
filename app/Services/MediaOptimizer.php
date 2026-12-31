@@ -49,13 +49,19 @@ final class MediaOptimizer
         foreach ($attempts as [$maxDimension, $quality]) {
             $output = $dir . DIRECTORY_SEPARATOR . 'ssp-media-' . bin2hex(random_bytes(12)) . '.webp';
             $filter = "scale=w='min(" . $maxDimension . "\\,iw)':h='min(" . $maxDimension . "\\,ih)':force_original_aspect_ratio=decrease";
-            $this->run([
-                $this->ffmpeg, '-hide_banner', '-loglevel', 'error', '-y',
-                '-i', $source, '-frames:v', '1', '-vf', $filter,
-                '-an', '-map_metadata', '-1', '-c:v', 'libwebp',
-                '-quality', (string) $quality, '-compression_level', '6',
-                '-threads', '2', $output,
-            ], 'Image optimization failed. Check that FFmpeg includes the WebP encoder.');
+            try {
+                $this->run([
+                    $this->ffmpeg, '-hide_banner', '-loglevel', 'error', '-y',
+                    '-i', $source, '-frames:v', '1', '-vf', $filter,
+                    '-an', '-map_metadata', '-1', '-c:v', 'libwebp',
+                    '-quality', (string) $quality, '-compression_level', '6',
+                    '-threads', '2', $output,
+                ], 'Image optimization failed. Check that FFmpeg includes the WebP encoder.');
+            } catch (\Throwable $e) {
+                @unlink($output);
+                if ($best !== null) @unlink($best);
+                throw $e;
+            }
             clearstatcache(true, $output);
             $size = is_file($output) ? (int) filesize($output) : 0;
             if ($size > 0 && $size < $bestSize) {
@@ -79,14 +85,19 @@ final class MediaOptimizer
     {
         $output = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ssp-video-' . bin2hex(random_bytes(12)) . '.mp4';
         $filter = "scale=w='min(1280\\,iw)':h='min(1280\\,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2";
-        $this->run([
-            $this->ffmpeg, '-hide_banner', '-loglevel', 'error', '-y',
-            '-i', $source, '-map', '0:v:0', '-map', '0:a:0?',
-            '-vf', $filter, '-c:v', 'libx264', '-preset', 'medium',
-            '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac',
-            '-b:a', '96k', '-ac', '2', '-map_metadata', '-1',
-            '-movflags', '+faststart', '-threads', '2', $output,
-        ], 'Video optimization failed. Check that FFmpeg includes H.264 and AAC encoders.');
+        try {
+            $this->run([
+                $this->ffmpeg, '-hide_banner', '-loglevel', 'error', '-y',
+                '-i', $source, '-map', '0:v:0', '-map', '0:a:0?',
+                '-vf', $filter, '-c:v', 'libx264', '-preset', 'medium',
+                '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac',
+                '-b:a', '96k', '-ac', '2', '-map_metadata', '-1',
+                '-movflags', '+faststart', '-threads', '2', $output,
+            ], 'Video optimization failed. Check that FFmpeg includes H.264 and AAC encoders.');
+        } catch (\Throwable $e) {
+            @unlink($output);
+            throw $e;
+        }
         clearstatcache(true, $output);
         $size = is_file($output) ? (int) filesize($output) : 0;
         if ($size <= 0) {
