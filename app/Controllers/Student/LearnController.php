@@ -141,15 +141,30 @@ final class LearnController extends Controller
         }
         $svc = new MediaService();
         $media = $svc->find((int) $lesson['media_id']);
-        if (!$media) {
+        if (!$media || $media['visibility'] !== 'private') {
             $this->notFound();
         }
+        $expectedCategory = match ($lesson['content_type']) {
+            'video' => 'videos', 'audio' => 'audio', 'image' => 'images',
+            'document', 'resource' => 'documents', default => null,
+        };
+        if ($expectedCategory === null || $media['media_category'] !== $expectedCategory) {
+            $this->notFound();
+        }
+        // Course materials are never sent as attachments. The route itself
+        // remains behind authentication and lesson/enrollment authorization.
         try {
             $path = $svc->path($media);
         } catch (RuntimeException) {
             $this->notFound();
         }
-        $inline = $r->query('download') !== '1' && in_array($media['extension'], ['pdf', 'mp4', 'mp3', 'png', 'jpg', 'jpeg', 'webp', 'txt'], true);
-        return Response::file($path, $media['original_name'], $media['mime_type'], $inline, $r);
+        if (!in_array($media['extension'], ['pdf', 'mp4', 'mp3', 'png', 'jpg', 'jpeg', 'webp', 'txt'], true)) {
+            $this->notFound();
+        }
+        $response = Response::file($path, $media['original_name'], $media['mime_type'], true, $r);
+        $response->headers['Cache-Control'] = 'private, no-store, no-cache, must-revalidate, max-age=0';
+        $response->headers['Pragma'] = 'no-cache';
+        $response->headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive';
+        return $response;
     }
 }
