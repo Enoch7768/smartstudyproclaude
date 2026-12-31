@@ -226,8 +226,8 @@ final class ProductService
             if (!$files) {
                 $problems[] = 'Attach a file.';
             }
-            if ($p['read_minor'] !== null && !array_filter($files, fn ($f) => in_array($f['access_type'], ['read', 'both'], true))) {
-                $problems[] = 'Attach a file that can be read online.';
+            if ($p['read_minor'] !== null && !array_filter($files, fn ($f) => in_array($f['access_type'], ['read', 'both'], true) && in_array($f['extension'], ['pdf', 'txt', 'png', 'jpg', 'jpeg', 'webp', 'mp4', 'webm', 'mp3'], true))) {
+                $problems[] = 'Attach a PDF, text, image, video or audio file that can be viewed online.';
             }
             if ($p['download_minor'] !== null && !array_filter($files, fn ($f) => in_array($f['access_type'], ['download', 'both'], true))) {
                 $problems[] = 'Attach a file that can be downloaded.';
