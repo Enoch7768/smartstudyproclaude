@@ -71,7 +71,7 @@ final class ProductController extends Controller
         page_title('Edit ' . $p['name']);
         return $this->view('admin/product-edit', [
             'p' => $p, 'tab' => $tab, 'problems' => $svc->publishProblems((int) $p['id']), 'files' => $svc->files((int) $p['id']),
-            'coverMedia' => db()->all("SELECT id, original_name FROM media_files WHERE visibility = 'public' AND media_category = 'images' ORDER BY CASE WHEN id = " . (int) ($p['cover_media_id'] ?? 0) . " THEN 0 ELSE 1 END, id DESC LIMIT 300"), 'fileMedia' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('documents','images') ORDER BY id DESC LIMIT 500"), 'inv' => db()->one('SELECT * FROM product_inventory WHERE product_id = ?', [$p['id']]),
+            'coverMedia' => db()->all("SELECT id, original_name FROM media_files WHERE visibility = 'public' AND media_category = 'images' ORDER BY CASE WHEN id = " . (int) ($p['cover_media_id'] ?? 0) . " THEN 0 ELSE 1 END, id DESC LIMIT 300"), 'fileMedia' => db()->all("SELECT id, original_name, media_category FROM media_files WHERE visibility = 'private' AND media_category IN ('documents','images','videos','audio') ORDER BY id DESC LIMIT 500"), 'inv' => db()->one('SELECT * FROM product_inventory WHERE product_id = ?', [$p['id']]),
             'moves' => db()->all('SELECT * FROM inventory_movements WHERE product_id = ? ORDER BY id DESC LIMIT 15', [$p['id']]),
         ], 'admin');
     }
@@ -163,7 +163,7 @@ final class ProductController extends Controller
         $mediaId = filter_var($r->post('media_id'), FILTER_VALIDATE_INT);
         $m = $mediaId ? db()->one("SELECT * FROM media_files WHERE id = ? AND visibility = 'private' AND media_category IN ('documents','images')", [$mediaId]) : null;
         if (!in_array($access, ['read', 'download', 'both'], true) || !$m) {
-            return $this->fail(['media_id' => 'Choose a private document or image from the media library and set its access.'], [], $back);
+            return $this->fail(['media_id' => 'Choose a private document, image, video or audio file from the media library and set its access.'], [], $back);
         }
         if (db()->value('SELECT 1 FROM product_files WHERE product_id = ? AND media_file_id = ?', [$p['id'], $m['id']])) {
             return $this->fail(['media_id' => 'This file is already attached to the product.'], [], $back);
