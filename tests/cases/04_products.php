@@ -358,7 +358,6 @@ $dir = T::$tmp;
 file_put_contents("$dir/shell.php", '<?php echo 1;');
 file_put_contents("$dir/fake.png", 'this is not an image');
 file_put_contents("$dir/ok.png", tiny_png());
-file_put_contents("$dir/ok.webp", tiny_webp());
 file_put_contents("$dir/fake.pdf", "<?php system('id');");
 file_put_contents("$dir/empty.txt", '');
 $try = function (string $path, string $name, ?array $cats = null) use ($media) {
@@ -373,19 +372,18 @@ T::eq($try("$dir/shell.php", 'shell.php'), 'rejected', '.php upload rejected');
 T::eq($try("$dir/shell.php", 'shell.png'), 'rejected', 'PHP code renamed to .png rejected by content check');
 T::eq($try("$dir/fake.png", 'x.png'), 'rejected', 'non-image with image extension rejected');
 T::eq($try("$dir/fake.pdf", 'x.pdf'), 'rejected', 'script posing as PDF rejected');
-T::eq($try("$dir/ok.png", 'pic.png'), 'rejected', 'unoptimized PNG is not stored');
-T::eq($try("$dir/ok.webp", 'pic.webp'), 'accepted', 'optimized WebP accepted');
+T::eq($try("$dir/ok.png", 'pic.png'), 'accepted', 'genuine PNG accepted');
 T::eq($try("$dir/ok.png", 'pic.phtml'), 'rejected', '.phtml rejected');
 T::eq($try("$dir/ok.png", 'pic.png.php'), 'rejected', 'double extension ending in .php rejected');
 T::eq($try("$dir/empty.txt", 'e.txt'), 'rejected', 'empty file rejected');
-T::eq($try("$dir/ok.webp", 'pic.webp', ['documents']), 'rejected', 'category restrictions enforced');
+T::eq($try("$dir/ok.png", 'pic.png', ['documents']), 'rejected', 'category restrictions enforced');
 $row = db()->one('SELECT * FROM media_files ORDER BY id DESC LIMIT 1');
 T::ok(!str_contains($row['stored_name'], 'pic'), 'stored name is random, not user supplied');
 T::ok(str_starts_with($media->path($row), realpath(T::$tmp . '/storage')), 'files live in the private storage directory');
 $beforeOrphans = glob(config('storage.path') . '/uploads/images/*') ?: [];
 $failedInsert = false;
 try {
-    $media->storeFromPath("$dir/ok.webp", 'orphan-check.webp', 'public', 999999);
+    $media->storeFromPath("$dir/ok.png", 'orphan-check.png', 'public', 999999);
 } catch (Throwable) {
     $failedInsert = true;
 }
@@ -402,7 +400,7 @@ try {
 T::ok($blocked, 'path traversal in storage_path is blocked');
 $r = (new Client())->get('/media/' . $row['public_id']);
 T::eq($r->status, 200, 'public images are served');
-T::eq($r->headers['Content-Type'], 'image/webp', 'content type comes from the validated type');
+T::eq($r->headers['Content-Type'], 'image/png', 'content type comes from the validated type');
 make_user('media-admin@example.com', 'Media Admin', 'admin');
 $mediaAdmin = new Client();
 $mediaAdmin->login('media-admin@example.com');
@@ -415,7 +413,7 @@ T::contains($mediaAdmin->body(), 'Save description', 'image library exposes alt-
 $mediaAdmin->post('/admin/media/' . $row['id'] . '/alt', ['alt_text' => 'A small blue study icon']);
 T::eq(db()->value('SELECT alt_text FROM media_files WHERE id = ?', [$row['id']]), 'A small blue study icon', 'administrator can update image alt text');
 $mediaAdmin->get('/admin/media?category=images&q=blue+study');
-T::contains($mediaAdmin->body(), 'pic.webp', 'media search matches image descriptions');
+T::contains($mediaAdmin->body(), 'pic.png', 'media search matches image descriptions');
 $mediaSearch = $mediaAdmin->get('/admin/media/search?q=blue+study');
 T::eq($mediaSearch->status, 200, 'CMS image picker search endpoint is administrator accessible');
 $mediaSearchData = json_decode($mediaSearch->body, true);
@@ -431,11 +429,11 @@ $mediaAdmin->get('/admin/media?category=images');
 T::contains($mediaAdmin->body(), 'Replace image', 'image library supports safe file replacement');
 $oldPublicId = $row['public_id'];
 $oldPath = $media->path($row);
-file_put_contents("$dir/replacement.webp", tiny_webp());
-$replaced = $media->replaceFromPath((int) $row['id'], "$dir/replacement.webp", 'replacement.webp', 1);
+file_put_contents("$dir/replacement.png", tiny_png());
+$replaced = $media->replaceFromPath((int) $row['id'], "$dir/replacement.png", 'replacement.png', 1);
 T::eq($replaced['public_id'], $oldPublicId, 'media replacement preserves the stable public identifier');
-T::eq($replaced['original_name'], 'replacement.webp', 'media replacement updates the display filename');
-T::eq($replaced['mime_type'], 'image/webp', 'media replacement revalidates the new file content');
+T::eq($replaced['original_name'], 'replacement.png', 'media replacement updates the display filename');
+T::eq($replaced['mime_type'], 'image/png', 'media replacement revalidates the new file content');
 T::ok(is_file($media->path($replaced)), 'media replacement stores the new file safely');
 T::ok(!is_file($oldPath), 'media replacement removes the superseded private storage object');
 $wrongCategoryReplace = false;

@@ -22,6 +22,7 @@ $optional = [
     'cURL (native HTTPS streams are used instead)' => extension_loaded('curl'),
     'SimpleXML (DPO payments only)' => extension_loaded('simplexml'),
     'iconv (improved slug transliteration)' => extension_loaded('iconv'),
+    'GD (image transformations)' => extension_loaded('gd'),
     'Intl (locale-aware formatting)' => extension_loaded('intl'),
     'ZipArchive (not required; uploads are not deep-scanned)' => extension_loaded('zip'),
 ];
@@ -37,7 +38,7 @@ foreach ($checks as $label => $ok) {
     }
 }
 
-echo "\nOther optional capabilities\n";
+echo "\nOptional capabilities\n";
 foreach ($optional as $label => $ok) {
     printf("[%s] %s\n", $ok ? 'OK' : 'OPTIONAL', $label);
 }

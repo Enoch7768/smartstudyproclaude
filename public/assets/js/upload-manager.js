@@ -135,66 +135,7 @@ async function runResumable(record,ui,allowQueue){
   throw error;
  }finally{clearInterval(leaseTimer);active=Math.max(0,active-1);record.leaseUntil=0;if(!isCancelled(record))await update(record).catch(function(){})}
 }
-async function optimizeImage(file){
- if(!('createImageBitmap'in window)||!document.createElement('canvas').toBlob)throw new Error('This browser cannot optimize images. Use a current version of Chrome, Edge, Firefox or Safari.');
- var bitmap;
- try{bitmap=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){throw new Error('This image format could not be decoded by your browser.')}
- try{
-  var scale=Math.min(1,2560/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-  var ctx=canvas.getContext('2d',{alpha:true});if(!ctx)throw new Error('Image processing is unavailable in this browser.');
-  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-  var qualities=[.82,.74,.66,.58,.50,.42,.34];
-  for(var i=0;i<qualities.length;i++){
-   var blob=await new Promise(function(resolve){canvas.toBlob(resolve,'image/webp',qualities[i])});
-   if(!blob||blob.type!=='image/webp')throw new Error('The browser could not encode this image as WebP.');
-   if(blob.size<=1048576||i===qualities.length-1)return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.webp',{type:'image/webp',lastModified:Date.now()});
-  }
-  throw new Error('Image optimization failed.');
- }finally{bitmap.close();canvas.width=canvas.height=1}
-}
-async function optimizeVideo(file){
- if(!window.MediaRecorder||!HTMLMediaElement.prototype.captureStream&&!HTMLMediaElement.prototype.mozCaptureStream)throw new Error('This browser cannot re-encode videos locally. Use a current Chrome, Edge or Firefox browser.');
- var url=URL.createObjectURL(file),video=document.createElement('video'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),stream=null,recorder=null,chunks=[];
- video.muted=false;video.volume=0;video.playsInline=true;video.preload='auto';video.src=url;
- try{
-  await new Promise(function(resolve,reject){video.onloadedmetadata=resolve;video.onerror=function(){reject(new Error('This video could not be opened by your browser.'))}});
-  var scale=Math.min(1,1280/Math.max(video.videoWidth,video.videoHeight));
-  canvas.width=Math.max(2,Math.floor(video.videoWidth*scale/2)*2);canvas.height=Math.max(2,Math.floor(video.videoHeight*scale/2)*2);
-  stream=canvas.captureStream(24);
-  var capture=video.captureStream?video.captureStream():video.mozCaptureStream();
-  capture.getAudioTracks().forEach(function(track){stream.addTrack(track)});
-  var types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
-  var mime=types.find(function(type){return MediaRecorder.isTypeSupported(type)});
-  if(!mime)throw new Error('This browser has no supported built-in video encoder. Use a current Chrome, Edge, Firefox or Safari browser.');
-  recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1800000,audioBitsPerSecond:96000});
-  var finished=new Promise(function(resolve,reject){
-   recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
-   recorder.onerror=function(){reject(new Error('The browser video encoder stopped unexpectedly.'))};
-   recorder.onstop=function(){resolve()};
-   video.onended=function(){if(recorder.state!=='inactive')recorder.stop()};
-  });
-  var draw=function(){if(recorder&&recorder.state==='recording'&&!video.paused&&!video.ended){ctx.drawImage(video,0,0,canvas.width,canvas.height);requestAnimationFrame(draw)}};
-  recorder.start(1000);
-  await video.play();draw();
-  await finished;
-  var blob=new Blob(chunks,{type:mime.split(';')[0]});
-  if(!blob.size)throw new Error('The browser produced an empty optimized video.');
-  var ext=blob.type==='video/mp4'?'mp4':'webm';
-  return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.'+ext,{type:blob.type,lastModified:Date.now()});
- }finally{
-  if(recorder&&recorder.state!=='inactive')try{recorder.stop()}catch(e){}
-  if(stream)stream.getTracks().forEach(function(t){t.stop()});
-  video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url);canvas.width=canvas.height=1;
- }
-}
-async function optimizeMedia(file){
- if(file.type.indexOf('image/')===0)return optimizeImage(file);
- if(file.type.indexOf('video/')===0)return optimizeVideo(file);
- return file;
-}
 async function upload(file,opts){
- file=await optimizeMedia(file);
  opts=opts||{};if(!file||file.size<1)throw new Error('The selected file is empty. Choose a file with content and try again.');var recordId=id(),ui=opts.ui||row(file,recordId),record={id:recordId,name:file.name,size:file.size,blob:file,url:opts.url||'/admin/media',csrf:opts.csrf||csrf(opts.form),visibility:opts.visibility||'public',category:opts.category||'',target:'media',state:'queued',createdAt:Date.now(),leaseUntil:0,attempts:0,completedChunks:[],errorLog:[]};
  record.leaseUntil=Date.now()+15000;
  try{await put(record);await registerWorker();if(backgroundCapable)schedule()}catch(e){ui.meta.textContent='Browser storage unavailable. Keep this page open while uploading.';record.state='foreground'}
@@ -232,14 +173,6 @@ function handleWorkerMessage(event){
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',handleWorkerMessage);
 if('BroadcastChannel'in window){var channel=new BroadcastChannel('ssp-upload-events');channel.onmessage=function(e){handleWorkerMessage({data:e.data})}}
 document.addEventListener('submit',function(e){
- var replaceForm=e.target.closest('form[action*="/admin/media/"][action$="/replace"]');
- if(replaceForm&&replaceForm.dataset.mediaOptimized!=='1'){
-  var replaceInput=replaceForm.querySelector('input[type="file"]'),replaceFile=replaceInput&&replaceInput.files&&replaceInput.files[0];
-  if(!replaceFile)return;
-  e.preventDefault();var replaceButton=replaceForm.querySelector('button[type="submit"]');if(replaceButton){replaceButton.disabled=true;replaceButton.textContent='Optimizing…'}
-  optimizeMedia(replaceFile).then(function(optimized){var transfer=new DataTransfer();transfer.items.add(optimized);replaceInput.files=transfer.files;replaceForm.dataset.mediaOptimized='1';replaceForm.submit()}).catch(function(error){if(replaceButton){replaceButton.disabled=false;replaceButton.textContent='Replace'}var note=document.createElement('p');note.className='small';note.setAttribute('role','alert');note.textContent=error.message||'Media optimization failed.';replaceForm.appendChild(note)});
-  return;
- }
  var form=e.target.closest('[data-media-upload-form]');if(!form)return;e.preventDefault();if(form.dataset.uploading==='1')return;
  var input=form.querySelector('[data-media-upload-input]'),files=Array.from(input&&input.files||[]);if(!files.length)return;
  if(files.length>20){if(input)input.setCustomValidity('Upload up to 20 files at a time.');input.reportValidity();return}
