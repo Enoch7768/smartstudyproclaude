@@ -98,14 +98,19 @@ final class MediaController extends Controller
             flash('error', 'Upload up to 20 files at a time.');
             return $this->redirect('/admin/media');
         }
-        $visibility = $r->post('visibility') === 'private' ? 'private' : 'public';
         $service = new MediaService();
         $uploaded = 0;
         $errors = [];
         foreach ($files as $file) {
             try {
+                $extension = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
+                $category = config('storage.categories')[$extension] ?? '';
+                // Only image assets uploaded to the general Media Library are
+                // eligible for public website presentation. Every other format
+                // is private by default and must pass its owning feature's ACL.
+                $visibility = $category === 'images' ? 'public' : 'private';
                 $media = $service->fromUpload($file, $visibility, (int) auth()->id(), null);
-                AuditService::admin('media.upload', 'media', (int) $media['id'], null, ['name' => $media['original_name'], 'visibility' => $visibility]);
+                AuditService::admin('media.upload', 'media', (int) $media['id'], null, ['name' => $media['original_name'], 'category' => $media['media_category']]);
                 $uploaded++;
             } catch (RuntimeException $e) {
                 $name = trim((string) ($file['name'] ?? 'File'));
@@ -135,7 +140,7 @@ final class MediaController extends Controller
             flash('error', $e->getMessage());
             return $this->redirect('/admin/media');
         }
-        AuditService::admin('media.replace', 'media', (int) $id, null, ['name' => $media['original_name'], 'visibility' => $media['visibility']]);
+        AuditService::admin('media.replace', 'media', (int) $id, null, ['name' => $media['original_name'], 'category' => $media['media_category']]);
         flash('success', 'File replaced. Existing page and product references remain connected.');
         return $this->redirect('/admin/media?category=' . rawurlencode($media['media_category']));
     }
