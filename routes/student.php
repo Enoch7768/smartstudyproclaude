@@ -30,7 +30,6 @@ return function (Router $r): void {
             $r->get('/library', [DashboardController::class, 'library']);
             $r->get('/library/{slug}/read', [LibraryController::class, 'read']);
             $r->get('/library/{slug}/file/{fileId}', [LibraryController::class, 'stream']);
-            $r->get('/library/{slug}/download/{fileId}', [LibraryController::class, 'download']);
             $r->get('/support', [SupportController::class, 'index']);
             $r->get('/support/new', [SupportController::class, 'create']);
             $r->post('/support', [SupportController::class, 'store'], ['throttle:support,10,3600']);
