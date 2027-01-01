@@ -226,7 +226,7 @@ final class ProductService
             if (!$files) {
                 $problems[] = 'Attach a file.';
             }
-            if ($p['read_minor'] !== null && !array_filter($files, fn ($f) => in_array($f['access_type'], ['read', 'both', 'download'], true) && in_array($f['extension'], ['pdf', 'txt', 'md', 'csv', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif', 'mp4', 'm4v', 'webm', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac'], true))) {
+            if ($p['read_minor'] !== null && !array_filter($files, fn ($f) => in_array($f['access_type'], ['read', 'both', 'download'], true) && in_array($f['extension'], ['pdf', 'txt', 'md', 'csv', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif', 'mp4', 'm4v', 'mov', 'webm', 'avi', 'mkv', 'mpeg', 'mpg', '3gp', 'ogv', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac', 'wma'], true))) {
                 $problems[] = 'Attach a PDF, text, image, video or audio file that can be viewed online.';
             }
         }
