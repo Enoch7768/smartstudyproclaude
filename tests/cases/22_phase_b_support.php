@@ -30,6 +30,10 @@ T::eq((int) db()->value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AN
 T::eq((int) db()->value("SELECT COUNT(*) FROM notification_outbox WHERE dedupe_key = ?", ['support:' . $request['id'] . ':created:admin:' . $adminId]), 1, 'new request queues an email for the active administrator');
 T::contains($client->get('/dashboard/support')->body, 'ssp-support-hub', 'student support list uses the redesigned support hub');
 T::contains($client->get('/dashboard/support/new')->body, 'ssp-support-form', 'new request page uses the structured support form');
+$newSupportPage = $client->get('/dashboard/support/new')->body;
+T::contains($newSupportPage, 'ssp-student-sidebar', 'new support request renders the shared student application layout');
+T::contains($newSupportPage, '/assets/css/support-desk.css?v=', 'new support request loads the support desk stylesheet');
+T::contains($newSupportPage, '/assets/css/app.css?v=', 'new support request loads the core application stylesheet');
 T::eq($client->loc(), '/dashboard/support/' . $request['public_id'], 'student is redirected to the private request thread');
 T::eq($client->get('/dashboard/support/' . $request['public_id'])->status, 200, 'student can open their own request');
 T::eq((new SupportDeskService())->findForStudent($request['public_id'], $otherId), null, 'another student cannot load the request by public ID');
