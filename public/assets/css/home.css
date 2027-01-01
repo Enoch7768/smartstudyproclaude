@@ -1,0 +1,55 @@
+/* SmartStudyPro homepage: a confident editorial landing page, distinct from catalogues and app workspaces. */
+.ssp-home-hero{position:relative;isolation:isolate;overflow:hidden;min-height:min(760px,calc(100svh - 76px));display:flex;align-items:center;background:#09064d;color:#fff}
+.ssp-home-hero-art{position:absolute;z-index:-2;inset:0;overflow:hidden}
+.ssp-home-hero-art img{width:100%;height:100%;object-fit:cover;opacity:.25;filter:saturate(.72)}
+.ssp-home-hero:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#09064d 0%,rgba(9,6,77,.96) 43%,rgba(9,6,77,.64) 100%),radial-gradient(ellipse at 80% 45%,rgba(255,132,35,.2),transparent 38%)}
+.ssp-home-hero-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.48fr);align-items:center;gap:clamp(2rem,8vw,8rem);padding-block:clamp(5rem,10vw,9rem)}
+.ssp-home-hero-copy{max-width:790px}
+.ssp-home-eyebrow{display:flex;align-items:center;gap:.65rem;margin:0 0 1.5rem;color:#ffb477;font-size:.75rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.ssp-home-eyebrow>span{width:25px;height:2px;background:#ff8b2b}
+.ssp-home-hero h1{max-width:11ch;margin:0;color:#fff;font:800 clamp(3.7rem,8.2vw,7.3rem)/.91 var(--font-display);letter-spacing:-.075em}
+.ssp-home-hero h1 em,.ssp-home-belief-statement em{color:#ff9a43;font-style:normal}
+.ssp-home-lead{max-width:58ch;margin:1.7rem 0 0;color:#e0e2fa;font-size:clamp(1rem,1.35vw,1.13rem);line-height:1.85}
+.ssp-home-actions{display:flex;align-items:center;flex-wrap:wrap;gap:1.2rem 1.7rem;margin-top:2rem}
+.ssp-home-actions .btn{min-height:52px;padding-inline:1.35rem}
+.ssp-home-actions .btn span{margin-left:.6rem}
+.ssp-home-text-link,.ssp-home-belief-link{color:#fff;font-size:.88rem;font-weight:750;text-decoration:none}
+.ssp-home-text-link:hover,.ssp-home-belief-link:hover{color:#ffb477}
+.ssp-home-text-link span,.ssp-home-belief-link span{margin-left:.35rem}
+.ssp-home-proof{display:flex;flex-wrap:wrap;gap:.65rem 1.5rem;margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid rgba(255,255,255,.2);color:#d6d8f0;font-size:.75rem;font-weight:650}
+.ssp-home-proof span:before{content:"";display:inline-block;width:5px;height:5px;margin:0 .55rem .12rem 0;border-radius:50%;background:#ff9a43}
+.ssp-home-hero-note{justify-self:end;width:min(100%,240px);padding:1.6rem;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.055);backdrop-filter:blur(12px)}
+.ssp-home-note-mark{display:block;color:#fff;font:800 6.5rem/.9 var(--font-display);letter-spacing:-.1em}
+.ssp-home-note-mark span{color:#ff9a43}
+.ssp-home-note-label{display:block;margin-top:1.4rem;color:#ffb477;font-size:.67rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.ssp-home-note-rule{display:block;width:100%;height:1px;margin:1rem 0;background:rgba(255,255,255,.25)}
+.ssp-home-note-small{color:#fff;font:650 1.2rem/1.45 var(--font-display)}
+.ssp-home-pathways{padding-block:clamp(4.5rem,8vw,7.5rem);background:var(--surface)}
+.ssp-home-section-intro{max-width:650px;margin-bottom:2.6rem}
+.ssp-home-section-intro h2{margin:.5rem 0 .65rem;color:var(--heading);font:750 clamp(2.3rem,4.8vw,4rem)/1 var(--font-display);letter-spacing:-.06em}
+.ssp-home-section-intro>p:last-child{color:var(--muted);line-height:1.7}
+.ssp-home-path-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong)}
+.ssp-home-path{position:relative;display:flex;min-width:0;min-height:330px;flex-direction:column;padding:1.5rem 1.6rem 1.7rem;color:var(--ink);text-decoration:none;transition:background .18s}
+.ssp-home-path+.ssp-home-path{border-left:1px solid var(--line)}
+.ssp-home-path:hover{background:var(--surface-2)}
+.ssp-home-path-number{color:var(--accent-text);font-size:.7rem;font-weight:850;letter-spacing:.1em}
+.ssp-home-path-icon{display:grid;place-items:center;width:42px;height:42px;margin:2rem 0 1.4rem;border:1px solid var(--line-strong);border-radius:50%;color:var(--accent-text);font-size:1.15rem}
+.ssp-home-path h3{margin:0;color:var(--heading);font:750 1.65rem/1.1 var(--font-display);letter-spacing:-.035em}
+.ssp-home-path p{max-width:34ch;margin:.8rem 0 1.8rem;color:var(--muted);font-size:.9rem;line-height:1.75}
+.ssp-home-path-link{display:flex;justify-content:space-between;gap:1rem;margin-top:auto;padding-top:1rem;border-top:1px solid var(--line);color:var(--accent-text);font-size:.82rem;font-weight:800}
+.ssp-home-belief{padding-block:clamp(4.5rem,8vw,7rem);background:#f1f0eb;color:#15152b}
+.ssp-home-belief-inner{max-width:1000px}
+.ssp-home-belief .ssp-home-eyebrow{color:#6d4b31}
+.ssp-home-belief-statement{max-width:23ch;margin:0 0 2rem;font:750 clamp(2.4rem,5.6vw,5rem)/1.08 var(--font-display);letter-spacing:-.06em}
+.ssp-home-belief-statement em{color:#b94e08}
+.ssp-home-belief-link{display:inline-flex;align-items:center;min-height:44px;color:#29265f}
+.ssp-home-belief-link:hover{color:#9b4107}
+:root[data-theme="dark"] .ssp-home-pathways{background:var(--surface)}
+:root[data-theme="dark"] .ssp-home-path{color:var(--ink)}
+:root[data-theme="dark"] .ssp-home-belief{background:#17172b;color:#f7f5ef}
+:root[data-theme="dark"] .ssp-home-belief .ssp-home-eyebrow{color:#ffb477}
+:root[data-theme="dark"] .ssp-home-belief-statement{color:#f7f5ef}
+:root[data-theme="dark"] .ssp-home-belief-link{color:#ffb477}
+@media(max-width:850px){.ssp-home-hero{min-height:0}.ssp-home-hero-inner{grid-template-columns:minmax(0,1fr) 170px;gap:2rem;padding-block:6rem}.ssp-home-path{padding-inline:1.1rem}.ssp-home-path h3{font-size:1.4rem}}
+@media(max-width:640px){.ssp-home-hero-inner{grid-template-columns:1fr;padding-block:5rem 3.5rem}.ssp-home-hero h1{font-size:clamp(3.35rem,16vw,5.5rem)}.ssp-home-hero-note{display:none}.ssp-home-proof{gap:.65rem 1rem;margin-top:2.5rem}.ssp-home-path-grid{grid-template-columns:1fr}.ssp-home-path{min-height:0;padding:1.35rem .25rem}.ssp-home-path+.ssp-home-path{border-top:1px solid var(--line);border-left:0}.ssp-home-path-icon{margin:1.2rem 0 1rem}.ssp-home-path p{margin-bottom:1.2rem}.ssp-home-belief-statement{font-size:clamp(2.5rem,11vw,4rem)}}
+@media(prefers-reduced-motion:reduce){.ssp-home-path{transition:none}}
