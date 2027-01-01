@@ -255,6 +255,7 @@
         if (entry.renderTask && entry.renderTask.cancel) entry.renderTask.cancel();
         if (entry.rendering) pending.push(entry.rendering.catch(function () {}));
         entry.text.replaceChildren();
+        entry.canvas.width = 0; entry.canvas.height = 0;
       });
       Promise.all(pending).then(function () {
         pageNodes.forEach(function (entry) { entry.rendering = null; entry.renderTask = null; });
@@ -296,6 +297,7 @@
     }
     function findText(query) {
       query = query.trim().toLocaleLowerCase(); activeQuery = query; searchMatches = []; searchIndex = -1;
+      pageNodes.forEach(function (entry) { entry.shell.classList.remove('ssp-pdf-search-hit'); delete entry.shell.dataset.searchHit; entry.text.querySelectorAll('.ssp-pdf-text-match').forEach(function (span) { span.classList.remove('ssp-pdf-text-match'); }); });
       var count = root.querySelector('[data-search-count]');
       if (!query) { count.textContent = ''; pageNodes.forEach(function (entry) { entry.shell.classList.remove('ssp-pdf-search-hit'); delete entry.shell.dataset.searchHit; entry.text.querySelectorAll('.ssp-pdf-text-match').forEach(function (span) { span.classList.remove('ssp-pdf-text-match'); }); }); return; }
       say('Searching document…');
