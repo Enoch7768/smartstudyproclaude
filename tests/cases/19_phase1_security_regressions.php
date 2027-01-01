@@ -240,10 +240,11 @@ foreach (['wma'] as $extension) {
     T::contains($libraryView, "'" . $extension . "'", $extension . ' audio format is routed to the custom player');
 }
 T::contains($lessonView, 'data-ssp-viewer', 'course lesson media uses the custom viewer shell');
+T::contains($lessonView, 'controlsList="nodownload noremoteplayback"', 'course media player hides native download and remote-playback controls');
 $learnController = file_get_contents(BASE_PATH . '/app/Controllers/Student/LearnController.php');
 $libraryController = file_get_contents(BASE_PATH . '/app/Controllers/Student/LibraryController.php');
-T::contains($libraryController, "'docx'", 'protected office documents remain visible in the library with a secure-preview fallback');
-T::contains($libraryView, 'Download access remains controlled by the product owner', 'unsupported product formats do not expose an unprotected download link');
+T::lacks($libraryController, "'docx'", 'unsupported office documents are not offered as browser-readable library files');
+T::contains($libraryView, 'Downloads are disabled for library resources', 'unsupported product formats do not expose a download link');
 T::lacks($learnController, "visibility'] !== 'private'", 'lesson-owned public image records are still delivered only through lesson authorization');
 T::lacks($libraryController, "m.visibility = 'private'", 'product-owned public image records are still delivered only through entitlement authorization');
 
