@@ -206,6 +206,7 @@
         entry.canvas.style.height = Math.ceil(viewport.height) + 'px';
         entry.text.style.width = Math.ceil(viewport.width) + 'px';
         entry.text.style.height = Math.ceil(viewport.height) + 'px';
+        entry.text.style.setProperty('--scale-factor', String(viewport.scale));
         var ctx = entry.canvas.getContext('2d', { alpha: false });
         var task = page.render({ canvasContext: ctx, viewport: viewport, transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : null });
         entry.renderTask = task;
