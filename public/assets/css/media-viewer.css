@@ -20,3 +20,7 @@
 .ssp-viewer-caption{padding:10px 14px;color:#cbd5e1;font-size:.78rem}
 @media(max-width:620px){.ssp-viewer-toolbar{gap:7px;padding:10px}.ssp-viewer-btn{min-height:42px;padding:8px 10px}.ssp-viewer-volume{width:60px}.ssp-pdf-screen{min-height:340px;padding:8px}.ssp-viewer-screen{min-height:220px}.ssp-viewer-screen video{max-height:55vh}}
 @media(prefers-reduced-motion:reduce){.ssp-image-screen img{transition:none}}
+
+.ssp-viewer-speed{min-height:38px;padding:6px 8px;border:1px solid #52617b;border-radius:7px;background:#10172a;color:#fff;font:600 .78rem/1.2 system-ui,sans-serif}
+.ssp-viewer-speed:focus-visible,.ssp-pdf-tools input:focus-visible{outline:3px solid #f5a45e;outline-offset:2px}
+@media(max-width:620px){.ssp-viewer-speed{min-height:42px}.ssp-viewer-toolbar .ssp-viewer-seek{flex-basis:100%;order:3}.ssp-viewer-toolbar .ssp-viewer-volume{width:54px}}
