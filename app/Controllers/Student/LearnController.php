@@ -158,7 +158,7 @@ final class LearnController extends Controller
         } catch (RuntimeException) {
             $this->notFound();
         }
-        if (!in_array($media['extension'], ['pdf', 'mp4', 'm4v', 'webm', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif', 'txt', 'md', 'csv'], true)) {
+        if (!in_array($media['extension'], ['pdf', 'mp4', 'm4v', 'mov', 'webm', 'avi', 'mkv', 'mpeg', 'mpg', '3gp', 'ogv', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac', 'wma', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif', 'txt', 'md', 'csv'], true)) {
             $this->notFound();
         }
         $response = Response::file($path, $media['original_name'], $media['mime_type'], true, $r);
