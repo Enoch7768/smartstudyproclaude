@@ -175,3 +175,9 @@ T::ok(str_contains($designSystem, 'body.ssp-public-site .btn, .ssp-auth-shell .b
 $adminOperations = (string) file_get_contents($root . '/public/assets/css/admin-operations.css');
 T::ok(str_contains($adminOperations, '@media(max-width:600px)') && str_contains($adminOperations, '.admin-shell .ssp-console-user,.admin-shell .ssp-console-env{display:none;}'), 'admin console header suppresses secondary identity metadata on narrow phones to prevent horizontal overflow');
 T::ok(str_contains($adminOperations, '.admin-shell .ssp-admin-top{gap:.5rem;padding-inline:.75rem;}') && str_contains($adminOperations, '.admin-shell .ssp-console-bar-right{gap:.4rem;}'), 'admin console header spacing contracts on phone widths');
+
+$brand = (string) file_get_contents($root . '/public/assets/css/brand.css');
+T::ok(str_contains($brand, '.ssp-course-catalogue:not(.ssp-product-catalogue)') && str_contains($brand, '.ssp-product-catalogue [data-storefront-section="filters"]') && str_contains($brand, '.ssp-course-heading') && str_contains($brand, '.ssp-product-heading'), 'course discovery, product discovery and detail pages have distinct page-family compositions');
+T::ok(str_contains($brand, '.ssp-cart-page .ssp-cart-grid') && str_contains($brand, '.ssp-checkout-page .ssp-checkout-grid') && str_contains($brand, '.ssp-purchase-card'), 'cart, checkout and product purchase flows use task-specific layouts');
+T::ok(str_contains($designSystem, '.ssp-student-content .ssp-learning-focus') && str_contains($designSystem, '.ssp-admin-content .ssp-console-head') && str_contains($designSystem, '.ssp-admin-content .ssp-admin-index-head'), 'student and admin workspaces retain distinct compositions');
+T::ok(str_contains($brand, '@media(max-width:900px)') && str_contains($designSystem, '@media(max-width:900px)'), 'page-family compositions include responsive rules');
