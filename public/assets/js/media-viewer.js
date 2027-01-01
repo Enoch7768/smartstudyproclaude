@@ -32,15 +32,24 @@
     var duration = document.createElement('span'); duration.className = 'ssp-viewer-time'; duration.textContent = '0:00';
     var mute = button('Mute', 'Mute or unmute', function () { media.muted = !media.muted; mute.textContent = media.muted ? 'Unmute' : 'Mute'; });
     var volume = document.createElement('input'); volume.type = 'range'; volume.min = '0'; volume.max = '1'; volume.step = '.05'; volume.value = String(media.volume); volume.className = 'ssp-viewer-volume'; volume.setAttribute('aria-label', 'Volume');
+    var back = button('−10s', 'Back 10 seconds', function () { media.currentTime = Math.max(0, media.currentTime - 10); });
+    var forward = button('+10s', 'Forward 10 seconds', function () { if (isFinite(media.duration)) media.currentTime = Math.min(media.duration, media.currentTime + 10); });
+    var speed = document.createElement('select'); speed.className = 'ssp-viewer-speed'; speed.setAttribute('aria-label', 'Playback speed');
+    [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].forEach(function (rate) { var option = document.createElement('option'); option.value = String(rate); option.textContent = rate + '×'; if (rate === 1) option.selected = true; speed.appendChild(option); });
+    speed.addEventListener('change', function () { media.playbackRate = Number(speed.value); });
     var fullscreen = button('Full screen', 'Enter full screen', function () { var target = root.querySelector('.ssp-viewer-screen') || root; if (target.requestFullscreen) target.requestFullscreen(); });
-    bar.replaceChildren(play, current, seek, duration, mute, volume, fullscreen);
+    bar.replaceChildren(play, back, current, seek, duration, forward, mute, volume, speed, fullscreen);
     media.addEventListener('loadedmetadata', function () { duration.textContent = formatTime(media.duration); });
     media.addEventListener('timeupdate', function () { current.textContent = formatTime(media.currentTime); if (isFinite(media.duration) && media.duration > 0 && !seek.matches(':active')) seek.value = String(Math.round(media.currentTime / media.duration * 1000)); });
     media.addEventListener('play', function () { play.textContent = 'Pause'; });
     media.addEventListener('pause', function () { play.textContent = 'Play'; });
     seek.addEventListener('input', function () { if (isFinite(media.duration)) media.currentTime = Number(seek.value) / 1000 * media.duration; });
     volume.addEventListener('input', function () { media.volume = Number(volume.value); media.muted = media.volume === 0; });
-    media.addEventListener('error', function () { var note = root.querySelector('[data-viewer-status]'); if (note) note.textContent = 'This media could not be played. Check the file format or try again.'; });
+    media.addEventListener('error', function () { var note = root.querySelector('[data-viewer-status]'); if (note) note.textContent = 'This media format or codec is not supported by this browser, or the protected stream could not be reached.'; });
+    media.addEventListener('waiting', function () { var note = root.querySelector('[data-viewer-status]'); if (note) note.textContent = 'Buffering…'; });
+    media.addEventListener('playing', function () { var note = root.querySelector('[data-viewer-status]'); if (note) note.textContent = ''; });
+    media.addEventListener('ended', function () { play.textContent = 'Replay'; });
+    media.addEventListener('keydown', function (event) { if (event.target !== media) return; if (event.key === 'ArrowLeft') { event.preventDefault(); media.currentTime = Math.max(0, media.currentTime - 10); } else if (event.key === 'ArrowRight') { event.preventDefault(); if (isFinite(media.duration)) media.currentTime = Math.min(media.duration, media.currentTime + 10); } else if (event.key === ' ') { event.preventDefault(); if (media.paused) media.play().catch(function () {}); else media.pause(); } });
   }
   function initPdf(root) {
     var src = root.getAttribute('data-src'), canvas = root.querySelector('canvas'), status = root.querySelector('[data-viewer-status]'), pageLabel = root.querySelector('[data-page-label]'), pageInput = root.querySelector('[data-page-input]'), zoomLabel = root.querySelector('[data-zoom-label]');
@@ -80,6 +89,7 @@
   }
   function initImage(root) {
     var img = root.querySelector('img'), scale = 1, label = root.querySelector('[data-zoom-label]');
+    img.addEventListener('error', function () { var note = root.querySelector('[data-viewer-status]'); if (note) note.textContent = 'This image format is not supported by this browser, or the protected image could not be loaded.'; });
     function update() { img.style.transform = 'scale(' + scale + ')'; label.textContent = Math.round(scale * 100) + '%'; }
     root.querySelector('[data-zoom-out]').addEventListener('click', function () { scale = Math.max(.5, scale - .25); update(); });
     root.querySelector('[data-zoom-in]').addEventListener('click', function () { scale = Math.min(4, scale + .25); update(); });
