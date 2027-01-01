@@ -187,6 +187,43 @@ body.ssp-public-site .btn, .ssp-auth-shell .btn { min-height: var(--ssp-control-
   object-fit: contain;
 }
 
+/* Brand sizing: make the logo readable at a glance without crowding navigation. */
+.ssp-student-sidebar .brand,
+.ssp-admin-sidebar .brand,
+.ssp-learn-side .brand {
+  min-height: 76px;
+  margin-bottom: 1.1rem;
+}
+.ssp-student-sidebar .brand img,
+.ssp-admin-sidebar .brand img,
+.ssp-learn-side .brand img {
+  display: block;
+  width: auto !important;
+  height: 56px !important;
+  max-width: 190px !important;
+  max-height: 56px !important;
+  object-fit: contain;
+}
+.ssp-auth-brand .brand img,
+.ssp-auth-card > .brand img {
+  width: auto;
+  height: 58px;
+  max-width: 220px;
+  object-fit: contain;
+}
+.ssp-site-header .ssp-brand img {
+  width: auto;
+  height: 60px;
+  max-width: 84px;
+  object-fit: contain;
+}
+@media (max-width: 600px) {
+  .ssp-student-sidebar .brand img,
+  .ssp-admin-sidebar .brand img,
+  .ssp-learn-side .brand img { height: 52px !important; max-height: 52px !important; }
+  .ssp-auth-card > .brand img { height: 54px; }
+}
+
 /* Responsive navigation and workspace spacing. */
 @media (max-width: 960px) {
   .ssp-student-sidebar, .ssp-admin-sidebar {
@@ -257,43 +294,63 @@ body.ssp-public-site .btn, .ssp-auth-shell .btn { min-height: var(--ssp-control-
 }
 
 
-/* Distinct student and administrator workspace compositions */
-.ssp-student-content .ssp-learning-greeting{ padding:clamp(1.4rem,3.5vw,2.8rem) 0 clamp(1.5rem,3vw,2.2rem); border-bottom:1px solid var(--line-strong); }
-.ssp-student-content .ssp-learning-greeting h1{ max-width:18ch; margin:.55rem 0 .35rem; font-size:clamp(2.4rem,5.5vw,4.2rem); line-height:.98; letter-spacing:-.065em; }
-.ssp-student-content .ssp-learning-greeting p{ max-width:55ch; color:var(--muted); font-size:1rem; }
-.ssp-student-content .ssp-learning-focus{ display:grid; grid-template-columns:minmax(0,1fr) minmax(190px,250px); gap:clamp(1.5rem,4vw,3rem); align-items:center; margin:2rem 0; padding:clamp(1.4rem,3vw,2.4rem); border:0; border-radius:18px; color:#fff; background:#0c086b; }
-.ssp-student-content .ssp-learning-focus h2,.ssp-student-content .ssp-learning-focus p{ color:#fff; }
-.ssp-student-content .ssp-learning-focus h2{ max-width:19ch; margin:.7rem 0 .6rem; font-size:clamp(1.9rem,3.8vw,3rem); line-height:1.02; letter-spacing:-.045em; }
-.ssp-student-content .ssp-focus-progress{ padding-left:1.4rem; border-left:1px solid rgba(255,255,255,.28); }
-.ssp-student-content .ssp-focus-progress strong{ display:block; margin:.45rem 0; color:#fff; font-size:clamp(3rem,5vw,4.3rem); line-height:1; letter-spacing:-.06em; }
-.ssp-student-content .ssp-learning-metrics{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:2rem 0; border-block:1px solid var(--line-strong); }
-.ssp-student-content .ssp-learning-metric{ min-width:0; padding:1.1rem 1.25rem; border-right:1px solid var(--line); }
-.ssp-student-content .ssp-learning-metric:last-child{ border-right:0; }
-.ssp-student-content .ssp-learning-metric strong{ display:block; margin:.35rem 0; color:var(--heading); font-size:clamp(1.8rem,3vw,2.5rem); line-height:1; letter-spacing:-.045em; }
-.ssp-student-content .ssp-student-page-head{ display:flex; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:1.5rem; padding-bottom:1rem; border-bottom:1px solid var(--line-strong); }
-.ssp-student-content .ssp-student-page-head h1{ margin:0; font-size:clamp(2rem,4vw,3rem); letter-spacing:-.05em; }
-.ssp-student-content .ssp-student-course-card{ overflow:hidden; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
-.ssp-student-content .ssp-student-course-card .card-body{ padding:1.1rem; }
-.ssp-admin-content .ssp-console-head{ display:flex; align-items:end; justify-content:space-between; gap:1.5rem; padding:.7rem 0 1.15rem; border-bottom:1px solid var(--line-strong); }
-.ssp-admin-content .ssp-console-head h1{ margin:.45rem 0 .25rem; font-size:clamp(2rem,3.5vw,3rem); letter-spacing:-.055em; }
-.ssp-admin-content .ssp-console-kpi-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; }
-.ssp-admin-content .ssp-console-kpi{ padding:1rem; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
-.ssp-admin-content .ssp-admin-index-head{ display:flex; align-items:end; justify-content:space-between; gap:1rem; padding:.45rem 0 1.15rem; border-bottom:1px solid var(--line-strong); }
-.ssp-admin-content .ssp-admin-index-head h1{ margin:.35rem 0; font-size:clamp(2rem,3.4vw,2.8rem); letter-spacing:-.05em; }
-.ssp-admin-content .ssp-admin-course-index,.ssp-admin-content .ssp-admin-page-index{ border-top:1px solid var(--line-strong); }
-.ssp-admin-content .ssp-admin-course-row,.ssp-admin-content .ssp-admin-page-row{ border-bottom:1px solid var(--line); background:transparent; }
-.ssp-admin-content .ssp-admin-course-row:hover,.ssp-admin-content .ssp-admin-page-row:hover{ background:var(--surface-2); }
-.ssp-admin-content .ssp-admin-index-filter{ display:flex; align-items:end; gap:.8rem; flex-wrap:wrap; padding:1rem 0; border-bottom:1px solid var(--line); }
-.ssp-admin-content .ssp-admin-index-filter .field{ flex:1 1 200px; min-width:0; }
-@media(max-width:900px){
- .ssp-student-content .ssp-learning-focus{ grid-template-columns:1fr; }
- .ssp-student-content .ssp-focus-progress{ padding:1rem 0 0; border-left:0; border-top:1px solid rgba(255,255,255,.28); }
- .ssp-student-content .ssp-learning-metrics,.ssp-admin-content .ssp-console-kpi-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
- .ssp-student-content .ssp-learning-metric:nth-child(2){ border-right:0; }
- .ssp-admin-content .ssp-console-head,.ssp-admin-content .ssp-admin-index-head{ align-items:flex-start; flex-direction:column; }
+/* Final sidebar brand fit: reserve room for the admin badge and keep the
+   student logo centred inside the sidebar's actual inner width. */
+.app-shell .ssp-student-sidebar > .row,
+.admin-shell .ssp-admin-sidebar > .row {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  gap: .55rem;
 }
-@media(max-width:560px){
- .ssp-student-content .ssp-learning-metrics{ grid-template-columns:repeat(2,minmax(0,1fr)); }
- .ssp-student-content .ssp-learning-metric{ padding:.9rem .65rem; }
- .ssp-admin-content .ssp-console-kpi-grid{ grid-template-columns:1fr 1fr; }
+.app-shell .ssp-student-sidebar > .row .brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.app-shell .ssp-student-sidebar > .row .brand img {
+  box-sizing: border-box;
+  width: auto !important;
+  height: 50px !important;
+  max-width: min(100%, 156px) !important;
+  max-height: 50px !important;
+  padding: 4px 6px !important;
+  object-fit: contain;
+}
+.admin-shell .ssp-admin-sidebar > .row .brand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 1 112px;
+  min-width: 0;
+  max-width: 112px;
+  overflow: hidden;
+}
+.admin-shell .ssp-admin-sidebar > .row .brand img {
+  box-sizing: border-box;
+  display: block;
+  width: auto !important;
+  height: 46px !important;
+  max-width: 100% !important;
+  max-height: 46px !important;
+  padding: 4px 6px !important;
+  object-fit: contain;
+}
+.admin-shell .ssp-admin-sidebar > .row .admin-tag {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .app-shell .ssp-student-sidebar > .row .brand img {
+    height: 48px !important;
+    max-height: 48px !important;
+  }
+  .admin-shell .ssp-admin-sidebar > .row .brand {
+    flex-basis: 104px;
+    max-width: 104px;
+  }
 }
