@@ -241,6 +241,13 @@ T::contains($c->flashText(), 'downloads are disabled', 'server rejects attempts 
 T::eq((int) db()->value("SELECT COUNT(*) FROM digital_entitlements WHERE user_id = ? AND access_type = 'download'", [$uid]), 0, 'download-only entitlements are not created');
 T::eq($c->get("/dashboard/library/{$slug}/download/{$fileId}")->status, 404, 'download route is unavailable even after a forged purchase attempt');
 T::eq($c->get("/dashboard/library/{$slug}/read")->status, 200, 'online reader remains available after download purchase is rejected');
+$legacyUid = make_user('legacy-reader@example.com');
+db()->insert('digital_entitlements', ['user_id' => $legacyUid, 'product_id' => $pid, 'order_item_id' => null, 'access_type' => 'download', 'status' => 'active', 'granted_at' => App\\Support\\Clock::nowUtc(), 'expires_at' => null]);
+$legacyReader = new Client();
+$legacyReader->login('legacy-reader@example.com');
+T::eq($legacyReader->get("/dashboard/library/{$slug}/read")->status, 200, 'legacy download entitlement is migrated to browser-only reader access');
+T::eq($legacyReader->get("/dashboard/library/{$slug}/file/{$fileId}")->status, 200, 'legacy download entitlement can stream supported media inline');
+T::contains($legacyReader->get('/products/' . $slug)->body(), 'You have this', 'legacy download buyer is shown existing online reading ownership');
 $s = new Client();
 $s->login('stranger@example.com');
 T::eq($s->get("/dashboard/library/{$slug}/file/{$fileId}")->status, 403, 'other users cannot stream it');
