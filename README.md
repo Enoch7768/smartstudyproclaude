@@ -1,14 +1,14 @@
 # SmartStudyPro
 
 A learning and commerce platform in plain PHP 8.2 with SQLite. No Composer packages and no framework.
-Students take courses (in the app, live online, in person or hybrid), sit assessments, earn verifiable certificates, and buy digital or physical study resources. One administrator runs everything from an admin area with a page builder.
+Students take courses (in the app, live online, in person or hybrid), sit assessments, earn verifiable certificates, and buy digital or physical study resources, with digital resources viewed securely online. One administrator runs everything from an admin area with a page builder.
 
 New student and initial administrator registrations remain outside the `users` table until their email verification link is confirmed. Verification tokens are hashed, single-use and expire; the initial batch installer does not silently pre-verify the administrator.\n\n## What is in the box
 
 | Area | What it does |
 | --- | --- |
 | Public site | CMS-driven pages, course and product catalogues with search and filters, cart and checkout |
-| Students | Dashboard, learning player with progress and bookmarks, assessments graded on the server, certificates with public verification, live sessions, library (read online or download), orders, notifications, weekly goal and streak, AI companion |
+| Students | Dashboard, learning player with progress and bookmarks, assessments graded on the server, certificates with public verification, live sessions, library (secure browser-only reading), orders, notifications, weekly goal and streak, AI companion |
 | Administrator | Courses, lessons, assessments, products and stock, orders and shipments, payments, reimbursements, sessions and attendance, students, page builder with drafts, publishing and revisions, media library, reports with CSV export, settings |
 | Developer | Diagnostics page (health checks, redacted logs, support references), restricted by email allow-list |
 | Payments | Demo gateway (development only) and DPO Pay, with server-side verification, idempotent processing and amount/currency checks |
