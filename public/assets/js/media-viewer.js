@@ -248,11 +248,20 @@
       scale = Math.max(.35, Math.min(3, next)); fitMode = mode || 'custom';
       zoomLabel.textContent = Math.round(scale * 100) + '%';
       pageNodes.forEach(function (entry) { entry.rendered = false; entry.rendering = null; entry.text.replaceChildren(); });
-      pageNodes.forEach(function (_, number) { renderPage(number); });
+      ensureRendered(currentPage);
     }
     function fitWidth() {
       if (!pdf) return;
       pdf.getPage(currentPage).then(function (page) { applyScale(calcFit(page), 'width'); });
+    }
+    function fitPage() {
+      if (!pdf) return;
+      pdf.getPage(currentPage).then(function (page) {
+        var v = page.getViewport({ scale: 1, rotation: (page.rotate + rotation) % 360 });
+        var availableWidth = Math.max(180, screen.clientWidth - 54);
+        var availableHeight = Math.max(220, screen.clientHeight - 48);
+        applyScale(Math.min(availableWidth / v.width, availableHeight / v.height, 2.4), 'page');
+      });
     }
     function buildThumbnails() {
       if (!thumbList) return;
@@ -277,7 +286,7 @@
     function findText(query) {
       query = query.trim().toLocaleLowerCase(); activeQuery = query; searchMatches = []; searchIndex = -1;
       var count = root.querySelector('[data-search-count]');
-      if (!query) { count.textContent = ''; pageNodes.forEach(function (entry) { entry.shell.classList.remove('ssp-pdf-search-hit'); entry.text.querySelectorAll('.ssp-pdf-text-match').forEach(function (span) { span.classList.remove('ssp-pdf-text-match'); }); }); return; }
+      if (!query) { count.textContent = ''; pageNodes.forEach(function (entry) { entry.shell.classList.remove('ssp-pdf-search-hit'); delete entry.shell.dataset.searchHit; entry.text.querySelectorAll('.ssp-pdf-text-match').forEach(function (span) { span.classList.remove('ssp-pdf-text-match'); }); }); return; }
       say('Searching document…');
       var jobs = [];
       for (var n = 1; n <= pageCount; n++) jobs.push((function (number) {
@@ -290,13 +299,23 @@
         searchMatches = Array.from(new Set(searchMatches)).sort(function (a, b) { return a - b; });
         count.textContent = searchMatches.length ? ' ' + searchMatches.length + ' page(s)' : ' No matches';
         say(searchMatches.length ? '' : 'No matches found.');
-        if (searchMatches.length) { searchIndex = 0; goTo(searchMatches[0]); }
+        if (searchMatches.length) {
+          searchMatches.forEach(function (number) { var entry = pageNodes.get(number); if (entry) { entry.shell.dataset.searchHit = 'true'; if (entry.rendered) highlightSearch(entry); } });
+          searchIndex = 0; goTo(searchMatches[0]); count.textContent = ' 1 / ' + searchMatches.length;
+        }
       }).catch(function () { say('Search could not be completed.'); });
     }
     var searchTimer;
     var searchInput = root.querySelector('[data-pdf-search]');
     if (searchInput) searchInput.addEventListener('input', function () {
       clearTimeout(searchTimer); searchTimer = setTimeout(function () { findText(searchInput.value); }, 280);
+    });
+    searchInput.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' || !searchMatches.length) return;
+      event.preventDefault();
+      searchIndex = (searchIndex + (event.shiftKey ? -1 : 1) + searchMatches.length) % searchMatches.length;
+      goTo(searchMatches[searchIndex]);
+      root.querySelector('[data-search-count]').textContent = ' ' + (searchIndex + 1) + ' / ' + searchMatches.length;
     });
     var thumbnailObserver = thumbList ? new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -342,6 +361,7 @@
     root.querySelector('[data-zoom-out]').addEventListener('click', function () { applyScale(scale - .15); });
     root.querySelector('[data-zoom-in]').addEventListener('click', function () { applyScale(scale + .15); });
     root.querySelector('[data-zoom-fit]').addEventListener('click', fitWidth);
+    root.querySelector('[data-zoom-page]').addEventListener('click', fitPage);
     root.querySelector('[data-pdf-sidebar]').addEventListener('click', function () { root.classList.toggle('ssp-doc-sidebar-open'); });
     root.querySelector('[data-pdf-rotate]').addEventListener('click', function () { rotation = (rotation + 90) % 360; if (fitMode === 'width') fitWidth(); else applyScale(scale); });
     root.querySelector('[data-pdf-fullscreen]').addEventListener('click', function () { fullscreen(root); });
