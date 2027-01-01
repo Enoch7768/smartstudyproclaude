@@ -144,6 +144,7 @@
       var serial = ++renderSerial;
       var previous = renderTask;
       renderTask = null;
+      if (previous && previous.cancel) previous.cancel();
       setStatus('Preparing page ' + page + ' of ' + pdf.numPages + '…');
 
       var ready = previous && previous.promise
@@ -162,8 +163,11 @@
         canvas.style.width = Math.ceil(viewport.width) + 'px';
         canvas.style.height = Math.ceil(viewport.height) + 'px';
         var context = canvas.getContext('2d', { alpha: false });
-        context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        renderTask = pageProxy.render({ canvasContext: context, viewport: viewport });
+        renderTask = pageProxy.render({
+          canvasContext: context,
+          viewport: viewport,
+          transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : null
+        });
         return renderTask.promise;
       }).then(function () {
         if (serial !== renderSerial) return;
