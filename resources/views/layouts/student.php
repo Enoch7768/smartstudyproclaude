@@ -22,6 +22,7 @@ $links = [
 <html lang="en" data-theme="light">
 <head>
 <?php component('head'); ?>
+<link rel="stylesheet" href="<?= e(asset('css/support-desk.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/media-viewer.css')) ?>">
 </head>
 <body>
