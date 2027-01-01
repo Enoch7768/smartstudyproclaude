@@ -241,6 +241,10 @@ foreach (['wma'] as $extension) {
 }
 T::contains($lessonView, 'data-ssp-viewer', 'course lesson media uses the custom viewer shell');
 T::contains($lessonView, 'controlsList="nodownload noremoteplayback"', 'course media player hides native download and remote-playback controls');
+T::contains($libraryView, 'controlsList="nodownload noremoteplayback"', 'product library media player hides native download and remote-playback controls');
+$productAdminView = file_get_contents(BASE_PATH . '/resources/views/admin/product-edit.php');
+T::lacks($productAdminView, "form_field('download',", 'product administration no longer offers download pricing');
+T::lacks($productAdminView, "'download' => 'Download only'", 'product administration no longer offers download-only file access');
 $learnController = file_get_contents(BASE_PATH . '/app/Controllers/Student/LearnController.php');
 $libraryController = file_get_contents(BASE_PATH . '/app/Controllers/Student/LibraryController.php');
 T::lacks($libraryController, "'docx'", 'unsupported office documents are not offered as browser-readable library files');
