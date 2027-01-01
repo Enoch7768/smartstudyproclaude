@@ -272,7 +272,7 @@ final class CartService
         }
         $access = $product['product_type'] === 'physical' ? 'standard' : (string) $item['access_type'];
         $price = $this->products->priceFor($product, $access);
-        if ($price === null || ($product['product_type'] === 'digital' && !in_array($access, ['read', 'download'], true))) {
+        if ($price === null || ($product['product_type'] === 'digital' && !in_array($access, ['read'], true))) {
             return $unavailable;
         }
         $error = null;
@@ -296,7 +296,7 @@ final class CartService
         return $base + [
             'name' => $product['name'], 'slug' => $product['slug'], 'kind' => $kind, 'currency' => $product['currency'], 'access_type' => $product['product_type'] === 'physical' ? null : $access,
             'unit_minor' => $price, 'quantity' => $qty, 'total_minor' => $price * $qty, 'delivery_minor' => $product['product_type'] === 'physical' ? (int) $product['delivery_fee_minor'] : 0,
-            'stock' => $stock, 'detail' => $product['product_type'] === 'physical' ? 'Physical item' : ($access === 'read' ? 'Online reading access' : 'Download access'),
+            'stock' => $stock, 'detail' => $product['product_type'] === 'physical' ? 'Physical item' : 'Online reading access',
             'error' => $error, 'cover' => $product['cover_public_id'], 'seed' => $product['id'] + 1000,
         ];
     }
