@@ -8,12 +8,12 @@
 </header>
 <section class="ssp-lesson-stage" aria-label="Lesson material">
 <?php switch ($lesson['content_type']):
-  case 'video': if ($media): ?><video class="lesson-media" controls controlsList="nodownload noplaybackrate" disablepictureinpicture preload="metadata" oncontextmenu="return false" src="<?= $base ?>/media#toolbar=0&amp;navpanes=0&amp;scrollbar=0" aria-label="<?= e($lesson['title']) ?>"></video><?php endif; break;
+  case 'video': if ($media): ?><video class="lesson-media" controls controlsList="nodownload noplaybackrate" disablepictureinpicture preload="metadata" oncontextmenu="return false" src="<?= $base ?>/media" aria-label="<?= e($lesson['title']) ?>"></video><?php endif; break;
   case 'audio': if ($media): ?><div class="ssp-audio-stage"><span class="ssp-audio-mark"><?= icon('audio-lines') ?></span><div><p><?= e($lesson['title']) ?></p></div><audio controls controlsList="nodownload" preload="metadata" oncontextmenu="return false" src="<?= $base ?>/media"></audio></div><?php endif; break;
   case 'image': if ($media): ?><img class="lesson-media ssp-lesson-image" src="<?= $base ?>/media" alt="<?= e($media['alt_text'] ?: $lesson['title']) ?>"><?php endif; break;
   case 'document':
   case 'resource': if ($media): ?>
-    <?php if ($media['extension'] === 'pdf'): ?><iframe class="lesson-frame" src="<?= $base ?>/media" title="<?= e($lesson['title']) ?>"></iframe>
+    <?php if ($media['extension'] === 'pdf'): ?><iframe class="lesson-frame" src="<?= $base ?>/media#toolbar=0&amp;navpanes=0&amp;scrollbar=0" title="<?= e($lesson['title']) ?>"></iframe>
     <?php elseif (in_array($media['extension'], ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif'], true)): ?><img class="lesson-media ssp-lesson-image" src="<?= $base ?>/media" alt="<?= e($media['alt_text'] ?: $lesson['title']) ?>">
     <?php elseif (in_array($media['extension'], ['txt', 'md', 'csv'], true)): ?><iframe class="lesson-frame" src="<?= $base ?>/media" title="<?= e($lesson['title']) ?>"></iframe>
     <?php else: ?><div class="alert alert-info">This resource format cannot be previewed securely in the browser. Please contact the course administrator for an online-viewable version.</div><?php endif; ?>
