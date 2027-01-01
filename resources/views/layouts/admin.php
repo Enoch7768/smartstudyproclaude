@@ -34,6 +34,7 @@ $navGroups = [
 <html lang="en" data-theme="light">
 <head>
 <?php component('head'); ?>
+<link rel="stylesheet" href="<?= e(asset('css/support-desk.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/admin-workspace.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/admin-operations.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/upload-manager.css')) ?>">
