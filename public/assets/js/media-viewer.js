@@ -134,8 +134,9 @@
       media.addEventListener('timeupdate', function () {
         current.textContent = time(media.currentTime);
         if (isFinite(media.duration) && media.duration > 0 && !seek.matches(':active')) seek.value = String(Math.round(media.currentTime / media.duration * 1000));
+        seek.style.setProperty('--seek-progress', (isFinite(media.duration) && media.duration > 0 ? media.currentTime / media.duration * 100 : 0) + '%');
       });
-      seek.addEventListener('input', function () { if (isFinite(media.duration)) media.currentTime = Number(seek.value) / 1000 * media.duration; });
+      seek.addEventListener('input', function () { if (isFinite(media.duration)) media.currentTime = Number(seek.value) / 1000 * media.duration; seek.style.setProperty('--seek-progress', seek.value / 10 + '%'); });
       seek.addEventListener('pointermove', function (event) {
         if (!isFinite(media.duration) || !seek.getBoundingClientRect().width) return;
         var rect = seek.getBoundingClientRect(), ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
@@ -148,8 +149,8 @@
       media.addEventListener('playing', function () { if (status) status.textContent = ''; root.classList.remove('ssp-player-buffering'); updatePlay(); });
       media.addEventListener('canplay', function () { root.classList.remove('ssp-player-buffering'); });
       media.addEventListener('error', function () { if (status) status.textContent = 'This media could not be played. The format may not be supported, or your access may have expired.'; });
-      media.addEventListener('keydown', function (event) {
-        if (event.target !== media && event.target !== root) return;
+      root.addEventListener('keydown', function (event) {
+        if (event.target.matches('button,input,select,textarea,summary')) return;
         var key = event.key.toLowerCase();
         if (key === ' ' || key === 'k') { event.preventDefault(); toggle(); }
         else if (key === 'arrowleft' || key === 'j') { event.preventDefault(); media.currentTime = Math.max(0, media.currentTime - 10); reveal(); }
@@ -173,7 +174,7 @@
     var pagesHost = root.querySelector('[data-pdf-pages]'), status = root.querySelector('[data-viewer-status]');
     var pageInput = root.querySelector('[data-page-input]'), pageLabel = root.querySelector('[data-page-label]');
     var zoomLabel = root.querySelector('[data-zoom-label]'), thumbList = root.querySelector('[data-thumbnail-list]');
-    var pdf = null, pageCount = 0, currentPage = 1, scale = 1, rotation = 0, fitMode = 'width';
+    var pdf = null, pageCount = 0, currentPage = 1, scale = 1, rotation = 0, fitMode = 'width', activeQuery = '';
     var pageNodes = new Map(), textCache = new Map(), searchMatches = [], searchIndex = -1, renderQueue = Promise.resolve();
     if (!src || !screen || !pagesHost || !status || !pageInput) return;
     function say(message) { status.textContent = message || ''; }
@@ -262,22 +263,21 @@
           button.dataset.thumbPage = String(number); button.innerHTML = '<span class="ssp-pdf-thumb-preview"></span><span>Page ' + number + '</span>';
           button.addEventListener('click', function () { goTo(number); });
           thumbList.appendChild(button);
-          pdf.getPage(number).then(function (page) {
-            var v = page.getViewport({ scale: .18 }), canvas = document.createElement('canvas');
-            canvas.width = Math.ceil(v.width); canvas.height = Math.ceil(v.height);
-            button.querySelector('.ssp-pdf-thumb-preview').appendChild(canvas);
-            return page.render({ canvasContext: canvas.getContext('2d'), viewport: v }).promise;
-          }).catch(function () {});
+          if (thumbnailObserver) thumbnailObserver.observe(button);
         })(n);
       }
     }
     function highlightSearch(entry) {
       entry.shell.classList.add('ssp-pdf-search-hit');
+      if (!activeQuery) return;
+      entry.text.querySelectorAll('span').forEach(function (span) {
+        if ((span.textContent || '').toLocaleLowerCase().indexOf(activeQuery) !== -1) span.classList.add('ssp-pdf-text-match');
+      });
     }
     function findText(query) {
-      query = query.trim().toLocaleLowerCase(); searchMatches = []; searchIndex = -1;
+      query = query.trim().toLocaleLowerCase(); activeQuery = query; searchMatches = []; searchIndex = -1;
       var count = root.querySelector('[data-search-count]');
-      if (!query) { count.textContent = ''; pageNodes.forEach(function (entry) { entry.shell.classList.remove('ssp-pdf-search-hit'); }); return; }
+      if (!query) { count.textContent = ''; pageNodes.forEach(function (entry) { entry.shell.classList.remove('ssp-pdf-search-hit'); entry.text.querySelectorAll('.ssp-pdf-text-match').forEach(function (span) { span.classList.remove('ssp-pdf-text-match'); }); }); return; }
       say('Searching document…');
       var jobs = [];
       for (var n = 1; n <= pageCount; n++) jobs.push((function (number) {
@@ -298,6 +298,21 @@
     if (searchInput) searchInput.addEventListener('input', function () {
       clearTimeout(searchTimer); searchTimer = setTimeout(function () { findText(searchInput.value); }, 280);
     });
+    var thumbnailObserver = thumbList ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var button = entry.target, number = Number(button.dataset.thumbPage);
+        if (button.dataset.thumbnailReady) return;
+        button.dataset.thumbnailReady = '1';
+        pdf.getPage(number).then(function (page) {
+          var v = page.getViewport({ scale: .18 }), canvas = document.createElement('canvas');
+          canvas.width = Math.ceil(v.width); canvas.height = Math.ceil(v.height);
+          button.querySelector('.ssp-pdf-thumb-preview').appendChild(canvas);
+          return page.render({ canvasContext: canvas.getContext('2d'), viewport: v }).promise;
+        }).catch(function () {});
+        thumbnailObserver.unobserve(button);
+      });
+    }, { root: thumbList, rootMargin: '180px 0px' }) : null;
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
