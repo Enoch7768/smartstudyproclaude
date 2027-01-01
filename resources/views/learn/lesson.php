@@ -8,7 +8,7 @@
 </header>
 <section class="ssp-lesson-stage" aria-label="Lesson material">
 <?php switch ($lesson['content_type']):
-  case 'video': if ($media): ?><video class="lesson-media" controls controlsList="nodownload noplaybackrate" disablepictureinpicture preload="metadata" oncontextmenu="return false" src="<?= $base ?>/media" aria-label="<?= e($lesson['title']) ?>"></video><?php endif; break;
+  case 'video': if ($media): ?><video class="lesson-media" controls controlsList="nodownload noplaybackrate" disablepictureinpicture preload="metadata" oncontextmenu="return false" src="<?= $base ?>/media#toolbar=0&amp;navpanes=0&amp;scrollbar=0" aria-label="<?= e($lesson['title']) ?>"></video><?php endif; break;
   case 'audio': if ($media): ?><div class="ssp-audio-stage"><span class="ssp-audio-mark"><?= icon('audio-lines') ?></span><div><p><?= e($lesson['title']) ?></p></div><audio controls controlsList="nodownload" preload="metadata" oncontextmenu="return false" src="<?= $base ?>/media"></audio></div><?php endif; break;
   case 'image': if ($media): ?><img class="lesson-media ssp-lesson-image" src="<?= $base ?>/media" alt="<?= e($media['alt_text'] ?: $lesson['title']) ?>"><?php endif; break;
   case 'document':
