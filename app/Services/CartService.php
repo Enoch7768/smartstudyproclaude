@@ -270,6 +270,9 @@ final class CartService
         if (!$product || $product['status'] !== 'published') {
             return $unavailable;
         }
+        if ($product['product_type'] === 'digital' && (string) $item['access_type'] === 'download') {
+            return $base + ['error' => 'Digital resources are available through secure online reading only; downloads are disabled.', 'name' => $product['name'], 'currency' => $product['currency'], 'unit_minor' => 0, 'total_minor' => 0, 'delivery_minor' => 0, 'kind' => 'product:digital', 'stock' => null, 'slug' => $product['slug']];
+        }
         $access = $product['product_type'] === 'physical' ? 'standard' : (string) $item['access_type'];
         $price = $this->products->priceFor($product, $access);
         if ($price === null || ($product['product_type'] === 'digital' && !in_array($access, ['read'], true))) {
