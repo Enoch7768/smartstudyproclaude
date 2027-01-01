@@ -217,7 +217,7 @@ $slug = db()->value('SELECT slug FROM products WHERE id = ?', [$pid]);
 $c = new Client();
 $c->login('reader@example.com');
 T::eq($c->get("/dashboard/library/{$slug}/file/{$fileId}")->status, 403, 'no entitlement, no file');
-T::eq($c->get("/dashboard/library/{$slug}/download/{$fileId}")->status, 403, 'no entitlement, no download');
+T::eq($c->get("/dashboard/library/{$slug}/download/{$fileId}")->status, 404, 'download endpoint is not registered');
 $c->post('/cart/add', ['item_type' => 'product', 'item_id' => $pid, 'access_type' => 'read']);
 buy_all($c);
 T::eq((int) db()->value("SELECT COUNT(*) FROM digital_entitlements WHERE user_id = ? AND access_type = 'read' AND status = 'active'", [$uid]), 1, 'read entitlement granted after payment');
@@ -228,17 +228,17 @@ T::contains($r->headers['Content-Disposition'], 'inline', 'read access is served
 T::contains($r->headers['Cache-Control'] ?? '', 'no-store', 'read-only product streams are never cached');
 $inlineAttempt = $c->get("/dashboard/library/{$slug}/file/{$fileId}?download=1");
 T::contains($inlineAttempt->headers['Content-Disposition'] ?? '', 'inline', 'read entitlement cannot turn the stream route into a download');
-T::eq($c->get("/dashboard/library/{$slug}/download/{$fileId}")->status, 403, 'read-only buyer cannot download');
+T::eq($c->get("/dashboard/library/{$slug}/download/{$fileId}")->status, 404, 'read-only buyer cannot access a download endpoint');
 T::eq($c->get("/dashboard/library/{$slug}/read")->status, 200, 'reader page renders');
 $c->post('/cart/add', ['item_type' => 'product', 'item_id' => $pid, 'access_type' => 'read']);
 $c->follow();
 T::contains($c->body(), 'already have', 'cannot buy the same access twice');
 $c->post('/cart/add', ['item_type' => 'product', 'item_id' => $pid, 'access_type' => 'download']);
-buy_all($c);
-$r = $c->get("/dashboard/library/{$slug}/download/{$fileId}");
-T::eq($r->status, 200, 'download buyer can download');
-T::contains($r->headers['Content-Disposition'], 'attachment', 'download is an attachment');
-T::eq($r->headers['X-Content-Type-Options'], 'nosniff', 'file responses are nosniff');
+$c->follow();
+T::contains($c->flashText(), 'downloads are disabled', 'server rejects attempts to purchase a digital download');
+T::eq((int) db()->value("SELECT COUNT(*) FROM digital_entitlements WHERE user_id = ? AND access_type = 'download'", [$uid]), 0, 'download-only entitlements are not created');
+T::eq($c->get("/dashboard/library/{$slug}/download/{$fileId}")->status, 404, 'download route is unavailable even after a forged purchase attempt');
+T::eq($c->get("/dashboard/library/{$slug}/read")->status, 200, 'online reader remains available after download purchase is rejected');
 $s = new Client();
 $s->login('stranger@example.com');
 T::eq($s->get("/dashboard/library/{$slug}/file/{$fileId}")->status, 403, 'other users cannot stream it');
@@ -251,7 +251,7 @@ try {
 } catch (RuntimeException $e) {
     $removeRejected = str_contains($e->getMessage(), 'last file');
 }
-T::ok($removeRejected, 'cannot remove the last file backing active read and download access');
+T::ok($removeRejected, 'cannot remove the last file backing active read access');
 $readMedia = $media->storeFromPath($tmp, 'guide-read.pdf', 'private', 1);
 $readFileId = db()->insert('product_files', ['product_id' => $pid, 'media_file_id' => $readMedia['id'], 'access_type' => 'read', 'created_at' => App\Support\Clock::nowUtc()]);
 $downloadMedia = $media->storeFromPath($tmp, 'guide-download.pdf', 'private', 1);
@@ -266,7 +266,7 @@ try {
 T::ok($deletePurchasedRejected, 'a product with existing orders and entitlements cannot be deleted');
 T::ok((bool) db()->value('SELECT 1 FROM products WHERE id = ?', [$pid]), 'blocked product deletion preserves the purchased product');
 T::eq($c->get("/dashboard/library/{$slug}/file/{$readFileId}")->status, 200, 'existing read entitlement remains usable through the replacement file');
-T::eq($c->get("/dashboard/library/{$slug}/download/{$downloadFileId}")->status, 200, 'existing download entitlement remains usable through the replacement file');
+T::eq($c->get("/dashboard/library/{$slug}/download/{$downloadFileId}")->status, 404, 'legacy download URLs are no longer available after replacement');
 db()->update('products', ['status' => 'archived'], 'id = ?', [$pid]);
 $lastReadRejected = false;
 try {
