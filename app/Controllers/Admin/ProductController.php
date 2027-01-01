@@ -164,9 +164,9 @@ final class ProductController extends Controller
         $back = '/admin/products/' . $id . '?tab=files';
         $access = (string) $r->post('access_type');
         $mediaId = filter_var($r->post('media_id'), FILTER_VALIDATE_INT);
-        $m = $mediaId ? db()->one("SELECT * FROM media_files WHERE id = ? AND visibility = 'private' AND media_category IN ('documents','images','videos','audio')", [$mediaId]) : null;
+        $m = $mediaId ? db()->one("SELECT * FROM media_files WHERE id = ? AND visibility = 'private' AND media_category IN ('documents','images','videos','audio') AND extension IN ('pdf','txt','md','csv','png','jpg','jpeg','webp','gif','bmp','avif','tif','tiff','heic','heif','mp4','m4v','mov','webm','avi','mkv','mpeg','mpg','3gp','ogv','mp3','m4a','aac','wav','ogg','oga','opus','flac','wma')", [$mediaId]) : null;
         if (!in_array($access, ['read', 'both'], true) || !$m) {
-            return $this->fail(['media_id' => 'Choose a private document, image, video or audio file from the media library. Downloads are disabled.'], [], $back);
+            return $this->fail(['media_id' => 'Choose a private PDF, text, image, video or audio file that can be viewed in the browser. Downloads are disabled.'], [], $back);
         }
         if (db()->value('SELECT 1 FROM product_files WHERE product_id = ? AND media_file_id = ?', [$p['id'], $m['id']])) {
             return $this->fail(['media_id' => 'This file is already attached to the product.'], [], $back);
