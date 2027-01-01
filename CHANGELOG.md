@@ -198,11 +198,3 @@
 - Added regression checks for the image fallback, shared navigation cascade, and control geometry.
 
 - Tightened the administrator console header at phone widths by hiding secondary environment and account metadata while preserving the primary controls, preventing the measured narrow-screen header from pushing the workspace beyond the viewport.
-
-
-## 1 January 2027 — Distinct page-family experiences
-
-- Differentiated course discovery, product browsing, course details, product details, cart and checkout while retaining SmartStudyPro's shared brand tokens.
-- Strengthened the personal learning-led student overview and the precise, information-dense admin console/index compositions.
-- Documented a page-family composition contract to prevent future generic one-template redesigns.
-- Added regression checks for page-family styling and responsive composition. Real-browser review remains required before visual acceptance.
