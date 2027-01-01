@@ -24,7 +24,7 @@
   <?= form_field('currency', 'Currency', ['type' => 'select', 'options' => array_combine(\App\Support\Money::supported(), \App\Support\Money::supported()), 'value' => $cur, 'required' => true]) ?>
   <?php if ($digital): ?>
     <p class="muted">Set the price for secure online reading. Files are viewed in the browser; downloads are disabled.</p>
-    <div class="form-grid"><?= form_field('read', 'Read online price', ['type' => 'number', 'step' => 'any', 'min' => 0, 'value' => \App\Support\Money::toInput($p['read_minor'] === null ? null : (int) $p['read_minor'], $cur)]) ?><?= form_field('download', 'Download price', ['type' => 'number', 'step' => 'any', 'min' => 0, 'value' => \App\Support\Money::toInput($p['download_minor'] === null ? null : (int) $p['download_minor'], $cur)]) ?></div>
+    <?= form_field('read', 'Read online price', ['type' => 'number', 'step' => 'any', 'min' => 0, 'value' => \App\Support\Money::toInput($p['read_minor'] === null ? null : (int) $p['read_minor'], $cur)]) ?>
   <?php else: ?>
     <?= form_field('standard', 'Price', ['type' => 'number', 'step' => 'any', 'min' => 0, 'required' => true, 'value' => \App\Support\Money::toInput($p['standard_minor'] === null ? null : (int) $p['standard_minor'], $cur)]) ?>
   <?php endif; ?>
