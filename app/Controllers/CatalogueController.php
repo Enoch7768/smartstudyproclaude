@@ -70,9 +70,8 @@ final class CatalogueController extends Controller
         $user = auth()->user();
         $owned = [];
         if ($user && $p['product_type'] === 'digital') {
-            foreach (['read'] as $a) {
-                $owned[$a] = (bool) $svc->entitlement((int) $user['id'], (int) $p['id'], $a);
-            }
+            $owned['read'] = (bool) $svc->entitlement((int) $user['id'], (int) $p['id'], 'read')
+                || (bool) $svc->entitlement((int) $user['id'], (int) $p['id'], 'download');
         }
         page_title($p['name']);
         View::set('description', \App\Support\Str::excerpt((string) $p['short_description'], 155));
