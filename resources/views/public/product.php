@@ -4,7 +4,7 @@
   <div class="ssp-product-detail-kicker"><span><?= $digital ? 'DIGITAL EDITION' : 'PHYSICAL ITEM' ?></span><?php if ($p['category']): ?><span><?= e($p['category']) ?></span><?php endif; ?><?php if ($p['status'] !== 'published'): ?><?= status_badge($p['status']) ?><?php endif; ?></div>
   <h1><?= e($p['name']) ?></h1>
   <p class="lead muted read"><?= e((string) $p['short_description']) ?></p>
-  <div class="ssp-product-promise"><?= $digital ? 'Instant access options · Read in your library or download' : 'A physical resource · Delivery calculated at checkout' ?></div>
+  <div class="ssp-product-promise"><?= $digital ? 'Secure online reading · No file downloads' : 'A physical resource · Delivery calculated at checkout' ?></div>
 </div></section>
 <section class="section tight ssp-product-detail"><div class="container ssp-product-layout">
   <?php $visibleProductSections = array_values(array_filter($productLayout, fn ($section) => $section['visible'])); ?>
@@ -20,7 +20,7 @@
         <?php if ($p['status'] !== 'published'): ?>
           <p class="muted">This resource is not published, so it cannot be bought.</p>
         <?php elseif ($digital): ?>
-          <?php foreach (['read' => ['Read online', 'Read in your browser from your library. No file download.', $p['read_minor']], 'download' => ['Download', 'Download the file to keep on your device.', $p['download_minor']]] as $key => [$label, $desc, $price]): if ($price === null) continue; ?>
+          <?php foreach (['read' => ['Read online', 'Read securely in your browser from your library.', $p['read_minor']]] as $key => [$label, $desc, $price]): if ($price === null) continue; ?>
             <div class="ssp-access-option">
               <div class="ssp-access-heading"><h2><?= e($label) ?></h2><strong><?= (int) $price === 0 ? '<span class="price-free">Free</span>' : e(money((int) $price, $p['currency'])) ?></strong></div>
               <p><?= e($desc) ?></p>
