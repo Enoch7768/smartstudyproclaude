@@ -8,6 +8,7 @@ use App\Support\Clock;
 T::group('Phase B: student academic support workflow');
 T::fresh();
 $adminId = make_user('support-admin@example.com', 'Support Admin', 'admin');
+$secondAdminId = make_user('support-admin-two@example.com', 'Second Support Admin', 'admin');
 $studentId = make_user('support-student@example.com', 'Support Student');
 $otherId = make_user('support-other@example.com', 'Other Student');
 $client = new Client();
@@ -27,7 +28,11 @@ T::ok($request !== null, 'student request is persisted');
 T::eq($request['status'], 'submitted', 'new requests begin in submitted status');
 T::eq((int) $request['user_id'], $studentId, 'request is owned by the authenticated student');
 T::eq((int) db()->value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = 'support' AND title = 'New academic support request'", [$adminId]), 1, 'new request creates an administrator in-app alert');
-T::eq((int) db()->value("SELECT COUNT(*) FROM notification_outbox WHERE dedupe_key = ?", ['support:' . $request['id'] . ':created']), 1, 'new request queues an administrator email through the transactional outbox');
+T::eq((int) db()->value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = 'support' AND title = 'New academic support request'", [$secondAdminId]), 1, 'new request alerts every active administrator, not only the first account');
+T::eq((int) db()->value("SELECT COUNT(*) FROM notification_outbox WHERE dedupe_key = ?", ['support:' . $request['id'] . ':created:admin:' . $adminId]), 1, 'new request queues an email for the first administrator');
+T::eq((int) db()->value("SELECT COUNT(*) FROM notification_outbox WHERE dedupe_key = ?", ['support:' . $request['id'] . ':created:admin:' . $secondAdminId]), 1, 'new request queues an email for every active administrator');
+T::contains($client->get('/dashboard/support')->body, 'ssp-support-hub', 'student support list uses the redesigned support hub');
+T::contains($client->get('/dashboard/support/new')->body, 'ssp-support-form', 'new request page uses the structured support form');
 T::eq($client->loc(), '/dashboard/support/' . $request['public_id'], 'student is redirected to the private request thread');
 T::eq($client->get('/dashboard/support/' . $request['public_id'])->status, 200, 'student can open their own request');
 T::eq((new SupportDeskService())->findForStudent($request['public_id'], $otherId), null, 'another student cannot load the request by public ID');
@@ -66,6 +71,7 @@ $admin = new Client();
 $admin->login('support-admin@example.com');
 T::eq($admin->get('/admin/support/' . $requestWithFile['public_id'] . '/attachments/' . $attachment['id'])->status, 200, 'administrator can access request evidence');
 T::eq($admin->get('/admin/support')->status, 200, 'administrator can open the support queue');
+T::contains($admin->get('/admin/support')->body, 'ssp-admin-support', 'administrator support queue has the redesigned admin inbox');
 
 T::group('Phase B: internal notes, student replies and status history');
 $svc = new SupportDeskService();
@@ -84,6 +90,7 @@ $admin->post('/admin/support/' . $requestWithFile['public_id'] . '/status', ['st
 T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$requestWithFile['id']]), 'needs_information', 'administrator can request clarification');
 $client->post('/dashboard/support/' . $requestWithFile['public_id'] . '/reply', ['body' => 'I have attached the diagram and clarified the dimensions.']);
 T::eq(db()->value('SELECT status FROM support_requests WHERE id = ?', [$requestWithFile['id']]), 'submitted', 'student reply moves a clarification request back to the submitted queue');
+T::eq((int) db()->value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND title = 'Student replied to a request'", [$secondAdminId]), 1, 'student replies notify every active administrator');
 T::ok(count($adminHistory) >= 1, 'administrator status history includes audit context');
 
 T::group('Phase B: quote acceptance uses existing order and payment flow');
