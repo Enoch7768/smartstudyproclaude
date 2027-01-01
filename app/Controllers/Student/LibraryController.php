@@ -25,7 +25,7 @@ final class LibraryController extends Controller
         if (!$products->entitlement((int) $user['id'], (int) $product['id'], $access) && $user['role'] !== 'admin') {
             $this->forbidden();
         }
-        $file = db()->one("SELECT pf.*, m.*, pf.id AS pf_id, pf.access_type AS file_access FROM product_files pf JOIN media_files m ON m.id = pf.media_file_id WHERE pf.id = ? AND pf.product_id = ? AND m.visibility = 'private'", [$fileId, $product['id']]);
+        $file = db()->one("SELECT pf.*, m.*, pf.id AS pf_id, pf.access_type AS file_access FROM product_files pf JOIN media_files m ON m.id = pf.media_file_id WHERE pf.id = ? AND pf.product_id = ?", [$fileId, $product['id']]);
         if (!$file || !in_array($file['file_access'], [$access, 'both'], true)) {
             $this->notFound();
         }
@@ -43,7 +43,7 @@ final class LibraryController extends Controller
         if (!$products->entitlement((int) $user['id'], (int) $product['id'], 'read') && $user['role'] !== 'admin') {
             $this->forbidden();
         }
-        $files = array_values(array_filter($products->files((int) $product['id']), fn ($f) => in_array($f['access_type'], ['read', 'both'], true) && in_array($f['extension'], ['pdf', 'txt', 'md', 'csv', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif', 'mp4', 'm4v', 'webm', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac'], true)));
+        $files = array_values(array_filter($products->files((int) $product['id']), fn ($f) => in_array($f['access_type'], ['read', 'both'], true) && in_array($f['extension'], ['pdf', 'txt', 'md', 'csv', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif', 'mp4', 'm4v', 'mov', 'webm', 'avi', 'mkv', 'mpeg', 'mpg', '3gp', 'ogv', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac', 'wma', 'doc', 'docx', 'odt', 'rtf', 'xls', 'xlsx', 'ods', 'ppt', 'pptx', 'odp', 'zip', '7z', 'rar'], true)));
         if (!$files) {
             flash('info', 'This item cannot be shown in the browser.');
             return $this->redirect('/dashboard/library');
@@ -85,6 +85,9 @@ final class LibraryController extends Controller
         $response->headers['Cache-Control'] = 'private, no-store, no-cache, must-revalidate, max-age=0';
         $response->headers['Pragma'] = 'no-cache';
         $response->headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive';
+        $response->headers['Cross-Origin-Resource-Policy'] = 'same-origin';
+        $response->headers['X-Content-Type-Options'] = 'nosniff';
+        $response->headers['Referrer-Policy'] = 'same-origin';
         return $response;
     }
 }

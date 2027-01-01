@@ -16,7 +16,7 @@ final class MediaController extends Controller
     {
         $svc = new MediaService();
         $media = $svc->findByPublicId($publicId);
-        if (!$media || $media['visibility'] !== 'public' || !in_array($media['media_category'], ['images', 'videos'], true)) {
+        if (!$media || $media['visibility'] !== 'public' || $media['media_category'] !== 'images') {
             $this->notFound();
         }
         // A public media record must never expose an asset that is also attached
@@ -25,6 +25,12 @@ final class MediaController extends Controller
             'SELECT 1 FROM lessons WHERE media_id = ? UNION ALL SELECT 1 FROM product_files WHERE media_file_id = ? LIMIT 1',
             [(int) $media['id'], (int) $media['id']]
         );
+        if (db()->value("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'support_attachments'")) {
+            $protectedUse = $protectedUse || db()->value(
+                'SELECT 1 FROM support_attachments WHERE media_file_id = ? LIMIT 1',
+                [(int) $media['id']]
+            );
+        }
         if ($protectedUse) {
             $this->notFound();
         }
@@ -35,6 +41,7 @@ final class MediaController extends Controller
         }
         $response = Response::file($path, $media['original_name'], $media['mime_type'], true, $r);
         $response->headers['Cache-Control'] = 'public, max-age=86400';
+        $response->headers['Cross-Origin-Resource-Policy'] = 'same-origin';
         $response->headers['X-Robots-Tag'] = 'noindex, nofollow';
         return $response;
     }

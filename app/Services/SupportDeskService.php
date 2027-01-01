@@ -191,9 +191,10 @@ final class SupportDeskService
                 'to_status' => 'submitted', 'note' => 'Request submitted', 'created_at' => $now,
             ]);
             $this->attachMedia($db, $id, null, $userId, $mediaIds, true);
-            $adminId = $db->value("SELECT id FROM users WHERE role = 'admin' AND status = 'active' LIMIT 1");
-            if ($adminId) {
-                (new NotificationService())->notify((int) $adminId, 'support', 'New academic support request', $data['title'], '/admin/support/' . $request['public_id'], true, 'support:' . $id . ':created');
+            $adminIds = $db->all("SELECT id FROM users WHERE role = 'admin' AND status = 'active' ORDER BY id");
+            $notifications = new NotificationService();
+            foreach ($adminIds as $admin) {
+                $notifications->notify((int) $admin['id'], 'support', 'New academic support request', $data['title'], '/admin/support/' . $request['public_id'], true, 'support:' . $id . ':created:admin:' . (int) $admin['id']);
             }
             AuditService::activity('support.request_created', 'support_request', $id, ['category' => $data['category']], $userId);
             return $request;
@@ -238,9 +239,10 @@ final class SupportDeskService
             }
             if (!$internal) {
                 if ($role === 'student') {
-                    $adminId = $db->value("SELECT id FROM users WHERE role = 'admin' AND status = 'active' LIMIT 1");
-                    if ($adminId) {
-                        (new NotificationService())->notify((int) $adminId, 'support', 'Student replied to a request', $request['title'], '/admin/support/' . $request['public_id'], true, 'support-message:' . $messageId);
+                    $adminIds = $db->all("SELECT id FROM users WHERE role = 'admin' AND status = 'active' ORDER BY id");
+                    $notifications = new NotificationService();
+                    foreach ($adminIds as $admin) {
+                        $notifications->notify((int) $admin['id'], 'support', 'Student replied to a request', $request['title'], '/admin/support/' . $request['public_id'], true, 'support-message:' . $messageId . ':admin:' . (int) $admin['id']);
                     }
                 } else {
                     (new NotificationService())->notify((int) $request['user_id'], 'support', 'A reply from SmartStudyPro', $request['title'], '/dashboard/support/' . $request['public_id'], true, 'support-message:' . $messageId);

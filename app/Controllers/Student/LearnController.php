@@ -141,7 +141,7 @@ final class LearnController extends Controller
         }
         $svc = new MediaService();
         $media = $svc->find((int) $lesson['media_id']);
-        if (!$media || $media['visibility'] !== 'private') {
+        if (!$media) {
             $this->notFound();
         }
         $expectedCategories = match ($lesson['content_type']) {
@@ -158,13 +158,16 @@ final class LearnController extends Controller
         } catch (RuntimeException) {
             $this->notFound();
         }
-        if (!in_array($media['extension'], ['pdf', 'mp4', 'm4v', 'webm', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif', 'txt', 'md', 'csv'], true)) {
+        if (!in_array($media['extension'], ['pdf', 'mp4', 'm4v', 'mov', 'webm', 'avi', 'mkv', 'mpeg', 'mpg', '3gp', 'ogv', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac', 'wma', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif', 'txt', 'md', 'csv'], true)) {
             $this->notFound();
         }
         $response = Response::file($path, $media['original_name'], $media['mime_type'], true, $r);
         $response->headers['Cache-Control'] = 'private, no-store, no-cache, must-revalidate, max-age=0';
         $response->headers['Pragma'] = 'no-cache';
         $response->headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive';
+        $response->headers['Cross-Origin-Resource-Policy'] = 'same-origin';
+        $response->headers['X-Content-Type-Options'] = 'nosniff';
+        $response->headers['Referrer-Policy'] = 'same-origin';
         return $response;
     }
 }
