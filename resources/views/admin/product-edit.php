@@ -23,7 +23,7 @@
 <form class="card ssp-admin-form" method="post" action="/admin/products/<?= $id ?>/pricing" novalidate style="max-width:620px"><?= csrf_field() ?>
   <?= form_field('currency', 'Currency', ['type' => 'select', 'options' => array_combine(\App\Support\Money::supported(), \App\Support\Money::supported()), 'value' => $cur, 'required' => true]) ?>
   <?php if ($digital): ?>
-    <p class="muted">Set a price for each way buyers can use the product. Leave one empty to not offer it. Reading and downloading are priced independently.</p>
+    <p class="muted">Set the price for secure online reading. Files are viewed in the browser; downloads are disabled.</p>
     <div class="form-grid"><?= form_field('read', 'Read online price', ['type' => 'number', 'step' => 'any', 'min' => 0, 'value' => \App\Support\Money::toInput($p['read_minor'] === null ? null : (int) $p['read_minor'], $cur)]) ?><?= form_field('download', 'Download price', ['type' => 'number', 'step' => 'any', 'min' => 0, 'value' => \App\Support\Money::toInput($p['download_minor'] === null ? null : (int) $p['download_minor'], $cur)]) ?></div>
   <?php else: ?>
     <?= form_field('standard', 'Price', ['type' => 'number', 'step' => 'any', 'min' => 0, 'required' => true, 'value' => \App\Support\Money::toInput($p['standard_minor'] === null ? null : (int) $p['standard_minor'], $cur)]) ?>
@@ -35,7 +35,7 @@
 <form class="card ssp-admin-form" method="post" action="/admin/products/<?= $id ?>/files" novalidate style="max-width:620px"><?= csrf_field() ?><h3>Attach a file</h3>
   <?= form_field('media_id', 'Private file from media library', ['type' => 'select', 'required' => true, 'options' => ['' => 'Choose a library file'] + array_column($fileMedia, 'original_name', 'id'), 'help' => 'Upload documents, images, videos or audio in the Media Manager with Private visibility.']) ?>
   <p class="small"><a href="/admin/media?category=documents" target="_blank" rel="noopener">Open Media Manager ↗</a></p>
-  <?= form_field('access_type', 'Who can use it', ['type' => 'select', 'options' => ['read' => 'Online reading only', 'download' => 'Download only', 'both' => 'Reading and download'], 'help' => 'PDF, text, image, video and audio files can be read in the browser when supported by the device.']) ?>
+  <?= form_field('access_type', 'Who can use it', ['type' => 'select', 'options' => ['read' => 'Online reading only', 'both' => 'Online reading (shared file)'], 'help' => 'PDF, text, image, video and audio files are streamed in the browser. Downloads are disabled.']) ?>
   <button class="btn btn-primary" type="submit">Attach file</button></form>
 <?php else: ?>
 <div class="grid cols-2" style="align-items:start">
