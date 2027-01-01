@@ -124,12 +124,16 @@ final class DashboardController extends Controller
     {
         $u = $this->user();
         $rows = db()->all(
-            "SELECT de.*, p.name, p.slug, p.id AS pid, (SELECT public_id FROM media_files m WHERE m.id = p.cover_media_id AND m.visibility = 'public') AS cover_public_id
-             FROM digital_entitlements de JOIN products p ON p.id = de.product_id WHERE de.user_id = ? AND de.status = 'active' AND (de.expires_at IS NULL OR de.expires_at > ?) ORDER BY de.granted_at DESC",
+            "SELECT MAX(de.id) AS id, MAX(de.granted_at) AS granted_at, 'read' AS access_type,
+                    p.name, p.slug, p.id AS pid,
+                    (SELECT public_id FROM media_files m WHERE m.id = p.cover_media_id AND m.visibility = 'public') AS cover_public_id
+             FROM digital_entitlements de JOIN products p ON p.id = de.product_id
+             WHERE de.user_id = ? AND de.status = 'active' AND (de.expires_at IS NULL OR de.expires_at > ?)
+             GROUP BY p.id ORDER BY MAX(de.granted_at) DESC",
             [$u['id'], Clock::nowUtc()]
         );
         foreach ($rows as &$row) {
-            $row['files'] = array_values(array_filter((new \App\Services\ProductService())->files((int) $row['pid']), fn ($f) => in_array($f['access_type'], [$row['access_type'], 'both'], true)));
+            $row['files'] = array_values(array_filter((new \\App\\Services\\ProductService())->files((int) $row['pid']), fn ($f) => in_array($f['access_type'], ['read', 'both', 'download'], true)));
         }
         page_title('My library');
         return $this->view('student/library', ['items' => $rows], 'student');
