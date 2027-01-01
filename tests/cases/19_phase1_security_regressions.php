@@ -177,7 +177,7 @@ T::contains($builderScript, "title:'Featured learning resources'", 'product coll
 T::contains($builderScript, "formId:'contact'", 'contact starter section uses the protected contact form component');
 T::contains($builderScript, "items:[]", 'gallery starter section begins with an editable image collection');
 
-T::group('Phase 1 reliability regressions: public video media delivery');
+T::group('Phase 1 reliability regressions: public media visibility policy');
 T::fresh();
 $uploaderId = make_user('phase1-media@example.com', 'Media Uploader', 'admin');
 $relative = 'uploads/videos/phase1-' . Str::token(8) . '.mp4';
@@ -185,7 +185,7 @@ $absolute = config('storage.path') . '/' . $relative;
 if (!is_dir(dirname($absolute))) {
     mkdir(dirname($absolute), 0750, true);
 }
-$videoBytes = "\0\0\0\x18ftypmp42" . str_repeat("\0", 32);
+$videoBytes = "\\0\\0\\0\\x18ftypmp42" . str_repeat("\\0", 32);
 file_put_contents($absolute, $videoBytes);
 $publicId = Str::publicId();
 db()->insert('media_files', [
@@ -202,12 +202,8 @@ db()->insert('media_files', [
     'created_at' => Clock::nowUtc(),
 ]);
 $public = new Client();
-$video = $public->get('/media/' . $publicId);
-T::eq($video->status, 200, 'public uploaded video can be served to a published builder page');
-T::eq($video->headers['Content-Type'] ?? '', 'video/mp4', 'video delivery preserves its media type');
-$range = $public->get('/media/' . $publicId, ['Range' => 'bytes=4-9']);
-T::eq($range->status, 206, 'video delivery supports byte ranges for browser seeking');
-T::eq($range->headers['Content-Range'] ?? '', 'bytes 4-9/' . strlen($videoBytes), 'video byte range is bounded to the stored file');
+T::eq($public->get('/media/' . $publicId)->status, 404, 'public media endpoint never exposes videos; published videos use protected delivery');
+T::eq($public->get('/media/' . $publicId, ['Range' => 'bytes=4-9'])->status, 404, 'byte-range requests cannot bypass protected video delivery');
 
 $privateId = Str::publicId();
 db()->insert('media_files', [
@@ -226,6 +222,24 @@ db()->insert('media_files', [
 T::eq($public->get('/media/' . $privateId)->status, 404, 'private videos remain inaccessible through the public media route');
 @unlink($absolute);
 @rmdir(dirname($absolute));
+
+T::group('Protected media viewer: supported browser formats and safe text rendering');
+$viewerScript = file_get_contents(BASE_PATH . '/public/assets/js/media-viewer.js');
+$viewerCss = file_get_contents(BASE_PATH . '/public/assets/css/media-viewer.css');
+$lessonView = file_get_contents(BASE_PATH . '/resources/views/learn/lesson.php');
+$libraryView = file_get_contents(BASE_PATH . '/resources/views/student/reader.php');
+T::contains($viewerScript, 'media.playbackRate', 'custom media controls provide playback-speed selection');
+T::contains($viewerScript, 'media.currentTime = Math.max(0, media.currentTime - 10)', 'custom media controls support keyboard and button seeking');
+T::contains($viewerScript, 'content.textContent = text', 'text previews render as text and cannot execute uploaded markup');
+T::contains($viewerScript, 'pdf.getPage(page)', 'PDF previews render through the custom page canvas');
+T::contains($viewerCss, '.ssp-viewer-speed', 'playback speed control has a responsive accessible style');
+foreach (['mov', 'avi', 'mkv', 'mpeg', 'mpg', '3gp', 'ogv'] as $extension) {
+    T::contains($libraryView, "'" . $extension . "'", $extension . ' video format is routed to the custom player');
+}
+foreach (['wma'] as $extension) {
+    T::contains($libraryView, "'" . $extension . "'", $extension . ' audio format is routed to the custom player');
+}
+T::contains($lessonView, 'data-ssp-viewer', 'course lesson media uses the custom viewer shell');
 
 T::group('Security: forwarded headers require an explicitly trusted proxy');
 $originalTrustedProxy = getenv('TRUSTED_PROXY');
