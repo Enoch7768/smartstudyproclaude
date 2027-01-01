@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/brand.css')) ?>">
 <?php if (app('request')->path === '/'): ?><link rel="stylesheet" href="<?= e(asset('css/home.css')) ?>"><?php endif; ?>
+<?php if (app('request')->path === '/courses' || app('request')->path === '/products' || str_starts_with(app('request')->path, '/courses/') || str_starts_with(app('request')->path, '/products/')): ?><link rel="stylesheet" href="<?= e(asset('css/storefront.css')) ?>"><?php endif; ?>
 <link rel="stylesheet" href="<?= e(asset('css/interface-states.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/mentor.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/ssp-front.css')) ?>">
