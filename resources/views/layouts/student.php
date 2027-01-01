@@ -22,6 +22,7 @@ $links = [
 <html lang="en" data-theme="light">
 <head>
 <?php component('head'); ?>
+<link rel="stylesheet" href="<?= e(asset('css/media-viewer.css')) ?>">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -57,6 +58,8 @@ $links = [
 </div>
 <?php component('flash'); component('confirm'); ?>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="<?= e(asset('js/media-viewer.js')) ?>" defer></script>
 <?php foreach ((array) \App\Core\View::get('scripts', []) as $s): ?><script src="<?= e(asset($s)) ?>" defer></script><?php endforeach; ?>
 </body>
 </html>
