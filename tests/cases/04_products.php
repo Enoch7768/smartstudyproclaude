@@ -203,6 +203,8 @@ $uid = make_user('reader@example.com');
 make_user('stranger@example.com');
 $pid = make_product('Study Guide', 'digital', ['read' => 5000, 'download' => 12000]);
 $pricingService = new ProductService();
+$legacyDownloadOnly = make_product('Legacy download-only notes', 'digital', ['download' => 7000]);
+T::eq((int) $pricingService->find($legacyDownloadOnly)['read_minor'], 7000, 'legacy download-only product pricing is converted to online-reading pricing');
 $mixedCurrencyRejected = false;
 try { $pricingService->savePrice($pid, 'download', 15000, 'USD'); } catch (RuntimeException) { $mixedCurrencyRejected = true; }
 T::ok($mixedCurrencyRejected, 'digital access prices cannot mix currencies');
