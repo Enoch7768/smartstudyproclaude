@@ -242,7 +242,8 @@ T::eq((int) db()->value("SELECT COUNT(*) FROM digital_entitlements WHERE user_id
 T::eq($c->get("/dashboard/library/{$slug}/download/{$fileId}")->status, 404, 'download route is unavailable even after a forged purchase attempt');
 T::eq($c->get("/dashboard/library/{$slug}/read")->status, 200, 'online reader remains available after download purchase is rejected');
 $legacyUid = make_user('legacy-reader@example.com');
-db()->insert('digital_entitlements', ['user_id' => $legacyUid, 'product_id' => $pid, 'order_item_id' => null, 'access_type' => 'download', 'status' => 'active', 'granted_at' => App\\Support\\Clock::nowUtc(), 'expires_at' => null]);
+$legacyOrderItemId = (int) db()->value("SELECT order_item_id FROM digital_entitlements WHERE user_id = ? AND product_id = ? AND access_type = 'read'", [$uid, $pid]);
+db()->insert('digital_entitlements', ['user_id' => $legacyUid, 'product_id' => $pid, 'order_item_id' => $legacyOrderItemId, 'access_type' => 'download', 'status' => 'active', 'granted_at' => App\\Support\\Clock::nowUtc(), 'expires_at' => null]);
 $legacyReader = new Client();
 $legacyReader->login('legacy-reader@example.com');
 T::eq($legacyReader->get("/dashboard/library/{$slug}/read")->status, 200, 'legacy download entitlement is migrated to browser-only reader access');
