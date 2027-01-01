@@ -292,7 +292,8 @@ final class CartService
         } else {
             $qty = 1;
             $userId = auth()->id();
-            if ($userId && $this->products->entitlement($userId, (int) $product['id'], $access)) {
+            if ($userId && ($this->products->entitlement($userId, (int) $product['id'], $access)
+                || ($access === 'read' && $this->products->entitlement($userId, (int) $product['id'], 'download')))) {
                 $error = 'You already have this access.';
             }
         }
