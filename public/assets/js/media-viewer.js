@@ -189,7 +189,7 @@
       var canvas = document.createElement('canvas'); canvas.className = 'ssp-pdf-canvas';
       var text = document.createElement('div'); text.className = 'textLayer ssp-pdf-text-layer';
       shell.append(canvas, text); pagesHost.appendChild(shell);
-      var entry = { shell: shell, canvas: canvas, text: text, rendered: false, rendering: null, viewport: null };
+      var entry = { shell: shell, canvas: canvas, text: text, rendered: false, rendering: null, renderTask: null, viewport: null };
       pageNodes.set(number, entry); return entry;
     }
     function renderPage(number, priority) {
@@ -208,7 +208,8 @@
         entry.text.style.height = Math.ceil(viewport.height) + 'px';
         var ctx = entry.canvas.getContext('2d', { alpha: false });
         var task = page.render({ canvasContext: ctx, viewport: viewport, transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : null });
-        return task.promise.then(function () { return page.getTextContent(); }).then(function (textContent) {
+        entry.renderTask = task;
+        return task.promise.then(function () { entry.renderTask = null; return page.getTextContent(); }).then(function (textContent) {
           if (window.pdfjsLib.renderTextLayer) {
             var layer = window.pdfjsLib.renderTextLayer({ textContent: textContent, container: entry.text, viewport: viewport, textDivs: [] });
             return layer.promise || layer;
@@ -247,8 +248,17 @@
     function applyScale(next, mode) {
       scale = Math.max(.35, Math.min(3, next)); fitMode = mode || 'custom';
       zoomLabel.textContent = Math.round(scale * 100) + '%';
-      pageNodes.forEach(function (entry) { entry.rendered = false; entry.rendering = null; entry.text.replaceChildren(); });
-      ensureRendered(currentPage);
+      var pending = [];
+      pageNodes.forEach(function (entry) {
+        entry.rendered = false;
+        if (entry.renderTask && entry.renderTask.cancel) entry.renderTask.cancel();
+        if (entry.rendering) pending.push(entry.rendering.catch(function () {}));
+        entry.text.replaceChildren();
+      });
+      Promise.all(pending).then(function () {
+        pageNodes.forEach(function (entry) { entry.rendering = null; entry.renderTask = null; });
+        ensureRendered(currentPage);
+      });
     }
     function fitWidth() {
       if (!pdf) return;
