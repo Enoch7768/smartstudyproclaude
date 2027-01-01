@@ -56,7 +56,7 @@ final class CatalogueController extends Controller
         $filters = ['q' => trim((string) $r->query('q', '')), 'type' => (string) $r->query('type', ''), 'category' => (string) $r->query('category', ''), 'sort' => (string) $r->query('sort', 'newest')];
         $res = $svc->catalogue($filters, (int) $r->query('page', 1), 9);
         page_title('Products');
-        View::set('description', 'Study books, guides and resources: read online, download, or have them delivered.');
+        View::set('description', 'Study books, guides and resources: read securely online or have physical items delivered.');
         return $this->view('public/products', ['res' => $res, 'filters' => $filters, 'categories' => $svc->categories(), 'catalogueLayout' => (new StorefrontLayoutService())->get('catalogue'), 'storefrontCopy' => (new StorefrontLayoutService())->copy()]);
     }
 
@@ -70,7 +70,7 @@ final class CatalogueController extends Controller
         $user = auth()->user();
         $owned = [];
         if ($user && $p['product_type'] === 'digital') {
-            foreach (['read', 'download'] as $a) {
+            foreach (['read'] as $a) {
                 $owned[$a] = (bool) $svc->entitlement((int) $user['id'], (int) $p['id'], $a);
             }
         }
