@@ -331,7 +331,7 @@ a:hover { color: var(--accent-text); }
 
 /* ---------- 13. App shells (student, admin, learn) ---------- */
 .app-shell { background: var(--surface-2); }
-.sidebar, .admin-shell .sidebar, :root[data-theme="dark"] .sidebar, :root[data-theme="dark"] .admin-shell .sidebar {
+.sidebar:not(.ssp-student-sidebar):not(.ssp-admin-sidebar), .admin-shell .sidebar:not(.ssp-student-sidebar):not(.ssp-admin-sidebar), :root[data-theme="dark"] .sidebar:not(.ssp-student-sidebar):not(.ssp-admin-sidebar), :root[data-theme="dark"] .admin-shell .sidebar:not(.ssp-student-sidebar):not(.ssp-admin-sidebar) {
   background: var(--navy-900); color: #fff; border: 0; padding: 1.25rem 1rem;
 }
 .sidebar .brand { margin-bottom: .5rem; }
