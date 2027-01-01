@@ -106,13 +106,13 @@ final class ProductController extends Controller
             $this->notFound();
         }
         $back = '/admin/products/' . $id . '?tab=pricing';
-        $v = Validator::make($r->post, ['currency' => 'required|in:' . implode(',', Money::supported()), 'standard' => 'nullable|numeric|min:0', 'read' => 'nullable|numeric|min:0', 'download' => 'nullable|numeric|min:0']);
+        $v = Validator::make($r->post, ['currency' => 'required|in:' . implode(',', Money::supported()), 'standard' => 'nullable|numeric|min:0', 'read' => 'nullable|numeric|min:0']);
         if ($v->fails()) {
             return $this->fail($v->errors(), $r->post, $back);
         }
         $d = $v->data();
         $svc = new ProductService();
-        $keys = $p['product_type'] === 'physical' ? ['standard'] : ['read', 'download'];
+        $keys = $p['product_type'] === 'physical' ? ['standard'] : ['read'];
         $existingCurrency = db()->value('SELECT currency FROM product_pricing WHERE product_id = ? AND is_active = 1 LIMIT 1', [$p['id']]);
         db()->transaction(function () use ($svc, $p, $keys, $d, $existingCurrency) {
             if ($existingCurrency && $existingCurrency !== $d['currency']) {
@@ -162,8 +162,8 @@ final class ProductController extends Controller
         $access = (string) $r->post('access_type');
         $mediaId = filter_var($r->post('media_id'), FILTER_VALIDATE_INT);
         $m = $mediaId ? db()->one("SELECT * FROM media_files WHERE id = ? AND visibility = 'private' AND media_category IN ('documents','images','videos','audio')", [$mediaId]) : null;
-        if (!in_array($access, ['read', 'download', 'both'], true) || !$m) {
-            return $this->fail(['media_id' => 'Choose a private document, image, video or audio file from the media library and set its access.'], [], $back);
+        if (!in_array($access, ['read', 'both'], true) || !$m) {
+            return $this->fail(['media_id' => 'Choose a private document, image, video or audio file from the media library. Downloads are disabled.'], [], $back);
         }
         if (db()->value('SELECT 1 FROM product_files WHERE product_id = ? AND media_file_id = ?', [$p['id'], $m['id']])) {
             return $this->fail(['media_id' => 'This file is already attached to the product.'], [], $back);
