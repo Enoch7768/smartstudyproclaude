@@ -159,3 +159,15 @@
  .ssp-pdf-screen{padding:12px 5px 50px}.ssp-pdf-pages{gap:10px}.ssp-text-toolbar{gap:8px;padding:8px}
 }
 @media(prefers-reduced-motion:reduce){.ssp-cinema-player *, .ssp-document-viewer *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+.ssp-doc-fit{font-weight:650}
+.ssp-pdf-text-layer .ssp-pdf-text-match{background:rgba(255,190,45,.42);border-radius:2px}
+.ssp-pdf-page-error::before{content:"This page could not be rendered";padding:20px;text-align:center}
+.ssp-document-viewer:fullscreen{width:100vw;height:100vh;max-height:100vh;border:0;border-radius:0;display:flex;flex-direction:column}
+.ssp-document-viewer:fullscreen .ssp-doc-body{flex:1;height:auto;max-height:none;min-height:0}
+.ssp-document-viewer:fullscreen .ssp-pdf-screen{max-height:none}
+.ssp-text-screen pre{white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.ssp-text-toolbar .ssp-viewer-btn{min-height:36px}
+.ssp-text-toolbar>span{color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:620px){.ssp-doc-fit{padding-inline:5px}.ssp-doc-toolbar .ssp-doc-zoom{font-size:.68rem}}
