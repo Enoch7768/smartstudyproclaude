@@ -25,6 +25,12 @@ final class MediaController extends Controller
             'SELECT 1 FROM lessons WHERE media_id = ? UNION ALL SELECT 1 FROM product_files WHERE media_file_id = ? LIMIT 1',
             [(int) $media['id'], (int) $media['id']]
         );
+        if (db()->value("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'support_attachments'")) {
+            $protectedUse = $protectedUse || db()->value(
+                'SELECT 1 FROM support_attachments WHERE media_file_id = ? LIMIT 1',
+                [(int) $media['id']]
+            );
+        }
         if ($protectedUse) {
             $this->notFound();
         }
