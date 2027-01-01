@@ -27,7 +27,7 @@ final class SupportController extends Controller
     public function create(Request $r): Response
     {
         page_title('Request academic support');
-        return $this->view('student/support-new', []);
+        return $this->view('student/support-new', [], 'student');
     }
 
     public function store(Request $r): Response
