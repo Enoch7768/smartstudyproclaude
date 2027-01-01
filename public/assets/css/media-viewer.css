@@ -24,3 +24,34 @@
 .ssp-viewer-speed{min-height:38px;padding:6px 8px;border:1px solid #52617b;border-radius:7px;background:#10172a;color:#fff;font:600 .78rem/1.2 system-ui,sans-serif}
 .ssp-viewer-speed:focus-visible,.ssp-pdf-tools input:focus-visible{outline:3px solid #f5a45e;outline-offset:2px}
 @media(max-width:620px){.ssp-viewer-speed{min-height:42px}.ssp-viewer-toolbar .ssp-viewer-seek{flex-basis:100%;order:3}.ssp-viewer-toolbar .ssp-viewer-volume{width:54px}}
+
+
+/* Reader-focused refinements */
+.ssp-media-viewer{margin:clamp(14px,2.4vw,26px) 0;box-shadow:0 16px 42px rgba(15,23,42,.13)}
+.ssp-viewer-screen-video{min-height:clamp(240px,48vw,620px);padding:0}
+.ssp-viewer-screen video{width:100%;height:auto;max-height:76vh;aspect-ratio:16/9;object-fit:contain}
+.ssp-viewer-toolbar{position:relative;z-index:1}
+.ssp-viewer-btn:disabled{opacity:.42;cursor:not-allowed}
+.ssp-viewer-btn:disabled:hover{background:#26344d}
+.ssp-pdf-screen{min-height:clamp(360px,62vh,760px);max-height:78vh;padding:clamp(12px,2vw,24px);overscroll-behavior:contain;scrollbar-gutter:stable}
+.ssp-pdf-screen canvas{max-width:none;height:auto;background:#fff}
+.ssp-pdf-tools{position:sticky;bottom:0;gap:8px;padding:12px;box-shadow:0 -8px 22px rgba(0,0,0,.16)}
+.ssp-pdf-tools .ssp-viewer-time{display:inline-flex;align-items:center;gap:7px}
+.ssp-pdf-tools input{font:600 .85rem/1.2 ui-monospace,monospace}
+.ssp-pdf-tools .ssp-viewer-btn{white-space:nowrap}
+.ssp-viewer-status{min-height:0;line-height:1.5}
+.ssp-viewer-status:empty{display:none}
+.ssp-audio-stage{display:flex;align-items:center;justify-content:center;gap:18px;width:min(100% - 32px,760px);padding:clamp(24px,5vw,52px) 16px}
+.ssp-audio-stage>div{min-width:0;flex:1}
+.ssp-audio-stage p{margin:0 0 12px;color:#f8fafc;font-weight:700;overflow-wrap:anywhere}
+.ssp-audio-mark{display:grid;place-items:center;flex:0 0 64px;width:64px;height:64px;border:1px solid #52617b;border-radius:18px;background:#26344d;color:#ffb36d;font-size:28px}
+.ssp-audio-stage audio{display:block;width:100%;margin:0}
+@media(max-width:700px){
+  .ssp-pdf-screen{min-height:360px;max-height:70vh;padding:8px}
+  .ssp-pdf-tools{position:static;justify-content:flex-start}
+  .ssp-pdf-tools .ssp-viewer-time{font-size:.7rem}
+  .ssp-pdf-tools .ssp-viewer-btn{min-height:40px}
+  .ssp-audio-stage{flex-direction:column;align-items:stretch}
+  .ssp-audio-mark{align-self:center}
+}
+@media(prefers-reduced-motion:reduce){.ssp-media-viewer,.ssp-viewer-btn{transition:none}}
