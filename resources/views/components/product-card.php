@@ -1,5 +1,5 @@
 <?php
-$prices = array_filter([$p['standard_minor'], $p['read_minor'], $p['download_minor']], fn ($v) => $v !== null);
+$prices = array_filter([$p['standard_minor'], $p['read_minor']], fn ($v) => $v !== null);
 $from = $prices ? min($prices) : null;
 $out = $p['product_type'] === 'physical' && (int) ($p['stock'] ?? 0) < 1;
 ?>
