@@ -165,6 +165,9 @@ final class LearnController extends Controller
         $response->headers['Cache-Control'] = 'private, no-store, no-cache, must-revalidate, max-age=0';
         $response->headers['Pragma'] = 'no-cache';
         $response->headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive';
+        $response->headers['Cross-Origin-Resource-Policy'] = 'same-origin';
+        $response->headers['X-Content-Type-Options'] = 'nosniff';
+        $response->headers['Referrer-Policy'] = 'same-origin';
         return $response;
     }
 }
