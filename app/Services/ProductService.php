@@ -219,8 +219,8 @@ final class ProductService
                 $problems[] = 'Set the stock quantity.';
             }
         } else {
-            if ($p['read_minor'] === null && $p['download_minor'] === null) {
-                $problems[] = 'Set a reading price, a download price, or both.';
+            if ($p['read_minor'] === null) {
+                $problems[] = 'Set a reading price. Digital products are delivered through the secure online viewer only.';
             }
             $files = $this->files($productId);
             if (!$files) {
@@ -228,9 +228,6 @@ final class ProductService
             }
             if ($p['read_minor'] !== null && !array_filter($files, fn ($f) => in_array($f['access_type'], ['read', 'both'], true) && in_array($f['extension'], ['pdf', 'txt', 'md', 'csv', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif', 'mp4', 'm4v', 'webm', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac'], true))) {
                 $problems[] = 'Attach a PDF, text, image, video or audio file that can be viewed online.';
-            }
-            if ($p['download_minor'] !== null && !array_filter($files, fn ($f) => in_array($f['access_type'], ['download', 'both'], true))) {
-                $problems[] = 'Attach a file that can be downloaded.';
             }
         }
         return $problems;
