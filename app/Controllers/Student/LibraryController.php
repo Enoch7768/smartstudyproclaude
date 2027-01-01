@@ -22,11 +22,16 @@ final class LibraryController extends Controller
         if (!$product || $product['product_type'] !== 'digital') {
             $this->notFound();
         }
-        if (!$products->entitlement((int) $user['id'], (int) $product['id'], $access) && $user['role'] !== 'admin') {
+        $entitled = $products->entitlement((int) $user['id'], (int) $product['id'], $access);
+        if ($access === 'read' && !$entitled) {
+            $entitled = $products->entitlement((int) $user['id'], (int) $product['id'], 'download');
+        }
+        if (!$entitled && $user['role'] !== 'admin') {
             $this->forbidden();
         }
         $file = db()->one("SELECT pf.*, m.*, pf.id AS pf_id, pf.access_type AS file_access FROM product_files pf JOIN media_files m ON m.id = pf.media_file_id WHERE pf.id = ? AND pf.product_id = ?", [$fileId, $product['id']]);
-        if (!$file || !in_array($file['file_access'], [$access, 'both'], true)) {
+        $allowedFileAccess = $access === 'read' ? ['read', 'both', 'download'] : [$access, 'both'];
+        if (!$file || !in_array($file['file_access'], $allowedFileAccess, true)) {
             $this->notFound();
         }
         return [$product, $file];
@@ -40,10 +45,10 @@ final class LibraryController extends Controller
         if (!$product || $product['product_type'] !== 'digital') {
             $this->notFound();
         }
-        if (!$products->entitlement((int) $user['id'], (int) $product['id'], 'read') && $user['role'] !== 'admin') {
+        if (!$products->entitlement((int) $user['id'], (int) $product['id'], 'read') && !$products->entitlement((int) $user['id'], (int) $product['id'], 'download') && $user['role'] !== 'admin') {
             $this->forbidden();
         }
-        $files = array_values(array_filter($products->files((int) $product['id']), fn ($f) => in_array($f['access_type'], ['read', 'both'], true) && in_array($f['extension'], ['pdf', 'txt', 'md', 'csv', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif', 'mp4', 'm4v', 'mov', 'webm', 'avi', 'mkv', 'mpeg', 'mpg', '3gp', 'ogv', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac', 'wma', 'doc', 'docx', 'odt', 'rtf', 'xls', 'xlsx', 'ods', 'ppt', 'pptx', 'odp', 'zip', '7z', 'rar'], true)));
+        $files = array_values(array_filter($products->files((int) $product['id']), fn ($f) => in_array($f['access_type'], ['read', 'both', 'download'], true) && in_array($f['extension'], ['pdf', 'txt', 'md', 'csv', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif', 'mp4', 'm4v', 'mov', 'webm', 'avi', 'mkv', 'mpeg', 'mpg', '3gp', 'ogv', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac', 'wma'], true)));
         if (!$files) {
             flash('info', 'This item cannot be shown in the browser.');
             return $this->redirect('/dashboard/library');
@@ -64,13 +69,6 @@ final class LibraryController extends Controller
     {
         [$product, $file] = $this->authorise($slug, (int) $fileId, 'read');
         return $this->send($file, true, $r);
-    }
-
-    public function download(Request $r, string $slug, string $fileId): Response
-    {
-        [$product, $file] = $this->authorise($slug, (int) $fileId, 'download');
-        AuditService::activity('library.download', 'product', (int) $product['id']);
-        return $this->send($file, false, $r);
     }
 
     private function send(array $file, bool $inline, Request $r): Response
