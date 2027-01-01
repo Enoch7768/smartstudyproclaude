@@ -125,6 +125,9 @@ final class ProductController extends Controller
             foreach ($keys as $k) {
                 $svc->savePrice((int) $p['id'], $k, $d[$k] !== null ? Money::toMinor($d[$k], $d['currency']) : null, $d['currency']);
             }
+            if ($p['product_type'] === 'digital') {
+                $svc->savePrice((int) $p['id'], 'download', null, $d['currency']);
+            }
         });
         AuditService::admin('product.pricing', 'product', (int) $p['id'], null, $d);
         flash('success', 'Pricing saved.');
