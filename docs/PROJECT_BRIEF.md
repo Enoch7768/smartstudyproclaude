@@ -125,3 +125,8 @@ SmartStudyPro must feel art-directed by a strong human product/design team. Refe
 ### Acceptance standard
 
 A screen is not accepted because it is tidy or consistent. It must have a clear hierarchy, a memorable composition, purposeful use of brand color, excellent typography, credible content density, responsive behavior and polished interaction/focus states. It should feel like a coherent SmartStudyPro product rather than a purchased theme or generated template.
+
+
+## Page-family composition contract — 1 January 2027
+
+A shared design system must not flatten the product into one template. Preserve distinct compositions for the image-led public home; editorial course discovery; immersive course details; shop-like product discovery; object-first product details; quiet cart review; linear checkout; compact authentication; personal student overview; purpose-built student subpages; distraction-reduced learning player; operational admin overview; dense admin indexes and task-specific editors; and specialized CMS/diagnostics. Share brand palette, typography, accessible controls and interaction quality—not identical section order, background rhythm, grid geometry, density or hero treatment. Never add a hero, card grid or metric strip to a page simply because another page has one.
