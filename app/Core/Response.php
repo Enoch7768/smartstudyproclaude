@@ -97,7 +97,10 @@ final class Response
                 fseek($handle, $start);
                 $remaining = $end - $start + 1;
                 while ($remaining > 0 && !feof($handle)) {
-                    $chunk = fread($handle, min(8192, $remaining));
+                    if (connection_aborted()) {
+                        break;
+                    }
+                    $chunk = fread($handle, min(65536, $remaining));
                     if ($chunk === false) {
                         break;
                     }
