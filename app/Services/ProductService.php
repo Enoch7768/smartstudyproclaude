@@ -15,7 +15,7 @@ final class ProductService
     {
         return "SELECT p.*,
             (SELECT price_minor FROM product_pricing WHERE product_id = p.id AND access_type = 'standard' AND is_active = 1) AS standard_minor,
-            (SELECT price_minor FROM product_pricing WHERE product_id = p.id AND access_type = 'read' AND is_active = 1) AS read_minor,
+            COALESCE((SELECT price_minor FROM product_pricing WHERE product_id = p.id AND access_type = 'read' AND is_active = 1), (SELECT price_minor FROM product_pricing WHERE product_id = p.id AND access_type = 'download' AND is_active = 1)) AS read_minor,
             (SELECT price_minor FROM product_pricing WHERE product_id = p.id AND access_type = 'download' AND is_active = 1) AS download_minor,
             COALESCE((SELECT currency FROM product_pricing WHERE product_id = p.id AND is_active = 1 LIMIT 1), :cur) AS currency,
             (SELECT quantity_available - quantity_reserved FROM product_inventory WHERE product_id = p.id) AS stock,
