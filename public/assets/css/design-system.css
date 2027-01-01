@@ -187,43 +187,6 @@ body.ssp-public-site .btn, .ssp-auth-shell .btn { min-height: var(--ssp-control-
   object-fit: contain;
 }
 
-/* Brand sizing: make the logo readable at a glance without crowding navigation. */
-.ssp-student-sidebar .brand,
-.ssp-admin-sidebar .brand,
-.ssp-learn-side .brand {
-  min-height: 76px;
-  margin-bottom: 1.1rem;
-}
-.ssp-student-sidebar .brand img,
-.ssp-admin-sidebar .brand img,
-.ssp-learn-side .brand img {
-  display: block;
-  width: auto !important;
-  height: 56px !important;
-  max-width: 190px !important;
-  max-height: 56px !important;
-  object-fit: contain;
-}
-.ssp-auth-brand .brand img,
-.ssp-auth-card > .brand img {
-  width: auto;
-  height: 58px;
-  max-width: 220px;
-  object-fit: contain;
-}
-.ssp-site-header .ssp-brand img {
-  width: auto;
-  height: 60px;
-  max-width: 84px;
-  object-fit: contain;
-}
-@media (max-width: 600px) {
-  .ssp-student-sidebar .brand img,
-  .ssp-admin-sidebar .brand img,
-  .ssp-learn-side .brand img { height: 52px !important; max-height: 52px !important; }
-  .ssp-auth-card > .brand img { height: 54px; }
-}
-
 /* Responsive navigation and workspace spacing. */
 @media (max-width: 960px) {
   .ssp-student-sidebar, .ssp-admin-sidebar {
@@ -291,66 +254,4 @@ body.ssp-public-site .btn, .ssp-auth-shell .btn { min-height: var(--ssp-control-
   color: #fff;
   background: transparent;
   border-color: rgba(255,255,255,.34);
-}
-
-
-/* Final sidebar brand fit: reserve room for the admin badge and keep the
-   student logo centred inside the sidebar's actual inner width. */
-.app-shell .ssp-student-sidebar > .row,
-.admin-shell .ssp-admin-sidebar > .row {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  gap: .55rem;
-}
-.app-shell .ssp-student-sidebar > .row .brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-}
-.app-shell .ssp-student-sidebar > .row .brand img {
-  box-sizing: border-box;
-  width: auto !important;
-  height: 50px !important;
-  max-width: min(100%, 156px) !important;
-  max-height: 50px !important;
-  padding: 4px 6px !important;
-  object-fit: contain;
-}
-.admin-shell .ssp-admin-sidebar > .row .brand {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  flex: 0 1 112px;
-  min-width: 0;
-  max-width: 112px;
-  overflow: hidden;
-}
-.admin-shell .ssp-admin-sidebar > .row .brand img {
-  box-sizing: border-box;
-  display: block;
-  width: auto !important;
-  height: 46px !important;
-  max-width: 100% !important;
-  max-height: 46px !important;
-  padding: 4px 6px !important;
-  object-fit: contain;
-}
-.admin-shell .ssp-admin-sidebar > .row .admin-tag {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-@media (max-width: 600px) {
-  .app-shell .ssp-student-sidebar > .row .brand img {
-    height: 48px !important;
-    max-height: 48px !important;
-  }
-  .admin-shell .ssp-admin-sidebar > .row .brand {
-    flex-basis: 104px;
-    max-width: 104px;
-  }
 }
