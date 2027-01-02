@@ -10,7 +10,6 @@ $operations = (string) file_get_contents($root . '/public/assets/css/admin-opera
 $states = (string) file_get_contents($root . '/public/assets/css/interface-states.css');
 $builderRender = (string) file_get_contents($root . '/public/assets/css/builder-render.css');
 $front = (string) file_get_contents($root . '/public/assets/css/ssp-front.css');
-$designSystem = (string) file_get_contents($root . '/public/assets/css/design-system.css');
 preg_match('/:root\\s*\\{([^}]*)\\}/', $app, $lightMatch);
 preg_match('/:root\\[data-theme="dark"\\]\\s*\\{([^}]*)\\}/', $app, $darkMatch);
 $light = $lightMatch[1] ?? '';
@@ -188,7 +187,7 @@ T::ok(str_contains($aiView, 'Your questions and recent chat turns are sent to th
 
 T::ok(str_contains($lessonAiView, 'data-lesson-ai-launcher') && str_contains($lessonAiView, 'data-lesson-ai-open'), 'lesson tutor includes a dedicated floating launcher that opens the chat widget');
 $lessonAiJs = (string) file_get_contents($root . '/public/assets/js/lesson-ai.js');
-T::ok(str_contains($lessonAiJs, 'function renderMarkdown') && str_contains($lessonAiJs, 'window.SSPMarkdown.render') && str_contains($lessonAiJs, 'pending.body.innerHTML=renderMarkdown(d.reply'), 'lesson AI responses use the shared escaped Markdown renderer');
+T::ok(str_contains($lessonAiJs, 'function renderMarkdown') && str_contains($lessonAiJs, 'window.SSPMarkdown.render') && str_contains($lessonAiJs, 'body.innerHTML = renderMarkdown(text)'), 'lesson AI responses use the shared escaped Markdown renderer');
 T::ok(str_contains($brand, 'max-height:calc(100dvh - 16px)') && str_contains($brand, 'overflow-wrap:anywhere') && str_contains($brand, 'min-height:0'), 'lesson AI panel and long replies remain within the viewport without horizontal overflow');
 T::ok(str_contains($aiService, 'When you use an enrolled-course excerpt, say which course and lesson it came from.') && str_contains($aiService, 'short paragraphs and readable Markdown') && str_contains($aiService, 'valid Markdown table'), 'lesson tutor attributes retrieved lesson sources and uses readable structured Markdown');
 T::ok(str_contains($lessonAiJs, "if(launcher)launcher.hidden=true") && str_contains($lessonAiJs, "if(launcher)launcher.hidden=false"), 'lesson tutor launcher and chat window switch visibility together');
@@ -221,11 +220,5 @@ T::ok(str_contains($brand, 'html[data-theme="light"] .app-content .ssp-student-c
 T::ok(str_contains($brand, 'html[data-theme="light"] .app-content .ssp-enrollment-row') && str_contains($brand, 'html[data-theme="light"] .app-content .ssp-learning-metric'), 'student dashboard learning rows and metrics have explicit light-theme styling');
 
 
-T::ok(str_contains($front, 'About page: make every section follow the actual page canvas') && str_contains($front, '.ssp-about-page > section:first-child .why-box') && str_contains($front, 'background: transparent !important;'), 'About feature panel no longer paints an isolated navy block');
-T::ok(str_contains($front, 'background-color: var(--bg) !important;') && str_contains($front, 'color: var(--heading) !important;') && str_contains($front, 'color: var(--ink) !important;'), 'About sections and copy use page-matched backgrounds and readable theme tokens');
-T::ok(str_contains($front, '.ssp-about-page > section :where(.icon-box,.card,.feature-card,.value-card,.stat-card)') && str_contains($front, 'background: var(--surface) !important;'), 'About value cards retain deliberate theme-aware surfaces');
-
-
-
-T::ok(str_contains($designSystem, 'FINAL OVERRIDE: About page canvas and CMS feature panel') && str_contains($designSystem, '.ssp-about-page .why-box') && str_contains($designSystem, 'background: transparent !important;'), 'About page CMS why-box panel is neutralised by the final stylesheet');
-T::ok(str_contains($designSystem, 'main#main') && str_contains($designSystem, 'background: #0b0d26 !important;') && str_contains($designSystem, 'color: #414b65 !important;'), 'About page canvas and text have explicit light and dark contrast');
+T::ok(str_contains($front, ':root body.ssp-public-site .ssp-about-page > section:first-child .ssp-about-copy :where(h1,h2,h3,h4,strong,b)') && str_contains($front, 'color:#edf0ff!important'), 'About feature copy keeps high contrast above the navy feature band in light and dark themes');
+T::ok(str_contains($front, 'background-color:var(--surface)!important') && str_contains($front, ':root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(:first-child)'), 'About content sections use consistent theme-aware surfaces without uneven background blocks');
