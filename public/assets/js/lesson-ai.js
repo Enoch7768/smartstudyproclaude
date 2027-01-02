@@ -40,7 +40,7 @@ header.setAttribute('title','Drag this header to move the tutor');
 header.addEventListener('pointerdown',function(event){
 if(event.button!==0||event.target.closest('button,a,input,textarea,select'))return;
 var rect=panel.getBoundingClientRect();
-drag={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,rect:rect,moved:false};
+drag={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,rect:rect,startOffsetX:offsetX,startOffsetY:offsetY,moved:false};
 try{header.setPointerCapture(event.pointerId);}catch(error){}
 event.preventDefault();
 });
@@ -48,14 +48,14 @@ header.addEventListener('pointermove',function(event){
 if(!drag||drag.pointerId!==event.pointerId)return;
 var dx=event.clientX-drag.startX,dy=event.clientY-drag.startY;
 if(!drag.moved&&Math.hypot(dx,dy)<3)return;
-drag.moved=true;
+drag.moved=true;panel.classList.add('is-dragging');
 var position=clampPosition(drag.rect.left+dx,drag.rect.top+dy,drag.rect.width,drag.rect.height);
-applyDragOffset(offsetX+position.left-drag.rect.left,offsetY+position.top-drag.rect.top);
+applyDragOffset(drag.startOffsetX+position.left-drag.rect.left,drag.startOffsetY+position.top-drag.rect.top);
 });
-function finishDrag(event){if(!drag||drag.pointerId!==event.pointerId)return;drag=null;}
+function finishDrag(event){if(!drag||drag.pointerId!==event.pointerId)return;drag=null;panel.classList.remove('is-dragging');}
 header.addEventListener('pointerup',finishDrag);
 header.addEventListener('pointercancel',finishDrag);
-header.addEventListener('lostpointercapture',function(){drag=null;});
+header.addEventListener('lostpointercapture',function(){drag=null;panel.classList.remove('is-dragging');});
 window.addEventListener('resize',function(){
 if(panel.hidden)return;
 var rect=panel.getBoundingClientRect(),position=clampPosition(rect.left,rect.top,rect.width,rect.height);
