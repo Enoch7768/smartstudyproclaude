@@ -56,7 +56,7 @@ final class AiController extends Controller
 
     public function message(Request $r): Response
     {
-        @set_time_limit(75);
+        if (function_exists('set_time_limit')) { @set_time_limit(75); }
         $data = $r->isJson() || (!$r->post && $r->expectsJson()) ? $r->json() : $r->post;
         try {
             $res = (new AiService())->ask(
