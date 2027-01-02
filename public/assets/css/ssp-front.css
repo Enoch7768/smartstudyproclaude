@@ -595,3 +595,42 @@ body.ssp-public-site .ssp-about-page > section :where(.card, .feature-card, .val
 @media(prefers-reduced-motion:reduce){
   body.ssp-public-site .ssp-about-page > section:first-child::after{animation:none!important}
 }
+
+
+/* About page: make every section follow the actual page canvas. No isolated navy feature tile. */
+:root body.ssp-public-site .ssp-about-page,
+:root body.ssp-public-site .ssp-about-page > section,
+:root body.ssp-public-site .ssp-about-page > section:first-child,
+:root body.ssp-public-site .ssp-about-page > section:nth-child(even),
+:root body.ssp-public-site .ssp-about-page > section:nth-child(odd) {
+  background: var(--bg) !important;
+  background-color: var(--bg) !important;
+  background-image: none !important;
+  color: var(--ink) !important;
+}
+:root body.ssp-public-site .ssp-about-page > section:first-child .why-box,
+:root body.ssp-public-site .ssp-about-page > section:first-child .ssp-about-copy {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--ink) !important;
+}
+:root body.ssp-public-site .ssp-about-page > section:first-child .why-box :where(h1,h2,h3,h4,strong,b),
+:root body.ssp-public-site .ssp-about-page > section:first-child .ssp-about-copy :where(h1,h2,h3,h4,strong,b) {
+  color: var(--heading) !important;
+}
+:root body.ssp-public-site .ssp-about-page > section:first-child .why-box :where(p,li,small),
+:root body.ssp-public-site .ssp-about-page > section:first-child .ssp-about-copy :where(p,li,small) {
+  color: var(--ink) !important;
+}
+:root body.ssp-public-site .ssp-about-page > section :where(.icon-box,.card,.feature-card,.value-card,.stat-card) {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+:root body.ssp-public-site .ssp-about-page > section :where(.icon-box h3,.card-title,.feature-title) {
+  color: var(--heading) !important;
+}
+:root body.ssp-public-site .ssp-about-page > section :where(.icon-box p,.card p,.feature-card p,.value-card p,.stat-card p) {
+  color: var(--ink) !important;
+}
