@@ -27,10 +27,10 @@ class GroqClient
             'Content-Type' => 'application/json',
         ];
         $timeout = (int) config('integrations.groq.timeout');
-        $res = $this->sendRequest($headers, $this->payload($model, $messages), $timeout);
+        $res = $this->sendWithRetry($headers, $this->payload($model, $messages), $timeout);
         if (in_array($res['status'], [400, 404, 422], true) && $model !== self::FALLBACK_MODEL) {
             $model = self::FALLBACK_MODEL;
-            $res = $this->sendRequest($headers, $this->payload($model, $messages), $timeout);
+            $res = $this->sendWithRetry($headers, $this->payload($model, $messages), $timeout);
         }
         if ($res['status'] === 429) {
             throw new RuntimeException('rate_limited');
@@ -47,6 +47,19 @@ class GroqClient
             'output_tokens' => (int) ($res['json']['usage']['completion_tokens'] ?? 0),
             'model' => (string) ($res['json']['model'] ?? $model),
         ];
+    }
+
+    private function sendWithRetry(array $headers, array $payload, int $timeout): array
+    {
+        $attempt = 0;
+        do {
+            $response = $this->sendRequest($headers, $payload, $timeout);
+            if (!in_array((int) ($response['status'] ?? 0), [408, 502, 503, 504], true) || $attempt >= 2) {
+                return $response;
+            }
+            $attempt++;
+            usleep(250000 * $attempt);
+        } while (true);
     }
 
     protected function sendRequest(array $headers, array $payload, int $timeout): array
