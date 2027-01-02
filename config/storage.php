@@ -12,7 +12,7 @@ return [
             $raw = (string) env('MEDIA_ENCRYPTION_KEYS', '{}');
             $decoded = json_decode($raw, true);
             if (!is_array($decoded)) {
-                throw new \\RuntimeException('MEDIA_ENCRYPTION_KEYS must be a JSON object mapping key IDs to base64 keys.');
+                throw new \RuntimeException('MEDIA_ENCRYPTION_KEYS must be a JSON object mapping key IDs to base64 keys.');
             }
             return $decoded;
         })(),
