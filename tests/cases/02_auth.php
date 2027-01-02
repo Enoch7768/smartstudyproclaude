@@ -23,7 +23,7 @@ $scannerVisit = $c->get('/verify-email/' . $verificationToken);
 T::eq($scannerVisit->status, 200, 'email scanners can safely open a verification link');
 T::contains($scannerVisit->body, 'Choose your account password', 'verification landing page asks the mailbox owner to set a password');
 T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['amina@example.com']), 0, 'opening a verification link never activates the account');
-$pendingLogin = $c->login('amina@example.com', 'mailbox-owner-password-456');
+$pendingLogin = $c->login('amina@example.com', 'secret-pass-1');
 T::eq($pendingLogin->status, 302, 'unverified registrations cannot sign in');
 $c->follow();
 T::contains($c->body(), 'email or password is incorrect', 'an uncreated account cannot authenticate');
@@ -248,7 +248,8 @@ T::ok(auth()->verifyEmail($adminVerificationToken, 'mailbox-admin-password-789')
 $verifiedAdmin = db()->one('SELECT * FROM users WHERE email = ?', ['setup-admin@example.com']);
 T::eq($verifiedAdmin['role'], 'admin', 'verified setup registration creates the administrator role');
 T::eq($verifiedAdmin['status'], 'active', 'verified administrator is active');
-T::ok(password_verify('secure-admin-password-123', $verifiedAdmin['password_hash']), 'administrator chosen password is preserved through verification');
+T::ok(password_verify('mailbox-admin-password-789', $verifiedAdmin['password_hash']), 'administrator mailbox owner chooses the password at verification');
+T::ok(!password_verify('secure-admin-password-123', $verifiedAdmin['password_hash']), 'administrator registrant password is replaced at verification');
 T::eq((int) db()->value('SELECT COUNT(*) FROM pending_registrations WHERE email = ?', ['setup-admin@example.com']), 0, 'pending administrator registration is removed after verification');
 
 T::group('Auth: Google identity linking');
