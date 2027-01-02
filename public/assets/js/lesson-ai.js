@@ -1,12 +1,12 @@
 (function(){
 'use strict';
 var panel=document.querySelector('[data-lesson-ai]');if(!panel)return;
-var openers=document.querySelectorAll('[data-lesson-ai-open]'),closeButton=panel.querySelector('[data-lesson-ai-close]'),form=panel.querySelector('[data-lesson-ai-form]'),log=panel.querySelector('[data-lesson-ai-log]'),input=panel.querySelector('[data-lesson-ai-input]'),send=panel.querySelector('[data-lesson-ai-send]'),newChat=panel.querySelector('[data-lesson-ai-new]'),status=panel.querySelector('[data-lesson-ai-status]');
+var openers=document.querySelectorAll('[data-lesson-ai-open]'),launcher=document.querySelector('[data-lesson-ai-launcher]'),closeButton=panel.querySelector('[data-lesson-ai-close]'),form=panel.querySelector('[data-lesson-ai-form]'),log=panel.querySelector('[data-lesson-ai-log]'),input=panel.querySelector('[data-lesson-ai-input]'),send=panel.querySelector('[data-lesson-ai-send]'),newChat=panel.querySelector('[data-lesson-ai-new]'),status=panel.querySelector('[data-lesson-ai-status]');
 var courseId=+form.getAttribute('data-course-id')||0,lessonId=+form.getAttribute('data-lesson-id')||0,csrf=form.getAttribute('data-csrf')||'',storageKey='ssp.lessonTutor.'+courseId+'.'+lessonId,conversation='',busy=false,activeController=null;
 try{conversation=sessionStorage.getItem(storageKey)||'';}catch(e){}
 function scrollBottom(){log.scrollTop=log.scrollHeight;}
-function open(){panel.hidden=false;panel.classList.add('is-open');input.focus();scrollBottom();}
-function close(){panel.classList.remove('is-open');panel.hidden=true;}
+function open(){panel.hidden=false;panel.classList.add('is-open');if(launcher)launcher.hidden=true;window.requestAnimationFrame(function(){input.focus();scrollBottom();});}
+function close(){panel.classList.remove('is-open');panel.hidden=true;if(launcher)launcher.hidden=false;}
 openers.forEach(function(b){b.addEventListener('click',open);});closeButton.addEventListener('click',close);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden)close();});
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
@@ -28,40 +28,6 @@ function startNewChat(){if(activeController)activeController.abort();conversatio
 if(newChat)newChat.addEventListener('click',startNewChat);
 panel.querySelectorAll('[data-lesson-ai-prompt]').forEach(function(b){b.addEventListener('click',function(){input.value=b.getAttribute('data-lesson-ai-prompt')||b.textContent.trim();input.focus();input.dispatchEvent(new Event('input',{bubbles:true}));});});
 log.addEventListener('click',function(e){var b=e.target.closest('[data-copy-message]');if(!b)return;var body=b.closest('.ssp-lesson-ai-message').querySelector('.ssp-lesson-ai-body');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(body.innerText).then(function(){b.textContent='Copied';}).catch(function(){b.textContent='Copy unavailable';});});
-var header=panel.querySelector('.ssp-lesson-ai-panel-head'),drag=null,offsetX=0,offsetY=0;
-function clampPosition(left,top,width,height){
-var margin=8,maxLeft=Math.max(margin,window.innerWidth-width-margin),maxTop=Math.max(margin,window.innerHeight-height-margin);
-return{left:Math.min(maxLeft,Math.max(margin,left)),top:Math.min(maxTop,Math.max(margin,top))};
-}
-function applyDragOffset(x,y){offsetX=x;offsetY=y;panel.style.transform='translate3d('+x+'px,'+y+'px,0)';}
-if(header&&window.PointerEvent){
-header.classList.add('is-draggable');
-header.setAttribute('title','Drag this header to move the tutor');
-header.addEventListener('pointerdown',function(event){
-if(event.button!==0||event.target.closest('button,a,input,textarea,select'))return;
-var rect=panel.getBoundingClientRect();
-drag={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,rect:rect,startOffsetX:offsetX,startOffsetY:offsetY,moved:false};
-try{header.setPointerCapture(event.pointerId);}catch(error){}
-event.preventDefault();
-});
-header.addEventListener('pointermove',function(event){
-if(!drag||drag.pointerId!==event.pointerId)return;
-var dx=event.clientX-drag.startX,dy=event.clientY-drag.startY;
-if(!drag.moved&&Math.hypot(dx,dy)<3)return;
-drag.moved=true;panel.classList.add('is-dragging');
-var position=clampPosition(drag.rect.left+dx,drag.rect.top+dy,drag.rect.width,drag.rect.height);
-applyDragOffset(drag.startOffsetX+position.left-drag.rect.left,drag.startOffsetY+position.top-drag.rect.top);
-});
-function finishDrag(event){if(!drag||drag.pointerId!==event.pointerId)return;drag=null;panel.classList.remove('is-dragging');}
-header.addEventListener('pointerup',finishDrag);
-header.addEventListener('pointercancel',finishDrag);
-header.addEventListener('lostpointercapture',function(){drag=null;panel.classList.remove('is-dragging');});
-window.addEventListener('resize',function(){
-if(panel.hidden)return;
-var rect=panel.getBoundingClientRect(),position=clampPosition(rect.left,rect.top,rect.width,rect.height);
-applyDragOffset(offsetX+position.left-rect.left,offsetY+position.top-rect.top);
-});
-}
 function sendQuestion(question){if(!question||busy)return;addMessage(question,'user',false);input.value='';input.style.height='auto';setBusy(true);var pending=addMessage('','assistant',false);pending.item.classList.add('is-thinking');var dots=document.createElement('span');dots.className='ssp-lesson-ai-thinking';dots.innerHTML='<i></i><i></i><i></i>';pending.body.appendChild(dots);
 activeController=window.AbortController?new AbortController():null;var options={method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,'Accept':'application/json'},body:JSON.stringify({message:question,conversation:conversation||null,course_id:courseId,lesson_id:lessonId})};if(activeController)options.signal=activeController.signal;var timeout=setTimeout(function(){if(activeController)activeController.abort();},70000);
 fetch('/dashboard/ai/message',options).then(function(r){return r.json().catch(function(){return null;}).then(function(d){if(!r.ok||!d||!d.success)throw new Error(d&&d.error&&d.error.message?d.error.message:'The tutor could not respond. Please try again.');return d;});}).then(function(d){conversation=d.conversation||conversation;try{if(conversation)sessionStorage.setItem(storageKey,conversation);}catch(e){}pending.item.classList.remove('is-thinking');pending.body.innerHTML=renderMarkdown(d.reply||'I could not form a response. Please try asking another way.');if(d.sources&&d.sources.length){var src=document.createElement('p');src.className='ssp-lesson-ai-sources';src.textContent='Related course material: '+d.sources.map(function(x){return x.title;}).join(' · ');pending.body.appendChild(src);}var actions=document.createElement('div');actions.className='ssp-lesson-ai-actions';var copy=document.createElement('button');copy.type='button';copy.className='ssp-lesson-ai-copy';copy.setAttribute('data-copy-message','');copy.textContent='Copy answer';actions.appendChild(copy);pending.item.appendChild(actions);
