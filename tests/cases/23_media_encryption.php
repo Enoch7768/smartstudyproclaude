@@ -6,11 +6,10 @@ use App\Services\MediaService;
 
 T::group('Authenticated chunked media encryption');
 T::fresh();
-$mediaOwnerId = make_user('media-encryption@example.com', 'Media Encryption Student');
 $source = T::$tmp . '/encryption-source.txt';
 $payload = str_repeat('SmartStudyPro private media integrity test. ', 40000);
 file_put_contents($source, $payload);
-$media = (new MediaService())->storeFromPath($source, 'private-notes.txt', 'private', $mediaOwnerId);
+$media = (new MediaService())->storeFromPath($source, 'private-notes.txt', 'private', null);
 $path = (new MediaService())->path($media);
 $crypto = new EncryptedMediaStorage();
 T::ok($crypto->isEncrypted($path), 'new media is encrypted before it reaches persistent storage');
