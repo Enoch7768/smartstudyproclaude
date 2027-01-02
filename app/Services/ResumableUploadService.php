@@ -141,7 +141,7 @@ final class ResumableUploadService
                     }
                     $crypto->streamRange($part, 0, $expectedPartSize - 1, $out);
                 }
-            } catch (\\Throwable $e) {
+            } catch (\Throwable $e) {
                 @unlink($assembled);
                 throw $e;
             } finally {
