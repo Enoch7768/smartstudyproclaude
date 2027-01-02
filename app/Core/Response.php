@@ -6,6 +6,8 @@ namespace App\Core;
 
 final class Response
 {
+    private const MAX_RANGE_BYTES = 1048576;
+
     public ?string $filePath = null;
     public ?array $range = null;
 
@@ -84,6 +86,9 @@ final class Response
                 $response->filePath = null;
                 return $response;
             }
+            // Bound each HTTP response even when a client asks for bytes=0-.
+            // Browsers can request subsequent ranges as playback or page rendering needs them.
+            $end = min($end, $start + self::MAX_RANGE_BYTES - 1);
             $response->status = 206;
             $response->headers['Content-Range'] = 'bytes ' . $start . '-' . $end . '/' . $size;
         }
