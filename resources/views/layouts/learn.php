@@ -37,7 +37,7 @@
       <button type="button" class="icon-btn sidebar-toggle" data-sidebar-toggle aria-controls="learn-side" aria-expanded="false" aria-label="Course contents"><?= icon('menu') ?></button>
       <span class="grow small muted"><?= e($course['title']) ?></span>
       <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch colour theme"><span class="theme-moon"><?= icon('moon') ?></span><span class="theme-sun"><?= icon('sun') ?></span></button>
-      <button class="btn btn-sm" type="button" data-lesson-ai-open aria-controls="lesson-ai-panel" aria-haspopup="dialog"><?= icon('message') ?> Ask AI</button>
+      <?php if (!empty($enrollment)): ?><button class="btn btn-sm" type="button" data-lesson-ai-open aria-controls="lesson-ai-panel" aria-haspopup="dialog"><?= icon('message') ?> Ask AI</button><?php endif; ?>
     </div>
     <main id="main" class="learn-content ssp-learn-content"><?= $content ?></main>
   </div>
