@@ -251,6 +251,21 @@ T::lacks($libraryController, "'docx'", 'unsupported office documents are not off
 T::contains($libraryView, 'Downloads are disabled for library resources', 'unsupported product formats do not expose a download link');
 T::lacks($learnController, "visibility'] !== 'private'", 'lesson-owned public image records are still delivered only through lesson authorization');
 T::lacks($libraryController, "m.visibility = 'private'", 'product-owned public image records are still delivered only through entitlement authorization');
+T::contains($viewerScript, 'disableAutoFetch: true', 'large PDFs fetch only requested page ranges instead of eagerly downloading the remaining document');
+T::contains($viewerScript, 'rangeChunkSize: 262144', 'PDF reader requests documents in bounded 256 KiB chunks');
+T::contains($libraryView, 'preload="none"', 'product library videos and audio do not preload media before playback');
+T::contains($lessonView, 'preload="none"', 'course videos and audio do not preload media before playback');
+
+$rangeProbe = T::$tmp . '/protected-range-probe.bin';
+file_put_contents($rangeProbe, '0123456789abcdef');
+$validRange = \\App\\Core\\Response::file($rangeProbe, 'probe.bin', 'application/octet-stream', true, new \\App\\Core\\Request('GET', '/', [], [], [], ['HTTP_RANGE' => 'bytes=2-5']));
+T::eq($validRange->status, 206, 'protected file responses honour valid byte-range requests');
+T::eq($validRange->headers['Content-Range'] ?? '', 'bytes 2-5/16', 'partial response declares the exact requested byte range');
+T::eq($validRange->headers['Content-Length'] ?? '', '4', 'partial response sends only the requested number of bytes');
+$invalidRange = \\App\\Core\\Response::file($rangeProbe, 'probe.bin', 'application/octet-stream', true, new \\App\\Core\\Request('GET', '/', [], [], [], ['HTTP_RANGE' => 'bytes=0-2,8-10']));
+T::eq($invalidRange->status, 416, 'malformed and multi-range requests are rejected instead of falling back to a full-file response');
+@unlink($rangeProbe);
+
 
 T::group('Security: forwarded headers require an explicitly trusted proxy');
 $originalTrustedProxy = getenv('TRUSTED_PROXY');
