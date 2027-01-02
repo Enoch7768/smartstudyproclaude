@@ -133,7 +133,7 @@ final class DashboardController extends Controller
             [$u['id'], Clock::nowUtc()]
         );
         foreach ($rows as &$row) {
-            $row['files'] = array_values(array_filter((new \\App\\Services\\ProductService())->files((int) $row['pid']), fn ($f) => in_array($f['access_type'], ['read', 'both', 'download'], true)));
+            $row['files'] = array_values(array_filter((new \App\Services\ProductService())->files((int) $row['pid']), fn ($f) => in_array($f['access_type'], ['read', 'both', 'download'], true)));
         }
         page_title('My library');
         return $this->view('student/library', ['items' => $rows], 'student');
