@@ -20,6 +20,7 @@ jobs:
           grep -q -- '--password-stdin' setup.bat
           grep -q 'tools/check-host.php' setup.bat
           grep -q 'tools/configure-certificate-keys.php' setup.bat
+          grep -q 'tools/configure-media-keys.php' setup.bat
           grep -q 'tools/configure-certificate-keys.php --initial-install' setup.bat
           grep -q 'tools/provision.php' setup.bat
           grep -q 'tools/create-admin.php' setup.bat
@@ -129,6 +130,10 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw 'Initial certificate key generation failed on Windows.' }
             & php tools/configure-certificate-keys.php
             if ($LASTEXITCODE -ne 0) { throw 'The generated certificate keypair could not be verified on Windows.' }
+            & php tools/configure-media-keys.php
+            if ($LASTEXITCODE -ne 0) { throw 'Media encryption key provisioning failed on Windows.' }
+            & php -r 'require "app/Core/Env.php"; App\Core\Env::load(".env"); $id=(string)App\Core\Env::get("MEDIA_ENCRYPTION_ACTIVE_KEY_ID"); $keys=json_decode((string)App\Core\Env::get("MEDIA_ENCRYPTION_KEYS"),true); $key=base64_decode($keys[$id]??"",true); if(!$key||strlen($key)!==32)exit(1);'
+            if ($LASTEXITCODE -ne 0) { throw 'The generated media encryption key is invalid.' }
           } finally {
             Remove-Item .env -Force -ErrorAction SilentlyContinue
             Get-ChildItem -Path . -Filter '.env.tmp-*' -Force | Remove-Item -Force -ErrorAction SilentlyContinue
