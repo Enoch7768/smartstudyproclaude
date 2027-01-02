@@ -38,7 +38,7 @@ if ($active !== '') {
     fwrite(STDOUT, "Media encryption key configuration is present. Existing key material was preserved.\n");
     exit(0);
 }
-$id = 'media-' . gmdate('Ymd') . '-' . bin2hex(random_bytes(3));
+$id = 'm-' . gmdate('Ymd') . '-' . bin2hex(random_bytes(2));
 $keys[$id] = base64_encode(random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES));
 $contents = (string) file_get_contents($envPath);
 $contents = preg_replace('/^MEDIA_ENCRYPTION_ACTIVE_KEY_ID=.*\R?/m', '', $contents) ?? $contents;
