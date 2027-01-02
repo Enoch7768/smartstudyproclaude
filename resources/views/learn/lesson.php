@@ -31,8 +31,9 @@ endswitch; ?>
     <div><p class="ssp-lesson-ai-kicker">YOUR LESSON COMPANION</p><h2>Need a hand with this lesson?</h2><p>Ask a question, get a simpler explanation, or work through an example — without leaving this page.</p></div>
     <button class="btn btn-primary" type="button" data-lesson-ai-open aria-haspopup="dialog" aria-controls="lesson-ai-panel">Ask AI about this lesson <?= icon('arrow') ?></button>
   </aside>
+  <button class="ssp-lesson-ai-launcher" type="button" data-lesson-ai-launcher data-lesson-ai-open aria-label="Open your lesson AI tutor"><span class="ssp-lesson-ai-launcher-mark" aria-hidden="true">✦</span><span>Ask AI</span><span class="ssp-lesson-ai-launcher-dot" aria-hidden="true"></span></button>
   <section class="ssp-lesson-ai-panel" id="lesson-ai-panel" data-lesson-ai hidden role="dialog" aria-modal="false" aria-labelledby="lesson-ai-title">
-    <header class="ssp-lesson-ai-panel-head" title="Drag to move the tutor">
+    <header class="ssp-lesson-ai-panel-head">
       <div class="ssp-lesson-ai-avatar" aria-hidden="true">✦</div>
       <div><p class="ssp-lesson-ai-kicker">SMARTSTUDYPRO · LESSON TUTOR</p><h2 id="lesson-ai-title">Your learning companion</h2><p>Grounded in “<?= e($lesson['title']) ?>”</p></div>
       <div class="ssp-lesson-ai-head-actions"><button type="button" class="ssp-lesson-ai-new" data-lesson-ai-new title="Start a new conversation">New chat</button><button type="button" class="ssp-lesson-ai-close" data-lesson-ai-close aria-label="Close lesson tutor">×</button></div>
