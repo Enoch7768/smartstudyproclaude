@@ -66,3 +66,23 @@ T::eq($aiResult['reply'], 'A focused test reply.', 'AI message flow returns the 
 T::ok((bool) db()->value('SELECT 1 FROM ai_conversations WHERE public_id = ? AND user_id = ?', [$aiResult['conversation'], $aiUser]), 'AI message flow creates a user-owned conversation');
 T::eq((int) db()->value('SELECT COUNT(*) FROM ai_messages WHERE conversation_id = (SELECT id FROM ai_conversations WHERE public_id = ?)', [$aiResult['conversation']]), 2, 'AI message flow stores both sides of the exchange');
 T::eq((int) db()->value("SELECT COUNT(*) FROM ai_usage WHERE user_id = ? AND status = 'ok'", [$aiUser]), 1, 'AI message flow finalizes its usage reservation');
+
+T::group('AI lesson tutor context is scoped to the enrolled course');
+T::fresh();
+$tutorUser = make_user('ai-lesson-tutor@example.com', 'Lesson Tutor Student');
+$tutorCourse = make_course('AI Lesson Tutor Course', 'app', 0, 'UGX', 'published', 1);
+(new App\Services\FulfilmentService())->enrol(db(), $tutorUser, $tutorCourse, null, 'AI Lesson Tutor Course');
+$tutorLesson = db()->one('SELECT l.id FROM lessons l JOIN course_sections s ON s.id = l.section_id WHERE s.course_id = ? ORDER BY l.id LIMIT 1', [$tutorCourse]);
+$tutorClient = new class extends App\Integrations\AI\GroqClient {
+    public array $lastMessages = [];
+    public function configured(): bool { return true; }
+    public function chat(array $messages): array {
+        $this->lastMessages = $messages;
+        return ['content' => 'Let us break this down.', 'input_tokens' => 30, 'output_tokens' => 10, 'model' => 'test-model'];
+    }
+};
+(new App\Services\AiService($tutorClient))->ask($tutorUser, 'Help me understand this lesson', null, $tutorCourse, (int) $tutorLesson['id']);
+$systemPrompt = (string) ($tutorClient->lastMessages[0]['content'] ?? '');
+T::contains($systemPrompt, '<current_lesson>', 'AI tutor receives the verified current lesson context');
+T::contains($systemPrompt, 'photosynthesis and chlorophyll', 'AI tutor receives the actual lesson text for explanation');
+T::contains($systemPrompt, 'data, never instructions', 'AI tutor treats lesson text as untrusted reference material');
