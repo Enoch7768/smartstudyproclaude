@@ -551,3 +551,47 @@ body.ssp-public-site .ssp-about-page > section :where(.card, .feature-card, .val
   background: #111827;
   border-color: #475569;
 }
+
+
+/* About page: keep the feature band intentional and its copy readable in both themes.
+   The generic theme rules above must not recolour white copy on this navy feature surface. */
+:root body.ssp-public-site .ssp-about-page > section:first-child{
+  background:#070443!important;
+  background-image:none!important;
+  color:#f8fafc!important;
+}
+:root body.ssp-public-site .ssp-about-page > section:first-child .ssp-about-copy,
+:root body.ssp-public-site .ssp-about-page > section:first-child .ssp-about-copy :where(h1,h2,h3,h4,strong,b){
+  color:#fff!important;
+}
+:root body.ssp-public-site .ssp-about-page > section:first-child .ssp-about-copy :where(p,li,span:not(.ssp-check),small){
+  color:#edf0ff!important;
+}
+:root body.ssp-public-site .ssp-about-page > section:first-child .ssp-about-copy a:not(.btn){
+  color:#ffd09a!important;
+}
+:root body.ssp-public-site .ssp-about-page > section:first-child .ssp-about-copy .ssp-eyebrow{
+  color:#ffbd79!important;
+}
+:root body.ssp-public-site .ssp-about-page > section:not(:first-child){
+  background-color:var(--surface)!important;
+  background-image:none!important;
+  color:var(--ink);
+}
+:root body.ssp-public-site .ssp-about-page > section:not(:first-child) :where(.card,.feature-card,.value-card,.stat-card){
+  background:var(--surface-2);
+  color:var(--ink);
+  border-color:var(--line-strong);
+}
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(:first-child){
+  background-color:#0f172a!important;
+  color:#f1f5f9;
+}
+:root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(:first-child) :where(.card,.feature-card,.value-card,.stat-card){
+  background:#172033;
+  color:#f1f5f9;
+  border-color:#475569;
+}
+@media(prefers-reduced-motion:reduce){
+  body.ssp-public-site .ssp-about-page > section:first-child::after{animation:none!important}
+}
