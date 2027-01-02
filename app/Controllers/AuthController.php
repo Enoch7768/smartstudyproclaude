@@ -116,7 +116,7 @@ final class AuthController extends Controller
             return $this->redirect('/verify-email');
         }
         page_title('Choose your account password');
-        \\App\\Core\\View::set('noindex', true);
+        \App\Core\View::set('noindex', true);
         return $this->view('auth/verify-email', ['token' => $token], 'auth');
     }
 
