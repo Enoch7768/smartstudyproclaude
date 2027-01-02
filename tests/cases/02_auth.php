@@ -19,7 +19,11 @@ preg_match('#/verify-email/([a-f0-9]{64})#', (string) file_get_contents($verific
 $verificationToken = $verificationMatch[1] ?? '';
 T::ok($verificationToken !== '', 'verification email contains a 256-bit token');
 T::ok(!db()->value('SELECT 1 FROM email_verification_tokens WHERE token_hash = ?', [$verificationToken]), 'raw verification token is never stored');
-$pendingLogin = $c->login('amina@example.com', 'secret-pass-1');
+$scannerVisit = $c->get('/verify-email/' . $verificationToken);
+T::eq($scannerVisit->status, 200, 'email scanners can safely open a verification link');
+T::contains($scannerVisit->body, 'Choose your account password', 'verification landing page asks the mailbox owner to set a password');
+T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['amina@example.com']), 0, 'opening a verification link never activates the account');
+$pendingLogin = $c->login('amina@example.com', 'mailbox-owner-password-456');
 T::eq($pendingLogin->status, 302, 'unverified registrations cannot sign in');
 $c->follow();
 T::contains($c->body(), 'email or password is incorrect', 'an uncreated account cannot authenticate');
@@ -41,11 +45,16 @@ $c->post('/verify-email/resend', ['email' => 'unknown@example.com']);
 T::contains($c->flashText(), 'If that address needs verification', 'verification resend does not disclose whether an email exists');
 T::eq(count(glob(T::$tmp . '/storage/mail/*.txt') ?: []), 2, 'unknown email resend does not send a message');
 T::eq($c->get('/verify-email/' . $verificationToken)->status, 302, 'replaced verification token cannot activate the account');
-T::eq($c->get('/verify-email/' . $replacementToken)->status, 302, 'valid verification link redirects after activation');
+T::eq($c->get('/verify-email/' . $replacementToken)->status, 200, 'valid verification link shows the password confirmation page');
+T::eq((int) db()->value('SELECT COUNT(*) FROM users WHERE email = ?', ['amina@example.com']), 0, 'valid GET requests still do not activate accounts');
+$c->post('/verify-email/' . $replacementToken, ['password' => 'mailbox-owner-password-456', 'password_confirmation' => 'mailbox-owner-password-456']);
+T::eq($c->loc(), '/login', 'deliberate password submission completes email verification');
 $u = db()->one('SELECT * FROM users WHERE email = ?', ['amina@example.com']);
 T::ok($u !== null, 'email verification creates the account');
 T::eq($u['status'], 'active', 'newly verified account is active');
 T::ok(!empty($u['email_verified_at']), 'email verification records its timestamp');
+T::ok(password_verify('mailbox-owner-password-456', $u['password_hash']), 'mailbox owner password replaces the registrant-supplied password');
+T::ok(!password_verify('secret-pass-1', $u['password_hash']), 'registrant-supplied password cannot be used after verification');
 T::eq((int) db()->value('SELECT COUNT(*) FROM pending_registrations WHERE email = ?', ['amina@example.com']), 0, 'pending registration is removed after verification');
 $policyRows = db()->all('SELECT policy_type, policy_version, source FROM user_policy_acceptances WHERE user_id = ? ORDER BY policy_type', [(int) $u['id']]);
 T::eq(count($policyRows), 2, 'policy acceptance is recorded when account is created');
@@ -97,7 +106,25 @@ for ($i = 0; $i < 5; $i++) {
 }
 $c->login('amina@example.com', 'secret-pass-1');
 $c->follow();
-T::contains($c->body(), 'Too many sign-in attempts', 'account is locked after repeated failures even with the right password');
+T::contains($c->body(), 'Too many sign-in attempts', 'repeated failures from one email and IP pair are throttled');
+$c = new Client();
+$c->ip = '10.0.0.77';
+$c->login('amina@example.com', 'mailbox-owner-password-456');
+T::eq($c->loc(), '/dashboard', 'a different IP can still sign in after another IP exhausts its email pair limit');
+
+T::group('Auth: distributed account-level login ceiling');
+T::fresh();
+make_user('admin-lock@example.com', 'Protected Admin', 'admin', 'active', 'admin-correct-password');
+for ($i = 1; $i <= 20; $i++) {
+    $attacker = new Client();
+    $attacker->ip = '10.20.0.' . $i;
+    $attacker->login('admin-lock@example.com', 'wrong-password-' . $i);
+}
+$adminOwner = new Client();
+$adminOwner->ip = '10.21.0.1';
+$adminOwner->login('admin-lock@example.com', 'admin-correct-password');
+$adminOwner->follow();
+T::contains($adminOwner->body(), 'Too many sign-in attempts', 'the higher account-wide ceiling still slows distributed password guessing');
 make_user('independent-lock-test@example.test', 'Other account', 'student', 'active', 'secret-pass-1');
 $c = new Client();
 $c->ip = '10.9.9.9';
@@ -216,7 +243,8 @@ T::eq(count($adminMail), 1, 'setup administrator receives a verification email')
 preg_match('#/verify-email/([a-f0-9]{64})#', (string) file_get_contents($adminMail[0]), $adminTokenMatch);
 $adminVerificationToken = $adminTokenMatch[1] ?? '';
 T::ok($adminVerificationToken !== '', 'setup administrator email contains a verification token');
-T::ok(auth()->verifyEmail($adminVerificationToken), 'administrator verification link completes registration');
+T::ok(auth()->validEmailVerificationToken($adminVerificationToken), 'administrator verification token is valid without being consumed by a visit');
+T::ok(auth()->verifyEmail($adminVerificationToken, 'mailbox-admin-password-789'), 'administrator registration completes only after a new password is chosen');
 $verifiedAdmin = db()->one('SELECT * FROM users WHERE email = ?', ['setup-admin@example.com']);
 T::eq($verifiedAdmin['role'], 'admin', 'verified setup registration creates the administrator role');
 T::eq($verifiedAdmin['status'], 'active', 'verified administrator is active');
