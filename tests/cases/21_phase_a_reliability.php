@@ -370,7 +370,12 @@ T::eq($verified['files'], $created['files'], 'backup verifies its complete file 
 $restoreTarget = T::$tmp . '/restored-smartstudypro';
 $restored = $backupService->restore($created['path'], $restoreTarget);
 T::eq($restored['files'], $created['files'], 'restore stages every manifest file outside the live application');
-T::eq(file_get_contents($restoreTarget . '/' . $media['storage_path']), 'Private course handout for backup verification.', 'private uploaded file is restored byte-for-byte');
+$restoredMediaPath = $restoreTarget . '/' . $media['storage_path'];
+$restoredMediaStream = tmpfile();
+(new EncryptedMediaStorage())->streamRange($restoredMediaPath, 0, (int) $media['size_bytes'] - 1, $restoredMediaStream);
+rewind($restoredMediaStream);
+T::eq(stream_get_contents($restoredMediaStream), 'Private course handout for backup verification.', 'restored encrypted upload decrypts byte-for-byte with the separately held key');
+fclose($restoredMediaStream);
 T::eq(file_get_contents($restoreTarget . '/published-pages/page-fragment.html'), '<main>Published page snapshot</main>', 'private published-page artifact is restored');
 T::eq(file_get_contents($restoreTarget . '/public-assets/published-pages/' . $publicCssName), '.phase-a-test{display:block}', 'published builder CSS is restored with the backup set');
 unlink($publicCssPath);
