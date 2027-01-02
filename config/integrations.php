@@ -7,7 +7,7 @@ return [
         'requests_per_minute' => max(1, (int) env('AI_REQUESTS_PER_MINUTE', 6)),
         'max_input_chars' => 2000,
         'max_output_tokens' => 700,
-        'timeout' => 25,
+        'timeout' => 55,
     ],
     'zoom' => [
         'account_id' => env('ZOOM_ACCOUNT_ID'),
