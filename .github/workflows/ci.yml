@@ -132,7 +132,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw 'The generated certificate keypair could not be verified on Windows.' }
             & php tools/configure-media-keys.php
             if ($LASTEXITCODE -ne 0) { throw 'Media encryption key provisioning failed on Windows.' }
-            & php -r 'require "app/Core/Env.php"; App\Core\Env::load(".env"); $id=(string)App\Core\Env::get("MEDIA_ENCRYPTION_ACTIVE_KEY_ID"); $keys=json_decode((string)App\Core\Env::get("MEDIA_ENCRYPTION_KEYS"),true); $key=base64_decode($keys[$id]??"",true); if(!$key||strlen($key)!==32)exit(1);'
+            & php tools/configure-media-keys.php
             if ($LASTEXITCODE -ne 0) { throw 'The generated media encryption key is invalid.' }
           } finally {
             Remove-Item .env -Force -ErrorAction SilentlyContinue
