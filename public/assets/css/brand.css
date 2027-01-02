@@ -878,3 +878,13 @@ body.ssp-public-site .ssp-product-index-heading .breadcrumbs li[aria-current="pa
  .ssp-lesson-ai-new{font-size:.66rem;padding-inline:7px}
 }
 @media(prefers-reduced-motion:reduce){.ssp-lesson-ai-panel.is-open,.ssp-lesson-ai-launcher{animation:none;transition:none}}
+
+
+/* Keep the tutor attached to the viewport, never to the lesson scroll container. */
+body>.ssp-lesson-ai-launcher,body>.ssp-lesson-ai-panel{position:fixed!important;z-index:2147483000}
+body>.ssp-lesson-ai-launcher{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
+body>.ssp-lesson-ai-panel{right:max(16px,env(safe-area-inset-right))!important;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px)!important}
+@media(max-width:600px){
+ body>.ssp-lesson-ai-launcher{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+ body>.ssp-lesson-ai-panel{inset:auto max(8px,env(safe-area-inset-right)) calc(max(8px,env(safe-area-inset-bottom)) + 62px) max(8px,env(safe-area-inset-left))!important}
+}
