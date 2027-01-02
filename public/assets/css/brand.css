@@ -1013,3 +1013,57 @@ body>.ssp-lesson-ai-panel{right:max(16px,env(safe-area-inset-right))!important;b
  :root:not([data-theme="dark"]) body.ssp-public-site .course-card .card-cover>.cover,
  :root:not([data-theme="dark"]) body.ssp-public-site .product-card .card-cover>.cover{transition:none}
 }
+
+
+/* Student workspace: course and product cards in the light theme. */
+html[data-theme="light"] .app-content .ssp-student-course-grid,
+html[data-theme="light"] .app-content .ssp-student-product-grid{gap:clamp(16px,2vw,24px)}
+html[data-theme="light"] .app-content .ssp-student-course-card,
+html[data-theme="light"] .app-content .ssp-student-product-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid #e0e5ef;border-radius:16px;background:#fff;box-shadow:0 4px 16px rgba(20,30,80,.055);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+html[data-theme="light"] .app-content .ssp-student-course-card:hover,
+html[data-theme="light"] .app-content .ssp-student-product-card:hover{transform:translateY(-3px);border-color:#c3cbed;box-shadow:0 13px 28px rgba(20,30,80,.11)}
+html[data-theme="light"] .app-content .ssp-student-course-card .card-cover,
+html[data-theme="light"] .app-content .ssp-student-product-card .card-cover{overflow:hidden;aspect-ratio:16/9;background:#edf0f8}
+html[data-theme="light"] .app-content .ssp-student-course-card .cover,
+html[data-theme="light"] .app-content .ssp-student-product-card .cover{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+html[data-theme="light"] .app-content .ssp-student-course-card .card-body,
+html[data-theme="light"] .app-content .ssp-student-product-card .card-body{display:flex;flex:1;flex-direction:column;gap:12px;padding:19px 20px 20px;background:#fff}
+html[data-theme="light"] .app-content .ssp-student-course-card .card-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+html[data-theme="light"] .app-content .ssp-student-course-card .tag,
+html[data-theme="light"] .app-content .ssp-student-product-card .badge{border:1px solid #dce2f0;background:#f0f2ff;color:#303d83;font-weight:750}
+html[data-theme="light"] .app-content .ssp-student-course-card .card-title,
+html[data-theme="light"] .app-content .ssp-student-product-card .card-title{margin:0;color:#171d50;font-size:1.12rem;line-height:1.35;letter-spacing:-.02em}
+html[data-theme="light"] .app-content .ssp-student-course-card .card-title a{color:#171d50;text-decoration:none}
+html[data-theme="light"] .app-content .ssp-student-course-card .card-title a:hover{color:#3546a0;text-decoration:underline;text-underline-offset:3px}
+html[data-theme="light"] .app-content .ssp-student-course-card .small,
+html[data-theme="light"] .app-content .ssp-student-product-card .small{color:#59627b}
+html[data-theme="light"] .app-content .ssp-student-course-card .progress,
+html[data-theme="light"] .app-content .ssp-student-course-card progress{accent-color:#394ba8}
+html[data-theme="light"] .app-content .ssp-student-product-card .actions{margin-top:auto!important;padding-top:12px;border-top:1px solid #e9ecf3}
+html[data-theme="light"] .app-content .ssp-student-product-card .btn-primary{background:#20296f;border-color:#20296f;color:#fff}
+html[data-theme="light"] .app-content .ssp-student-product-card .btn-primary:hover{background:#303e91;border-color:#303e91;color:#fff}
+html[data-theme="light"] .app-content .ssp-learning-courses,
+html[data-theme="light"] .app-content .ssp-learning-sessions,
+html[data-theme="light"] .app-content .ssp-learning-activity,
+html[data-theme="light"] .app-content .ssp-learning-achievements{color:#202744}
+html[data-theme="light"] .app-content .ssp-learning-section-head h2{color:#171d50}
+html[data-theme="light"] .app-content .ssp-enrollment-row{border-color:#e1e6f0}
+html[data-theme="light"] .app-content .ssp-enrollment-mark{color:#5e6986}
+html[data-theme="light"] .app-content .ssp-enrollment-title h3 a{color:#171d50}
+html[data-theme="light"] .app-content .ssp-enrollment-type,
+html[data-theme="light"] .app-content .ssp-enrollment-progress>span{color:#59627b}
+html[data-theme="light"] .app-content .ssp-enrollment-arrow{background:#f0f2ff;color:#29377f}
+html[data-theme="light"] .app-content .ssp-learning-metric{border:1px solid #e1e6f0;background:#fff;box-shadow:0 4px 15px rgba(20,30,80,.04)}
+html[data-theme="light"] .app-content .ssp-metric-label{color:#59627b}
+html[data-theme="light"] .app-content .ssp-learning-metric>strong{color:#171d50}
+html[data-theme="light"] .app-content .ssp-metric-link{color:#3546a0}
+@media(max-width:700px){
+ html[data-theme="light"] .app-content .ssp-student-course-grid,
+ html[data-theme="light"] .app-content .ssp-student-product-grid{gap:14px}
+ html[data-theme="light"] .app-content .ssp-student-course-card .card-body,
+ html[data-theme="light"] .app-content .ssp-student-product-card .card-body{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-theme="light"] .app-content .ssp-student-course-card,
+ html[data-theme="light"] .app-content .ssp-student-product-card{transition:none}
+}
