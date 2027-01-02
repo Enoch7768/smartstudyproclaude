@@ -69,14 +69,21 @@ final class EncryptedMediaStorage
         try {
             if (fwrite($output, $header) !== self::HEADER_BYTES) throw new RuntimeException('Encrypted media header could not be written.');
             $index = 0;
-            while (!feof($input)) {
-                $plain = fread($input, self::CHUNK_BYTES);
-                if ($plain === false) throw new RuntimeException('Media source read failed during encryption.');
-                if ($plain === '') break;
+            $offset = 0;
+            while ($offset < $size) {
+                $expected = min(self::CHUNK_BYTES, $size - $offset);
+                $plain = '';
+                while (strlen($plain) < $expected) {
+                    $part = fread($input, $expected - strlen($plain));
+                    if ($part === false || $part === '') throw new RuntimeException('Media source ended unexpectedly during encryption.');
+                    $plain .= $part;
+                }
                 $nonce = $noncePrefix . pack('N2', intdiv($index, 4294967296), $index % 4294967296);
-                $aad = $header . pack('N2', intdiv($index, 4294967296), $index % 4294967296) . pack('N', strlen($plain));
+                $aad = $header . pack('N2', intdiv($index, 4294967296), $index % 4294967296) . pack('N', $expected);
                 $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($plain, $aad, $nonce, $this->keys[$keyId]);
                 if (fwrite($output, $sealed) !== strlen($sealed)) throw new RuntimeException('Encrypted media block could not be written.');
+                sodium_memzero($plain);
+                $offset += $expected;
                 $index++;
             }
             if (!fflush($output)) throw new RuntimeException('Encrypted media could not be flushed.');
