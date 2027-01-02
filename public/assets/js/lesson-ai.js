@@ -2,6 +2,9 @@
 'use strict';
 var panel=document.querySelector('[data-lesson-ai]');if(!panel)return;
 var openers=document.querySelectorAll('[data-lesson-ai-open]'),launcher=document.querySelector('[data-lesson-ai-launcher]'),closeButton=panel.querySelector('[data-lesson-ai-close]'),form=panel.querySelector('[data-lesson-ai-form]'),log=panel.querySelector('[data-lesson-ai-log]'),input=panel.querySelector('[data-lesson-ai-input]'),send=panel.querySelector('[data-lesson-ai-send]'),newChat=panel.querySelector('[data-lesson-ai-new]'),status=panel.querySelector('[data-lesson-ai-status]');
+/* Portal the widget to body so transformed/scrolling lesson containers cannot trap fixed positioning. */
+if(launcher&&launcher.parentNode!==document.body)document.body.appendChild(launcher);
+if(panel.parentNode!==document.body)document.body.appendChild(panel);
 var courseId=+form.getAttribute('data-course-id')||0,lessonId=+form.getAttribute('data-lesson-id')||0,csrf=form.getAttribute('data-csrf')||'',storageKey='ssp.lessonTutor.'+courseId+'.'+lessonId,conversation='',busy=false,activeController=null;
 try{conversation=sessionStorage.getItem(storageKey)||'';}catch(e){}
 function scrollBottom(){log.scrollTop=log.scrollHeight;}
