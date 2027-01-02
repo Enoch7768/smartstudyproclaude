@@ -33,19 +33,24 @@ endswitch; ?>
   </aside>
   <section class="ssp-lesson-ai-panel" id="lesson-ai-panel" data-lesson-ai hidden role="dialog" aria-modal="false" aria-labelledby="lesson-ai-title">
     <header class="ssp-lesson-ai-panel-head" title="Drag to move the tutor">
-      <div class="ssp-lesson-ai-avatar" aria-hidden="true">AI</div>
-      <div><p class="ssp-lesson-ai-kicker">SMARTSTUDYPRO TUTOR</p><h2 id="lesson-ai-title">Let's understand this together</h2><p>I'm using the content from “<?= e($lesson['title']) ?>”.</p></div>
-      <button type="button" class="ssp-lesson-ai-close" data-lesson-ai-close aria-label="Close lesson tutor">×</button>
+      <div class="ssp-lesson-ai-avatar" aria-hidden="true">✦</div>
+      <div><p class="ssp-lesson-ai-kicker">SMARTSTUDYPRO · LESSON TUTOR</p><h2 id="lesson-ai-title">Your learning companion</h2><p>Grounded in “<?= e($lesson['title']) ?>”</p></div>
+      <div class="ssp-lesson-ai-head-actions"><button type="button" class="ssp-lesson-ai-new" data-lesson-ai-new title="Start a new conversation">New chat</button><button type="button" class="ssp-lesson-ai-close" data-lesson-ai-close aria-label="Close lesson tutor">×</button></div>
     </header>
     <div class="ssp-lesson-ai-log" data-lesson-ai-log aria-live="polite" aria-relevant="additions">
-      <div class="ssp-lesson-ai-message is-assistant"><span class="ssp-lesson-ai-speaker">YOUR TUTOR</span><p>Hey! I've got this lesson open. What part would you like me to explain? You can ask me to simplify an idea, give an example, or quiz you.</p></div>
+      <div class="ssp-lesson-ai-welcome"><div class="ssp-lesson-ai-welcome-icon" aria-hidden="true">✦</div><p class="ssp-lesson-ai-kicker">YOUR PERSONAL LESSON TUTOR</p><h3>Let’s make this click.</h3><p>Ask about anything in this lesson. I can explain it simply, walk through an example, or help you practise.</p></div>
+    </div>
+    <div class="ssp-lesson-ai-prompts" aria-label="Suggested questions">
+      <button type="button" data-lesson-ai-prompt="Explain the main idea of this lesson in simple terms.">Explain simply</button>
+      <button type="button" data-lesson-ai-prompt="Give me a practical example of the main concept in this lesson.">Give me an example</button>
+      <button type="button" data-lesson-ai-prompt="Quiz me on this lesson one question at a time.">Quiz me</button>
     </div>
     <form class="ssp-lesson-ai-form" data-lesson-ai-form data-course-id="<?= (int) $course['id'] ?>" data-lesson-id="<?= (int) $lesson['id'] ?>" data-csrf="<?= e(csrf_token()) ?>">
       <label class="sr-only" for="lesson-ai-input">Ask a question about this lesson</label>
-      <textarea id="lesson-ai-input" data-lesson-ai-input rows="2" maxlength="4000" placeholder="Ask anything about this lesson…" required></textarea>
-      <button class="btn btn-primary" type="submit" data-lesson-ai-send>Send</button>
+      <textarea id="lesson-ai-input" data-lesson-ai-input rows="1" maxlength="4000" placeholder="Message your lesson tutor…" required></textarea>
+      <button class="btn btn-primary" type="submit" data-lesson-ai-send aria-label="Send message">Send</button>
     </form>
-    <p class="ssp-lesson-ai-footnote">Answers use this lesson's available text and notes. AI can make mistakes, so check important details against your course material.</p>
+    <p class="ssp-lesson-ai-footnote" data-lesson-ai-status>Answers use this lesson's available text and notes. AI can make mistakes, so check important details against your course material.</p>
   </section>
 <?php endif; ?>
 <footer class="lesson-nav no-print">
