@@ -1,180 +1,43 @@
-(function () {
-  'use strict';
-  var panel = document.querySelector('[data-lesson-ai]');
-  if (!panel) return;
-  var openers = document.querySelectorAll('[data-lesson-ai-open]');
-  var closeButton = panel.querySelector('[data-lesson-ai-close]');
-  var header = panel.querySelector('.ssp-lesson-ai-panel-head');
-  var form = panel.querySelector('[data-lesson-ai-form]');
-  var log = panel.querySelector('[data-lesson-ai-log]');
-  var input = panel.querySelector('[data-lesson-ai-input]');
-  var send = panel.querySelector('[data-lesson-ai-send]');
-  var conversation = '';
-  var courseId = parseInt(form.getAttribute('data-course-id') || '0', 10);
-  var lessonId = parseInt(form.getAttribute('data-lesson-id') || '0', 10);
-  var csrf = form.getAttribute('data-csrf') || '';
-
-  function open() {
-    panel.hidden = false;
-    panel.classList.add('is-open');
-    input.focus();
-    log.scrollTop = log.scrollHeight;
-  }
-  function close() {
-    panel.classList.remove('is-open');
-    panel.hidden = true;
-  }
-  openers.forEach(function (button) { button.addEventListener('click', open); });
-  closeButton.addEventListener('click', close);
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && !panel.hidden) close();
-  });
-
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, function (character) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character];
-    });
-  }
-  function inlineMarkdown(value) {
-    return escapeHtml(value)
-      .replace(/`([^`]+)`/g, '<code>$1</code>')
-      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-      .replace(/__([^_]+)__/g, '<strong>$1</strong>')
-      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
-      .replace(/_([^_\n]+)_/g, '<em>$1</em>');
-  }
-  function renderMarkdown(value) {
-    var lines = String(value || '').replace(/\r\n?/g, '\n').split('\n');
-    var html = [];
-    var paragraph = [];
-    var list = null;
-    function flushParagraph() {
-      if (paragraph.length) {
-        html.push('<p>' + paragraph.map(inlineMarkdown).join('<br>') + '</p>');
-        paragraph = [];
-      }
-    }
-    function closeList() {
-      if (list) { html.push('</' + list + '>'); list = null; }
-    }
-    lines.forEach(function (line) {
-      var trimmed = line.trim();
-      var heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
-      var bullet = trimmed.match(/^[-*+]\s+(.+)$/);
-      var numbered = trimmed.match(/^\d+[.)]\s+(.+)$/);
-      if (!trimmed) { flushParagraph(); closeList(); return; }
-      if (heading) {
-        flushParagraph(); closeList();
-        var level = Math.min(4, heading[1].length + 1);
-        html.push('<h' + level + '>' + inlineMarkdown(heading[2]) + '</h' + level + '>');
-      } else if (/^---+$/.test(trimmed)) {
-        flushParagraph(); closeList(); html.push('<hr>');
-      } else if (bullet || numbered) {
-        flushParagraph();
-        var nextList = bullet ? 'ul' : 'ol';
-        if (list !== nextList) { closeList(); list = nextList; html.push('<' + list + '>'); }
-        html.push('<li>' + inlineMarkdown((bullet || numbered)[1]) + '</li>');
-      } else {
-        closeList(); paragraph.push(trimmed);
-      }
-    });
-    flushParagraph(); closeList();
-    return html.join('');
-  }
-  function message(text, who, formatted) {
-    var item = document.createElement('article');
-    item.className = 'ssp-lesson-ai-message is-' + who;
-    var label = document.createElement('span');
-    label.className = 'ssp-lesson-ai-speaker';
-    label.textContent = who === 'user' ? 'YOU' : 'YOUR TUTOR';
-    var body = document.createElement('div');
-    body.className = 'ssp-lesson-ai-body';
-    if (formatted) body.innerHTML = renderMarkdown(text);
-    else body.textContent = text;
-    item.appendChild(label);
-    item.appendChild(body);
-    log.appendChild(item);
-    log.scrollTop = log.scrollHeight;
-    return body;
-  }
-
-  // Drag the tutor from its header; keep the whole panel inside the viewport.
-  var drag = null;
-  function clampPanel(left, top) {
-    var margin = 8;
-    var maxLeft = Math.max(margin, window.innerWidth - panel.offsetWidth - margin);
-    var maxTop = Math.max(margin, window.innerHeight - panel.offsetHeight - margin);
-    return { left: Math.min(maxLeft, Math.max(margin, left)), top: Math.min(maxTop, Math.max(margin, top)) };
-  }
-  if (header && window.PointerEvent) {
-    header.classList.add('is-draggable');
-    header.addEventListener('pointerdown', function (event) {
-      if (event.target.closest('button')) return;
-      var rect = panel.getBoundingClientRect();
-      drag = { pointerId: event.pointerId, x: event.clientX - rect.left, y: event.clientY - rect.top };
-      panel.style.left = rect.left + 'px';
-      panel.style.top = rect.top + 'px';
-      panel.style.right = 'auto';
-      panel.style.bottom = 'auto';
-      header.setPointerCapture(event.pointerId);
-      event.preventDefault();
-    });
-    header.addEventListener('pointermove', function (event) {
-      if (!drag || event.pointerId !== drag.pointerId) return;
-      var point = clampPanel(event.clientX - drag.x, event.clientY - drag.y);
-      panel.style.left = point.left + 'px';
-      panel.style.top = point.top + 'px';
-    });
-    function stopDrag(event) {
-      if (drag && event.pointerId === drag.pointerId) drag = null;
-    }
-    header.addEventListener('pointerup', stopDrag);
-    header.addEventListener('pointercancel', stopDrag);
-    window.addEventListener('resize', function () {
-      if (panel.hidden || !panel.style.left) return;
-      var rect = panel.getBoundingClientRect();
-      var point = clampPanel(rect.left, rect.top);
-      panel.style.left = point.left + 'px';
-      panel.style.top = point.top + 'px';
-    });
-  }
-
-  form.addEventListener('submit', function (event) {
-    event.preventDefault();
-    var question = input.value.trim();
-    if (!question || send.disabled) return;
-    message(question, 'user', false);
-    input.value = '';
-    send.disabled = true;
-    send.textContent = 'Thinking…';
-    var pending = message('Thinking through the lesson…', 'assistant', false);
-    fetch('/dashboard/ai/message', {
-      method: 'POST',
-      signal: (window.AbortSignal && AbortSignal.timeout) ? AbortSignal.timeout(70000) : undefined,
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'Accept': 'application/json' },
-      body: JSON.stringify({ message: question, conversation: conversation || null, course_id: courseId, lesson_id: lessonId })
-    }).then(function (response) {
-      return response.json().catch(function () { return null; }).then(function (data) {
-        if (!response.ok || !data || !data.success) {
-          var reason = data && data.error && data.error.message ? data.error.message : 'The tutor could not respond right now. Please try again.';
-          throw new Error(reason);
-        }
-        return data;
-      });
-    }).then(function (data) {
-      conversation = data.conversation || conversation;
-      pending.innerHTML = renderMarkdown(data.reply || 'I could not form a response. Please try asking another way.');
-    }).catch(function (error) {
-      pending.textContent = (error && error.message ? error.message : 'Connection issue. Please try again.') + ' Your question is ready to resend.';
-      input.value = question;
-      input.focus();
-    }).finally(function () {
-      send.disabled = false;
-      send.textContent = 'Send';
-      log.scrollTop = log.scrollHeight;
-    });
-  });
-  input.addEventListener('keydown', function (event) {
-    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); }
-  });
+(function(){
+'use strict';
+var panel=document.querySelector('[data-lesson-ai]');if(!panel)return;
+var openers=document.querySelectorAll('[data-lesson-ai-open]'),closeButton=panel.querySelector('[data-lesson-ai-close]'),form=panel.querySelector('[data-lesson-ai-form]'),log=panel.querySelector('[data-lesson-ai-log]'),input=panel.querySelector('[data-lesson-ai-input]'),send=panel.querySelector('[data-lesson-ai-send]'),newChat=panel.querySelector('[data-lesson-ai-new]'),status=panel.querySelector('[data-lesson-ai-status]');
+var courseId=+form.getAttribute('data-course-id')||0,lessonId=+form.getAttribute('data-lesson-id')||0,csrf=form.getAttribute('data-csrf')||'',storageKey='ssp.lessonTutor.'+courseId+'.'+lessonId,conversation='',busy=false,activeController=null;
+try{conversation=sessionStorage.getItem(storageKey)||'';}catch(e){}
+function scrollBottom(){log.scrollTop=log.scrollHeight;}
+function open(){panel.hidden=false;panel.classList.add('is-open');input.focus();scrollBottom();}
+function close(){panel.classList.remove('is-open');panel.hidden=true;}
+openers.forEach(function(b){b.addEventListener('click',open);});closeButton.addEventListener('click',close);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden)close();});
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+function inlineMarkdown(v){return escapeHtml(v).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/__([^_]+)__/g,'<strong>$1</strong>').replace(/\*([^*\n]+)\*/g,'<em>$1</em>').replace(/_([^_\n]+)_/g,'<em>$1</em>');}
+function renderMarkdown(value){var lines=String(value||'').replace(/\r\n?/g,'\n').split('\n'),html=[],paragraph=[],list=null;
+function flush(){if(paragraph.length){html.push('<p>'+paragraph.map(inlineMarkdown).join('<br>')+'</p>');paragraph=[];}}
+function closeList(){if(list){html.push('</'+list+'>');list=null;}}
+lines.forEach(function(line){var t=line.trim(),h=t.match(/^(#{1,3})\s+(.+)$/),b=t.match(/^[-*+]\s+(.+)$/),n=t.match(/^\d+[.)]\s+(.+)$/);
+if(!t){flush();closeList();}
+else if(h){flush();closeList();var level=Math.min(4,h[1].length+1);html.push('<h'+level+'>'+inlineMarkdown(h[2])+'</h'+level+'>');}
+else if(/^---+$/.test(t)){flush();closeList();html.push('<hr>');}
+else if(b||n){flush();var next=b?'ul':'ol';if(list!==next){closeList();list=next;html.push('<'+list+'>');}html.push('<li>'+inlineMarkdown((b||n)[1])+'</li>');}
+else{closeList();paragraph.push(t);}});
+flush();closeList();return html.join('');}
+function addMessage(value,who,formatted){var item=document.createElement('article');item.className='ssp-lesson-ai-message is-'+who;var meta=document.createElement('div');meta.className='ssp-lesson-ai-message-meta';var label=document.createElement('span');label.className='ssp-lesson-ai-speaker';label.textContent=who==='user'?'YOU':'SMARTSTUDYPRO AI';meta.appendChild(label);var body=document.createElement('div');body.className='ssp-lesson-ai-body';if(formatted)body.innerHTML=renderMarkdown(value);else body.textContent=value;item.appendChild(meta);item.appendChild(body);log.appendChild(item);scrollBottom();return{item:item,body:body};}
+function setBusy(v){busy=v;send.disabled=v;send.textContent=v?'Thinking…':'Send';input.disabled=v;if(status)status.textContent=v?'Thinking through your question…':'AI can make mistakes. Check important details against your lesson.';}
+function showWelcome(){log.innerHTML='';var w=document.createElement('div');w.className='ssp-lesson-ai-welcome';w.innerHTML='<div class="ssp-lesson-ai-welcome-icon" aria-hidden="true">✦</div><p class="ssp-lesson-ai-kicker">YOUR PERSONAL LESSON TUTOR</p><h3>Let’s make this click.</h3><p>Ask about anything in this lesson. I can explain it simply, walk through an example, or help you practise.</p>';log.appendChild(w);panel.querySelectorAll('[data-lesson-ai-prompt]').forEach(function(b){b.hidden=false;});}
+function startNewChat(){if(activeController)activeController.abort();conversation='';try{sessionStorage.removeItem(storageKey);}catch(e){}setBusy(false);showWelcome();input.value='';input.focus();}
+if(newChat)newChat.addEventListener('click',startNewChat);
+panel.querySelectorAll('[data-lesson-ai-prompt]').forEach(function(b){b.addEventListener('click',function(){input.value=b.getAttribute('data-lesson-ai-prompt')||b.textContent.trim();input.focus();input.dispatchEvent(new Event('input',{bubbles:true}));});});
+log.addEventListener('click',function(e){var b=e.target.closest('[data-copy-message]');if(!b)return;var body=b.closest('.ssp-lesson-ai-message').querySelector('.ssp-lesson-ai-body');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(body.innerText).then(function(){b.textContent='Copied';}).catch(function(){b.textContent='Copy unavailable';});});
+var header=panel.querySelector('.ssp-lesson-ai-panel-head'),drag=null;
+function clamp(x,y){var m=8;return{left:Math.min(Math.max(m,innerWidth-panel.offsetWidth-m),Math.max(m,x)),top:Math.min(Math.max(m,innerHeight-panel.offsetHeight-m),Math.max(m,y))};}
+if(header&&window.PointerEvent){header.classList.add('is-draggable');header.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;var r=panel.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};panel.style.left=r.left+'px';panel.style.top=r.top+'px';panel.style.right='auto';panel.style.bottom='auto';header.setPointerCapture(e.pointerId);});header.addEventListener('pointermove',function(e){if(!drag||drag.id!==e.pointerId)return;var p=clamp(e.clientX-drag.x,e.clientY-drag.y);panel.style.left=p.left+'px';panel.style.top=p.top+'px';});function stop(e){if(drag&&drag.id===e.pointerId)drag=null;}header.addEventListener('pointerup',stop);header.addEventListener('pointercancel',stop);}
+function sendQuestion(question){if(!question||busy)return;addMessage(question,'user',false);input.value='';input.style.height='auto';setBusy(true);var pending=addMessage('','assistant',false);pending.item.classList.add('is-thinking');var dots=document.createElement('span');dots.className='ssp-lesson-ai-thinking';dots.innerHTML='<i></i><i></i><i></i>';pending.body.appendChild(dots);
+activeController=window.AbortController?new AbortController():null;var options={method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,'Accept':'application/json'},body:JSON.stringify({message:question,conversation:conversation||null,course_id:courseId,lesson_id:lessonId})};if(activeController)options.signal=activeController.signal;var timeout=setTimeout(function(){if(activeController)activeController.abort();},70000);
+fetch('/dashboard/ai/message',options).then(function(r){return r.json().catch(function(){return null;}).then(function(d){if(!r.ok||!d||!d.success)throw new Error(d&&d.error&&d.error.message?d.error.message:'The tutor could not respond. Please try again.');return d;});}).then(function(d){conversation=d.conversation||conversation;try{if(conversation)sessionStorage.setItem(storageKey,conversation);}catch(e){}pending.item.classList.remove('is-thinking');pending.body.innerHTML=renderMarkdown(d.reply||'I could not form a response. Please try asking another way.');if(d.sources&&d.sources.length){var src=document.createElement('p');src.className='ssp-lesson-ai-sources';src.textContent='Related course material: '+d.sources.map(function(x){return x.title;}).join(' · ');pending.body.appendChild(src);}var actions=document.createElement('div');actions.className='ssp-lesson-ai-actions';var copy=document.createElement('button');copy.type='button';copy.className='ssp-lesson-ai-copy';copy.setAttribute('data-copy-message','');copy.textContent='Copy answer';actions.appendChild(copy);pending.item.appendChild(actions);
+}).catch(function(err){pending.item.classList.remove('is-thinking');pending.body.textContent=err&&err.name==='AbortError'?'That request was cancelled or took too long. Your question is ready to resend.':(err&&err.message?err.message:'Connection issue. Please try again.');var retry=document.createElement('button');retry.type='button';retry.className='ssp-lesson-ai-copy';retry.textContent='Try again';retry.addEventListener('click',function(){pending.item.remove();sendQuestion(question);});pending.item.appendChild(retry);input.value=question;
+}).finally(function(){clearTimeout(timeout);activeController=null;setBusy(false);input.focus();scrollBottom();});}
+form.addEventListener('submit',function(e){e.preventDefault();sendQuestion(input.value.trim());});
+input.addEventListener('input',function(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,132)+'px';});
+input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
+if(!conversation)showWelcome();else{var r=document.createElement('p');r.className='ssp-lesson-ai-resume';r.textContent='Your previous lesson conversation is ready. Ask a follow-up to continue where you left off.';log.innerHTML='';log.appendChild(r);}
 })();
