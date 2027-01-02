@@ -12,7 +12,7 @@
    - Keep PHP `allow_url_fopen=On`; the native HTTPS client uses PHP streams for DPO, Groq, Google and Zoom provider requests. `php tools/check-host.php` treats this as a core integration requirement.
    - Use SMTP credentials for a mailbox on your domain; keep the password only in the server-side `.env`, never in Git. Production defaults to SMTP when `MAIL_DRIVER` is omitted; local/test environments default to the log driver.
    - `DEVELOPER_EMAILS=you@example.com`
-   - Set `MEDIA_ENCRYPTION_ACTIVE_KEY_ID=media-v1` and `MEDIA_ENCRYPTION_KEYS` to a JSON object containing a base64-encoded, cryptographically random 32-byte key. Keep this secret in the host secret manager or private environment file; never commit it or place it in `storage/`.
+   - Run `php tools/configure-media-keys.php` once to generate a key in the private `.env`, or inject `MEDIA_ENCRYPTION_ACTIVE_KEY_ID` and `MEDIA_ENCRYPTION_KEYS` from your host secret manager. Keep the key outside Git and `storage/`.
    - DPO Pay: set `DPO_MODE=sandbox` for testing or `DPO_MODE=live` for production, plus `DPO_COMPANY_TOKEN` and `DPO_SERVICE_TYPE`; configure the pushPayments callback URL shown below.
    - Only when behind a reverse proxy, set `TRUSTED_PROXY=true` and list the proxy's actual IP addresses/CIDRs in `TRUSTED_PROXY_IPS`. Leave it disabled for direct access; forwarded headers are ignored without a matching proxy address.
    - payment provider credentials
