@@ -32,7 +32,7 @@ endswitch; ?>
     <button class="btn btn-primary" type="button" data-lesson-ai-open aria-haspopup="dialog" aria-controls="lesson-ai-panel">Ask AI about this lesson <?= icon('arrow') ?></button>
   </aside>
   <section class="ssp-lesson-ai-panel" id="lesson-ai-panel" data-lesson-ai hidden role="dialog" aria-modal="false" aria-labelledby="lesson-ai-title">
-    <header class="ssp-lesson-ai-panel-head">
+    <header class="ssp-lesson-ai-panel-head" title="Drag to move the tutor">
       <div class="ssp-lesson-ai-avatar" aria-hidden="true">AI</div>
       <div><p class="ssp-lesson-ai-kicker">SMARTSTUDYPRO TUTOR</p><h2 id="lesson-ai-title">Let's understand this together</h2><p>I'm using the content from “<?= e($lesson['title']) ?>”.</p></div>
       <button type="button" class="ssp-lesson-ai-close" data-lesson-ai-close aria-label="Close lesson tutor">×</button>
