@@ -53,7 +53,9 @@ foreach ($rows as $row) {
     try {
         if ($plainSize > 0) $storage->streamRange($tmp, 0, $plainSize - 1, $verify);
         rewind($verify);
-        $afterHash = hash('sha256', stream_get_contents($verify));
+        $hashContext = hash_init('sha256');
+        hash_update_stream($hashContext, $verify);
+        $afterHash = hash_final($hashContext);
     } finally {
         fclose($verify);
     }
