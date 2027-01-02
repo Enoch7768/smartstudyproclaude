@@ -258,11 +258,11 @@ T::contains($lessonView, 'preload="none"', 'course videos and audio do not prelo
 
 $rangeProbe = T::$tmp . '/protected-range-probe.bin';
 file_put_contents($rangeProbe, '0123456789abcdef');
-$validRange = \\App\\Core\\Response::file($rangeProbe, 'probe.bin', 'application/octet-stream', true, new \\App\\Core\\Request('GET', '/', [], [], [], ['HTTP_RANGE' => 'bytes=2-5']));
+$validRange = \App\Core\Response::file($rangeProbe, 'probe.bin', 'application/octet-stream', true, new \App\Core\Request('GET', '/', [], [], [], ['HTTP_RANGE' => 'bytes=2-5']));
 T::eq($validRange->status, 206, 'protected file responses honour valid byte-range requests');
 T::eq($validRange->headers['Content-Range'] ?? '', 'bytes 2-5/16', 'partial response declares the exact requested byte range');
 T::eq($validRange->headers['Content-Length'] ?? '', '4', 'partial response sends only the requested number of bytes');
-$invalidRange = \\App\\Core\\Response::file($rangeProbe, 'probe.bin', 'application/octet-stream', true, new \\App\\Core\\Request('GET', '/', [], [], [], ['HTTP_RANGE' => 'bytes=0-2,8-10']));
+$invalidRange = \App\Core\Response::file($rangeProbe, 'probe.bin', 'application/octet-stream', true, new \App\Core\Request('GET', '/', [], [], [], ['HTTP_RANGE' => 'bytes=0-2,8-10']));
 T::eq($invalidRange->status, 416, 'malformed and multi-range requests are rejected instead of falling back to a full-file response');
 @unlink($rangeProbe);
 
