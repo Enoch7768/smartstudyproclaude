@@ -236,7 +236,13 @@
           });
           pending.appendChild(src);
         }
-        if (window.history && window.history.replaceState) window.history.replaceState(null, '', '/dashboard/ai/' + conversation);
+        if (window.history && window.history.replaceState) {
+          var activeCourseId = course ? (course.value ? parseInt(course.value, 10) : null) : courseId;
+          var query = [];
+          if (activeCourseId) query.push('course=' + activeCourseId);
+          if (lessonId) query.push('lesson=' + lessonId);
+          window.history.replaceState(null, '', '/dashboard/ai/' + conversation + (query.length ? '?' + query.join('&') : ''));
+        }
       })
       .catch(function () {
         pending.classList.remove('typing');
