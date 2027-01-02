@@ -66,11 +66,18 @@ final class MediaService
         if (!is_dir(dirname($target))) {
             mkdir(dirname($target), 0750, true);
         }
-        $ok = $move ? move_uploaded_file($tmpPath, $target) : copy($tmpPath, $target);
+        $staging = $target . '.plain-' . bin2hex(random_bytes(8));
+        $ok = $move ? move_uploaded_file($tmpPath, $staging) : copy($tmpPath, $staging);
         if (!$ok) {
             throw new RuntimeException('The file could not be saved.');
         }
-        chmod($target, 0640);
+        @chmod($staging, 0600);
+        try {
+            (new EncryptedMediaStorage())->encryptFile($staging, $target);
+            @chmod($target, 0640);
+        } finally {
+            @unlink($staging);
+        }
         $name = mb_substr(preg_replace('/[^\p{L}\p{N}._ -]/u', '_', basename($originalName)) ?? 'file', 0, 150);
         $id = null;
         try {
