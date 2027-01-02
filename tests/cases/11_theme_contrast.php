@@ -224,3 +224,7 @@ T::ok(str_contains($front, 'About page: make every section follow the actual pag
 T::ok(str_contains($front, 'background-color: var(--bg) !important;') && str_contains($front, 'color: var(--heading) !important;') && str_contains($front, 'color: var(--ink) !important;'), 'About sections and copy use page-matched backgrounds and readable theme tokens');
 T::ok(str_contains($front, '.ssp-about-page > section :where(.icon-box,.card,.feature-card,.value-card,.stat-card)') && str_contains($front, 'background: var(--surface) !important;'), 'About value cards retain deliberate theme-aware surfaces');
 
+
+
+T::ok(str_contains($designSystem, 'FINAL OVERRIDE: About page canvas and CMS feature panel') && str_contains($designSystem, '.ssp-about-page .why-box') && str_contains($designSystem, 'background: transparent !important;'), 'About page CMS why-box panel is neutralised by the final stylesheet');
+T::ok(str_contains($designSystem, 'main#main') && str_contains($designSystem, 'background: #0b0d26 !important;') && str_contains($designSystem, 'color: #414b65 !important;'), 'About page canvas and text have explicit light and dark contrast');
