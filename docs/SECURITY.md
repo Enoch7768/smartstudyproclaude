@@ -12,7 +12,7 @@
 - Assessments: in-progress attempts require an active, unexpired enrollment; grading, progress completion and certificate issuance recheck enrollment expiry. The UI locks answer controls at the deadline, preserves answers for a 60-second submission-delivery grace and the server rejects submissions after that grace. The UI lock is client-side, not per-answer tamper-proof timestamping.
 - Live-session attendance: admin attendance updates require the student's enrollment to be active and unexpired.
 - Money: integer minor units only. Prices are resolved on the server at checkout. Payments are only trusted after the provider confirms them through its API, with amount and currency matched to the order. Provider events are de-duplicated. The demo gateway is forced off when `APP_ENV=production`.
-- Files: allow-listed extensions, content sniffing (`finfo`), image decoding check, random stored names, stored outside the web root, served only through controllers that check entitlement, `nosniff`, no execution. Path traversal is blocked. Failed database persistence removes the copied file.
+- Files: allow-listed extensions, content sniffing (`finfo`), image decoding check, random stored names, stored outside the web root, served only through controllers that check entitlement, `nosniff`, no execution. Path traversal is blocked. New media is stored in independently authenticated XChaCha20-Poly1305 chunks; byte-range delivery authenticates each touched chunk before emitting plaintext. Encryption keys are external environment secrets, not stored in the repository or media directory. Existing plaintext uploads require the explicit CLI migration in `docs/MEDIA_ENCRYPTION.md` before the at-rest encryption rollout is complete.
 - Output: user-controlled output is escaped; CMS and lesson text pass through a small safe markup renderer (no raw HTML, only http(s) or site-relative links). Trusted template markup is opt-in and must never contain user-controlled content.
 - Headers: CSP (scripts from self only, no inline scripts or handlers), X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS on https.
 - SQL: PDO prepared statements throughout, with typed binding.
@@ -38,3 +38,10 @@
 - Registration records versioned Terms acceptance and Privacy Notice acknowledgement. This is distinct from optional AI personalization/memory consent, which is controlled separately. Existing users created before this release do not have historical acceptance records; do not backfill consent that was never collected.
 - The cookie notice reflects the current core application: an essential first-party session cookie and a user-selected theme preference. No first-party analytics, advertising pixels or session replay were found in the reviewed core assets. If optional tracking is added, a granular opt-in consent manager must be implemented before it loads.
 - Privacy, terms and cookie content remains subject to legal completion. See `docs/LEGAL_RELEASE_CHECKLIST.md`; operator identity, retention periods, processing locations, provider contracts, children's policy, consumer disclosures and jurisdiction-specific legal review are release blockers.
+
+
+## Media encryption rollout status
+
+The repository now contains the chunked authenticated-encryption format, encrypted writes for new media, range-aware decryption in the response layer, and a resumable CLI migration for legacy uploads. This is not a claim that a live installation has already migrated its existing media: operators must provision and back up the key material, take a verified backup, run the migration, and verify the inventory before declaring the rollout complete. See `docs/MEDIA_ENCRYPTION.md`.
+
+The format provides confidentiality and per-block integrity at rest. It does not prevent an authorised viewer from recording content, and it does not replace HTTPS, host hardening, malware scanning, access-control checks, key custody or encrypted off-site backups.
