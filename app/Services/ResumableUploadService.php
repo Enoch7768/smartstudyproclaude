@@ -96,12 +96,12 @@ final class ResumableUploadService
         try {
             $row = $this->owned($id, $userId);
             $hashes = json_decode((string) $row['chunk_hashes'], true) ?: [];
-            $target = $dir . DIRECTORY_SEPARATOR . $index . '.part';
+            $target = $dir . DIRECTORY_SEPARATOR . $index . '.part.enc';
             if (isset($hashes[(string) $index])) {
                 if (!hash_equals((string) $hashes[(string) $index], $actualHash)) throw new RuntimeException('A different chunk already exists at this position.', 409);
-                if (is_file($target) && hash_equals($actualHash, (string) hash_file('sha256', $target))) return ['received' => true, 'duplicate' => true, 'index' => $index];
+                if (is_file($target) && (new EncryptedMediaStorage())->isEncrypted($target) && hash_equals($actualHash, $this->encryptedHash($target))) return ['received' => true, 'duplicate' => true, 'index' => $index];
             }
-            if (!move_uploaded_file((string) $file['tmp_name'], $target)) throw new RuntimeException('Could not save the upload chunk.');
+            (new EncryptedMediaStorage())->encryptFile((string) $file['tmp_name'], $target);
             @chmod($target, 0600);
             $hashes[(string) $index] = $actualHash;
             db()->update('resumable_uploads', ['chunk_hashes' => json_encode($hashes), 'received_chunks' => count($hashes)], 'id = ? AND user_id = ?', [$id, $userId]);
@@ -132,14 +132,13 @@ final class ResumableUploadService
             if (!$out) throw new RuntimeException('Could not assemble the uploaded file.');
             try {
                 for ($i = 0; $i < (int) $row['total_chunks']; $i++) {
-                    $part = $dir . DIRECTORY_SEPARATOR . $i . '.part';
-                    if (!is_file($part) || !isset($hashes[(string) $i]) || !hash_equals((string) $hashes[(string) $i], (string) hash_file('sha256', $part))) {
+                    $part = $dir . DIRECTORY_SEPARATOR . $i . '.part.enc';
+                    $crypto = new EncryptedMediaStorage();
+                    $expectedPartSize = min((int) $row['chunk_size'], (int) $row['total_size'] - ($i * (int) $row['chunk_size']));
+                    if (!is_file($part) || !$crypto->isEncrypted($part) || !isset($hashes[(string) $i]) || $crypto->plaintextSize($part) !== $expectedPartSize || !hash_equals((string) $hashes[(string) $i], $this->encryptedHash($part))) {
                         throw new RuntimeException('An upload chunk is missing or failed its integrity check.', 409);
                     }
-                    $in = fopen($part, 'rb');
-                    if (!$in) throw new RuntimeException('Could not read an upload chunk.');
-                    stream_copy_to_stream($in, $out);
-                    fclose($in);
+                    $crypto->streamRange($part, 0, $expectedPartSize - 1, $out);
                 }
             } finally {
                 fclose($out);
@@ -159,6 +158,8 @@ final class ResumableUploadService
                     try { @unlink((new MediaService())->path($media)); } catch (\Throwable) {}
                 }
                 throw $e;
+            } finally {
+                @unlink($assembled);
             }
             $this->removeDirectory($dir);
             return $media;
@@ -173,6 +174,23 @@ final class ResumableUploadService
         $this->owned($id, $userId);
         db()->run('DELETE FROM resumable_uploads WHERE id = ? AND user_id = ?', [$id, $userId]);
         $this->removeDirectory($this->sessionDirectory($id));
+    }
+
+    private function encryptedHash(string $path): string
+    {
+        $crypto = new EncryptedMediaStorage();
+        $size = $crypto->plaintextSize($path);
+        $stream = tmpfile();
+        if ($stream === false) throw new RuntimeException('Could not verify encrypted upload chunk.');
+        try {
+            if ($size > 0) $crypto->streamRange($path, 0, $size - 1, $stream);
+            rewind($stream);
+            $hash = hash('sha256', stream_get_contents($stream));
+            if (!is_string($hash)) throw new RuntimeException('Could not hash encrypted upload chunk.');
+            return $hash;
+        } finally {
+            fclose($stream);
+        }
     }
 
     private function effectiveChunkBytes(): int
