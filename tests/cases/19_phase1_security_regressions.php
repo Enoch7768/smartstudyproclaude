@@ -232,6 +232,7 @@ T::contains($viewerScript, 'media.playbackRate', 'custom media controls provide 
 T::contains($viewerScript, 'media.currentTime = Math.max(0, media.currentTime - 10)', 'custom media controls support keyboard and button seeking');
 T::contains($viewerScript, 'content.textContent = text', 'text previews render as text and cannot execute uploaded markup');
 T::contains($viewerScript, 'pdf.getPage(page)', 'PDF previews render through the custom page canvas');
+T::contains($viewerScript, 'isEvalSupported: false', 'PDF.js disables the vulnerable eval code path when rendering untrusted PDFs');
 T::contains($viewerCss, '.ssp-viewer-speed', 'playback speed control has a responsive accessible style');
 foreach (['mov', 'avi', 'mkv', 'mpeg', 'mpg', '3gp', 'ogv'] as $extension) {
     T::contains($libraryView, "'" . $extension . "'", $extension . ' video format is routed to the custom player');
