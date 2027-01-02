@@ -199,9 +199,10 @@
       var loading = lib.getDocument({
         url: src,
         withCredentials: true,
-        disableAutoFetch: false,
-        disableStream: false,
-        rangeChunkSize: 65536
+        // Render only requested pages; do not eagerly fetch the rest of a large PDF.
+        disableAutoFetch: true,
+        disableStream: true,
+        rangeChunkSize: 262144
       });
       loading.onProgress = function (progress) {
         if (progress.total) setStatus('Loading document… ' + Math.round(progress.loaded / progress.total * 100) + '%');
