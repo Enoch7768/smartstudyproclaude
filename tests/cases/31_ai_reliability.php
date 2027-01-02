@@ -283,3 +283,14 @@ T::eq($clearCount, 1, 'Bulk deletion reports only the signed-in student conversa
 T::eq((int) db()->value('SELECT COUNT(*) FROM ai_messages WHERE conversation_id = ?', [$clearOwned]), 0, 'Bulk deletion cascades to the student messages');
 T::eq(db()->value('SELECT conversation_id FROM ai_usage WHERE user_id = ?', [$clearOwner]), null, 'Usage accounting is retained without the deleted conversation link');
 T::eq((int) db()->value('SELECT COUNT(*) FROM ai_conversations WHERE id = ?', [$clearOtherId]), 1, 'Bulk deletion cannot remove another student conversation');
+
+
+T::group('AI Markdown renderer preserves structured answers safely');
+$markdownRenderer = file_get_contents(dirname(__DIR__, 2) . '/public/assets/js/markdown-renderer.js');
+T::ok(is_string($markdownRenderer) && $markdownRenderer !== '', 'Shared AI Markdown renderer is present');
+T::contains($markdownRenderer, 'ssp-ai-table-wrap', 'AI Markdown renderer supports responsive tables');
+T::contains($markdownRenderer, '<thead>', 'AI Markdown renderer creates semantic table headers');
+T::contains($markdownRenderer, '<pre><code', 'AI Markdown renderer supports fenced code blocks');
+T::contains($markdownRenderer, 'function esc', 'AI Markdown renderer escapes untrusted HTML');
+T::contains(file_get_contents(dirname(__DIR__, 2) . '/public/assets/js/ai.js'), 'window.SSPMarkdown.render', 'Main AI chat uses the shared Markdown renderer');
+T::contains(file_get_contents(dirname(__DIR__, 2) . '/public/assets/js/lesson-ai.js'), 'window.SSPMarkdown.render', 'Lesson tutor uses the shared Markdown renderer');
