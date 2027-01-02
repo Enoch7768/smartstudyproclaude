@@ -716,3 +716,28 @@ body.ssp-public-site .ssp-product-index-heading .breadcrumbs li[aria-current="pa
 .ssp-lesson-ai-help .ssp-lesson-ai-kicker{margin-bottom:5px;color:var(--accent-text);font-size:.67rem;font-weight:800;letter-spacing:.12em}
 .ssp-lesson-ai-help .btn{white-space:nowrap}
 @media(max-width:680px){.ssp-lesson-ai-help{grid-template-columns:auto minmax(0,1fr);gap:13px;padding:17px}.ssp-lesson-ai-help .btn{grid-column:1/-1;width:100%;justify-content:center}}
+
+/* Inline lesson tutor */
+.ssp-lesson-ai-help{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap;margin:2rem 0;padding:1.25rem;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface)}
+.ssp-lesson-ai-help>div:nth-child(2){flex:1;min-width:220px}
+.ssp-lesson-ai-help h2{margin:.15rem 0 .35rem;font-size:1.15rem}
+.ssp-lesson-ai-help p{margin:0;color:var(--muted)}
+.ssp-lesson-ai-mark,.ssp-lesson-ai-avatar{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:15px;background:var(--primary-soft);color:var(--primary);font-weight:800}
+.ssp-lesson-ai-kicker{font-size:.68rem;letter-spacing:.11em;font-weight:800;color:var(--primary)!important;margin:0 0 .2rem!important}
+.ssp-lesson-ai-panel{position:fixed;z-index:1000;right:clamp(1rem,3vw,2rem);bottom:1rem;width:min(440px,calc(100vw - 2rem));height:min(680px,calc(100dvh - 2rem));display:flex;flex-direction:column;overflow:hidden;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.25)}
+.ssp-lesson-ai-panel[hidden]{display:none}
+.ssp-lesson-ai-panel-head{display:flex;align-items:center;gap:.8rem;padding:1rem;border-bottom:1px solid var(--line)}
+.ssp-lesson-ai-panel-head>div:nth-child(2){flex:1;min-width:0}
+.ssp-lesson-ai-panel-head h2{font-size:1rem;margin:0}
+.ssp-lesson-ai-panel-head p:last-child{font-size:.78rem;color:var(--muted);margin:.15rem 0 0}
+.ssp-lesson-ai-close{border:0;background:transparent;color:var(--text);font-size:1.7rem;cursor:pointer;width:36px;height:36px;border-radius:10px}
+.ssp-lesson-ai-log{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.ssp-lesson-ai-message{max-width:92%;padding:.8rem .9rem;border-radius:14px;background:var(--surface-2,var(--bg));align-self:flex-start}
+.ssp-lesson-ai-message.is-user{align-self:flex-end;background:var(--primary-soft)}
+.ssp-lesson-ai-message p{white-space:pre-wrap;margin:.25rem 0 0;line-height:1.55}
+.ssp-lesson-ai-speaker{font-size:.62rem;font-weight:800;letter-spacing:.1em;color:var(--muted)}
+.ssp-lesson-ai-form{display:flex;align-items:flex-end;gap:.6rem;padding:.85rem;border-top:1px solid var(--line)}
+.ssp-lesson-ai-form textarea{flex:1;min-width:0;resize:vertical;max-height:120px;padding:.75rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit}
+.ssp-lesson-ai-form button{min-height:42px}
+.ssp-lesson-ai-footnote{font-size:.68rem;color:var(--muted);padding:0 .9rem .8rem;margin:0}
+@media(max-width:600px){.ssp-lesson-ai-panel{right:.5rem;bottom:.5rem;width:calc(100vw - 1rem);height:min(680px,calc(100dvh - 1rem));border-radius:16px}.ssp-lesson-ai-help .btn{width:100%;justify-content:center}}
