@@ -16,7 +16,7 @@ use RuntimeException;
 final class EncryptedMediaStorage
 {
     private const MAGIC = "SSPMED01";
-    private const HEADER_BYTES = 60;
+    private const HEADER_BYTES = 52;
     private const CHUNK_BYTES = 1048576;
     private array $keys;
     private string $activeKeyId;
@@ -64,7 +64,7 @@ final class EncryptedMediaStorage
         @chmod($destination, 0600);
         $noncePrefix = random_bytes(16);
         $keyId = $this->activeKeyId;
-        $keyTag = substr(hash('sha256', $keyId, true), 0, 4);
+        $keyTag = substr(hash('sha256', $keyId, true), 0, 16);
         $header = self::MAGIC . pack('N2', intdiv($size, 4294967296), $size % 4294967296) . pack('N', self::CHUNK_BYTES) . $noncePrefix . str_pad($keyTag, 16, "\0");
         try {
             if (fwrite($output, $header) !== self::HEADER_BYTES) throw new RuntimeException('Encrypted media header could not be written.');
@@ -142,10 +142,10 @@ final class EncryptedMediaStorage
         $chunk = unpack('N', substr($header, 16, 4))[1];
         if ($chunk !== self::CHUNK_BYTES || $size < 0) throw new RuntimeException('Encrypted media metadata is invalid.');
         $noncePrefix = substr($header, 20, 16);
-        $keyTag = substr($header, 36, 4);
+        $keyTag = substr($header, 36, 16);
         $key = null;
         foreach ($this->keys as $id => $candidate) {
-            if (hash_equals($keyTag, substr(hash('sha256', $id, true), 0, 4))) { $key = $candidate; break; }
+            if (hash_equals($keyTag, substr(hash('sha256', $id, true), 0, 16))) { $key = $candidate; break; }
         }
         if (!is_string($key)) throw new RuntimeException('The key required to decrypt this media is unavailable.');
         return [$header, $size, $key, $noncePrefix];
