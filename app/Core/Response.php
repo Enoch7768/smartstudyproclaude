@@ -46,21 +46,41 @@ final class Response
             'Accept-Ranges' => 'bytes',
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
+            'X-Accel-Buffering' => 'no',
         ]);
         $response->filePath = $path;
         $start = 0;
         $end = $size - 1;
         $rangeHeader = $request?->header('Range');
-        if ($rangeHeader && preg_match('/^bytes=(\d*)-(\d*)$/', trim($rangeHeader), $m) && $size > 0) {
-            if ($m[1] === '' && $m[2] !== '') {
-                $start = max(0, $size - (int) $m[2]);
-            } elseif ($m[1] !== '') {
+        if ($rangeHeader !== null && trim($rangeHeader) !== '') {
+            $rangeHeader = trim($rangeHeader);
+            // Only one byte range is supported. Never silently turn a malformed
+            // or multi-range request into a full-file 200 response.
+            if ($size < 1 || !preg_match('/^bytes=(\\d*)-(\\d*)$/', $rangeHeader, $m) || ($m[1] === '' && $m[2] === '')) {
+                $response->status = 416;
+                $response->headers['Content-Range'] = 'bytes */' . $size;
+                $response->headers['Content-Length'] = '0';
+                $response->filePath = null;
+                return $response;
+            }
+            if ($m[1] === '') {
+                $suffixLength = (int) $m[2];
+                if ($suffixLength < 1) {
+                    $response->status = 416;
+                    $response->headers['Content-Range'] = 'bytes */' . $size;
+                    $response->headers['Content-Length'] = '0';
+                    $response->filePath = null;
+                    return $response;
+                }
+                $start = max(0, $size - $suffixLength);
+            } else {
                 $start = (int) $m[1];
                 $end = $m[2] !== '' ? min((int) $m[2], $size - 1) : $size - 1;
             }
             if ($start > $end || $start >= $size) {
                 $response->status = 416;
                 $response->headers['Content-Range'] = 'bytes */' . $size;
+                $response->headers['Content-Length'] = '0';
                 $response->filePath = null;
                 return $response;
             }
@@ -91,6 +111,11 @@ final class Response
             header($name . ': ' . $value, true);
         }
         if ($this->filePath !== null && $this->range !== null) {
+            // Release the PHP session lock before a potentially long stream so
+            // parallel range requests and normal navigation are not serialized.
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_write_close();
+            }
             $handle = fopen($this->filePath, 'rb');
             if ($handle !== false) {
                 [$start, $end] = $this->range;
@@ -100,7 +125,7 @@ final class Response
                     if (connection_aborted()) {
                         break;
                     }
-                    $chunk = fread($handle, min(65536, $remaining));
+                    $chunk = fread($handle, min(262144, $remaining));
                     if ($chunk === false) {
                         break;
                     }
