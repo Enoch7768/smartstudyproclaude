@@ -348,3 +348,72 @@ html[data-theme="dark"] .ssp-admin-sidebar .admin-tag {
   color: #24170b;
   background: #ffb36e;
 }
+
+
+/* FINAL OVERRIDE: About page canvas and CMS feature panel (loaded after all theme/builder CSS). */
+html body.ssp-public-site:has(.ssp-about-page) main#main {
+  background: var(--ssp-soft, #f1f4f9) !important;
+}
+html body.ssp-public-site:has(.ssp-about-page) .ssp-about-heading,
+html body.ssp-public-site:has(.ssp-about-page) .ssp-about-page,
+html body.ssp-public-site:has(.ssp-about-page) .ssp-about-page > section,
+html body.ssp-public-site:has(.ssp-about-page) .ssp-about-page > section:nth-child(even),
+html body.ssp-public-site:has(.ssp-about-page) .ssp-about-page > section:nth-child(odd) {
+  background: var(--ssp-soft, #f1f4f9) !important;
+  background-color: var(--ssp-soft, #f1f4f9) !important;
+  background-image: none !important;
+  color: #202744 !important;
+}
+html body.ssp-public-site:has(.ssp-about-page) .ssp-about-page .why-box,
+html body.ssp-public-site:has(.ssp-about-page) .ssp-about-page .cta-band {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: #202744 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html body.ssp-public-site:has(.ssp-about-page) .ssp-about-page :where(h1,h2,h3,h4,h5,h6,strong,b,.card-title,.feature-title) {
+  color: #11164f !important;
+}
+html body.ssp-public-site:has(.ssp-about-page) .ssp-about-page :where(p,li,dd,small,span:not(.ssp-check),.muted,.text-muted) {
+  color: #414b65 !important;
+}
+html body.ssp-public-site:has(.ssp-about-page) .ssp-about-page :where(.card,.feature-card,.value-card,.stat-card,.icon-box) {
+  background: #fff !important;
+  color: #202744 !important;
+  border-color: #dce2ed !important;
+  box-shadow: 0 5px 18px rgba(20,30,70,.055) !important;
+}
+html[data-theme="dark"] body.ssp-public-site:has(.ssp-about-page) main#main,
+html[data-theme="dark"] body.ssp-public-site:has(.ssp-about-page) .ssp-about-heading,
+html[data-theme="dark"] body.ssp-public-site:has(.ssp-about-page) .ssp-about-page,
+html[data-theme="dark"] body.ssp-public-site:has(.ssp-about-page) .ssp-about-page > section,
+html[data-theme="dark"] body.ssp-public-site:has(.ssp-about-page) .ssp-about-page > section:nth-child(even),
+html[data-theme="dark"] body.ssp-public-site:has(.ssp-about-page) .ssp-about-page > section:nth-child(odd) {
+  background: #0b0d26 !important;
+  background-color: #0b0d26 !important;
+  background-image: none !important;
+  color: #e8eaf7 !important;
+}
+html[data-theme="dark"] body.ssp-public-site:has(.ssp-about-page) .ssp-about-page .why-box,
+html[data-theme="dark"] body.ssp-public-site:has(.ssp-about-page) .ssp-about-page .cta-band {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: #e8eaf7 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] body.ssp-public-site:has(.ssp-about-page) .ssp-about-page :where(h1,h2,h3,h4,h5,h6,strong,b,.card-title,.feature-title) {
+  color: #fff !important;
+}
+html[data-theme="dark"] body.ssp-public-site:has(.ssp-about-page) .ssp-about-page :where(p,li,dd,small,span:not(.ssp-check),.muted,.text-muted) {
+  color: #c7cbe0 !important;
+}
+html[data-theme="dark"] body.ssp-public-site:has(.ssp-about-page) .ssp-about-page :where(.card,.feature-card,.value-card,.stat-card,.icon-box) {
+  background: #151a3d !important;
+  color: #e8eaf7 !important;
+  border-color: #343b70 !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.18) !important;
+}
