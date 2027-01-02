@@ -13,6 +13,8 @@
   var course = document.getElementById('chat-course');
   var conversation = form.getAttribute('data-conversation') || '';
   var csrf = form.getAttribute('data-csrf');
+  var lessonId = parseInt(form.getAttribute('data-lesson-id') || '0', 10) || null;
+  var courseId = parseInt(form.getAttribute('data-course-id') || '0', 10) || null;
 
   function appendInline(parent, value) {
     var pattern = /(\*\*[^*]+\*\*|\x60[^\x60]+\x60|\*[^*]+\*|\[[^\]]+\]\((?:https?:\/\/[^\s)]+|\/(?!\/)[^\s)]*)\))/g;
@@ -201,14 +203,16 @@
     pending.setAttribute('aria-live', 'polite');
     fetch('/dashboard/ai/message', {
       method: 'POST',
+      signal: (window.AbortSignal && AbortSignal.timeout) ? AbortSignal.timeout(70000) : undefined,
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'Accept': 'application/json' },
-      body: JSON.stringify({ message: messageText, conversation: conversation, course_id: course && course.value ? parseInt(course.value, 10) : null })
-    }).then(function (res) { return res.json().catch(function () { return { success: false, error: { message: 'Unexpected response from the server.' } }; }); })
+      body: JSON.stringify({ message: messageText, conversation: conversation, course_id: course && course.value ? parseInt(course.value, 10) : courseId, lesson_id: lessonId })
+    }).then(function (res) { return res.json().catch(function () { return { success: false, error: { message: 'The server returned an unreadable response. Your question is still available to retry.' } }; }).then(function (data) { if (!res.ok && data.success) return { success: false, error: { message: 'The AI request failed (' + res.status + '). Please try again.' } }; return data; }); })
       .then(function (data) {
         pending.classList.remove('typing');
         if (!data.success) {
           var errorContent = pending.querySelector('.msg-content');
-          if (errorContent) errorContent.textContent = (data.error && data.error.message) || 'Something went wrong. Please try again.';
+          if (errorContent) errorContent.textContent = ((data.error && data.error.message) || 'Something went wrong. Please try again.') + ' Your question was kept in the input so you can retry.';
+          input.value = messageText;
           pending.classList.add('msg-error');
           pending.setAttribute('role', 'alert');
           pending.setAttribute('aria-live', 'assertive');
@@ -237,7 +241,8 @@
       .catch(function () {
         pending.classList.remove('typing');
         var errorContent = pending.querySelector('.msg-content');
-        if (errorContent) errorContent.textContent = 'Could not reach the server. Check your connection and try again.';
+        if (errorContent) errorContent.textContent = 'Could not reach the server or the AI took too long to respond. Check your connection and try again. Your question was kept in the input.';
+        input.value = messageText;
         pending.classList.add('msg-error');
         pending.setAttribute('role', 'alert');
         pending.setAttribute('aria-live', 'assertive');
