@@ -8,6 +8,7 @@ use App\Services\OrderService;
 use App\Integrations\Payments\PaymentGatewayInterface;
 use App\Services\BackupService;
 use App\Services\MediaService;
+use App\Services\EncryptedMediaStorage;
 
 final class FakeOutboxMailer
 {
