@@ -38,6 +38,7 @@ $navGroups = [
 <link rel="stylesheet" href="<?= e(asset('css/admin-workspace.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/admin-operations.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/upload-manager.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/media-viewer.css')) ?>">
 </head>
 <body class="admin-shell">
 <a class="skip-link" href="#main">Skip to main content</a>

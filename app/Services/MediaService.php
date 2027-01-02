@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\Request;
 use App\Support\Clock;
 use App\Support\Str;
 use RuntimeException;
@@ -69,7 +70,14 @@ final class MediaService
         try {
             // Encrypt directly from PHP's upload temp file or the caller's source.
             // Never create a plaintext staging copy inside persistent media storage.
-            (new EncryptedMediaStorage())->encryptFile($tmpPath, $target);
+            $optimised = in_array($extension, ['mp4', 'm4v', 'mov', 'm4a'], true) ? (new Mp4FastStart())->rewrite($tmpPath) : null;
+            try {
+                (new EncryptedMediaStorage())->encryptFile($optimised ?? $tmpPath, $target);
+            } finally {
+                if ($optimised !== null) {
+                    @unlink($optimised);
+                }
+            }
             @chmod($target, 0640);
         } catch (\Throwable $e) {
             @unlink($target);
@@ -201,6 +209,54 @@ final class MediaService
         } catch (RuntimeException) {
         }
         db()->run('DELETE FROM media_files WHERE id = ?', [$id]);
+    }
+
+    public static function allowsFetch(Request $r, array $media): bool
+    {
+        $site = $r->header('Sec-Fetch-Site');
+        if ($site !== null && $site !== 'same-origin') {
+            return false;
+        }
+        $destination = $r->header('Sec-Fetch-Dest');
+        if ($destination === null) {
+            return true;
+        }
+        return in_array($destination, match ($media['media_category']) {
+            'videos', 'audio' => ['video', 'audio'],
+            'images' => ['image'],
+            default => ['empty'],
+        }, true);
+    }
+
+    public function usage(int $id): array
+    {
+        $found = [];
+        $queries = [
+            'Course cover' => 'SELECT title FROM courses WHERE cover_media_id = ?',
+            'Product cover' => 'SELECT name FROM products WHERE cover_media_id = ?',
+            'Lesson' => 'SELECT title FROM lessons WHERE media_id = ?',
+            'Product file' => 'SELECT p.name FROM product_files f JOIN products p ON p.id = f.product_id WHERE f.media_file_id = ?',
+        ];
+        foreach ($queries as $label => $sql) {
+            foreach (db()->all($sql, [$id]) as $row) {
+                $found[] = $label . ': ' . reset($row);
+            }
+        }
+        if (!$found && $this->inUse($id)) {
+            $found[] = 'Used by a page or support request';
+        }
+        return $found;
+    }
+
+    public function rename(int $id, string $name): void
+    {
+        $media = $this->find($id) ?? throw new RuntimeException('The media item no longer exists.');
+        $base = trim(preg_replace('/[^\p{L}\p{N}._ -]/u', '_', basename($name)) ?? '');
+        $base = trim(preg_replace('/\.' . preg_quote($media['extension'], '/') . '$/i', '', $base) ?? '');
+        if ($base === '') {
+            throw new RuntimeException('Enter a file name.');
+        }
+        db()->update('media_files', ['original_name' => mb_substr($base, 0, 140) . '.' . $media['extension']], 'id = ?', [$id]);
     }
 
     public function inUse(int $id): bool

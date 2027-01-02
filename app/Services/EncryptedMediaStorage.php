@@ -100,7 +100,7 @@ final class EncryptedMediaStorage
     }
 
     /** Writes only the requested authenticated plaintext range to the supplied stream. */
-    public function streamRange(string $path, int $start, int $end, $output): void
+    public function streamRange(string $path, int $start, int $end, $output, bool $live = false): void
     {
         [$header, $size, $key, $noncePrefix] = $this->readHeader($path);
         if ($start < 0 || $end < $start || $end >= $size) throw new RuntimeException('Requested media range is invalid.');
@@ -131,6 +131,10 @@ final class EncryptedMediaStorage
                 $slice = substr($plain, $from, $to - $from);
                 if (fwrite($output, $slice) !== strlen($slice)) throw new RuntimeException('Media stream output failed.');
                 sodium_memzero($plain);
+                if ($live) {
+                    flush();
+                    if (connection_aborted()) break;
+                }
             }
         } finally { fclose($input); }
     }

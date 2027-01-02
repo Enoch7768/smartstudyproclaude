@@ -68,6 +68,9 @@ final class LibraryController extends Controller
     public function stream(Request $r, string $slug, string $fileId): Response
     {
         [$product, $file] = $this->authorise($slug, (int) $fileId, 'read');
+        if (!MediaService::allowsFetch($r, $file)) {
+            $this->forbidden();
+        }
         return $this->send($file, true, $r);
     }
 

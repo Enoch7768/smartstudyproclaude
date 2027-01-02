@@ -142,7 +142,7 @@ final class LearnController extends Controller
         }
         $svc = new MediaService();
         $media = $svc->find((int) $lesson['media_id']);
-        if (!$media) {
+        if (!$media || !MediaService::allowsFetch($r, $media)) {
             $this->notFound();
         }
         $expectedCategories = match ($lesson['content_type']) {

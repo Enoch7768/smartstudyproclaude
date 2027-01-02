@@ -144,6 +144,10 @@ return function (Router $r): void {
         $r->get('/media/search', [MediaController::class, 'searchImages']);
         $r->post('/media', [MediaController::class, 'upload'], ['throttle:upload,60,600']);
         $r->post('/media/{id}/replace', [MediaController::class, 'replace'], ['throttle:upload,60,600']);
+        $r->get('/media/{id}/view', [MediaController::class, 'preview']);
+        $r->get('/media/{id}/file', [MediaController::class, 'file']);
+        $r->post('/media/{id}/rename', [MediaController::class, 'rename']);
+        $r->post('/media/bulk-delete', [MediaController::class, 'bulkDelete']);
         $r->post('/media/{id}/alt', [MediaController::class, 'updateAltText']);
         $r->post('/media/{id}/delete', [MediaController::class, 'delete']);
 

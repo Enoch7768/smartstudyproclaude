@@ -1,15 +1,13 @@
 <div class="page-head"><div><a class="small" href="/dashboard/library"><?= icon('back') ?> My library</a><h1><?= e($product['name']) ?></h1></div></div>
 <?php if (count($files) > 1): ?><div class="tabs" role="tablist"><?php foreach ($files as $f): ?><a href="/dashboard/library/<?= e($product['slug']) ?>/read?file=<?= (int) $f['id'] ?>"<?= (int) $f['id'] === (int) $current['id'] ? ' aria-current="page"' : '' ?>><?= e($f['original_name']) ?></a><?php endforeach; ?></div><?php endif; ?>
-<?php $src = '/dashboard/library/' . e($product['slug']) . '/file/' . (int) $current['id']; ?>
-<?php if (in_array($current['extension'], ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif'], true)): ?>
-<div class="ssp-media-viewer" data-ssp-viewer data-viewer="image"><div class="ssp-image-screen"><img src="<?= $src ?>" alt="<?= e($current['original_name']) ?>" draggable="false" oncontextmenu="return false"></div><div class="ssp-viewer-toolbar ssp-image-tools"><button class="ssp-viewer-btn" type="button" data-zoom-out>−</button><span class="ssp-viewer-time" data-zoom-label>100%</span><button class="ssp-viewer-btn" type="button" data-zoom-in>+</button><button class="ssp-viewer-btn" type="button" data-zoom-fit>Reset</button></div><p class="ssp-viewer-status" data-viewer-status role="status"></p></div>
-<?php elseif (in_array($current['extension'], ['mp4', 'm4v', 'mov', 'webm', 'avi', 'mkv', 'mpeg', 'mpg', '3gp', 'ogv'], true)): ?>
-<div class="ssp-media-viewer" data-ssp-viewer data-viewer="video"><div class="ssp-viewer-screen ssp-viewer-screen-video"><video preload="none" playsinline tabindex="0" controlsList="nodownload noremoteplayback" disablepictureinpicture disableRemotePlayback oncontextmenu="return false" src="<?= $src ?>" aria-label="<?= e($current['original_name']) ?>"></video></div><div class="ssp-viewer-toolbar" data-viewer-controls></div><p class="ssp-viewer-status" data-viewer-status role="status"></p></div>
-<?php elseif (in_array($current['extension'], ['mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac', 'wma'], true)): ?>
-<div class="ssp-media-viewer" data-ssp-viewer data-viewer="audio"><div class="ssp-viewer-screen"><audio preload="none" tabindex="0" controlsList="nodownload noremoteplayback" disableRemotePlayback src="<?= $src ?>" oncontextmenu="return false"></audio></div><div class="ssp-viewer-toolbar" data-viewer-controls></div><p class="ssp-viewer-status" data-viewer-status role="status"></p></div>
-<?php elseif ($current['extension'] === 'pdf'): ?>
-<div class="ssp-media-viewer" data-ssp-viewer data-viewer="pdf" data-src="<?= $src ?>"><div class="ssp-pdf-screen"><canvas aria-label="<?= e($current['original_name']) ?>"></canvas></div><div class="ssp-viewer-toolbar ssp-pdf-tools"><button class="ssp-viewer-btn" type="button" data-page-prev>Previous</button><label class="ssp-viewer-time">Page <input data-page-input type="number" min="1" value="1" aria-label="PDF page number"></label><span class="ssp-viewer-time" data-page-label>of …</span><button class="ssp-viewer-btn" type="button" data-page-next>Next</button><button class="ssp-viewer-btn" type="button" data-zoom-out>−</button><span class="ssp-viewer-time" data-zoom-label>115%</span><button class="ssp-viewer-btn" type="button" data-zoom-in>+</button><button class="ssp-viewer-btn" type="button" data-zoom-fit>Reset zoom</button></div><p class="ssp-viewer-status" data-viewer-status role="status">Opening protected document…</p></div>
-<?php elseif (in_array($current['extension'], ['txt', 'md', 'csv'], true)): ?>
-<div class="ssp-media-viewer" data-ssp-viewer data-viewer="text" data-src="<?= $src ?>"><div class="ssp-text-screen"><pre data-text-content></pre></div><p class="ssp-viewer-status" data-viewer-status role="status">Opening protected document…</p></div>
-<?php else: ?><div class="card"><strong>Secure preview unavailable</strong><p>This file format is securely stored, but a safe in-browser preview is not available yet. Downloads are disabled for library resources.</p></div><?php endif; ?>
+<?php
+$base = '/dashboard/library/' . $product['slug'] . '/file/';
+$tracks = [];
+foreach ($files as $f) {
+    if (in_array($f['extension'], ['mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac', 'wma'], true)) {
+        $tracks[] = ['src' => $base . (int) $f['id'], 'title' => pathinfo($f['original_name'], PATHINFO_FILENAME)];
+    }
+}
+component('media-viewer', ['ext' => $current['extension'], 'src' => $base . (int) $current['id'], 'title' => $current['original_name'], 'subtitle' => $product['name'], 'tracks' => $tracks, 'nextUrl' => null]);
+?>
 <p class="small muted" style="margin-top:1rem">You have online reading access to this item. It is for your personal use.</p>

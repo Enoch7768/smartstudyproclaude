@@ -5,5 +5,6 @@ storage/sessions/*
 storage/uploads/*
 storage/backups/*
 storage/mail/*
+storage/.resumable/*
 !storage/**/.gitkeep
 storage/demo-payments/*

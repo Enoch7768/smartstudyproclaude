@@ -50,7 +50,68 @@ final class MediaController extends Controller
             $row['in_use'] = $svc->inUse((int) $row['id']);
         }
         page_title('Media library');
-        return $this->view('admin/media', ['rows' => $rows, 'category' => $cat, 'query' => $query, 'sort' => $sort, 'page' => $page, 'pages' => $pages, 'total' => $total], 'admin');
+        $totals = db()->all('SELECT media_category AS category, COUNT(*) AS files, SUM(size_bytes) AS bytes FROM media_files GROUP BY media_category');
+        return $this->view('admin/media', ['totals' => $totals, 'rows' => $rows, 'category' => $cat, 'query' => $query, 'sort' => $sort, 'page' => $page, 'pages' => $pages, 'total' => $total], 'admin');
+    }
+
+    public function preview(Request $r, string $id): Response
+    {
+        $service = new MediaService();
+        $media = $service->find((int) $id);
+        if (!$media) {
+            $this->notFound();
+        }
+        page_title($media['original_name']);
+        \App\Core\View::set('scripts', ['js/media-viewer.js']);
+        return $this->view('admin/media-view', ['m' => $media, 'usage' => $service->usage((int) $id)], 'admin');
+    }
+
+    public function file(Request $r, string $id): Response
+    {
+        $service = new MediaService();
+        $media = $service->find((int) $id);
+        if (!$media || !MediaService::allowsFetch($r, $media)) {
+            $this->notFound();
+        }
+        try {
+            $path = $service->path($media);
+        } catch (RuntimeException) {
+            $this->notFound();
+        }
+        $response = Response::file($path, $media['original_name'], $media['mime_type'], true, $r);
+        $response->headers['Cache-Control'] = 'private, no-store';
+        $response->headers['Cross-Origin-Resource-Policy'] = 'same-origin';
+        return $response;
+    }
+
+    public function rename(Request $r, string $id): Response
+    {
+        try {
+            (new MediaService())->rename((int) $id, (string) $r->post('name', ''));
+            AuditService::admin('media.rename', 'media', (int) $id);
+            flash('success', 'File renamed.');
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
+        }
+        return $this->redirect('/admin/media/' . (int) $id . '/view');
+    }
+
+    public function bulkDelete(Request $r): Response
+    {
+        $service = new MediaService();
+        $deleted = 0;
+        $kept = 0;
+        foreach (array_slice((array) $r->post('ids', []), 0, 40) as $id) {
+            if ($service->inUse((int) $id)) {
+                $kept++;
+                continue;
+            }
+            $service->delete((int) $id);
+            AuditService::admin('media.delete', 'media', (int) $id);
+            $deleted++;
+        }
+        flash('success', 'Deleted ' . $deleted . ' file(s).' . ($kept ? ' Kept ' . $kept . ' still in use.' : ''));
+        return $this->redirect('/admin/media');
     }
 
     public function searchImages(Request $r): Response

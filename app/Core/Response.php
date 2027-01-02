@@ -101,7 +101,8 @@ final class Response
             }
             // Bound each HTTP response even when a client asks for bytes=0-.
             // Browsers can request subsequent ranges as playback or page rendering needs them.
-            $end = min($end, $start + self::MAX_RANGE_BYTES - 1);
+            $window = preg_match('#^(video|audio)/#', $mime) ? self::MAX_RANGE_BYTES * 4 : self::MAX_RANGE_BYTES;
+            $end = min($end, $start + $window - 1);
             $response->status = 206;
             $response->headers['Content-Range'] = 'bytes ' . $start . '-' . $end . '/' . $size;
         }
@@ -128,10 +129,16 @@ final class Response
         foreach ($this->headers as $name => $value) {
             header($name . ': ' . $value, true);
         }
+        if (PHP_SAPI !== 'cli' && ($this->filePath !== null || $this->encryptedPath !== null)) {
+            @set_time_limit(0);
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+        }
         if ($this->encryptedMedia !== null && $this->encryptedPath !== null && $this->range !== null) {
             if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
             [$start, $end] = $this->range;
-            $this->encryptedMedia->streamRange($this->encryptedPath, $start, $end, fopen('php://output', 'wb'));
+            $this->encryptedMedia->streamRange($this->encryptedPath, $start, $end, fopen('php://output', 'wb'), PHP_SAPI !== 'cli');
             return;
         }
         if ($this->filePath !== null && $this->range !== null) {
