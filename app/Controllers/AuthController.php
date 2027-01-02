@@ -109,9 +109,24 @@ final class AuthController extends Controller
         return $this->view('auth/verify-email', [], 'auth');
     }
 
+    public function showVerifyToken(Request $r, string $token): Response
+    {
+        if (!auth()->validEmailVerificationToken($token)) {
+            flash('error', 'That verification link is invalid or has expired. Request a new one.');
+            return $this->redirect('/verify-email');
+        }
+        page_title('Choose your account password');
+        \\App\\Core\\View::set('noindex', true);
+        return $this->view('auth/verify-email', ['token' => $token], 'auth');
+    }
+
     public function verify(Request $r, string $token): Response
     {
-        if (!auth()->verifyEmail($token)) {
+        $v = Validator::make($r->post, ['password' => 'required|min:8|max:200|confirmed']);
+        if ($v->fails()) {
+            return $this->fail($v->errors(), $r->post, '/verify-email/' . $token);
+        }
+        if (!auth()->verifyEmail($token, (string) $v->data()['password'])) {
             flash('error', 'That verification link is invalid or has expired. Request a new one.');
             return $this->redirect('/verify-email');
         }
