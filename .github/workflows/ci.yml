@@ -37,6 +37,8 @@ jobs:
           php -r 'require "app/Core/Env.php"; App\Core\Env::load(".env"); $id=(string)App\Core\Env::get("CERTIFICATE_SIGNING_KEY_ID"); $secret=base64_decode((string)App\Core\Env::get("CERTIFICATE_SIGNING_SECRET_KEY"),true); $ring=json_decode((string)App\Core\Env::get("CERTIFICATE_SIGNING_PUBLIC_KEYS"),true); $public=base64_decode($ring[$id]??"",true); if(!$secret||!$public||!hash_equals(sodium_crypto_sign_publickey_from_secretkey($secret),$public)) exit(1);'
       - name: Provision fresh application and administrator
         run: |
+          media_key=$(php -r 'echo base64_encode(random_bytes(32));')
+          printf '\nMEDIA_ENCRYPTION_ACTIVE_KEY_ID=ci-media-v1\nMEDIA_ENCRYPTION_KEYS={"ci-media-v1":"%s"}\n' "$media_key" >> .env
           php tools/provision.php
           cp -p .env .env.ci-backup
           sed -i 's/^CERTIFICATE_SIGNING_PUBLIC_KEYS=.*/CERTIFICATE_SIGNING_PUBLIC_KEYS=/' .env
