@@ -187,7 +187,7 @@ T::ok(str_contains($aiView, 'Your questions and recent chat turns are sent to th
 
 T::ok(str_contains($lessonAiView, 'data-lesson-ai-launcher') && str_contains($lessonAiView, 'data-lesson-ai-open'), 'lesson tutor includes a dedicated floating launcher that opens the chat widget');
 $lessonAiJs = (string) file_get_contents($root . '/public/assets/js/lesson-ai.js');
-T::ok(str_contains($lessonAiJs, 'function renderMarkdown') && str_contains($lessonAiJs, 'window.SSPMarkdown.render') && str_contains($lessonAiJs, 'body.innerHTML = renderMarkdown(text)'), 'lesson AI responses use the shared escaped Markdown renderer');
+T::ok(str_contains($lessonAiJs, 'function renderMarkdown') && str_contains($lessonAiJs, 'window.SSPMarkdown.render') && str_contains($lessonAiJs, 'pending.body.innerHTML=renderMarkdown(d.reply'), 'lesson AI responses use the shared escaped Markdown renderer');
 T::ok(str_contains($brand, 'max-height:calc(100dvh - 16px)') && str_contains($brand, 'overflow-wrap:anywhere') && str_contains($brand, 'min-height:0'), 'lesson AI panel and long replies remain within the viewport without horizontal overflow');
 T::ok(str_contains($aiService, 'When you use an enrolled-course excerpt, say which course and lesson it came from.') && str_contains($aiService, 'short paragraphs and readable Markdown') && str_contains($aiService, 'valid Markdown table'), 'lesson tutor attributes retrieved lesson sources and uses readable structured Markdown');
 T::ok(str_contains($lessonAiJs, "if(launcher)launcher.hidden=true") && str_contains($lessonAiJs, "if(launcher)launcher.hidden=false"), 'lesson tutor launcher and chat window switch visibility together');
