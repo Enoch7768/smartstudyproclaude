@@ -65,6 +65,8 @@ echo.
 echo [3/6] Generating or verifying Ed25519 certificate signing keys...
 php tools/configure-certificate-keys.php --initial-install
 if errorlevel 1 goto :failed
+php tools/configure-media-keys.php
+if errorlevel 1 goto :failed
 
 echo.
 echo [4/6] Prepare database and register the initial administrator.
