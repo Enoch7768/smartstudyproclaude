@@ -32,11 +32,19 @@
     var back = btn('back', 'Back 10 seconds', function () { skip(-10); }), fwd = btn('fwd', 'Forward 10 seconds', function () { skip(10); });
     var mute = btn('vol', 'Mute', function () { media.muted = !media.muted; });
     var vol = range('ssp-vol', 'Volume', 1);
-    var speed = el('select', 'ssp-speed'); speed.setAttribute('aria-label', 'Playback speed');
-    [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].forEach(function (r) { var o = el('option', '', r + '×'); o.value = r; speed.appendChild(o); });
-    speed.value = store('ssp-speed') || 1;
-    speed.addEventListener('change', function () { media.playbackRate = Number(speed.value); store('ssp-speed', speed.value); });
-    media.defaultPlaybackRate = media.playbackRate = Number(speed.value);
+    var rate = Number(store('ssp-speed')) || 1;
+    var speed = el('div', 'ssp-speed'), menu = el('div', 'ssp-menu'); menu.hidden = true;
+    var trigger = btn(null, 'Playback speed', function () { menu.hidden = !menu.hidden; trigger.setAttribute('aria-expanded', !menu.hidden); }, rate + '×');
+    trigger.setAttribute('aria-expanded', 'false');
+    function close() { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); }
+    function setRate(r) {
+      rate = r; media.defaultPlaybackRate = media.playbackRate = r; trigger.textContent = r + '×'; store('ssp-speed', r);
+      Array.prototype.forEach.call(menu.children, function (o) { o.setAttribute('aria-pressed', Number(o.dataset.rate) === r); });
+    }
+    [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].forEach(function (r) { var o = btn(null, r + ' times speed', function () { setRate(r); close(); trigger.focus(); }, r + '×'); o.dataset.rate = r; menu.appendChild(o); });
+    speed.append(trigger, menu); setRate(rate);
+    document.addEventListener('pointerdown', function (e) { if (!speed.contains(e.target)) close(); });
+    speed.addEventListener('keydown', function (e) { if (e.key === 'Escape') { close(); trigger.focus(); } });
     var savedVol = parseFloat(store('ssp-volume')); if (savedVol >= 0 && savedVol <= 1) media.volume = savedVol; vol.value = media.volume;
     track.append(seek, tip);
     function full() {
@@ -47,7 +55,7 @@
     var list = null;
     function load(i) {
       if (i < 0 || i >= tracks.length) return;
-      at = i; media.src = tracks[i].src; media.playbackRate = Number(speed.value); title.textContent = tracks[i].title;
+      at = i; media.src = tracks[i].src; media.playbackRate = rate; title.textContent = tracks[i].title;
       Array.prototype.forEach.call(list.children, function (li, n) { li.classList.toggle('is-on', n === i); });
       session(); media.play().catch(function () {});
     }
@@ -84,9 +92,10 @@
       var prevT = btn('prev', 'Previous track', function () { load(at - 1); }), nextT = btn('next', 'Next track', function () { load(at + 1); });
       prevT.disabled = nextT.disabled = tracks.length < 2;
       play.classList.add('ssp-main');
-      trans.append(loop, prevT, back, play, fwd, nextT, speed);
+      trans.append(loop, prevT, back, play, fwd, nextT);
       times.append(now, track, total);
-      row.append(mute, vol);
+      row.classList.add('ssp-extras');
+      row.append(mute, vol, speed);
       shell.append(art, info, trans, times, row, media);
       if (upNext) shell.appendChild(upNext);
       if (tracks.length > 1) {
