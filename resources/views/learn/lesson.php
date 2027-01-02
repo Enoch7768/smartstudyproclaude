@@ -25,6 +25,13 @@
 endswitch; ?>
 </section>
 <?php if (!empty($lesson['content'])): ?><article class="ssp-lesson-reading"><div class="prose"><?= markup($lesson['content']) ?></div></article><?php endif; ?>
+<?php if ($canTrack): ?>
+  <aside class="ssp-lesson-ai-help" aria-label="AI lesson help">
+    <div class="ssp-lesson-ai-mark" aria-hidden="true">AI</div>
+    <div><p class="ssp-lesson-ai-kicker">STUCK ON SOMETHING?</p><h2>Let's make this lesson click.</h2><p>Ask the learning companion to explain this lesson in simpler steps, give you an example, or check what you've understood.</p></div>
+    <a class="btn btn-primary" href="/dashboard/ai?course=<?= (int) $course['id'] ?>&amp;lesson=<?= (int) $lesson['id'] ?>&amp;prompt=<?= rawurlencode('I need help understanding this lesson. Please explain the key ideas in simple steps, give me a practical example, and check my understanding.') ?>">Ask for help <?= icon('arrow') ?></a>
+  </aside>
+<?php endif; ?>
 <footer class="lesson-nav no-print">
   <div class="ssp-lesson-prev"><?php if ($prev): ?><a class="btn" href="/learn/<?= e($course['slug']) ?>/<?= e($prev['slug']) ?>"><?= icon('back') ?> Previous lesson</a><?php endif; ?></div>
   <div class="ssp-lesson-actions">
