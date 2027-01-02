@@ -194,3 +194,19 @@ T::ok(str_contains($lessonAiJs, "if(launcher)launcher.hidden=true") && str_conta
 T::ok(str_contains($brand, '.ssp-lesson-ai-launcher{position:fixed!important;') && str_contains($brand, 'inset:auto 24px 94px auto!important') && str_contains($brand, '@media(max-width:600px)'), 'lesson tutor uses an anchored Elfsight-style floating widget with responsive mobile placement');
 T::ok(str_contains($lessonAiJs, 'document.body.appendChild(launcher)') && str_contains($lessonAiJs, 'document.body.appendChild(panel)'), 'lesson tutor floating controls are portalled to body to escape scrolling and transformed ancestors');
 T::ok(str_contains($brand, 'body>.ssp-lesson-ai-launcher,body>.ssp-lesson-ai-panel{position:fixed!important;') && str_contains($brand, 'z-index:2147483000'), 'lesson tutor launcher and popover stay fixed above lesson content while scrolling');
+
+
+$courseProductLightCss = [
+    ':root:not([data-theme="dark"]) body.ssp-public-site .course-card',
+    ':root:not([data-theme="dark"]) body.ssp-public-site .product-card',
+    ':root:not([data-theme="dark"]) body.ssp-public-site .ssp-catalogue-filters',
+    ':root:not([data-theme="dark"]) body.ssp-public-site .ssp-enrol-card',
+    ':root:not([data-theme="dark"]) body.ssp-public-site .ssp-purchase-card',
+    ':root:not([data-theme="dark"]) .ssp-admin-content .ssp-admin-course-row',
+    ':root:not([data-theme="dark"]) .ssp-admin-content .ssp-admin-product-row',
+];
+foreach ($courseProductLightCss as $selector) {
+    T::ok(str_contains($brand, $selector), 'course/product light-mode styling is explicitly scoped: ' . $selector);
+}
+T::ok(str_contains($brand, 'background:#fff') && str_contains($brand, 'color:#59627b') && str_contains($brand, 'border:1px solid #e0e5f0'), 'light-mode course and product surfaces define readable text, borders and white card backgrounds');
+T::ok(str_contains($brand, '@media(max-width:720px)') && str_contains($brand, 'ssp-purchase-card{padding:19px'), 'course and product purchase panels retain their card treatment on mobile');
