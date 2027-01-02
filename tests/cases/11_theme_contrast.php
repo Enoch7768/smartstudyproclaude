@@ -220,5 +220,7 @@ T::ok(str_contains($brand, 'html[data-theme="light"] .app-content .ssp-student-c
 T::ok(str_contains($brand, 'html[data-theme="light"] .app-content .ssp-enrollment-row') && str_contains($brand, 'html[data-theme="light"] .app-content .ssp-learning-metric'), 'student dashboard learning rows and metrics have explicit light-theme styling');
 
 
-T::ok(str_contains($front, ':root body.ssp-public-site .ssp-about-page > section:first-child .ssp-about-copy :where(h1,h2,h3,h4,strong,b)') && str_contains($front, 'color:#edf0ff!important'), 'About feature copy keeps high contrast above the navy feature band in light and dark themes');
-T::ok(str_contains($front, 'background-color:var(--surface)!important') && str_contains($front, ':root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(:first-child)'), 'About content sections use consistent theme-aware surfaces without uneven background blocks');
+T::ok(str_contains($front, 'About page: make every section follow the actual page canvas') && str_contains($front, '.ssp-about-page > section:first-child .why-box') && str_contains($front, 'background: transparent !important;'), 'About feature panel no longer paints an isolated navy block');
+T::ok(str_contains($front, 'background-color: var(--bg) !important;') && str_contains($front, 'color: var(--heading) !important;') && str_contains($front, 'color: var(--ink) !important;'), 'About sections and copy use page-matched backgrounds and readable theme tokens');
+T::ok(str_contains($front, '.ssp-about-page > section :where(.icon-box,.card,.feature-card,.value-card,.stat-card)') && str_contains($front, 'background: var(--surface) !important;'), 'About value cards retain deliberate theme-aware surfaces');
+
