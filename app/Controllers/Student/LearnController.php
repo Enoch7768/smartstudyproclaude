@@ -73,6 +73,7 @@ final class LearnController extends Controller
         $assessment = $lesson['content_type'] === 'assessment' && $lesson['assessment_id'] ? (new \App\Services\AssessmentService())->find((int) $lesson['assessment_id']) : null;
         $media = $lesson['media_id'] ? (new MediaService())->find((int) $lesson['media_id']) : null;
         page_title($lesson['title'] . ' · ' . $course['title']);
+        \\App\\Core\\View::set('scripts', ['js/lesson-ai.js']);
         \App\Core\View::set('noindex', true);
         \App\Core\View::set('description', null);
         return $this->view('learn/lesson', [
