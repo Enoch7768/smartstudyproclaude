@@ -71,7 +71,7 @@ final class MediaService
             // Never create a plaintext staging copy inside persistent media storage.
             (new EncryptedMediaStorage())->encryptFile($tmpPath, $target);
             @chmod($target, 0640);
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             @unlink($target);
             throw $e;
         }
