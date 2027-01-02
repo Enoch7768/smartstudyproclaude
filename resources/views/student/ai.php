@@ -24,9 +24,9 @@
           </div>
         <?php endforeach; ?>
       </div>
-      <form class="chat-form" id="chat-form" data-conversation="<?= e($current['public_id'] ?? '') ?>" data-csrf="<?= e(csrf_token()) ?>">
+      <form class="chat-form" id="chat-form" data-conversation="<?= e($current['public_id'] ?? '') ?>" data-csrf="<?= e(csrf_token()) ?>" data-course-id="<?= (int) $courseId ?>" data-lesson-id="<?= (int) $lessonId ?>">
         <label class="sr-only" for="chat-input">Your question</label>
-        <textarea id="chat-input" rows="1" maxlength="2000" placeholder="Ask a question…"<?= $available ? '' : ' disabled' ?>></textarea>
+        <textarea id="chat-input" rows="1" maxlength="2000" placeholder="Ask a question…"<?= $available ? '' : ' disabled' ?>><?= e(mb_substr($prompt, 0, 2000)) ?></textarea>
         <button class="btn btn-primary" type="submit" id="chat-send" data-no-loading<?= $available ? '' : ' disabled' ?>>Send</button>
       </form>
     </div>
@@ -43,7 +43,7 @@
     </div>
     <div class="card ssp-ai-panel">
       <h3>AI privacy &amp; memory</h3>
-      <p class="small muted">Personalization is optional. Your AI still works when both settings are off.</p>
+      <p class="small muted">Personalization is optional. Your AI still works when both settings are off. Your questions and recent chat turns are sent to the AI provider to generate answers; progress and saved memories are only added when their switches are on.</p>
       <form method="post" action="/dashboard/ai/privacy" class="stack"><?= csrf_field() ?>
         <input type="hidden" name="personalization_enabled" value="0">
         <label class="field"><span><input type="checkbox" name="personalization_enabled" value="1"<?= (int) $aiSettings['personalization_enabled'] === 1 ? ' checked' : '' ?>> Use my learning progress</span><small class="help">Shares your enrolled course names and completion percentages with the AI for more relevant guidance.</small></label>
