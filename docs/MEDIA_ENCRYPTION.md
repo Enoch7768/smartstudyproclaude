@@ -4,7 +4,7 @@
 
 New files stored through `MediaService` are encrypted before being written to the persistent media path. The container uses PHP Sodium XChaCha20-Poly1305-IETF authenticated encryption, with independent 1 MiB blocks. Each block has a unique nonce and authenticated associated data binding it to its file header, block index and plaintext length. The response layer decrypts only the blocks needed for the requested HTTP byte range and verifies each block before emitting its plaintext. This preserves bounded video seeking and PDF range loading without writing a complete decrypted copy to disk.
 
-The media storage directory and backup sets contain ciphertext. Public images remain public at the application layer by design, but their stored bytes are encrypted at rest. Private course, product and support media still depend on their existing controller-level authentication, ownership and entitlement checks; encryption is not a replacement for authorisation.
+Resumable-upload chunk files are also encrypted individually while an upload is in progress; the assembled plaintext is removed after finalisation or a failed finalisation attempt. The media storage directory and backup sets contain ciphertext. Public images remain public at the application layer by design, but their stored bytes are encrypted at rest. Private course, product and support media still depend on their existing controller-level authentication, ownership and entitlement checks; encryption is not a replacement for authorisation.
 
 ## Provision the key before deploying encrypted writes
 
