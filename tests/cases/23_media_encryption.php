@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Response;
+use App\Core\Request;
 use App\Services\EncryptedMediaStorage;
 use App\Services\MediaService;
 
