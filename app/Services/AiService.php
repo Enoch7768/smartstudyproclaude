@@ -143,12 +143,20 @@ final class AiService
         $lessonContext = '';
         if ($lessonId !== null && $courseId !== null && $courseId > 0 && (new CourseService())->activeEnrollment($userId, $courseId)) {
             $lesson = db()->one(
-                "SELECT l.title, l.content, l.content_type, s.title AS section_title, c.title AS course_title
+                "SELECT l.*, s.title AS section_title, c.title AS course_title, c.status AS course_status
                  FROM lessons l JOIN course_sections s ON s.id = l.section_id JOIN courses c ON c.id = s.course_id
                  WHERE l.id = ? AND c.id = ? AND l.status = 'published' AND c.status = 'published'",
                 [$lessonId, $courseId]
             );
-            if ($lesson) {
+            $lessonUser = db()->one('SELECT id, role FROM users WHERE id = ?', [$userId]);
+            $lessonEnrollment = (new CourseService())->activeEnrollment($userId, $courseId);
+            $lessonAccessible = $lesson && (new LearningService())->canAccessLesson(
+                $lessonUser,
+                ['status' => (string) $lesson['course_status']],
+                $lesson,
+                $lessonEnrollment
+            );
+            if ($lessonAccessible) {
                 $lessonText = trim(Markup::plain((string) ($lesson['content'] ?? '')));
                 $lessonContext = 'Course: ' . $lesson['course_title'] . "\nSection: " . $lesson['section_title']
                     . "\nLesson: " . $lesson['title'] . "\nContent type: " . $lesson['content_type']
