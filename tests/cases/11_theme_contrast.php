@@ -10,6 +10,7 @@ $operations = (string) file_get_contents($root . '/public/assets/css/admin-opera
 $states = (string) file_get_contents($root . '/public/assets/css/interface-states.css');
 $builderRender = (string) file_get_contents($root . '/public/assets/css/builder-render.css');
 $front = (string) file_get_contents($root . '/public/assets/css/ssp-front.css');
+$designSystem = (string) file_get_contents($root . '/public/assets/css/design-system.css');
 preg_match('/:root\\s*\\{([^}]*)\\}/', $app, $lightMatch);
 preg_match('/:root\\[data-theme="dark"\\]\\s*\\{([^}]*)\\}/', $app, $darkMatch);
 $light = $lightMatch[1] ?? '';
