@@ -22,6 +22,7 @@ $client->post('/dashboard/support', [
     'description' => 'I am designing a low-cost water filtration experiment and need help planning variables and measurements.',
     'deadline_at' => '',
 ]);
+$submissionRedirect = $client->loc();
 $request = db()->one('SELECT * FROM support_requests ORDER BY id DESC LIMIT 1');
 T::ok($request !== null, 'student request is persisted');
 T::eq($request['status'], 'submitted', 'new requests begin in submitted status');
@@ -34,7 +35,7 @@ $newSupportPage = $client->get('/dashboard/support/new')->body;
 T::contains($newSupportPage, 'ssp-student-sidebar', 'new support request renders the shared student application layout');
 T::contains($newSupportPage, '/assets/css/support-desk.css?v=', 'new support request loads the support desk stylesheet');
 T::contains($newSupportPage, '/assets/css/app.css?v=', 'new support request loads the core application stylesheet');
-T::eq($client->loc(), '/dashboard/support/' . $request['public_id'], 'student is redirected to the private request thread');
+T::eq($submissionRedirect, '/dashboard/support/' . $request['public_id'], 'student is redirected to the private request thread');
 T::eq($client->get('/dashboard/support/' . $request['public_id'])->status, 200, 'student can open their own request');
 T::eq((new SupportDeskService())->findForStudent($request['public_id'], $otherId), null, 'another student cannot load the request by public ID');
 $spoofedReplyRejected = false;
