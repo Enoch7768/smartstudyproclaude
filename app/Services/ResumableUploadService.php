@@ -100,6 +100,7 @@ final class ResumableUploadService
             if (isset($hashes[(string) $index])) {
                 if (!hash_equals((string) $hashes[(string) $index], $actualHash)) throw new RuntimeException('A different chunk already exists at this position.', 409);
                 if (is_file($target) && (new EncryptedMediaStorage())->isEncrypted($target) && hash_equals($actualHash, $this->encryptedHash($target))) return ['received' => true, 'duplicate' => true, 'index' => $index];
+                @unlink($target);
             }
             (new EncryptedMediaStorage())->encryptFile((string) $file['tmp_name'], $target);
             @chmod($target, 0600);
