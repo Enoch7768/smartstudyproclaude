@@ -71,7 +71,7 @@ $aiView = (string) file_get_contents($root . '/resources/views/student/ai.php');
 T::ok(str_contains($aiCss, '.ssp-ai-chat .msg.user') && str_contains($aiCss, 'color: var(--on-primary)'), 'AI student bubbles use the theme-aware foreground token');
 T::ok(str_contains($aiCss, '.ssp-ai-chat .msg-content') && str_contains($aiCss, 'color: var(--ink)'), 'AI assistant messages use the theme-aware text token');
 T::ok(str_contains($aiView, 'data-prompt=') && str_contains($aiView, 'ssp-ai-welcome'), 'AI welcome screen offers focused starter prompts');
-T::ok(str_contains($aiJs, 'function renderMarkdown') && str_contains($aiJs, 'document.createTextNode') && !str_contains($aiJs, 'innerHTML'), 'AI markdown rendering builds safe DOM nodes without injecting HTML');
+T::ok(str_contains($aiJs, 'function renderMarkdown') && str_contains($aiJs, 'window.SSPMarkdown.render'), 'AI markdown rendering uses the shared safe Markdown renderer');
 T::ok(str_contains($aiJs, "pending.setAttribute('role', 'status')") && str_contains($aiJs, "pending.setAttribute('role', 'alert')") && str_contains($aiJs, "form.setAttribute('aria-busy', 'false')"), 'AI chat announces pending and error states accessibly and clears busy state');
 T::ok(str_contains($mentor, 'min-height: min(520px, 58vh)') && str_contains($mentor, '.ssp-ai-chat .chat-form textarea { min-width: 0; flex: 1 1 0; }'), 'AI chat remains usable on short mobile screens without input overflow');
 
@@ -187,9 +187,9 @@ T::ok(str_contains($aiView, 'Your questions and recent chat turns are sent to th
 
 T::ok(str_contains($lessonAiView, 'data-lesson-ai-launcher') && str_contains($lessonAiView, 'data-lesson-ai-open'), 'lesson tutor includes a dedicated floating launcher that opens the chat widget');
 $lessonAiJs = (string) file_get_contents($root . '/public/assets/js/lesson-ai.js');
-T::ok(str_contains($lessonAiJs, 'function renderMarkdown') && str_contains($lessonAiJs, 'function escapeHtml') && str_contains($lessonAiJs, 'return escapeHtml(value)') && str_contains($lessonAiJs, '<strong>$1</strong>') && str_contains($lessonAiJs, "html.push('<' + list + '>')") && str_contains($lessonAiJs, 'body.innerHTML = renderMarkdown(text)'), 'lesson AI responses render safe formatted Markdown');
+T::ok(str_contains($lessonAiJs, 'function renderMarkdown') && str_contains($lessonAiJs, 'window.SSPMarkdown.render') && str_contains($lessonAiJs, 'body.innerHTML = renderMarkdown(text)'), 'lesson AI responses use the shared escaped Markdown renderer');
 T::ok(str_contains($brand, 'max-height:calc(100dvh - 16px)') && str_contains($brand, 'overflow-wrap:anywhere') && str_contains($brand, 'min-height:0'), 'lesson AI panel and long replies remain within the viewport without horizontal overflow');
-T::ok(str_contains($aiService, 'begin with a concise source attribution') && str_contains($aiService, 'Format every response with readable Markdown'), 'lesson tutor answers cite their actual lesson and use readable structured formatting');
+T::ok(str_contains($aiService, 'When you use an enrolled-course excerpt, say which course and lesson it came from.') && str_contains($aiService, 'short paragraphs and readable Markdown') && str_contains($aiService, 'valid Markdown table'), 'lesson tutor attributes retrieved lesson sources and uses readable structured Markdown');
 T::ok(str_contains($lessonAiJs, "if(launcher)launcher.hidden=true") && str_contains($lessonAiJs, "if(launcher)launcher.hidden=false"), 'lesson tutor launcher and chat window switch visibility together');
 T::ok(str_contains($brand, '.ssp-lesson-ai-launcher{position:fixed!important;') && str_contains($brand, 'inset:auto 24px 94px auto!important') && str_contains($brand, '@media(max-width:600px)'), 'lesson tutor uses an anchored Elfsight-style floating widget with responsive mobile placement');
 T::ok(str_contains($lessonAiJs, 'document.body.appendChild(launcher)') && str_contains($lessonAiJs, 'document.body.appendChild(panel)'), 'lesson tutor floating controls are portalled to body to escape scrolling and transformed ancestors');
@@ -218,3 +218,7 @@ T::ok(str_contains($studentCoursesView, 'ssp-student-course-grid') && str_contai
 T::ok(str_contains($studentLibraryView, 'ssp-student-product-grid') && str_contains($studentLibraryView, 'ssp-student-product-card'), 'student product library exposes dedicated card styling hooks');
 T::ok(str_contains($brand, 'html[data-theme="light"] .app-content .ssp-student-course-card') && str_contains($brand, 'html[data-theme="light"] .app-content .ssp-student-product-card'), 'student course and product cards have explicit light-theme treatments');
 T::ok(str_contains($brand, 'html[data-theme="light"] .app-content .ssp-enrollment-row') && str_contains($brand, 'html[data-theme="light"] .app-content .ssp-learning-metric'), 'student dashboard learning rows and metrics have explicit light-theme styling');
+
+
+T::ok(str_contains($front, ':root body.ssp-public-site .ssp-about-page > section:first-child .ssp-about-copy :where(h1,h2,h3,h4,strong,b)') && str_contains($front, 'color:#edf0ff!important'), 'About feature copy keeps high contrast above the navy feature band in light and dark themes');
+T::ok(str_contains($front, 'background-color:var(--surface)!important') && str_contains($front, ':root[data-theme="dark"] body.ssp-public-site .ssp-about-page > section:not(:first-child)'), 'About content sections use consistent theme-aware surfaces without uneven background blocks');
