@@ -12,18 +12,7 @@ function open(){panel.hidden=false;panel.classList.add('is-open');if(launcher)la
 function close(){panel.classList.remove('is-open');panel.hidden=true;if(launcher)launcher.hidden=false;}
 openers.forEach(function(b){b.addEventListener('click',open);});closeButton.addEventListener('click',close);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden)close();});
-function escapeHtml(v){return String(v).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
-function inlineMarkdown(v){return escapeHtml(v).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/__([^_]+)__/g,'<strong>$1</strong>').replace(/\*([^*\n]+)\*/g,'<em>$1</em>').replace(/_([^_\n]+)_/g,'<em>$1</em>');}
-function renderMarkdown(value){var lines=String(value||'').replace(/\r\n?/g,'\n').split('\n'),html=[],paragraph=[],list=null;
-function flush(){if(paragraph.length){html.push('<p>'+paragraph.map(inlineMarkdown).join('<br>')+'</p>');paragraph=[];}}
-function closeList(){if(list){html.push('</'+list+'>');list=null;}}
-lines.forEach(function(line){var t=line.trim(),h=t.match(/^(#{1,3})\s+(.+)$/),b=t.match(/^[-*+]\s+(.+)$/),n=t.match(/^\d+[.)]\s+(.+)$/);
-if(!t){flush();closeList();}
-else if(h){flush();closeList();var level=Math.min(4,h[1].length+1);html.push('<h'+level+'>'+inlineMarkdown(h[2])+'</h'+level+'>');}
-else if(/^---+$/.test(t)){flush();closeList();html.push('<hr>');}
-else if(b||n){flush();var next=b?'ul':'ol';if(list!==next){closeList();list=next;html.push('<'+list+'>');}html.push('<li>'+inlineMarkdown((b||n)[1])+'</li>');}
-else{closeList();paragraph.push(t);}});
-flush();closeList();return html.join('');}
+function renderMarkdown(value){return window.SSPMarkdown.render(value);}
 function addMessage(value,who,formatted){var item=document.createElement('article');item.className='ssp-lesson-ai-message is-'+who;var meta=document.createElement('div');meta.className='ssp-lesson-ai-message-meta';var label=document.createElement('span');label.className='ssp-lesson-ai-speaker';label.textContent=who==='user'?'YOU':'SMARTSTUDYPRO AI';meta.appendChild(label);var body=document.createElement('div');body.className='ssp-lesson-ai-body';if(formatted)body.innerHTML=renderMarkdown(value);else body.textContent=value;item.appendChild(meta);item.appendChild(body);log.appendChild(item);scrollBottom();return{item:item,body:body};}
 function setBusy(v){busy=v;send.disabled=v;send.textContent=v?'Thinking…':'Send';input.disabled=v;if(status)status.textContent=v?'Thinking through your question…':'AI can make mistakes. Check important details against your lesson.';}
 function showWelcome(){log.innerHTML='';var w=document.createElement('div');w.className='ssp-lesson-ai-welcome';w.innerHTML='<div class="ssp-lesson-ai-welcome-icon" aria-hidden="true">✦</div><p class="ssp-lesson-ai-kicker">YOUR PERSONAL LESSON TUTOR</p><h3>Let’s make this click.</h3><p>Ask about anything in this lesson. I can explain it simply, walk through an example, or help you practise.</p>';log.appendChild(w);panel.querySelectorAll('[data-lesson-ai-prompt]').forEach(function(b){b.hidden=false;});}
