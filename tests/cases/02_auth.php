@@ -59,7 +59,7 @@ T::eq((int) db()->value('SELECT COUNT(*) FROM pending_registrations WHERE email 
 $policyRows = db()->all('SELECT policy_type, policy_version, source FROM user_policy_acceptances WHERE user_id = ? ORDER BY policy_type', [(int) $u['id']]);
 T::eq(count($policyRows), 2, 'policy acceptance is recorded when account is created');
 T::eq(array_column($policyRows, 'policy_type'), ['privacy_notice', 'terms'], 'both policy records have distinct types');
-$c->login('amina@example.com', 'secret-pass-1');
+$c->login('amina@example.com', 'mailbox-owner-password-456');
 $c->follow();
 T::eq($c->get('/dashboard')->status, 200, 'verified student can open dashboard');
 T::contains($c->body(), 'Amina', 'dashboard greets by first name');
