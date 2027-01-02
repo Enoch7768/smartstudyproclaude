@@ -68,7 +68,7 @@ T::eq($other->get('/dashboard/support/' . $requestWithFile['public_id'] . '/atta
 T::eq($other->get('/dashboard/support/' . $requestWithFile['public_id'] . '/attachments/' . $attachment['id'])->status, 404, 'attachment route enforces request ownership');
 $ownerDownload = $client->get('/dashboard/support/' . $requestWithFile['public_id'] . '/attachments/' . $attachment['id']);
 T::eq($ownerDownload->status, 200, 'request owner can download their private attachment');
-T::ok($ownerDownload->filePath !== null, 'authorized attachment response streams the private file');
+T::ok($ownerDownload->encryptedMedia !== null && $ownerDownload->encryptedPath !== null, 'authorized attachment response streams authenticated encrypted media');
 $admin = new Client();
 $admin->login('support-admin@example.com');
 T::eq($admin->get('/admin/support/' . $requestWithFile['public_id'] . '/attachments/' . $attachment['id'])->status, 200, 'administrator can access request evidence');
