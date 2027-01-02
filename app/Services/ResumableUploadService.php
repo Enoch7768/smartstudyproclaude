@@ -141,10 +141,16 @@ final class ResumableUploadService
                     }
                     $crypto->streamRange($part, 0, $expectedPartSize - 1, $out);
                 }
+            } catch (\\Throwable $e) {
+                @unlink($assembled);
+                throw $e;
             } finally {
                 fclose($out);
             }
-            if ((int) filesize($assembled) !== (int) $row['total_size']) throw new RuntimeException('The assembled file size does not match the original.', 422);
+            if ((int) filesize($assembled) !== (int) $row['total_size']) {
+                @unlink($assembled);
+                throw new RuntimeException('The assembled file size does not match the original.', 422);
+            }
             $media = null;
             try {
                 $media = db()->transaction(function ($db) use ($assembled, $row, $userId, &$media): array {
