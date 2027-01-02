@@ -205,7 +205,7 @@
       method: 'POST',
       signal: (window.AbortSignal && AbortSignal.timeout) ? AbortSignal.timeout(70000) : undefined,
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'Accept': 'application/json' },
-      body: JSON.stringify({ message: messageText, conversation: conversation, course_id: course && course.value ? parseInt(course.value, 10) : courseId, lesson_id: lessonId })
+      body: JSON.stringify({ message: messageText, conversation: conversation, course_id: course ? (course.value ? parseInt(course.value, 10) : null) : courseId, lesson_id: lessonId })
     }).then(function (res) { return res.json().catch(function () { return { success: false, error: { message: 'The server returned an unreadable response. Your question is still available to retry.' } }; }).then(function (data) { if (!res.ok && data.success) return { success: false, error: { message: 'The AI request failed (' + res.status + '). Please try again.' } }; return data; }); })
       .then(function (data) {
         pending.classList.remove('typing');
