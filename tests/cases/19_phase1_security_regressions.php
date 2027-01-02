@@ -265,6 +265,13 @@ T::eq($validRange->headers['Content-Length'] ?? '', '4', 'partial response sends
 $invalidRange = \App\Core\Response::file($rangeProbe, 'probe.bin', 'application/octet-stream', true, new \App\Core\Request('GET', '/', [], [], [], ['HTTP_RANGE' => 'bytes=0-2,8-10']));
 T::eq($invalidRange->status, 416, 'malformed and multi-range requests are rejected instead of falling back to a full-file response');
 @unlink($rangeProbe);
+$largeRangeProbe = T::$tmp . '/protected-large-range-probe.bin';
+file_put_contents($largeRangeProbe, str_repeat('x', 2 * 1024 * 1024));
+$boundedRange = \App\Core\Response::file($largeRangeProbe, 'large.bin', 'application/octet-stream', true, new \App\Core\Request('GET', '/', [], [], [], ['HTTP_RANGE' => 'bytes=0-']));
+T::eq($boundedRange->status, 206, 'open-ended media requests return partial content');
+T::eq($boundedRange->headers['Content-Length'] ?? '', '1048576', 'each byte-range response is capped at one MiB');
+T::eq($boundedRange->headers['Content-Range'] ?? '', 'bytes 0-1048575/2097152', 'large media can be fetched in consecutive bounded ranges');
+@unlink($largeRangeProbe);
 
 
 T::group('Security: forwarded headers require an explicitly trusted proxy');
