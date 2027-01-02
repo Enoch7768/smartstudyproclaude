@@ -28,9 +28,25 @@ endswitch; ?>
 <?php if ($canTrack): ?>
   <aside class="ssp-lesson-ai-help" aria-label="AI lesson help">
     <div class="ssp-lesson-ai-mark" aria-hidden="true">AI</div>
-    <div><p class="ssp-lesson-ai-kicker">STUCK ON SOMETHING?</p><h2>Let's make this lesson click.</h2><p>Ask the learning companion to explain this lesson in simpler steps, give you an example, or check what you've understood.</p></div>
-    <a class="btn btn-primary" href="/dashboard/ai?course=<?= (int) $course['id'] ?>&amp;lesson=<?= (int) $lesson['id'] ?>&amp;prompt=<?= rawurlencode('I need help understanding this lesson. Please explain the key ideas in simple steps, give me a practical example, and check my understanding.') ?>">Ask for help <?= icon('arrow') ?></a>
+    <div><p class="ssp-lesson-ai-kicker">YOUR LESSON COMPANION</p><h2>Need a hand with this lesson?</h2><p>Ask a question, get a simpler explanation, or work through an example — without leaving this page.</p></div>
+    <button class="btn btn-primary" type="button" data-lesson-ai-open aria-haspopup="dialog" aria-controls="lesson-ai-panel">Ask AI about this lesson <?= icon('arrow') ?></button>
   </aside>
+  <section class="ssp-lesson-ai-panel" id="lesson-ai-panel" data-lesson-ai hidden role="dialog" aria-modal="false" aria-labelledby="lesson-ai-title">
+    <header class="ssp-lesson-ai-panel-head">
+      <div class="ssp-lesson-ai-avatar" aria-hidden="true">AI</div>
+      <div><p class="ssp-lesson-ai-kicker">SMARTSTUDYPRO TUTOR</p><h2 id="lesson-ai-title">Let's understand this together</h2><p>I'm using the content from “<?= e($lesson['title']) ?>”.</p></div>
+      <button type="button" class="ssp-lesson-ai-close" data-lesson-ai-close aria-label="Close lesson tutor">×</button>
+    </header>
+    <div class="ssp-lesson-ai-log" data-lesson-ai-log aria-live="polite" aria-relevant="additions">
+      <div class="ssp-lesson-ai-message is-assistant"><span class="ssp-lesson-ai-speaker">YOUR TUTOR</span><p>Hey! I've got this lesson open. What part would you like me to explain? You can ask me to simplify an idea, give an example, or quiz you.</p></div>
+    </div>
+    <form class="ssp-lesson-ai-form" data-lesson-ai-form data-course-id="<?= (int) $course['id'] ?>" data-lesson-id="<?= (int) $lesson['id'] ?>" data-csrf="<?= e(csrf_token()) ?>">
+      <label class="sr-only" for="lesson-ai-input">Ask a question about this lesson</label>
+      <textarea id="lesson-ai-input" data-lesson-ai-input rows="2" maxlength="4000" placeholder="Ask anything about this lesson…" required></textarea>
+      <button class="btn btn-primary" type="submit" data-lesson-ai-send>Send</button>
+    </form>
+    <p class="ssp-lesson-ai-footnote">Answers use this lesson's available text and notes. AI can make mistakes, so check important details against your course material.</p>
+  </section>
 <?php endif; ?>
 <footer class="lesson-nav no-print">
   <div class="ssp-lesson-prev"><?php if ($prev): ?><a class="btn" href="/learn/<?= e($course['slug']) ?>/<?= e($prev['slug']) ?>"><?= icon('back') ?> Previous lesson</a><?php endif; ?></div>
