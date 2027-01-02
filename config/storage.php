@@ -4,6 +4,19 @@ $path = \App\Core\PrivatePath::resolve((string) env('STORAGE_PATH', 'storage'), 
 
 return [
     'path' => $path,
+    // JSON map of key-id => base64-encoded 32-byte XChaCha20-Poly1305 key.
+    // Keep key material in the host secret manager / environment, never in storage.
+    'encryption' => [
+        'active_key_id' => (string) env('MEDIA_ENCRYPTION_ACTIVE_KEY_ID', ''),
+        'keys' => (static function (): array {
+            $raw = (string) env('MEDIA_ENCRYPTION_KEYS', '{}');
+            $decoded = json_decode($raw, true);
+            if (!is_array($decoded)) {
+                throw new \\RuntimeException('MEDIA_ENCRYPTION_KEYS must be a JSON object mapping key IDs to base64 keys.');
+            }
+            return $decoded;
+        })(),
+    ],
     'max_upload_bytes' => 1024 * 1024 * 1024,
     // Common image, video, audio and document formats. Active web formats
     // (HTML/SVG/XML) are deliberately excluded to prevent stored-content XSS.
