@@ -184,3 +184,8 @@ $aiService = (string) file_get_contents($root . '/app/Services/AiService.php');
 T::ok(str_contains($lessonAiView, 'ssp-lesson-ai-help') && str_contains($lessonAiView, 'lesson=<?= (int) $lesson[\'id\'] ?>'), 'course lesson page offers contextual AI help for the current lesson');
 T::ok(str_contains($aiService, '<current_lesson>') && str_contains($aiService, 'Never claim to have watched a video'), 'AI lesson helper receives scoped lesson context without pretending to inspect video files');
 T::ok(str_contains($aiView, 'Your questions and recent chat turns are sent to the AI provider') && str_contains($aiView, 'lesson\'s text and title are also shared'), 'AI privacy panel clearly explains external provider and lesson context sharing');
+
+T::ok(str_contains($lessonAiView, 'title="Drag to move the tutor"'), 'lesson AI panel exposes a draggable header affordance');
+T::ok(str_contains($aiJs, 'function renderMarkdown') && str_contains($aiJs, '<strong>$1</strong>') && str_contains($aiJs, '<ul>'), 'lesson AI responses render safe formatted Markdown');
+T::ok(str_contains($brand, 'max-height:calc(100dvh - 16px)') && str_contains($brand, 'overflow-wrap:anywhere') && str_contains($brand, 'min-height:0'), 'lesson AI panel and long replies remain within the viewport without horizontal overflow');
+T::ok(str_contains($aiService, 'begin with a concise source attribution') && str_contains($aiService, 'Format every response with readable Markdown'), 'lesson tutor answers cite their actual lesson and use readable structured formatting');
