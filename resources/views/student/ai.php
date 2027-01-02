@@ -43,7 +43,7 @@
     </div>
     <div class="card ssp-ai-panel">
       <h3>AI privacy &amp; memory</h3>
-      <p class="small muted">Personalization is optional. Your AI still works when both settings are off. Your questions and recent chat turns are sent to the AI provider to generate answers; progress and saved memories are only added when their switches are on.</p>
+      <p class="small muted">Personalization is optional. Your AI still works when both settings are off. Your questions and recent chat turns are sent to the AI provider to generate answers. When you open AI help from a lesson, that lesson's text and title are also shared for explanation. Learning progress and saved memories are only added when their switches are on.</p>
       <form method="post" action="/dashboard/ai/privacy" class="stack"><?= csrf_field() ?>
         <input type="hidden" name="personalization_enabled" value="0">
         <label class="field"><span><input type="checkbox" name="personalization_enabled" value="1"<?= (int) $aiSettings['personalization_enabled'] === 1 ? ' checked' : '' ?>> Use my learning progress</span><small class="help">Shares your enrolled course names and completion percentages with the AI for more relevant guidance.</small></label>
