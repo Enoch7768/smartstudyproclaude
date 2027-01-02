@@ -28,6 +28,7 @@ final class AiController extends Controller
             'available' => $ai->available(), 'conversations' => $ai->conversations((int) $u['id']), 'current' => $current,
             'messages' => $current ? $ai->messages((int) $current['id']) : [], 'courses' => (new LearningService())->enrollments((int) $u['id']),
             'courseId' => (int) $r->query('course', $current['course_id'] ?? 0),
+            'lessonId' => max(0, (int) $r->query('lesson', 0)), 'prompt' => (string) $r->query('prompt', ''),
             'aiSettings' => (new AiMemoryService())->settings((int) $u['id']), 'aiMemories' => (new AiMemoryService())->memories((int) $u['id']),
         ], 'student');
     }
@@ -61,7 +62,8 @@ final class AiController extends Controller
                 (int) $this->user()['id'],
                 (string) ($data['message'] ?? ''),
                 !empty($data['conversation']) ? (string) $data['conversation'] : null,
-                !empty($data['course_id']) ? (int) $data['course_id'] : null
+                !empty($data['course_id']) ? (int) $data['course_id'] : null,
+                !empty($data['lesson_id']) ? (int) $data['lesson_id'] : null
             );
         } catch (RuntimeException $e) {
             $message = $e->getMessage();
