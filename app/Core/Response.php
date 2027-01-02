@@ -10,6 +10,8 @@ final class Response
 
     public ?string $filePath = null;
     public ?array $range = null;
+    public ?EncryptedMediaStorage $encryptedMedia = null;
+    public ?string $encryptedPath = null;
 
     public function __construct(public string $body = '', public int $status = 200, public array $headers = [])
     {
@@ -41,7 +43,14 @@ final class Response
 
     public static function file(string $path, string $name, string $mime, bool $inline, ?Request $request = null): self
     {
-        $size = (int) filesize($path);
+        $encrypted = false;
+        $probe = @fopen($path, 'rb');
+        if ($probe) {
+            $encrypted = fread($probe, 8) === 'SSPMED01';
+            fclose($probe);
+        }
+        $storage = $encrypted ? new EncryptedMediaStorage() : null;
+        $size = $encrypted ? $storage->plaintextSize($path) : (int) filesize($path);
         $response = new self('', 200, [
             'Content-Type' => $mime,
             'Content-Disposition' => ($inline ? 'inline' : 'attachment') . '; filename="' . self::safeName($name) . '"',
@@ -50,7 +59,9 @@ final class Response
             'Cache-Control' => 'private, no-store',
             'X-Accel-Buffering' => 'no',
         ]);
-        $response->filePath = $path;
+        $response->filePath = $encrypted ? null : $path;
+        $response->encryptedMedia = $storage;
+        $response->encryptedPath = $encrypted ? $path : null;
         $start = 0;
         $end = $size - 1;
         $rangeHeader = $request?->header('Range');
@@ -114,6 +125,12 @@ final class Response
         http_response_code($this->status);
         foreach ($this->headers as $name => $value) {
             header($name . ': ' . $value, true);
+        }
+        if ($this->encryptedMedia !== null && $this->encryptedPath !== null && $this->range !== null) {
+            if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+            [$start, $end] = $this->range;
+            $this->encryptedMedia->streamRange($this->encryptedPath, $start, $end, fopen('php://output', 'wb'));
+            return;
         }
         if ($this->filePath !== null && $this->range !== null) {
             // Release the PHP session lock before a potentially long stream so
