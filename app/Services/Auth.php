@@ -91,17 +91,33 @@ final class Auth
     public function attempt(string $email, string $password, string $ip): array
     {
         $email = strtolower(trim($email));
+        // A single source IP must not be able to lock an account for everyone.
+        // Keep a tight email+IP pair ceiling, plus higher independent account and
+        // IP ceilings to slow distributed guessing and broad single-IP attacks.
         $accountKey = 'login:account:' . $email;
         $ipKey = 'login:ip:' . $ip;
+        $pairKey = 'login:pair:' . $email . '|' . $ip;
         $window = 900;
-        if ($this->limiter->count($accountKey, $window) >= 5 || $this->limiter->count($ipKey, $window) >= 20) {
-            return ['ok' => false, 'reason' => 'throttled', 'retry_after' => max($this->limiter->retryAfter($accountKey, $window), $this->limiter->retryAfter($ipKey, $window))];
+        $limits = [$pairKey => 5, $accountKey => 20, $ipKey => 20];
+        $retryAfter = max(
+            $this->limiter->retryAfter($pairKey, $window),
+            $this->limiter->retryAfter($accountKey, $window),
+            $this->limiter->retryAfter($ipKey, $window)
+        );
+        if ($this->limiter->count($pairKey, $window) >= 5
+            || $this->limiter->count($accountKey, $window) >= 20
+            || $this->limiter->count($ipKey, $window) >= 20) {
+            return ['ok' => false, 'reason' => 'throttled', 'retry_after' => $retryAfter];
         }
         $row = $this->db->one('SELECT * FROM users WHERE email = ?', [$email]);
         $valid = password_verify($password, $row['password_hash'] ?? self::dummyHash());
         if (!$row || !$valid) {
-            if (!$this->limiter->hitWithinLimits([$accountKey => 5, $ipKey => 20], $window)) {
-                return ['ok' => false, 'reason' => 'throttled', 'retry_after' => max($this->limiter->retryAfter($accountKey, $window), $this->limiter->retryAfter($ipKey, $window))];
+            if (!$this->limiter->hitWithinLimits($limits, $window)) {
+                return ['ok' => false, 'reason' => 'throttled', 'retry_after' => max(
+                    $this->limiter->retryAfter($pairKey, $window),
+                    $this->limiter->retryAfter($accountKey, $window),
+                    $this->limiter->retryAfter($ipKey, $window)
+                )];
             }
             Logger::info('auth.failed', 'Failed sign-in attempt', ['ip_hash' => substr(hash('sha256', $ip . '|' . config('app.url')), 0, 32)]);
             return ['ok' => false, 'reason' => 'invalid'];
@@ -113,6 +129,7 @@ final class Auth
             return ['ok' => false, 'reason' => 'inactive'];
         }
         $this->limiter->clear($accountKey);
+        $this->limiter->clear($pairKey);
         if (password_needs_rehash($row['password_hash'], PASSWORD_BCRYPT, ['cost' => 12])) {
             $row['password_hash'] = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
             $this->db->update('users', ['password_hash' => $row['password_hash']], 'id = ?', [$row['id']]);
@@ -389,21 +406,39 @@ final class Auth
         return app('mailer')->send($user['email'], 'Confirm your SmartStudyPro email address', $text, $html);
     }
 
-    public function verifyEmail(string $token): bool
+    public function validEmailVerificationToken(string $token): bool
     {
         if (!preg_match('/^[a-f0-9]{64}$/i', $token)) {
             return false;
         }
-        return $this->db->transaction(function (Database $db) use ($token): bool {
+        $now = Clock::nowUtc();
+        $hash = hash('sha256', $token);
+        return (bool) $this->db->value(
+            'SELECT 1 FROM pending_registration_tokens t JOIN pending_registrations p ON p.id = t.pending_registration_id WHERE t.token_hash = ? AND t.used_at IS NULL AND t.expires_at > ? AND p.expires_at > ?',
+            [$hash, $now, $now]
+        ) || (bool) $this->db->value(
+            "SELECT 1 FROM email_verification_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ? AND t.verified_at IS NULL AND t.expires_at > ? AND u.status = 'pending_verification'",
+            [$hash, $now]
+        );
+    }
+
+    public function verifyEmail(string $token, string $password): bool
+    {
+        if (!preg_match('/^[a-f0-9]{64}$/i', $token) || strlen($password) < 8 || strlen($password) > 200) {
+            return false;
+        }
+        $passwordHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+        return $this->db->transaction(function (Database $db) use ($token, $passwordHash): bool {
             $now = Clock::nowUtc();
+            $tokenHash = hash('sha256', $token);
             $pending = $db->one(
                 'SELECT p.* FROM pending_registration_tokens t JOIN pending_registrations p ON p.id = t.pending_registration_id WHERE t.token_hash = ? AND t.used_at IS NULL AND t.expires_at > ? AND p.expires_at > ?',
-                [hash('sha256', $token), $now, $now]
+                [$tokenHash, $now, $now]
             );
             if ($pending) {
                 $claimed = $db->execute(
                     'UPDATE pending_registration_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?',
-                    [$now, hash('sha256', $token), $now]
+                    [$now, $tokenHash, $now]
                 );
                 if ($claimed !== 1 || $db->value('SELECT 1 FROM users WHERE email = ?', [$pending['email']])) {
                     return false;
@@ -412,7 +447,7 @@ final class Auth
                     'public_id' => Str::publicId(),
                     'name' => $pending['name'],
                     'email' => $pending['email'],
-                    'password_hash' => $pending['password_hash'],
+                    'password_hash' => $passwordHash,
                     'phone' => $pending['phone'],
                     'role' => $pending['role'],
                     'status' => 'active',
@@ -431,13 +466,16 @@ final class Auth
             }
             $legacy = $db->one(
                 'SELECT t.user_id FROM email_verification_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ? AND t.verified_at IS NULL AND t.expires_at > ? AND u.status = ?',
-                [hash('sha256', $token), $now, 'pending_verification']
+                [$tokenHash, $now, 'pending_verification']
             );
             if (!$legacy) {
                 return false;
             }
             $userId = (int) $legacy['user_id'];
-            $updated = $db->execute('UPDATE users SET status = ?, email_verified_at = ?, updated_at = ? WHERE id = ? AND status = ?', ['active', $now, $now, $userId, 'pending_verification']);
+            $updated = $db->execute(
+                'UPDATE users SET status = ?, password_hash = ?, email_verified_at = ?, updated_at = ? WHERE id = ? AND status = ?',
+                ['active', $passwordHash, $now, $now, $userId, 'pending_verification']
+            );
             if ($updated !== 1) {
                 return false;
             }
