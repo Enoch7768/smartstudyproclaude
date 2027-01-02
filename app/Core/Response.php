@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Services\EncryptedMediaStorage;
+
 final class Response
 {
     private const MAX_RANGE_BYTES = 1048576;
