@@ -832,3 +832,14 @@ body.ssp-public-site .ssp-product-index-heading .breadcrumbs li[aria-current="pa
  .ssp-lesson-ai-form button{padding-inline:13px}
 }
 @media(prefers-reduced-motion:reduce){.ssp-lesson-ai-thinking i{animation:none}}
+
+
+/* Tutor drag interaction: the header is the only movement handle. */
+.ssp-lesson-ai-panel-head.is-draggable{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.ssp-lesson-ai-panel-head.is-draggable:active{cursor:grabbing}
+.ssp-lesson-ai-panel-head.is-draggable button{touch-action:manipulation;cursor:pointer}
+.ssp-lesson-ai-panel.is-dragging{will-change:transform;user-select:none;-webkit-user-select:none}
+.ssp-lesson-ai-panel.is-dragging .ssp-lesson-ai-panel-head{cursor:grabbing}
+@media(prefers-reduced-motion:no-preference){
+ .ssp-lesson-ai-panel:not(.is-dragging){transition:box-shadow 160ms ease-out}
+}
