@@ -210,3 +210,11 @@ foreach ($courseProductLightCss as $selector) {
 }
 T::ok(str_contains($brand, 'background:#fff') && str_contains($brand, 'color:#59627b') && str_contains($brand, 'border:1px solid #e0e5f0'), 'light-mode course and product surfaces define readable text, borders and white card backgrounds');
 T::ok(str_contains($brand, '@media(max-width:720px)') && str_contains($brand, 'ssp-purchase-card{padding:19px'), 'course and product purchase panels retain their card treatment on mobile');
+
+
+$studentCoursesView = (string) file_get_contents($root . '/resources/views/student/courses.php');
+$studentLibraryView = (string) file_get_contents($root . '/resources/views/student/library.php');
+T::ok(str_contains($studentCoursesView, 'ssp-student-course-grid') && str_contains($studentCoursesView, 'ssp-student-course-card'), 'student course catalogue exposes dedicated card styling hooks');
+T::ok(str_contains($studentLibraryView, 'ssp-student-product-grid') && str_contains($studentLibraryView, 'ssp-student-product-card'), 'student product library exposes dedicated card styling hooks');
+T::ok(str_contains($brand, 'html[data-theme="light"] .app-content .ssp-student-course-card') && str_contains($brand, 'html[data-theme="light"] .app-content .ssp-student-product-card'), 'student course and product cards have explicit light-theme treatments');
+T::ok(str_contains($brand, 'html[data-theme="light"] .app-content .ssp-enrollment-row') && str_contains($brand, 'html[data-theme="light"] .app-content .ssp-learning-metric'), 'student dashboard learning rows and metrics have explicit light-theme styling');
