@@ -10,8 +10,6 @@ if (PHP_SAPI !== 'cli') {
 require dirname(__DIR__) . '/app/Core/Env.php';
 
 use App\Core\Env;
-use RuntimeException;
-
 $envPath = dirname(__DIR__) . '/.env';
 if (!is_file($envPath) || is_link($envPath)) {
     fwrite(STDERR, "A private .env file must exist first. Copy .env.example to .env.\n");
