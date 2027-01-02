@@ -110,6 +110,7 @@ final class T
             'APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_URL' => 'http://localhost:3000', 'DB_PATH' => self::$tmp . '/test.sqlite', 'STORAGE_PATH' => self::$tmp . '/storage',
             'MAIL_DRIVER' => 'log', 'DEMO_PAYMENTS_ALLOWED' => 'true', 'GROQ_API_KEY' => '', 'DPO_COMPANY_TOKEN' => '', 'DEVELOPER_EMAILS' => 'dev@example.com',
             'APP_CURRENCY' => 'UGX', 'SESSION_IDLE_MINUTES' => '120',
+            'MEDIA_ENCRYPTION_ACTIVE_KEY_ID' => 'test-media-v1', 'MEDIA_ENCRYPTION_KEYS' => json_encode(['test-media-v1' => base64_encode(random_bytes(32))]),
         ];
         foreach ($env + $defaults as $k => $v) {
             Env::set($k, $v);
